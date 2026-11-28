@@ -16,18 +16,16 @@ export const envSchema = Joi.object({
   MAIL_SMTP_PORT: Joi.number().integer().min(1).max(65535).optional(),
   MAIL_DEFAULT_LOCALE: Joi.string().allow('').optional(),
   REDIS_URL: Joi.string().allow('').optional(),
-  JWT_PRIVATE_KEY_PATH: Joi.string()
-    .when('NODE_ENV', {
-      is: 'production',
-      then: Joi.required(),
-      otherwise: Joi.string().allow('').optional(),
-    }),
-  JWT_PUBLIC_KEY_PATH: Joi.string()
-    .when('NODE_ENV', {
-      is: 'production',
-      then: Joi.required(),
-      otherwise: Joi.string().allow('').optional(),
-    }),
+  JWT_PRIVATE_KEY_PATH: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  JWT_PUBLIC_KEY_PATH: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
   JWT_KID: Joi.string().allow('').optional(),
   JWT_ISSUER: Joi.string().allow('').optional(),
   JWT_AUDIENCE: Joi.string().allow('').optional(),

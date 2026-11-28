@@ -19,8 +19,14 @@ describe('JwtTokenIssuerAdapter', () => {
     });
     const privatePath = join(dir, 'private.pem');
     const publicPath = join(dir, 'public.pem');
-    writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
-    writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
+    writeFileSync(
+      privatePath,
+      privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    );
+    writeFileSync(
+      publicPath,
+      publicKey.export({ type: 'spki', format: 'pem' }),
+    );
     const registry = new KeyRegistryAdapter({
       privateKeyPath: privatePath,
       publicKeyPath: publicPath,

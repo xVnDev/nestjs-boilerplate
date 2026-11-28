@@ -84,9 +84,7 @@ describe('LocalStrategy', () => {
       .catch((error: unknown) => error);
 
     const [wrongError, unknownError] = await Promise.all([wrong, unknown]);
-    expect((wrongError as Error).message).toBe(
-      (unknownError as Error).message,
-    );
+    expect((wrongError as Error).message).toBe((unknownError as Error).message);
   });
 
   it('propagates repository errors', async () => {
@@ -106,7 +104,11 @@ describe('LocalStrategy', () => {
     const hasher = { verify: vi.fn() } as any;
     const strategy = new LocalStrategy(users, hasher);
 
-    await expect(strategy.validate('', 'password')).rejects.toBeInstanceOf(BadRequestException);
-    await expect(strategy.validate('user@example.com', '')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(strategy.validate('', 'password')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(
+      strategy.validate('user@example.com', ''),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

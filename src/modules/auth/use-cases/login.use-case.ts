@@ -5,18 +5,31 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { USER_REPOSITORY, TOKEN_ISSUER } from '../../shared/ports/tokens.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
-import type { TokenIssuer, TokenPayload } from '../../shared/ports/token-issuer.port.js';
+import type {
+  TokenIssuer,
+  TokenPayload,
+} from '../../shared/ports/token-issuer.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
-import type { AuthenticatedPrincipal, AuthResult, IssuedTokens } from '../domain/types/auth.types.js';
+import type {
+  AuthenticatedPrincipal,
+  AuthResult,
+  IssuedTokens,
+} from '../domain/types/auth.types.js';
 import { randomUUID } from 'node:crypto';
 
 /* v8 ignore next 9 */
 function extractKid(token: string): string {
   try {
     if (token.includes('.')) {
-      return JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')).kid ?? '';
+      return (
+        JSON.parse(
+          Buffer.from(token.split('.')[0], 'base64url').toString('utf8'),
+        ).kid ?? ''
+      );
     }
-    return JSON.parse(Buffer.from(token, 'base64url').toString('utf8')).kid ?? '';
+    return (
+      JSON.parse(Buffer.from(token, 'base64url').toString('utf8')).kid ?? ''
+    );
   } catch {
     return '';
   }
@@ -35,7 +48,9 @@ function extractExpiresIn(token: string): number {
         return Math.max(0, payload.exp - Math.floor(Date.now() / 1000));
       }
     } else {
-      const parsed = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
+      const parsed = JSON.parse(
+        Buffer.from(token, 'base64url').toString('utf8'),
+      );
       if (typeof parsed.exp === 'number' && typeof parsed.iat === 'number') {
         return Math.floor((parsed.exp - parsed.iat) / 1000);
       }

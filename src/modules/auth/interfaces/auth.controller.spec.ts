@@ -12,7 +12,10 @@ describe('AuthController', () => {
     const loginUseCase = { execute: vi.fn().mockResolvedValue(result) };
     const controller = new AuthController(loginUseCase as any);
 
-    const response = await controller.login({ user: principal } as any, {} as any);
+    const response = await controller.login(
+      { user: principal } as any,
+      {} as any,
+    );
 
     expect(loginUseCase.execute).toHaveBeenCalledWith(principal);
     expect(response).toMatchObject({ session: 'session-1' });

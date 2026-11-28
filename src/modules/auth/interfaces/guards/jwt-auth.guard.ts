@@ -2,14 +2,21 @@
  * @file JWT auth guard.
  */
 
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { TOKEN_ISSUER } from '../../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  public constructor(@Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer) {}
+  public constructor(
+    @Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer,
+  ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
@@ -22,7 +29,11 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const verified = await this.tokenIssuer.verify(token);
-      request.user = { userId: verified.userId, sub: verified.sub, email: typeof verified.email === 'string' ? verified.email : '' };
+      request.user = {
+        userId: verified.userId,
+        sub: verified.sub,
+        email: typeof verified.email === 'string' ? verified.email : '',
+      };
       return true;
     } catch {
       throw new UnauthorizedException();

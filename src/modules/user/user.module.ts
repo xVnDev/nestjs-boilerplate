@@ -60,4 +60,3 @@ const dbConfigured = isDatabaseConfigured();
   exports: [PASSWORD_HASHER, USER_REPOSITORY],
 })
 export class UserModule {}
-

@@ -3,7 +3,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MemoryTokenIssuerAdapter, ttlToMs } from './memory-token-issuer.adapter.js';
+import {
+  MemoryTokenIssuerAdapter,
+  ttlToMs,
+} from './memory-token-issuer.adapter.js';
 
 describe('MemoryTokenIssuerAdapter', () => {
   it('uses defaults and round-trips a payload', async () => {
@@ -33,7 +36,10 @@ describe('MemoryTokenIssuerAdapter', () => {
 
   for (const ttl of ['1ms', '1s', '1m', '1h', '1d', '5x']) {
     it(`issues an access token with ttl ${ttl}`, async () => {
-      const adapter = new MemoryTokenIssuerAdapter({ kid: 'k', accessTtl: ttl });
+      const adapter = new MemoryTokenIssuerAdapter({
+        kid: 'k',
+        accessTtl: ttl,
+      });
       const token = await adapter.issueAccessToken({ sub: 'x', userId: 'y' });
       expect(typeof token).toBe('string');
     });
@@ -62,7 +68,9 @@ describe('MemoryTokenIssuerAdapter', () => {
     const token = await adapter.issueAccessToken({ sub: 'x', userId: 'y' });
     const parsed = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
     parsed.kid = 'other-kid';
-    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString('base64url');
+    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString(
+      'base64url',
+    );
     await expect(adapter.verify(bad)).rejects.toThrow();
   });
 
@@ -71,7 +79,9 @@ describe('MemoryTokenIssuerAdapter', () => {
     const token = await adapter.issueAccessToken({ sub: 'x', userId: 'y' });
     const parsed = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
     parsed.exp = Date.now() - 1000;
-    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString('base64url');
+    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString(
+      'base64url',
+    );
     await expect(adapter.verify(bad)).rejects.toThrow();
   });
 
@@ -80,7 +90,9 @@ describe('MemoryTokenIssuerAdapter', () => {
     const token = await adapter.issueAccessToken({ sub: 'x', userId: 'y' });
     const parsed = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
     parsed.payload.sub = 'tampered';
-    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString('base64url');
+    const bad = Buffer.from(JSON.stringify(parsed), 'utf8').toString(
+      'base64url',
+    );
     await expect(adapter.verify(bad)).rejects.toThrow();
   });
 
@@ -90,7 +102,11 @@ describe('MemoryTokenIssuerAdapter', () => {
   });
 
   it('issues and verifies access and refresh tokens', async () => {
-    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '15m', refreshTtl: '7d' });
+    const adapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '15m',
+      refreshTtl: '7d',
+    });
     const payload = { sub: 'sub-1', userId: 'user-1' };
 
     const access = await adapter.issueAccessToken(payload);
@@ -134,7 +150,13 @@ describe('MemoryTokenIssuerAdapter', () => {
     const iat = Date.now();
     const exp = iat + 100000;
     const token = Buffer.from(
-      JSON.stringify({ kid: 'memory-kid', payload, exp, iat, sig: 'bad-signature' }),
+      JSON.stringify({
+        kid: 'memory-kid',
+        payload,
+        exp,
+        iat,
+        sig: 'bad-signature',
+      }),
     ).toString('base64url');
 
     await expect(adapter.verify(token)).rejects.toThrow();
@@ -146,17 +168,35 @@ describe('MemoryTokenIssuerAdapter', () => {
   });
 
   it('covers ttl units', async () => {
-    const msAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '1ms' });
-    const sAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '2s' });
-    const hAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '1h' });
-    const dAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '2d' });
-    const defaultAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '5x' });
+    const msAdapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '1ms',
+    });
+    const sAdapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '2s',
+    });
+    const hAdapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '1h',
+    });
+    const dAdapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '2d',
+    });
+    const defaultAdapter = new MemoryTokenIssuerAdapter({
+      kid: 'memory-kid',
+      accessTtl: '5x',
+    });
 
     const msToken = await msAdapter.issueAccessToken({ sub: 's', userId: 'u' });
     const sToken = await sAdapter.issueAccessToken({ sub: 's', userId: 'u' });
     const hToken = await hAdapter.issueAccessToken({ sub: 's', userId: 'u' });
     const dToken = await dAdapter.issueAccessToken({ sub: 's', userId: 'u' });
-    const defaultToken = await defaultAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const defaultToken = await defaultAdapter.issueAccessToken({
+      sub: 's',
+      userId: 'u',
+    });
 
     expect(typeof msToken).toBe('string');
     expect(typeof sToken).toBe('string');
@@ -167,7 +207,9 @@ describe('MemoryTokenIssuerAdapter', () => {
 
   it('rejects an invalid token shape', async () => {
     const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
-    const token = Buffer.from(JSON.stringify({ foo: 'bar' })).toString('base64url');
+    const token = Buffer.from(JSON.stringify({ foo: 'bar' })).toString(
+      'base64url',
+    );
     await expect(adapter.verify(token)).rejects.toThrow();
   });
 

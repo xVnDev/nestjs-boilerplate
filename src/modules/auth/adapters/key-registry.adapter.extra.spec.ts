@@ -13,8 +13,14 @@ describe('KeyRegistryAdapter (extra coverage)', () => {
     });
     const privatePath = join(dir, 'private.pem');
     const publicPath = join(dir, 'public.pem');
-    writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
-    writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
+    writeFileSync(
+      privatePath,
+      privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    );
+    writeFileSync(
+      publicPath,
+      publicKey.export({ type: 'spki', format: 'pem' }),
+    );
 
     const registry = new KeyRegistryAdapter({
       privateKeyPath: privatePath,
@@ -32,10 +38,20 @@ describe('KeyRegistryAdapter (extra coverage)', () => {
     });
     const privatePath = join(dir, 'private.pem');
     const publicPath = join(dir, 'public.pem');
-    writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
-    writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
+    writeFileSync(
+      privatePath,
+      privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    );
+    writeFileSync(
+      publicPath,
+      publicKey.export({ type: 'spki', format: 'pem' }),
+    );
 
-    const registry = new KeyRegistryAdapter(privatePath, publicPath, 'custom-kid');
+    const registry = new KeyRegistryAdapter(
+      privatePath,
+      publicPath,
+      'custom-kid',
+    );
 
     expect(registry.getSigningKey().asymmetricKeyType).toBe('rsa');
     expect(registry.getCurrentKid()).toBe('custom-kid');
@@ -48,8 +64,14 @@ describe('KeyRegistryAdapter (extra coverage)', () => {
     const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
     const privatePath = join(dir, 'private.pem');
     const publicPath = join(dir, 'public.pem');
-    writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
-    writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
+    writeFileSync(
+      privatePath,
+      privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    );
+    writeFileSync(
+      publicPath,
+      publicKey.export({ type: 'spki', format: 'pem' }),
+    );
 
     const registry = new KeyRegistryAdapter({
       privateKeyPath: privatePath,

@@ -19,10 +19,19 @@ describe('JwtStrategy', () => {
     });
     const privatePath = join(dir, 'private.pem');
     const publicPath = join(dir, 'public.pem');
-    writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
-    writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
+    writeFileSync(
+      privatePath,
+      privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    );
+    writeFileSync(
+      publicPath,
+      publicKey.export({ type: 'spki', format: 'pem' }),
+    );
     return {
-      registry: new KeyRegistryAdapter({ privateKeyPath: privatePath, publicKeyPath: publicPath }),
+      registry: new KeyRegistryAdapter({
+        privateKeyPath: privatePath,
+        publicKeyPath: publicPath,
+      }),
       dir,
     };
   }
@@ -39,7 +48,10 @@ describe('JwtStrategy', () => {
     const principal = await strategy.validate('token-1');
 
     expect(tokenIssuer.verify).toHaveBeenCalledWith('token-1');
-    expect(principal).toMatchObject({ userId: 'user-1', email: 'user@example.com' });
+    expect(principal).toMatchObject({
+      userId: 'user-1',
+      email: 'user@example.com',
+    });
   });
 
   it('throws for an invalid token', async () => {
@@ -61,7 +73,10 @@ describe('JwtStrategy', () => {
       email: 'user2@example.com',
     });
 
-    expect(principal).toMatchObject({ userId: 'user-2', email: 'user2@example.com' });
+    expect(principal).toMatchObject({
+      userId: 'user-2',
+      email: 'user2@example.com',
+    });
   });
 
   it('extracts a token from an object argument', async () => {
@@ -90,7 +105,9 @@ describe('JwtStrategy', () => {
     const tokenIssuer = { verify: vi.fn() };
     const strategy = new JwtStrategy(tokenIssuer as any);
 
-    await expect(strategy.validate(123)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(strategy.validate(123)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 
   it('resolves a signing key through the secret provider', () => {
@@ -118,7 +135,7 @@ describe('JwtStrategy', () => {
     (strategy as any)._secretOrKeyProvider({}, 'token', done);
 
     expect(done).toHaveBeenCalled();
-    expect((done.mock.calls[0][0] as Error | null)).not.toBeNull();
+    expect(done.mock.calls[0][0] as Error | null).not.toBeNull();
     rmSync(dir, { recursive: true, force: true });
   });
 

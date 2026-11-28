@@ -7,7 +7,10 @@ import { JwtService } from '@nestjs/jwt';
 import * as jwt from 'jsonwebtoken';
 import type { AuthConfig } from '../../../common/config/auth.config.js';
 import { KeyRegistryAdapter } from './key-registry.adapter.js';
-import type { TokenIssuer, TokenPayload } from '../../shared/ports/token-issuer.port.js';
+import type {
+  TokenIssuer,
+  TokenPayload,
+} from '../../shared/ports/token-issuer.port.js';
 
 type JwtConfig = Partial<AuthConfig> & {
   issuer?: string;
@@ -42,9 +45,9 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
   }
 
   public async verify(token: string): Promise<TokenPayload> {
-    const decoded = jwt.decode(token, { complete: true }) as
-      | { header?: { kid?: string; alg?: string } }
-      | null;
+    const decoded = jwt.decode(token, { complete: true }) as {
+      header?: { kid?: string; alg?: string };
+    } | null;
     if (!decoded?.header?.kid || decoded.header.alg !== 'RS256') {
       throw new Error('Invalid token');
     }

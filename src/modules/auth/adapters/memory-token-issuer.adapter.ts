@@ -4,7 +4,10 @@
 
 import { createHmac, randomBytes } from 'node:crypto';
 import type { AuthConfig } from '../../../common/config/auth.config.js';
-import type { TokenIssuer, TokenPayload } from '../../shared/ports/token-issuer.port.js';
+import type {
+  TokenIssuer,
+  TokenPayload,
+} from '../../shared/ports/token-issuer.port.js';
 
 type MemoryConfig = Partial<AuthConfig> & {
   kid?: string;

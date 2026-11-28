@@ -1,6 +1,6 @@
 # P05 · Step 1 — Local Auth & RS256 JWT
 
-**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P05-01`, `P05-02`, `P05-03`, `P05-04` stay in the roadmap; this file lists the final atomic split (`P05-01a` … `P05-04d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -180,12 +180,12 @@ Verify local credentials with a thin Passport strategy over the existing `PASSWO
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass, including the `TOKEN_ISSUER` conformance spec against **both** adapters (RS256 JWT + in-memory fallback) and the step-1 `PASSWORD_HASHER` spec unchanged.
-- [ ] E2E passes for login happy path, identical 401 credential failures, 400 validation, and JWT guard missing/malformed/expired negative paths.
-- [ ] Key files are gitignored and absent from the commit; only env paths + `kid` are committed; config validation fails fast on missing key paths.
-- [ ] Passport local/JWT strategies and guards are thin — no hashing, no token minting, no business rules.
-- [ ] Lint / format / typecheck clean; security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass, including the `TOKEN_ISSUER` conformance spec against **both** adapters (RS256 JWT + in-memory fallback) and the step-1 `PASSWORD_HASHER` spec unchanged.
+- [x] E2E passes for login happy path, identical 401 credential failures, 400 validation, and JWT guard missing/malformed/expired negative paths.
+- [x] Key files are gitignored and absent from the commit; only env paths + `kid` are committed; config validation fails fast on missing key paths.
+- [x] Passport local/JWT strategies and guards are thin — no hashing, no token minting, no business rules.
+- [x] Lint / format / typecheck clean; security audit & version sync pass.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P05-01a` → `P05-01b` → `P05-01c` → `P05-02a` → `P05-02b` → `P05-02c` → `P05-03a` → `P05-03b` → `P05-03c` → `P05-04a` → `P05-04b` → `P05-04c` → `P05-04d`.
-- [ ] Status for umbrella IDs `P05-01`, `P05-02`, `P05-03`, `P05-04` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P05-01`, `P05-02`, `P05-03`, `P05-04` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

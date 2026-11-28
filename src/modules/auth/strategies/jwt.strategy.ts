@@ -35,7 +35,9 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
           done(
             null,
             registry
-              ? (registry.getPublicKey().export({ type: 'spki', format: 'pem' }) as string)
+              ? (registry
+                  .getPublicKey()
+                  .export({ type: 'spki', format: 'pem' }) as string)
               : 'nestjs-ddd-jwt',
           );
         } catch (error) {
@@ -83,7 +85,10 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
     const last = args[args.length - 1];
     if (last && typeof last === 'object') {
       const payload = last as Record<string, unknown>;
-      if (typeof payload.userId === 'string' && typeof payload.sub === 'string') {
+      if (
+        typeof payload.userId === 'string' &&
+        typeof payload.sub === 'string'
+      ) {
         return {
           userId: payload.userId,
           sub: payload.sub as any,

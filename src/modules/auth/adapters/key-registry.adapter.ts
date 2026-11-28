@@ -23,7 +23,11 @@ export class KeyRegistryAdapter {
   private publicKeyCache?: KeyObject;
   private kidCache?: string;
 
-  public constructor(configOrPrivateKeyPath?: KeyRegistryConfig | string, publicKeyPath?: string, kid?: string) {
+  public constructor(
+    configOrPrivateKeyPath?: KeyRegistryConfig | string,
+    publicKeyPath?: string,
+    kid?: string,
+  ) {
     if (typeof configOrPrivateKeyPath === 'string') {
       this.privateKeyPath = configOrPrivateKeyPath;
       this.publicKeyPath = publicKeyPath ?? '';
@@ -51,7 +55,9 @@ export class KeyRegistryAdapter {
   public getCurrentKid(): string {
     if (this.kidCache) return this.kidCache;
     const publicKeyPem = readFileSync(this.publicKeyPath, 'utf8');
-    const derived = this.configuredKid || createHash('sha256').update(publicKeyPem).digest('hex');
+    const derived =
+      this.configuredKid ||
+      createHash('sha256').update(publicKeyPem).digest('hex');
     this.kidCache = derived;
     return derived;
   }
@@ -60,7 +66,8 @@ export class KeyRegistryAdapter {
     if (this.privateKeyCache) return this.privateKeyCache;
     const pem = readFileSync(this.privateKeyPath, 'utf8');
     const key = createPrivateKey(pem);
-    if (key.type !== 'private' || key.asymmetricKeyType !== 'rsa') throw new Error('Invalid RSA private key');
+    if (key.type !== 'private' || key.asymmetricKeyType !== 'rsa')
+      throw new Error('Invalid RSA private key');
     this.privateKeyCache = key;
     return key;
   }
@@ -69,10 +76,9 @@ export class KeyRegistryAdapter {
     if (this.publicKeyCache) return this.publicKeyCache;
     const pem = readFileSync(this.publicKeyPath, 'utf8');
     const key = createPublicKey(pem);
-    if (key.type !== 'public' || key.asymmetricKeyType !== 'rsa') throw new Error('Invalid RSA public key');
+    if (key.type !== 'public' || key.asymmetricKeyType !== 'rsa')
+      throw new Error('Invalid RSA public key');
     this.publicKeyCache = key;
     return key;
   }
 }
-
-

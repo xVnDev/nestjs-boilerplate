@@ -25,13 +25,19 @@ describe('LoginUseCase', () => {
     } as any;
 
     const jwtLikeToken =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString('base64url') +
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
       '.' +
-      Buffer.from(JSON.stringify({ exp: 1000, iat: 100 })).toString('base64url') +
+      Buffer.from(JSON.stringify({ exp: 1000, iat: 100 })).toString(
+        'base64url',
+      ) +
       '.sig';
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: true }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: true }),
     } as any;
     const tokenIssuer = makeTokenIssuer(jwtLikeToken);
     const useCase = new LoginUseCase(users, tokenIssuer);
@@ -54,7 +60,9 @@ describe('LoginUseCase', () => {
     } as any;
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: true }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: true }),
     } as any;
     const tokenIssuer = makeTokenIssuer('memory-token');
     const useCase = new LoginUseCase(users, tokenIssuer);
@@ -73,13 +81,17 @@ describe('LoginUseCase', () => {
     } as any;
 
     const token =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString('base64url') +
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
       '.' +
       Buffer.from(JSON.stringify({ exp: 1000 })).toString('base64url') +
       '.sig';
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: true }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: true }),
     } as any;
     const useCase = new LoginUseCase(users, makeTokenIssuer(token));
     const result = await useCase.execute(principal);
@@ -97,10 +109,14 @@ describe('LoginUseCase', () => {
 
     const iat = 100;
     const exp = 1000;
-    const token = Buffer.from(JSON.stringify({ kid: 'kid-1', payload: {}, exp, iat })).toString('base64url');
+    const token = Buffer.from(
+      JSON.stringify({ kid: 'kid-1', payload: {}, exp, iat }),
+    ).toString('base64url');
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: true }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: true }),
     } as any;
     const useCase = new LoginUseCase(users, makeTokenIssuer(token));
     const result = await useCase.execute(principal);
@@ -117,13 +133,17 @@ describe('LoginUseCase', () => {
     } as any;
 
     const token =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString('base64url') +
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
       '.' +
       Buffer.from(JSON.stringify({ foo: 'bar' })).toString('base64url') +
       '.sig';
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: true }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: true }),
     } as any;
     const useCase = new LoginUseCase(users, makeTokenIssuer(token));
     const result = await useCase.execute(principal);
@@ -140,7 +160,9 @@ describe('LoginUseCase', () => {
     } as any;
 
     const users = {
-      findById: vi.fn().mockResolvedValue({ id: principal.userId, isActive: false }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: principal.userId, isActive: false }),
     } as any;
     const useCase = new LoginUseCase(users, makeTokenIssuer('access-token'));
 

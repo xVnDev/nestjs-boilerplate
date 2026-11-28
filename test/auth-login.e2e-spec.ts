@@ -6,7 +6,10 @@ import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
 import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 import { isDatabaseConfigured } from '../src/common/config/database.config.js';
-import { PASSWORD_HASHER, USER_REPOSITORY } from '../src/modules/shared/ports/tokens.js';
+import {
+  PASSWORD_HASHER,
+  USER_REPOSITORY,
+} from '../src/modules/shared/ports/tokens.js';
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
 import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
@@ -26,7 +29,9 @@ describe('Auth login (e2e)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     app.useGlobalFilters(new DomainExceptionFilter());
     await app.init();
 

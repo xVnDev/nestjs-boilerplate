@@ -10,19 +10,29 @@ describe('LocalAuthGuard', () => {
   it('preserves Passport 400 for missing credentials', () => {
     const guard = new LocalAuthGuard();
     expect(() =>
-      guard.handleRequest(null, null, { message: 'Missing credentials' }, {}, 400),
+      guard.handleRequest(
+        null,
+        null,
+        { message: 'Missing credentials' },
+        {},
+        400,
+      ),
     ).toThrow(HttpException);
   });
 
   it('rethrows an error', () => {
     const guard = new LocalAuthGuard();
     const boom = new Error('boom');
-    expect(() => guard.handleRequest(boom, null, undefined, {}, 401)).toThrow(boom);
+    expect(() => guard.handleRequest(boom, null, undefined, {}, 401)).toThrow(
+      boom,
+    );
   });
 
   it('returns the user when present', () => {
     const guard = new LocalAuthGuard();
-    expect(guard.handleRequest(null, { id: 'user-1' } as any, undefined, {}, 200)).toMatchObject({
+    expect(
+      guard.handleRequest(null, { id: 'user-1' } as any, undefined, {}, 200),
+    ).toMatchObject({
       id: 'user-1',
     });
   });

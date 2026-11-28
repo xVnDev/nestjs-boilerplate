@@ -15,16 +15,22 @@ import { generateKeyPairSync } from 'node:crypto';
 
 const memoryAdapter = {
   name: 'memory',
-  create: () => new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '15m' }),
+  create: () =>
+    new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '15m' }),
 };
 
 const dir = mkdtempSync(join(tmpdir(), 'conformance-keys-'));
-const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+});
 const privatePath = join(dir, 'private.pem');
 const publicPath = join(dir, 'public.pem');
 writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }));
 writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
-const registry = new KeyRegistryAdapter({ privateKeyPath: privatePath, publicKeyPath: publicPath });
+const registry = new KeyRegistryAdapter({
+  privateKeyPath: privatePath,
+  publicKeyPath: publicPath,
+});
 
 const jwtAdapter = {
   name: 'jwt',
@@ -40,7 +46,9 @@ const jwtAdapter = {
 function extractKid(token: string): string | undefined {
   if (token.includes('.')) {
     try {
-      return JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')).kid;
+      return JSON.parse(
+        Buffer.from(token.split('.')[0], 'base64url').toString('utf8'),
+      ).kid;
     } catch {
       return undefined;
     }
@@ -85,19 +93,28 @@ definePortConformance<TokenIssuer>(
 
     it('includes a kid', async () => {
       const adapter = getAdapter();
-      const token = await adapter.issueAccessToken({ sub: 'sub-1', userId: 'user-1' });
+      const token = await adapter.issueAccessToken({
+        sub: 'sub-1',
+        userId: 'user-1',
+      });
       expect(extractKid(token)).toBeTruthy();
     });
 
     it('includes an expiry', async () => {
       const adapter = getAdapter();
-      const token = await adapter.issueAccessToken({ sub: 'sub-1', userId: 'user-1' });
+      const token = await adapter.issueAccessToken({
+        sub: 'sub-1',
+        userId: 'user-1',
+      });
       expect(extractExp(token)).toBeTruthy();
     });
 
     it('rejects a tampered token', async () => {
       const adapter = getAdapter();
-      const token = await adapter.issueAccessToken({ sub: 'sub-1', userId: 'user-1' });
+      const token = await adapter.issueAccessToken({
+        sub: 'sub-1',
+        userId: 'user-1',
+      });
       const index = Math.floor(token.length / 2);
       const tampered =
         token.slice(0, index) +

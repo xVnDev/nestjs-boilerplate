@@ -8,10 +8,17 @@ import { JwtAuthGuard } from './jwt-auth.guard.js';
 describe('JwtAuthGuard', () => {
   it('allows a valid token', async () => {
     const tokenIssuer = {
-      verify: vi.fn().mockResolvedValue({ userId: 'user-1', sub: 'sub-1', email: 'u@example.com' }),
+      verify: vi.fn().mockResolvedValue({
+        userId: 'user-1',
+        sub: 'sub-1',
+        email: 'u@example.com',
+      }),
     };
     const guard = new JwtAuthGuard(tokenIssuer as any);
-    const request = { headers: { authorization: 'Bearer token-1' }, user: undefined } as any;
+    const request = {
+      headers: { authorization: 'Bearer token-1' },
+      user: undefined,
+    } as any;
     const context = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as any;
@@ -34,7 +41,10 @@ describe('JwtAuthGuard', () => {
   it('rejects an invalid token', async () => {
     const tokenIssuer = { verify: vi.fn().mockRejectedValue(new Error('bad')) };
     const guard = new JwtAuthGuard(tokenIssuer as any);
-    const request = { headers: { authorization: 'Bearer bad-token' }, user: undefined } as any;
+    const request = {
+      headers: { authorization: 'Bearer bad-token' },
+      user: undefined,
+    } as any;
     const context = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as any;

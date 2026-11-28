@@ -3,11 +3,7 @@
  */
 
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsString,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsString, MinLength } from 'class-validator';
 import { createSeededFaker } from '../../../../common/fixtures/seeded-faker.js';
 
 export class LoginDto {
@@ -24,4 +20,3 @@ export class LoginDto {
   @MinLength(8)
   password!: string;
 }
-
