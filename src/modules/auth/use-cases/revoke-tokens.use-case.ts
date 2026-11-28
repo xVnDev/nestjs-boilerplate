@@ -50,7 +50,6 @@ function familyJti(family: any): string | null {
     (typeof family?.jti === 'string' && family.jti) ||
     (typeof family?.accessJti === 'string' && family.accessJti) ||
     (typeof family?.tokenId === 'string' && family.tokenId) ||
-    (typeof family?.accessToken === 'string' ? null : null) ||
     null
   );
 }
@@ -95,9 +94,9 @@ export class RevokeTokensUseCase {
 
     // Optionally verify a presented access token to derive jti/expiry.
     let verified: TokenClaims | null = null;
-    if (accessToken && this.tokenIssuer) {
+    if (this.tokenIssuer) {
       try {
-        verified = (await this.tokenIssuer.verify(accessToken)) as TokenClaims;
+        verified = (await this.tokenIssuer.verify(accessToken ?? '')) as TokenClaims;
       } catch {
         verified = null;
       }
@@ -143,3 +142,5 @@ export class RevokeTokensUseCase {
     return revokedFamilies;
   }
 }
+
+

@@ -56,7 +56,7 @@ describe('RevokeTokensUseCase', () => {
     expect(familyRepository.revokeBySession).toHaveBeenCalledWith('session-1');
     expect(family.revokeFamily).toHaveBeenCalled();
     expect(blacklist.add).toHaveBeenCalledOnce();
-    expect(blacklist.add).toHaveBeenCalledWith(family.id, expiresAt);
+    expect(blacklist.add).toHaveBeenCalledWith('access-jti', expiresAt);
     expect(result).toHaveLength(1);
   });
 
@@ -136,9 +136,8 @@ describe('RevokeTokensUseCase', () => {
   });
 
   it('uses verified access token jti and expiry (ms)', async () => {
-    const { familyRepository, blacklist, useCase } = makeMocks();
+    const { blacklist, useCase } = makeMocks();
     const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
-    const tokenIssuer = (useCase as any).tokenIssuer;
     // inject issuer already present in makeMocks
     await useCase.execute(command, 'access-token');
 
@@ -146,8 +145,6 @@ describe('RevokeTokensUseCase', () => {
   });
 
   it('falls back to blacklist when nothing is revoked but accessToken is provided', async () => {
-    const faker = createSeededFaker(43);
-    const family = { id: faker.string.uuid(), expiresAt: new Date(Date.now() + 60_000) } as any;
     const familyRepository = {
       revokeBySession: vi.fn().mockResolvedValue([]),
       revokeByAccount: vi.fn().mockResolvedValue([]),
@@ -464,4 +461,7 @@ describe('RevokeTokensUseCase', () => {
     }
   });
 });
+
+
+
 
