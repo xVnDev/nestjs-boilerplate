@@ -141,9 +141,9 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P05-02` | P05 · Authentication | 1 | `feat(auth): expose local login endpoint` | ✅ Done |
 | `P05-03` | P05 · Authentication | 1 | `feat(auth): add RS256 key pair config with kid` | ✅ Done |
 | `P05-04` | P05 · Authentication | 1 | `feat(auth): add token issuer port/adapter, JWT strategy and guard` | ✅ Done |
-| `P05-05` | P05 · Authentication | 2 | `feat(auth): implement refresh rotation with reuse detection` | ⬜ Planned |
-| `P05-06` | P05 · Authentication | 2 | `feat(auth): add token blacklist port with Redis/memory adapters and TTL cleanup` | ⬜ Planned |
-| `P05-07` | P05 · Authentication | 2 | `feat(auth): add logout and multi-scope revocation (account/user/device/session)` | ⬜ Planned |
+| `P05-05` | P05 · Authentication | 2 | `feat(auth): implement refresh rotation with reuse detection` | ✅ Done |
+| `P05-06` | P05 · Authentication | 2 | `feat(auth): add token blacklist port with Redis/memory adapters and TTL cleanup` | ✅ Done |
+| `P05-07` | P05 · Authentication | 2 | `feat(auth): add logout and multi-scope revocation (account/user/device/session)` | ✅ Done |
 | `P05-08` | P05 · Authentication | 3 | `feat(auth): add RBAC role model, decorator and guard` | ⬜ Planned |
 | `P05-09` | P05 · Authentication | 3 | `feat(auth): seed roles and protect admin APIs` | ⬜ Planned |
 | `P06-01` | P06 · Federated Identity | 1 | `feat(auth): add generic OAuth2 strategy factory and profile normalizer` | ⬜ Planned |
