@@ -18,6 +18,7 @@ import type { RepositoryPort } from './repository.port.js';
 import type { UserRepository } from './user-repository.port.js';
 import type { HttpClientPort } from './http-client.port.js';
 import type { CircuitBreakerPort } from './circuit-breaker.port.js';
+import type { RefreshTokenFamilyRepository } from './refresh-token-family-repository.port.js';
 
 /**
  * Branded helper that binds an injection token to its port interface.
@@ -80,6 +81,12 @@ export const REPOSITORY_PORT: PortToken<RepositoryPort<any>> = Symbol.for(
 export const USER_REPOSITORY: PortToken<UserRepository> = Symbol.for(
   'USER_REPOSITORY',
 ) as PortToken<UserRepository>;
+
+/** Refresh-token family repository port token. */
+export const REFRESH_TOKEN_FAMILY_REPOSITORY: PortToken<RefreshTokenFamilyRepository> =
+  Symbol.for(
+    'REFRESH_TOKEN_FAMILY_REPOSITORY',
+  ) as PortToken<RefreshTokenFamilyRepository>;
 
 /** HTTP client port token. */
 export const HTTP_CLIENT_PORT: PortToken<HttpClientPort> = Symbol.for(

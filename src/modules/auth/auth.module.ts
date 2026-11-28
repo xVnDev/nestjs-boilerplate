@@ -15,7 +15,8 @@ import { AuthController } from './interfaces/auth.controller.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
-import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
+import { MemoryRefreshTokenFamilyRepository } from './adapters/memory-refresh-token-family.repository.js';
+import { TOKEN_ISSUER, REFRESH_TOKEN_FAMILY_REPOSITORY } from '../shared/ports/tokens.js';
 
 @Module({
   imports: [ConfigModule.forFeature(authConfig), UserModule],
@@ -44,6 +45,10 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
       },
       inject: [AUTH_CONFIG, KeyRegistryAdapter],
     },
+    {
+      provide: REFRESH_TOKEN_FAMILY_REPOSITORY,
+      useFactory: () => new MemoryRefreshTokenFamilyRepository(),
+    },
   ],
   exports: [
     LocalStrategy,
@@ -51,6 +56,7 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
     LoginUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
+    REFRESH_TOKEN_FAMILY_REPOSITORY,
   ],
 })
 export class AuthModule {}
