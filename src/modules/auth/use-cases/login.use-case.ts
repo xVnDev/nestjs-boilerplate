@@ -2,8 +2,12 @@
  * @file Login use case.
  */
 
-import { Inject, Injectable } from '@nestjs/common';
-import { USER_REPOSITORY, TOKEN_ISSUER } from '../../shared/ports/tokens.js';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import {
+  USER_REPOSITORY,
+  TOKEN_ISSUER,
+  REFRESH_TOKEN_FAMILY_REPOSITORY,
+} from '../../shared/ports/tokens.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type {
   TokenIssuer,
@@ -15,7 +19,9 @@ import type {
   AuthResult,
   IssuedTokens,
 } from '../domain/types/auth.types.js';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
+import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
+import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
 
 /* v8 ignore next 9 */
 function extractKid(token: string): string {
@@ -66,6 +72,9 @@ export class LoginUseCase {
   public constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
     @Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer,
+    @Optional()
+    @Inject(REFRESH_TOKEN_FAMILY_REPOSITORY)
+    private readonly families?: RefreshTokenFamilyRepository,
   ) {}
 
   public async execute(principal: AuthenticatedPrincipal): Promise<AuthResult> {
@@ -74,11 +83,15 @@ export class LoginUseCase {
       throw new UnauthorizedDomainError('Invalid credentials');
     }
 
+    const session = randomUUID();
+    const tokenId = randomUUID();
+
     const payload: TokenPayload = {
       sub: principal.sub.toString(),
       userId: principal.userId,
       email: principal.email,
       roles: [],
+      jti: tokenId,
     };
 
     const accessToken = await this.tokenIssuer.issueAccessToken(payload);
@@ -91,9 +104,20 @@ export class LoginUseCase {
       kid: extractKid(accessToken),
     };
 
+    if (this.families) {
+      const family = new RefreshTokenFamily({
+        id: session,
+        userId: principal.userId,
+        accountId: principal.userId,
+        sessionId: session,
+        hash: createHash('sha256').update(refreshToken).digest('hex'),
+      });
+      await this.families.save(family);
+    }
+
     return {
       principal,
-      session: randomUUID(),
+      session,
       tokens,
       accessToken,
       refreshToken,

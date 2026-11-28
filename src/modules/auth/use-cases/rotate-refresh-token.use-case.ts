@@ -2,7 +2,7 @@
  * @file Rotate refresh token use case with reuse detection.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { REFRESH_TOKEN_FAMILY_REPOSITORY, TOKEN_ISSUER } from '../../shared/ports/tokens.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
@@ -122,6 +122,7 @@ export class RotateRefreshTokenUseCase {
       userId: claims.userId,
       email: claims.email,
       roles: claims.roles,
+      jti: randomUUID(),
     };
 
     const accessToken = await this.tokenIssuer.issueAccessToken(payload);
