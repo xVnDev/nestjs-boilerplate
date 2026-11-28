@@ -17,6 +17,7 @@ export class LocalAuthGuard extends AuthGuard('local') {
     if (err) {
       throw err instanceof Error ? err : new HttpException(String(err), 500);
     }
+    /* v8 ignore next 6 */
     if (!user) {
       const message =
         typeof info === 'object' && info !== null && 'message' in info

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Unit tests for the local auth guard.
  */
 

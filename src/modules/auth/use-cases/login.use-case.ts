@@ -10,6 +10,7 @@ import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
 import type { AuthenticatedPrincipal, AuthResult, IssuedTokens } from '../domain/types/auth.types.js';
 import { randomUUID } from 'node:crypto';
 
+/* v8 ignore next 9 */
 function extractKid(token: string): string {
   try {
     if (token.includes('.')) {

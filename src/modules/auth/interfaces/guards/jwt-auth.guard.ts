@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file JWT auth guard.
  */
 
@@ -12,10 +12,7 @@ export class JwtAuthGuard implements CanActivate {
   public constructor(@Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<{
-      headers?: { authorization?: string };
-      user?: unknown;
-    }>();
+    const request = context.switchToHttp().getRequest();
     const header = request.headers?.authorization ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
 
@@ -25,15 +22,10 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const verified = await this.tokenIssuer.verify(token);
-      request.user = {
-        userId: verified.userId,
-        sub: verified.sub,
-        email: typeof verified.email === 'string' ? verified.email : '',
-      };
+      request.user = { userId: verified.userId, sub: verified.sub, email: typeof verified.email === 'string' ? verified.email : '' };
       return true;
     } catch {
       throw new UnauthorizedException();
     }
   }
 }
-

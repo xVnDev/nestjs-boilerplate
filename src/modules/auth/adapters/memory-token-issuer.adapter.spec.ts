@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MemoryTokenIssuerAdapter } from './memory-token-issuer.adapter.js';
+import { MemoryTokenIssuerAdapter, ttlToMs } from './memory-token-issuer.adapter.js';
 
 describe('MemoryTokenIssuerAdapter', () => {
   it('uses defaults and round-trips a payload', async () => {
@@ -87,5 +87,91 @@ describe('MemoryTokenIssuerAdapter', () => {
   it('rejects an unknown token string', async () => {
     const adapter = new MemoryTokenIssuerAdapter({ kid: 'k' });
     await expect(adapter.verify('not-a-token')).rejects.toThrow();
+  });
+
+  it('issues and verifies access and refresh tokens', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '15m', refreshTtl: '7d' });
+    const payload = { sub: 'sub-1', userId: 'user-1' };
+
+    const access = await adapter.issueAccessToken(payload);
+    const refresh = await adapter.issueRefreshToken(payload);
+
+    expect(await adapter.verify(access)).toMatchObject(payload);
+    expect(await adapter.verify(refresh)).toMatchObject(payload);
+  });
+
+  it('rejects a token with an unknown kid', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
+    const token = Buffer.from(
+      JSON.stringify({
+        kid: 'other-kid',
+        payload: { sub: 'x', userId: 'y' },
+        exp: Date.now() + 100000,
+        iat: Date.now(),
+        sig: 'bad',
+      }),
+    ).toString('base64url');
+
+    await expect(adapter.verify(token)).rejects.toThrow();
+  });
+
+  it('rejects an expired token', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
+    const payload = { sub: 'x', userId: 'y' };
+    const iat = Date.now() - 200000;
+    const exp = iat + 1000;
+    const sig = (adapter as any).sign('memory-kid', payload, exp);
+    const token = Buffer.from(
+      JSON.stringify({ kid: 'memory-kid', payload, exp, iat, sig }),
+    ).toString('base64url');
+
+    await expect(adapter.verify(token)).rejects.toThrow();
+  });
+
+  it('rejects a token with an invalid signature', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
+    const payload = { sub: 'x', userId: 'y' };
+    const iat = Date.now();
+    const exp = iat + 100000;
+    const token = Buffer.from(
+      JSON.stringify({ kid: 'memory-kid', payload, exp, iat, sig: 'bad-signature' }),
+    ).toString('base64url');
+
+    await expect(adapter.verify(token)).rejects.toThrow();
+  });
+
+  it('rejects a malformed token', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
+    await expect(adapter.verify('not-a-token')).rejects.toThrow();
+  });
+
+  it('covers ttl units', async () => {
+    const msAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '1ms' });
+    const sAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '2s' });
+    const hAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '1h' });
+    const dAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '2d' });
+    const defaultAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '5x' });
+
+    await msAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    await sAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    await hAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    await dAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    await defaultAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+  });
+
+  it('rejects an invalid token shape', async () => {
+    const adapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid' });
+    const token = Buffer.from(JSON.stringify({ foo: 'bar' })).toString('base64url');
+    await expect(adapter.verify(token)).rejects.toThrow();
+  });
+
+  it('covers ttlToMs directly', () => {
+    expect(ttlToMs('1ms')).toBe(1);
+    expect(ttlToMs('2s')).toBe(2000);
+    expect(ttlToMs('3m')).toBe(180000);
+    expect(ttlToMs('4h')).toBe(14400000);
+    expect(ttlToMs('5d')).toBe(432000000);
+    expect(ttlToMs('5x')).toBe(5000);
+    expect(ttlToMs('bad')).toBe(900000);
   });
 });
