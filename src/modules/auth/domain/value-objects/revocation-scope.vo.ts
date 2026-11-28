@@ -8,24 +8,12 @@ import type { RefreshTokenFamily } from '../entities/refresh-token-family.entity
 
 export type RevocationScopeType = 'account' | 'user' | 'device' | 'session';
 
-interface RevocationScopeProps {
+export interface RevocationProps {
   type: RevocationScopeType;
   accountId?: string;
   userId?: string;
   deviceId?: string | null;
   sessionId?: string | null;
-}
-
-function normaliseType(value: unknown): RevocationScopeType {
-  if (
-    value === 'account' ||
-    value === 'user' ||
-    value === 'device' ||
-    value === 'session'
-  ) {
-    return value;
-  }
-  throw new ValidationDomainError('Invalid revocation scope');
 }
 
 /**
@@ -50,24 +38,24 @@ export function normaliseRevocationFields(raw: Record<string, unknown>): {
         : undefined,
   };
 }
-export class RevocationScope extends ValueObject<RevocationScopeProps> {
-  public constructor(
-    typeOrProps:
-      | RevocationScopeType
-      | (Partial<RevocationScopeProps> & { scope?: RevocationScopeType | RevocationScope }),
+
+function normaliseType(value: unknown): RevocationScopeType {
+  if (
+    value === 'account' ||
+    value === 'user' ||
+    value === 'device' ||
+    value === 'session'
   ) {
-    let props: RevocationScopeProps;
-    if (typeof typeOrProps === 'string') {
-      props = { type: normaliseType(typeOrProps) };
-    } else if (typeOrProps instanceof RevocationScope) {
-      const base = typeOrProps.getProps();
-      props = { ...base };
-    } else {
-      const raw = typeOrProps as Record<string, unknown>;
-      const type = normaliseType(raw.type ?? raw.scope);
-      const fields = normaliseRevocationFields(raw);
-      props = { type, ...fields };
-    }
+    return value;
+  }
+  throw new ValidationDomainError('Invalid revocation scope');
+}
+
+/**
+ * Shared base for revocation scope/command value objects.
+ */
+export abstract class RevocationBase extends ValueObject<RevocationProps> {
+  protected constructor(props: RevocationProps) {
     super(props);
     Object.freeze(this);
   }
@@ -90,6 +78,32 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
 
   public get sessionId(): string | null | undefined {
     return this.getProps().sessionId;
+  }
+
+  protected static normaliseType(value: unknown): RevocationScopeType {
+    return normaliseType(value);
+  }
+}
+
+export class RevocationScope extends RevocationBase {
+  public constructor(
+    typeOrProps:
+      | RevocationScopeType
+      | (Partial<RevocationProps> & { scope?: RevocationScopeType | RevocationScope }),
+  ) {
+    let props: RevocationProps;
+    if (typeof typeOrProps === 'string') {
+      props = { type: RevocationBase.normaliseType(typeOrProps) };
+    } else if (typeOrProps instanceof RevocationScope) {
+      const base = typeOrProps.getProps();
+      props = { ...base };
+    } else {
+      const raw = typeOrProps as Record<string, unknown>;
+      const type = RevocationBase.normaliseType(raw.type ?? raw.scope);
+      const fields = normaliseRevocationFields(raw);
+      props = { type, ...fields };
+    }
+    super(props);
   }
 
   public matches(family: RefreshTokenFamily): boolean {
@@ -135,5 +149,3 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
     return new RevocationScope({ type: 'session', sessionId });
   }
 }
-
-

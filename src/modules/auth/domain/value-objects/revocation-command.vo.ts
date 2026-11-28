@@ -1,23 +1,14 @@
 /**
- * @file Revocation command value object.
+ * @file Revoke tokens use case (multi-scope).
  */
 
 import { ValidationDomainError } from '../../../shared/domain/domain-error.js';
-import { ValueObject } from '../../../shared/domain/value-object.base.js';
-import { RevocationScope, normaliseRevocationFields } from './revocation-scope.vo.js';
-import type { RevocationScopeType } from './revocation-scope.vo.js';
+import { RevocationBase, RevocationProps, normaliseRevocationFields } from './revocation-scope.vo.js';
+import { RevocationScope } from './revocation-scope.vo.js';
 
-interface RevocationCommandProps {
-  type: RevocationScopeType;
-  accountId?: string;
-  userId?: string;
-  deviceId?: string | null;
-  sessionId?: string | null;
-}
-
-export class RevocationCommand extends ValueObject<RevocationCommandProps> {
+export class RevocationCommand extends RevocationBase {
   public constructor(...args: unknown[]) {
-    let type: RevocationScopeType;
+    let type: RevocationProps['type'];
     let accountId: string | undefined;
     let userId: string | undefined;
     let deviceId: string | null | undefined;
@@ -33,20 +24,21 @@ export class RevocationCommand extends ValueObject<RevocationCommandProps> {
         deviceId = scopeInput.deviceId;
         sessionId = scopeInput.sessionId;
       } else if (typeof scopeInput === 'string') {
-        type = scopeInput as RevocationScopeType;
+        type = scopeInput as RevocationProps['type'];
       } else if (scopeInput && typeof scopeInput === 'object') {
         const s = scopeInput as Record<string, unknown>;
-        type = (s.type ?? s.scope) as RevocationScopeType;
+        type = (s.type ?? s.scope) as RevocationProps['type'];
       } else {
         throw new ValidationDomainError('Revocation command requires a scope');
       }
 
-      if (typeof raw.accountId === 'string') accountId = raw.accountId;
-      if (typeof raw.userId === 'string') userId = raw.userId;
-      if (raw.deviceId === null || typeof raw.deviceId === 'string')
-        deviceId = raw.deviceId as string | null;
-      if (raw.sessionId === null || typeof raw.sessionId === 'string')
-        sessionId = raw.sessionId as string | null;
+      const fields = normaliseRevocationFields(raw);
+      if (fields.accountId !== undefined) accountId = fields.accountId;
+      if (fields.userId !== undefined) userId = fields.userId;
+      if (fields.deviceId !== undefined || raw.deviceId === null)
+        deviceId = fields.deviceId;
+      if (fields.sessionId !== undefined || raw.sessionId === null)
+        sessionId = fields.sessionId;
     } else if (args.length >= 1) {
       const first = args[0];
       if (first instanceof RevocationScope) {
@@ -56,7 +48,7 @@ export class RevocationCommand extends ValueObject<RevocationCommandProps> {
         deviceId = first.deviceId;
         sessionId = first.sessionId;
       } else if (typeof first === 'string') {
-        type = first as RevocationScopeType;
+        type = first as RevocationProps['type'];
       } else {
         throw new ValidationDomainError('Revocation command requires a scope');
       }
@@ -101,7 +93,6 @@ export class RevocationCommand extends ValueObject<RevocationCommandProps> {
     }
 
     super({ type, accountId, userId, deviceId, sessionId });
-    Object.freeze(this);
   }
 
   public get scope(): RevocationScope {
@@ -114,25 +105,4 @@ export class RevocationCommand extends ValueObject<RevocationCommandProps> {
       sessionId: props.sessionId,
     });
   }
-
-  public get type(): RevocationScopeType {
-    return this.getProps().type;
-  }
-
-  public get accountId(): string | undefined {
-    return this.getProps().accountId;
-  }
-
-  public get userId(): string | undefined {
-    return this.getProps().userId;
-  }
-
-  public get deviceId(): string | null | undefined {
-    return this.getProps().deviceId;
-  }
-
-  public get sessionId(): string | null | undefined {
-    return this.getProps().sessionId;
-  }
 }
-
