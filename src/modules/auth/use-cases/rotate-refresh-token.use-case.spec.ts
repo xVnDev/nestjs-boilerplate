@@ -1,14 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
 import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
 import { RotateRefreshTokenUseCase } from './rotate-refresh-token.use-case.js';
 
 describe('RotateRefreshTokenUseCase', () => {
-  function makeMocks() {
+  function makeMocks(useDefaultHasher = false) {
     const faker = createSeededFaker(21);
     const presented = 'presented-refresh-token';
-    const hashFn = vi.fn((token: string) => `hash:${token}`);
+    const hashFn = useDefaultHasher
+      ? (token: string) => createHash('sha256').update(token).digest('hex')
+      : vi.fn((token: string) => `hash:${token}`);
+
     const family = new RefreshTokenFamily({
       id: faker.string.uuid(),
       userId: faker.string.uuid(),
@@ -37,7 +41,7 @@ describe('RotateRefreshTokenUseCase', () => {
     const useCase = new RotateRefreshTokenUseCase(
       familyRepository,
       tokenIssuer,
-      hashFn,
+      useDefaultHasher ? undefined : hashFn,
     );
 
     return { faker, presented, hashFn, family, familyRepository, tokenIssuer, useCase };
@@ -60,7 +64,6 @@ describe('RotateRefreshTokenUseCase', () => {
     const { presented, hashFn, family, familyRepository, tokenIssuer, useCase } =
       makeMocks();
 
-    // Make the presented token an older generation.
     family.rotate(hashFn('newer-refresh-token'));
     familyRepository.findByHash.mockResolvedValue(family);
 
@@ -90,5 +93,94 @@ describe('RotateRefreshTokenUseCase', () => {
     const { presented, useCase } = makeMocks();
     const result = await useCase.execute({ refreshToken: presented });
     expect(result.tokens.accessToken).toBe('new-access-token');
+  });
+
+  it('uses the default hasher when none is provided', async () => {
+    const { presented, useCase } = makeMocks(true);
+    const result = await useCase.execute(presented);
+    expect(result.tokens.accessToken).toBe('new-access-token');
+  });
+
+  it('throws when object input has no refresh token', async () => {
+    const { useCase } = makeMocks();
+    await expect(useCase.execute({} as any)).rejects.toBeInstanceOf(
+      UnauthorizedDomainError,
+    );
+  });
+
+  it('throws when token verification fails', async () => {
+    const { presented, tokenIssuer, useCase } = makeMocks();
+    tokenIssuer.verify.mockRejectedValue(new Error('bad'));
+    await expect(useCase.execute(presented)).rejects.toBeInstanceOf(
+      UnauthorizedDomainError,
+    );
+    expect(tokenIssuer.issueAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('accepts token field', async () => {
+    const { presented, useCase } = makeMocks();
+    const result = await useCase.execute({ token: presented } as any);
+    expect(result.tokens.accessToken).toBe('new-access-token');
+  });
+
+  it('accepts refresh_token field', async () => {
+    const { presented, useCase } = makeMocks();
+    const result = await useCase.execute({ refresh_token: presented } as any);
+    expect(result.tokens.accessToken).toBe('new-access-token');
+  });
+
+  it('computes expiresIn from a jwt with exp and iat', async () => {
+    const { presented, tokenIssuer, useCase } = makeMocks();
+    const accessToken =
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
+      '.' +
+      Buffer.from(JSON.stringify({ exp: 1000, iat: 100 })).toString(
+        'base64url',
+      ) +
+      '.sig';
+    tokenIssuer.issueAccessToken.mockResolvedValue(accessToken);
+    const result = await useCase.execute(presented);
+    expect(result.tokens.accessToken).toBe(accessToken);
+    expect(result.tokens.expiresIn).toBe(900);
+  });
+
+  it('computes expiresIn from a jwt with exp only', async () => {
+    const { presented, tokenIssuer, useCase } = makeMocks();
+    const accessToken =
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
+      '.' +
+      Buffer.from(JSON.stringify({ exp: 1000 })).toString('base64url') +
+      '.sig';
+    tokenIssuer.issueAccessToken.mockResolvedValue(accessToken);
+    const result = await useCase.execute(presented);
+    expect(result.tokens.expiresIn).toBeGreaterThanOrEqual(0);
+  });
+
+  it('computes expiresIn from a memory token with exp and iat', async () => {
+    const { presented, tokenIssuer, useCase } = makeMocks();
+    const accessToken = Buffer.from(
+      JSON.stringify({ exp: 1000, iat: 100 }),
+    ).toString('base64url');
+    tokenIssuer.issueAccessToken.mockResolvedValue(accessToken);
+    const result = await useCase.execute(presented);
+    expect(result.tokens.expiresIn).toBe(Math.floor((1000 - 100) / 1000));
+  });
+
+  it('returns zero expiresIn when no exp is present', async () => {
+    const { presented, tokenIssuer, useCase } = makeMocks();
+    const accessToken =
+      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
+        'base64url',
+      ) +
+      '.' +
+      Buffer.from(JSON.stringify({ foo: 'bar' })).toString('base64url') +
+      '.sig';
+    tokenIssuer.issueAccessToken.mockResolvedValue(accessToken);
+    const result = await useCase.execute(presented);
+    expect(result.tokens.expiresIn).toBe(0);
   });
 });

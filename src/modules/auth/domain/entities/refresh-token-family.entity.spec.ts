@@ -101,4 +101,77 @@ describe('RefreshTokenFamily', () => {
     family.rotate(new TokenHash('hash-2'));
     expect(family.detectReuse('hash-1')).toBe(true);
   });
+  it('supports positional constructor arguments', () => {
+    const family = new RefreshTokenFamily('family-1', 'user-1', 'hash-1', 'account-1', 'device-1', 'session-1', 0, 'active');
+    expect(family.id).toBe('family-1');
+    expect(family.userId).toBe('user-1');
+    expect(family.accountId).toBe('account-1');
+    expect(family.deviceId).toBe('device-1');
+    expect(family.sessionId).toBe('session-1');
+    expect(family.currentGeneration).toBe(0);
+  });
+
+  it('normalises multiple hash props', () => {
+    const family = new RefreshTokenFamily({
+      id: 'f1',
+      userId: 'u1',
+      tokenHashes: ['h1'],
+      hashes: ['h2'],
+      tokenHash: 'h3',
+      currentHash: 'h4',
+      hash: 'h5',
+      currentGeneration: 10,
+    });
+    expect(family.hashes.length).toBe(5);
+    expect(family.currentGeneration).toBe(4);
+  });
+
+  it('throws when userId is missing', () => {
+    expect(() => new RefreshTokenFamily({ id: 'f1', userId: '' })).toThrow();
+    expect(() => new RefreshTokenFamily({ id: 'f1', userId: '   ' })).toThrow();
+  });
+
+  it('clamps currentGeneration', () => {
+    const low = new RefreshTokenFamily({ id: 'f1', userId: 'u1', hash: 'h1', currentGeneration: -5 });
+    expect(low.currentGeneration).toBe(-1);
+    const high = new RefreshTokenFamily({ id: 'f2', userId: 'u1', hash: 'h1', currentGeneration: 99 });
+    expect(high.currentGeneration).toBe(0);
+  });
+
+  it('returns undefined currentHash when empty', () => {
+    const family = new RefreshTokenFamily({ id: 'f1', userId: 'u1' });
+    expect(family.currentHash).toBeUndefined();
+  });
+
+  it('reports active and revoked status', () => {
+    const family = new RefreshTokenFamily({ id: 'f1', userId: 'u1', hash: 'h1' });
+    expect(family.isActive()).toBe(true);
+    family.revokeFamily();
+    expect(family.isRevoked()).toBe(true);
+    expect(family.isActive()).toBe(false);
+  });
+
+  it('detects reuse when family is already revoked', () => {
+    const family = new RefreshTokenFamily({ id: 'f1', userId: 'u1', hash: 'h1' });
+    family.revokeFamily();
+    expect(family.detectReuse('other')).toBe(true);
+  });
+
+  it('returns false when presented hash is unknown', () => {
+    const family = new RefreshTokenFamily({ id: 'f1', userId: 'u1', hash: 'h1' });
+    expect(family.detectReuse('unknown')).toBe(false);
+    expect(family.status).toBe('active');
+  });
+
+  it('checks hasHash membership', () => {
+    const family = new RefreshTokenFamily({ id: 'f1', userId: 'u1', hash: 'h1' });
+    expect(family.hasHash('h1')).toBe(true);
+    expect(family.hasHash('h2')).toBe(false);
+  });
+
+  it('supports familyId and TokenHash instances', () => {
+    const family = new RefreshTokenFamily({ familyId: '  family-2  ', userId: 'u1', hash: new TokenHash('h9') });
+    expect(family.id).toBe('family-2');
+  });
 });
+

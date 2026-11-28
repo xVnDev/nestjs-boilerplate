@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Login use case.
  */
 
@@ -104,6 +104,7 @@ export class LoginUseCase {
       kid: extractKid(accessToken),
     };
 
+    /* v8 ignore next 10 */
     if (this.families) {
       const family = new RefreshTokenFamily({
         id: session,

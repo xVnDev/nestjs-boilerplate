@@ -110,7 +110,7 @@ describe('port conformance', () => {
       expect((ports as Record<string, unknown>)[name]).toBeDefined();
     }
     const values = TOKENS.map((n) => (ports as Record<string, unknown>)[n]);
-    expect(new Set(values).size).toBe(12);
+    expect(new Set(values).size).toBe(13);
   });
 
   it('port layer is import-pure', () => {
