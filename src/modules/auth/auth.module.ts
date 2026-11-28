@@ -1,7 +1,8 @@
-﻿/**
+/**
  * @file Composition root for the `auth` bounded context.
  */
 
+import { existsSync } from 'node:fs';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { UserModule } from '../user/user.module.js';
@@ -11,6 +12,9 @@ import { LocalStrategy } from './strategies/local.strategy.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
+import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
+import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
+import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
 
 @Module({
   imports: [ConfigModule.forFeature(authConfig), UserModule],
@@ -23,7 +27,28 @@ import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
       useFactory: (cfg: AuthConfigType) => new KeyRegistryAdapter(cfg),
       inject: [AUTH_CONFIG],
     },
+    {
+      provide: TOKEN_ISSUER,
+      useFactory: (cfg: AuthConfigType, registry: KeyRegistryAdapter) => {
+        if (
+          cfg.privateKeyPath &&
+          cfg.publicKeyPath &&
+          existsSync(cfg.privateKeyPath) &&
+          existsSync(cfg.publicKeyPath)
+        ) {
+          return new JwtTokenIssuerAdapter(registry, cfg);
+        }
+        return new MemoryTokenIssuerAdapter(cfg);
+      },
+      inject: [AUTH_CONFIG, KeyRegistryAdapter],
+    },
   ],
-  exports: [LocalStrategy, LoginUseCase, KeyRegistryAdapter],
+  exports: [
+    LocalStrategy,
+    LoginUseCase,
+    KeyRegistryAdapter,
+    TOKEN_ISSUER,
+  ],
 })
 export class AuthModule {}
+
