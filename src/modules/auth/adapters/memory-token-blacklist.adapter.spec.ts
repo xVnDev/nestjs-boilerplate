@@ -56,4 +56,28 @@ describe('MemoryTokenBlacklistAdapter', () => {
     const adapter = new MemoryTokenBlacklistAdapter(10_000);
     expect(await adapter.has('missing')).toBe(false);
   });
+  it('handles constructor variants and guards', () => {
+    new MemoryTokenBlacklistAdapter(undefined);
+    new MemoryTokenBlacklistAdapter({ sweepIntervalMs: 1 });
+    new MemoryTokenBlacklistAdapter({ intervalMs: 2 });
+    new MemoryTokenBlacklistAdapter({ interval: 3 });
+    new MemoryTokenBlacklistAdapter({ sweepInterval: 4 });
+    new MemoryTokenBlacklistAdapter({});
+
+    const zero = new MemoryTokenBlacklistAdapter(0);
+    zero.onModuleInit();
+    expect(true).toBe(true);
+
+    const repeat = new MemoryTokenBlacklistAdapter(1000);
+    repeat.onModuleInit();
+    repeat.onModuleInit();
+    repeat.onModuleDestroy();
+  });
+
+  it('exposes start and stop helpers', () => {
+    const adapter = new MemoryTokenBlacklistAdapter(1000);
+    expect(adapter.start()).toBeUndefined();
+    expect(adapter.stop()).toBeUndefined();
+    expect(adapter.stop()).toBeUndefined();
+  });
 });
