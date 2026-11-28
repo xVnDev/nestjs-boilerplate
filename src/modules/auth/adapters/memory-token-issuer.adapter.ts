@@ -2,7 +2,7 @@
  * @file In-memory token issuer adapter.
  */
 
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import type { AuthConfig } from '../../../common/config/auth.config.js';
 import type { TokenIssuer, TokenPayload } from '../../shared/ports/token-issuer.port.js';
 
@@ -10,9 +10,9 @@ type MemoryConfig = Partial<AuthConfig> & {
   kid?: string;
   accessTtl?: string;
   refreshTtl?: string;
+  /** Optional HMAC secret (Buffer or string). Defaults to a fresh CSPRNG value. */
+  secret?: string | Buffer;
 };
-
-const MEMORY_SECRET = 'nestjs-ddd-memory-token-secret';
 
 function ttlToMs(ttl: string): number {
   const match = /^(\d+)(ms|s|m|h|d)?$/.exec(ttl.trim());
@@ -40,11 +40,19 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
   private readonly kid: string;
   private readonly accessTtl: string;
   private readonly refreshTtl: string;
+  private readonly secret: Buffer;
 
   public constructor(config?: MemoryConfig) {
     this.kid = config?.kid || 'memory-kid';
     this.accessTtl = config?.accessTtl || '15m';
     this.refreshTtl = config?.refreshTtl || '7d';
+    const provided = config?.secret;
+    this.secret =
+      provided instanceof Buffer
+        ? provided
+        : typeof provided === 'string'
+          ? Buffer.from(provided, 'utf8')
+          : randomBytes(32);
   }
 
   public async issueAccessToken(payload: TokenPayload): Promise<string> {
@@ -102,7 +110,7 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
   }
 
   private sign(kid: string, payload: TokenPayload, exp: number): string {
-    return createHmac('sha256', MEMORY_SECRET)
+    return createHmac('sha256', this.secret)
       .update(JSON.stringify({ kid, payload, exp }))
       .digest('base64url');
   }
