@@ -11,11 +11,13 @@ import type { AuthConfig as AuthConfigType } from '../../common/config/auth.conf
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
+import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
-import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
+import { MemoryRefreshTokenFamilyRepository } from './adapters/memory-refresh-token-family.repository.js';
+import { TOKEN_ISSUER, REFRESH_TOKEN_FAMILY_REPOSITORY } from '../shared/ports/tokens.js';
 
 @Module({
   imports: [ConfigModule.forFeature(authConfig), UserModule],
@@ -24,6 +26,7 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
     LocalStrategy,
     JwtStrategy,
     LoginUseCase,
+    RotateRefreshTokenUseCase,
     {
       provide: KeyRegistryAdapter,
       useFactory: (cfg: AuthConfigType) => new KeyRegistryAdapter(cfg),
@@ -44,13 +47,19 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
       },
       inject: [AUTH_CONFIG, KeyRegistryAdapter],
     },
+    {
+      provide: REFRESH_TOKEN_FAMILY_REPOSITORY,
+      useFactory: () => new MemoryRefreshTokenFamilyRepository(),
+    },
   ],
   exports: [
     LocalStrategy,
     JwtStrategy,
     LoginUseCase,
+    RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
+    REFRESH_TOKEN_FAMILY_REPOSITORY,
   ],
 })
 export class AuthModule {}

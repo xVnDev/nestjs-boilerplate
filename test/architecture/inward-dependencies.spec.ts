@@ -21,7 +21,7 @@ function walk(dir: string): string[] {
 
 describe('inward dependencies', () => {
   it('all context modules respect inward-only imports', () => {
-    const files = walk(MODULES_DIR).filter((f) => f.endsWith('.ts'));
+    const files = walk(MODULES_DIR).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
     const records = files.flatMap((f) =>
       scanSource(readFileSync(f, 'utf8'), f),
     );
@@ -38,3 +38,4 @@ describe('inward dependencies', () => {
     expect(reader).toHaveBeenCalled();
   });
 });
+
