@@ -4,7 +4,7 @@
 
 import { ValidationDomainError } from '../../../shared/domain/domain-error.js';
 import { ValueObject } from '../../../shared/domain/value-object.base.js';
-import { RevocationScope } from './revocation-scope.vo.js';
+import { RevocationScope, normaliseRevocationFields } from './revocation-scope.vo.js';
 import type { RevocationScopeType } from './revocation-scope.vo.js';
 
 interface RevocationCommandProps {
@@ -135,3 +135,4 @@ export class RevocationCommand extends ValueObject<RevocationCommandProps> {
     return this.getProps().sessionId;
   }
 }
+

@@ -28,6 +28,28 @@ function normaliseType(value: unknown): RevocationScopeType {
   throw new ValidationDomainError('Invalid revocation scope');
 }
 
+/**
+ * Normalises the optional revocation fields from a raw record.
+ */
+export function normaliseRevocationFields(raw: Record<string, unknown>): {
+  accountId?: string;
+  userId?: string;
+  deviceId?: string | null;
+  sessionId?: string | null;
+} {
+  return {
+    accountId: typeof raw.accountId === 'string' ? raw.accountId : undefined,
+    userId: typeof raw.userId === 'string' ? raw.userId : undefined,
+    deviceId:
+      raw.deviceId === null || typeof raw.deviceId === 'string'
+        ? (raw.deviceId as string | null)
+        : undefined,
+    sessionId:
+      raw.sessionId === null || typeof raw.sessionId === 'string'
+        ? (raw.sessionId as string | null)
+        : undefined,
+  };
+}
 export class RevocationScope extends ValueObject<RevocationScopeProps> {
   public constructor(
     typeOrProps:
@@ -43,19 +65,8 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
     } else {
       const raw = typeOrProps as Record<string, unknown>;
       const type = normaliseType(raw.type ?? raw.scope);
-      props = {
-        type,
-        accountId: typeof raw.accountId === 'string' ? raw.accountId : undefined,
-        userId: typeof raw.userId === 'string' ? raw.userId : undefined,
-        deviceId:
-          raw.deviceId === null || typeof raw.deviceId === 'string'
-            ? (raw.deviceId as string | null)
-            : undefined,
-        sessionId:
-          raw.sessionId === null || typeof raw.sessionId === 'string'
-            ? (raw.sessionId as string | null)
-            : undefined,
-      };
+      const fields = normaliseRevocationFields(raw);
+      props = { type, ...fields };
     }
     super(props);
     Object.freeze(this);
@@ -124,4 +135,5 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
     return new RevocationScope({ type: 'session', sessionId });
   }
 }
+
 
