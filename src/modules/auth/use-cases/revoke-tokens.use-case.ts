@@ -60,7 +60,8 @@ export class RevokeTokensUseCase {
     @Inject(REFRESH_TOKEN_FAMILY_REPOSITORY)
     private readonly families: RefreshTokenFamilyRepository,
     @Inject(TOKEN_BLACKLIST) private readonly blacklist: TokenBlacklist,
-    @Optional() @Inject(TOKEN_ISSUER)
+    @Optional()
+    @Inject(TOKEN_ISSUER)
     private readonly tokenIssuer?: TokenIssuer,
   ) {}
 
@@ -96,7 +97,9 @@ export class RevokeTokensUseCase {
     let verified: TokenClaims | null = null;
     if (this.tokenIssuer) {
       try {
-        verified = (await this.tokenIssuer.verify(accessToken ?? '')) as TokenClaims;
+        verified = (await this.tokenIssuer.verify(
+          accessToken ?? '',
+        )) as TokenClaims;
       } catch {
         verified = null;
       }
@@ -129,12 +132,9 @@ export class RevokeTokensUseCase {
 
     // If nothing was revoked but an access token was provided, blacklist it.
     if (revokedFamilies.length === 0 && accessToken) {
-      const jti =
-        verified?.jti ?? accessToken;
+      const jti = verified?.jti ?? accessToken;
       const expiresAt = verified?.exp
-        ? new Date(
-            verified.exp > 1e12 ? verified.exp : verified.exp * 1000,
-          )
+        ? new Date(verified.exp > 1e12 ? verified.exp : verified.exp * 1000)
         : new Date(Date.now() + 15 * 60 * 1000);
       await this.blacklist.add(jti, expiresAt);
     }
@@ -142,5 +142,3 @@ export class RevokeTokensUseCase {
     return revokedFamilies;
   }
 }
-
-

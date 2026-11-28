@@ -19,7 +19,11 @@ export class KeyvTokenBlacklistAdapter implements TokenBlacklist {
   public constructor(
     keyvOrOptions:
       | KeyvLike
-      | { keyv?: KeyvLike; namespace?: string; redisUrl?: string } = {} as never,
+      | {
+          keyv?: KeyvLike;
+          namespace?: string;
+          redisUrl?: string;
+        } = {} as never,
     namespace?: string,
   ) {
     if (

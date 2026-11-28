@@ -2,9 +2,7 @@
  * @file Refresh-token family repository port.
  */
 
-import type {
-  RefreshTokenFamily,
-} from '../../auth/domain/entities/refresh-token-family.entity.js';
+import type { RefreshTokenFamily } from '../../auth/domain/entities/refresh-token-family.entity.js';
 import type { TokenHash } from '../../auth/domain/value-objects/token-hash.vo.js';
 
 /**

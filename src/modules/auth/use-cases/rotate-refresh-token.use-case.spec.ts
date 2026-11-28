@@ -44,7 +44,15 @@ describe('RotateRefreshTokenUseCase', () => {
       useDefaultHasher ? undefined : hashFn,
     );
 
-    return { faker, presented, hashFn, family, familyRepository, tokenIssuer, useCase };
+    return {
+      faker,
+      presented,
+      hashFn,
+      family,
+      familyRepository,
+      tokenIssuer,
+      useCase,
+    };
   }
 
   it('rotates a current token into a new pair and persists one save', async () => {
@@ -61,8 +69,14 @@ describe('RotateRefreshTokenUseCase', () => {
   });
 
   it('detects reuse, revokes the family, and issues no new tokens', async () => {
-    const { presented, hashFn, family, familyRepository, tokenIssuer, useCase } =
-      makeMocks();
+    const {
+      presented,
+      hashFn,
+      family,
+      familyRepository,
+      tokenIssuer,
+      useCase,
+    } = makeMocks();
 
     family.rotate(hashFn('newer-refresh-token'));
     familyRepository.findByHash.mockResolvedValue(family);

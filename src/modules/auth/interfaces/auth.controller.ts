@@ -72,9 +72,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   public async logout(@Req() req: any, @Body() _dto: LogoutDto) {
     const header = req.headers?.authorization ?? '';
-    const accessToken = header.startsWith('Bearer ')
-      ? header.slice(7)
-      : '';
+    const accessToken = header.startsWith('Bearer ') ? header.slice(7) : '';
     const sessionId = req.user?.sessionId;
 
     if (this.revokeTokensUseCase && sessionId) {

@@ -3,7 +3,11 @@
  */
 
 import { ValidationDomainError } from '../../../shared/domain/domain-error.js';
-import { RevocationBase, RevocationProps, normaliseRevocationFields } from './revocation-scope.vo.js';
+import {
+  RevocationBase,
+  RevocationProps,
+  normaliseRevocationFields,
+} from './revocation-scope.vo.js';
 import { RevocationScope } from './revocation-scope.vo.js';
 
 export class RevocationCommand extends RevocationBase {
@@ -84,11 +88,15 @@ export class RevocationCommand extends RevocationBase {
         break;
       case 'device':
         if (!deviceId)
-          throw new ValidationDomainError('Device revocation requires deviceId');
+          throw new ValidationDomainError(
+            'Device revocation requires deviceId',
+          );
         break;
       case 'session':
         if (!sessionId)
-          throw new ValidationDomainError('Session revocation requires sessionId');
+          throw new ValidationDomainError(
+            'Session revocation requires sessionId',
+          );
         break;
     }
 

@@ -187,4 +187,3 @@ describe('JwtAuthGuard', () => {
     expect(blacklist.has).toHaveBeenCalledWith('token-1');
   });
 });
-

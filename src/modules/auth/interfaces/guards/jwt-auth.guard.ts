@@ -2,7 +2,12 @@
  * @file JWT auth guard.
  */
 
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Inject, Optional } from '@nestjs/common';
 import { TOKEN_ISSUER, TOKEN_BLACKLIST } from '../../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
@@ -12,7 +17,8 @@ import type { TokenBlacklist } from '../../../shared/ports/token-blacklist.port.
 export class JwtAuthGuard implements CanActivate {
   public constructor(
     @Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer,
-    @Optional() @Inject(TOKEN_BLACKLIST)
+    @Optional()
+    @Inject(TOKEN_BLACKLIST)
     private readonly blacklist?: TokenBlacklist,
   ) {}
 

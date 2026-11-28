@@ -43,7 +43,10 @@ describe('AuthController', () => {
         },
       }),
     };
-    const controller = new AuthController(loginUseCase as any, rotateUseCase as any);
+    const controller = new AuthController(
+      loginUseCase as any,
+      rotateUseCase as any,
+    );
 
     const response = await controller.refresh({ refreshToken: 'x' } as any);
 
@@ -110,4 +113,3 @@ describe('AuthController', () => {
     expect(call[1]).toBe('');
   });
 });
-

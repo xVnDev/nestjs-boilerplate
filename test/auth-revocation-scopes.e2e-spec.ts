@@ -2,9 +2,7 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
-import {
-  REFRESH_TOKEN_FAMILY_REPOSITORY,
-} from '../src/modules/shared/ports/tokens.js';
+import { REFRESH_TOKEN_FAMILY_REPOSITORY } from '../src/modules/shared/ports/tokens.js';
 import { RevokeTokensUseCase } from '../src/modules/auth/use-cases/revoke-tokens.use-case.js';
 import { RevocationCommand } from '../src/modules/auth/domain/value-objects/revocation-command.vo.js';
 import { RefreshTokenFamily } from '../src/modules/auth/domain/entities/refresh-token-family.entity.js';

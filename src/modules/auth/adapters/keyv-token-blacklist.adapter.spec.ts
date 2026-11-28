@@ -18,7 +18,9 @@ describe('KeyvTokenBlacklistAdapter', () => {
       true,
       expect.any(Number),
     );
-    const ttl = (keyv.set.mock.calls[0] as unknown as [unknown, unknown, number])[2];
+    const ttl = (
+      keyv.set.mock.calls[0] as unknown as [unknown, unknown, number]
+    )[2];
     expect(ttl).toBeGreaterThan(0);
     expect(ttl).toBeLessThanOrEqual(5000);
 
@@ -50,10 +52,16 @@ describe('KeyvTokenBlacklistAdapter', () => {
       namespace: 'ns:blacklist',
     });
     await adapter.add('k', new Date(Date.now() + 1000));
-    expect(keyv.set).toHaveBeenCalledWith('ns:blacklist:k', true, expect.any(Number));
+    expect(keyv.set).toHaveBeenCalledWith(
+      'ns:blacklist:k',
+      true,
+      expect.any(Number),
+    );
   });
   it('constructs from redisUrl option', () => {
-    const adapter = new KeyvTokenBlacklistAdapter({ redisUrl: 'redis://localhost:6379' });
+    const adapter = new KeyvTokenBlacklistAdapter({
+      redisUrl: 'redis://localhost:6379',
+    });
     expect(adapter).toBeInstanceOf(KeyvTokenBlacklistAdapter);
   });
 
@@ -68,7 +76,10 @@ describe('KeyvTokenBlacklistAdapter', () => {
       set: vi.fn(async () => true),
       delete: vi.fn(async () => true),
     };
-    const adapter = new KeyvTokenBlacklistAdapter(keyv as never, 'positional:ns');
+    const adapter = new KeyvTokenBlacklistAdapter(
+      keyv as never,
+      'positional:ns',
+    );
     expect(adapter).toBeInstanceOf(KeyvTokenBlacklistAdapter);
   });
   it('constructs from null options', () => {
@@ -96,6 +107,3 @@ describe('KeyvTokenBlacklistAdapter', () => {
     expect(await adapter.has('jti')).toBe(false);
   });
 });
-
-
-

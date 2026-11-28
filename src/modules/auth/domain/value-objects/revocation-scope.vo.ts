@@ -89,7 +89,9 @@ export class RevocationScope extends RevocationBase {
   public constructor(
     typeOrProps:
       | RevocationScopeType
-      | (Partial<RevocationProps> & { scope?: RevocationScopeType | RevocationScope }),
+      | (Partial<RevocationProps> & {
+          scope?: RevocationScopeType | RevocationScope;
+        }),
   ) {
     let props: RevocationProps;
     if (typeof typeOrProps === 'string') {

@@ -95,8 +95,6 @@ describe('MemoryTokenBlacklistAdapter', () => {
   });
 });
 
-
-
 describe('MemoryTokenBlacklistAdapter real timers', () => {
   it('initializes and cleans up with real timers', () => {
     vi.useRealTimers();

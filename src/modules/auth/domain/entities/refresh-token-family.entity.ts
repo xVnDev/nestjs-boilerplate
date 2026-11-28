@@ -6,7 +6,10 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { ConflictDomainError, ValidationDomainError } from '../../../shared/domain/domain-error.js';
+import {
+  ConflictDomainError,
+  ValidationDomainError,
+} from '../../../shared/domain/domain-error.js';
 import { Entity } from '../../../shared/domain/entity.base.js';
 import { TokenHash } from '../value-objects/token-hash.vo.js';
 
@@ -108,7 +111,10 @@ export class RefreshTokenFamily extends Entity<string> {
 
   /** The hash for the current generation, if any. */
   public get currentHash(): TokenHash | undefined {
-    if (this._currentGeneration < 0 || this._currentGeneration >= this._hashes.length) {
+    if (
+      this._currentGeneration < 0 ||
+      this._currentGeneration >= this._hashes.length
+    ) {
       return undefined;
     }
     return this._hashes[this._currentGeneration];
@@ -127,7 +133,9 @@ export class RefreshTokenFamily extends Entity<string> {
   /** Advances the family to a new refresh-token hash. */
   public rotate(newHash: TokenHashInput): void {
     if (this.status === 'revoked') {
-      throw new ConflictDomainError('Cannot rotate a revoked refresh-token family');
+      throw new ConflictDomainError(
+        'Cannot rotate a revoked refresh-token family',
+      );
     }
     const hash = toTokenHash(newHash);
     this._hashes.push(hash);

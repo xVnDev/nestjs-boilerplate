@@ -19,7 +19,11 @@ import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
 import { MemoryRefreshTokenFamilyRepository } from './adapters/memory-refresh-token-family.repository.js';
 import { MemoryTokenBlacklistAdapter } from './adapters/memory-token-blacklist.adapter.js';
-import { TOKEN_ISSUER, REFRESH_TOKEN_FAMILY_REPOSITORY, TOKEN_BLACKLIST } from '../shared/ports/tokens.js';
+import {
+  TOKEN_ISSUER,
+  REFRESH_TOKEN_FAMILY_REPOSITORY,
+  TOKEN_BLACKLIST,
+} from '../shared/ports/tokens.js';
 
 @Module({
   imports: [ConfigModule.forFeature(authConfig), UserModule],

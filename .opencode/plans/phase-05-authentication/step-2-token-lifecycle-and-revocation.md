@@ -1,6 +1,6 @@
 # P05 · Step 2 — Token Lifecycle & Revocation
 
-**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P05-05`, `P05-06`, `P05-07` stay in the roadmap; this file lists the final atomic split (`P05-05a` … `P05-07d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -168,12 +168,12 @@ Introduce the refresh-token family with rotation and reuse detection, add a `TOK
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass, including `TOKEN_BLACKLIST` conformance against **both** adapters (Keyv Redis + memory fallback, TTL included) and the family/rotation rules as pure domain specs.
-- [ ] E2E passes for refresh rotation, theft detection (family-wide invalidation), logout and the four-scope revocation matrix, plus 401 negative paths.
-- [ ] Refresh-token family and revocation scope are modelled in `domain/`; no adapter is imported by a use case.
-- [ ] No raw token strings stored in families or blacklist; TTL cleanup verified.
-- [ ] Lint / format / typecheck clean; security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass, including `TOKEN_BLACKLIST` conformance against **both** adapters (Keyv Redis + memory fallback, TTL included) and the family/rotation rules as pure domain specs.
+- [x] E2E passes for refresh rotation, theft detection (family-wide invalidation), logout and the four-scope revocation matrix, plus 401 negative paths.
+- [x] Refresh-token family and revocation scope are modelled in `domain/`; no adapter is imported by a use case.
+- [x] No raw token strings stored in families or blacklist; TTL cleanup verified.
+- [x] Lint / format / typecheck clean; security audit & version sync pass.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P05-05a` → `P05-05b` → `P05-05c` → `P05-05d` → `P05-06a` → `P05-06b` → `P05-06c` → `P05-06d` → `P05-07a` → `P05-07b` → `P05-07c` → `P05-07d`.
-- [ ] Status for umbrella IDs `P05-05`, `P05-06`, `P05-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P05-05`, `P05-06`, `P05-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

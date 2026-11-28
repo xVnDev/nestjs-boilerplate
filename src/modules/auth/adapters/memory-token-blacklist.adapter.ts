@@ -43,10 +43,7 @@ export class MemoryTokenBlacklistAdapter
 
   public onModuleInit(): void {
     if (this.sweepIntervalMs <= 0 || this.intervalHandle) return;
-    this.intervalHandle = setInterval(
-      () => this.sweep(),
-      this.sweepIntervalMs,
-    );
+    this.intervalHandle = setInterval(() => this.sweep(), this.sweepIntervalMs);
     // Allow the process to exit even if the timer is active.
     this.intervalHandle.unref?.();
   }
@@ -97,4 +94,3 @@ export class MemoryTokenBlacklistAdapter
     this.store.delete(jti);
   }
 }
-

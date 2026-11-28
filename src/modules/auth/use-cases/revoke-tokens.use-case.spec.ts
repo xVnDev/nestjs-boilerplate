@@ -40,7 +40,15 @@ describe('RevokeTokensUseCase', () => {
       tokenIssuer,
     );
 
-    return { faker, family, familyRepository, blacklist, tokenIssuer, useCase, expiresAt };
+    return {
+      faker,
+      family,
+      familyRepository,
+      blacklist,
+      tokenIssuer,
+      useCase,
+      expiresAt,
+    };
   }
 
   it('session scope revokes one family and adds one blacklist entry', async () => {
@@ -137,7 +145,10 @@ describe('RevokeTokensUseCase', () => {
 
   it('uses verified access token jti and expiry (ms)', async () => {
     const { blacklist, useCase } = makeMocks();
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     // inject issuer already present in makeMocks
     await useCase.execute(command, 'access-token');
 
@@ -152,10 +163,21 @@ describe('RevokeTokensUseCase', () => {
       revokeByDevice: vi.fn().mockResolvedValue([]),
     } as any;
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
-    const tokenIssuer = { verify: vi.fn().mockResolvedValue({ jti: 'v-jti', exp: Date.now() + 60_000 }) } as any;
-    const useCase = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer);
+    const tokenIssuer = {
+      verify: vi
+        .fn()
+        .mockResolvedValue({ jti: 'v-jti', exp: Date.now() + 60_000 }),
+    } as any;
+    const useCase = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer,
+    );
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command, 'access-token');
 
     expect(blacklist.add).toHaveBeenCalledWith('v-jti', expect.any(Date));
@@ -169,13 +191,25 @@ describe('RevokeTokensUseCase', () => {
       revokeByDevice: vi.fn().mockResolvedValue([]),
     } as any;
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
-    const tokenIssuer = { verify: vi.fn().mockRejectedValue(new Error('bad')) } as any;
-    const useCase = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer);
+    const tokenIssuer = {
+      verify: vi.fn().mockRejectedValue(new Error('bad')),
+    } as any;
+    const useCase = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer,
+    );
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command, 'access-token');
 
-    expect(blacklist.add).toHaveBeenCalledWith('access-token', expect.any(Date));
+    expect(blacklist.add).toHaveBeenCalledWith(
+      'access-token',
+      expect.any(Date),
+    );
   });
 
   it('blacklists accessToken when no token issuer is provided and nothing revoked', async () => {
@@ -188,10 +222,16 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command, 'access-token');
 
-    expect(blacklist.add).toHaveBeenCalledWith('access-token', expect.any(Date));
+    expect(blacklist.add).toHaveBeenCalledWith(
+      'access-token',
+      expect.any(Date),
+    );
   });
 
   it('handles non-array revoked result', async () => {
@@ -202,10 +242,19 @@ describe('RevokeTokensUseCase', () => {
       revokeByDevice: vi.fn().mockResolvedValue(null),
     } as any;
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
-    const tokenIssuer = { verify: vi.fn().mockResolvedValue({ jti: 'v-jti', exp: 1000 }) } as any;
-    const useCase = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer);
+    const tokenIssuer = {
+      verify: vi.fn().mockResolvedValue({ jti: 'v-jti', exp: 1000 }),
+    } as any;
+    const useCase = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer,
+    );
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     const result = await useCase.execute(command, 'access-token');
 
     expect(result).toEqual([]);
@@ -224,7 +273,10 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command);
 
     expect(blacklist.add).toHaveBeenCalledWith(family.id, expect.any(Date));
@@ -240,13 +292,25 @@ describe('RevokeTokensUseCase', () => {
       revokeByDevice: vi.fn().mockResolvedValue([family]),
     } as any;
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
-    const tokenIssuer = { verify: vi.fn().mockResolvedValue({ jti: 'verified-jti', exp: 2000 }) } as any;
-    const useCase = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer);
+    const tokenIssuer = {
+      verify: vi.fn().mockResolvedValue({ jti: 'verified-jti', exp: 2000 }),
+    } as any;
+    const useCase = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer,
+    );
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command, 'access-token');
 
-    expect(blacklist.add).toHaveBeenCalledWith('verified-jti', expect.any(Date));
+    expect(blacklist.add).toHaveBeenCalledWith(
+      'verified-jti',
+      expect.any(Date),
+    );
   });
 
   it('uses family.id when no jti and no verified jti', async () => {
@@ -261,7 +325,10 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command);
 
     expect(blacklist.add).toHaveBeenCalledWith(family.id, expect.any(Date));
@@ -278,7 +345,10 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command);
 
     expect(blacklist.add).toHaveBeenCalledWith('session-1', expect.any(Date));
@@ -312,7 +382,10 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'account', accountId: 'account-1' });
+    const command = new RevocationCommand({
+      scope: 'account',
+      accountId: 'account-1',
+    });
     await useCase.execute(command);
 
     expect(blacklist.add).toHaveBeenCalledWith('token', expect.any(Date));
@@ -321,7 +394,11 @@ describe('RevokeTokensUseCase', () => {
   it('uses familyExpiry property variants', async () => {
     const faker = createSeededFaker(47);
     // accessTokenExpiresAt as ms number
-    const family1 = { accessTokenJti: 'j1', accessTokenExpiresAt: Date.now() + 60_000, revokeFamily: vi.fn() } as any;
+    const family1 = {
+      accessTokenJti: 'j1',
+      accessTokenExpiresAt: Date.now() + 60_000,
+      revokeFamily: vi.fn(),
+    } as any;
     const familyRepository1 = {
       revokeBySession: vi.fn().mockResolvedValue([family1]),
       revokeByAccount: vi.fn().mockResolvedValue([family1]),
@@ -330,12 +407,19 @@ describe('RevokeTokensUseCase', () => {
     } as any;
     const blacklist1 = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase1 = new RevokeTokensUseCase(familyRepository1, blacklist1);
-    const command1 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command1 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase1.execute(command1);
     expect(blacklist1.add).toHaveBeenCalled();
 
     // tokenExpiresAt as string (seconds)
-    const family2 = { jti: 'j2', tokenExpiresAt: '1000', revokeFamily: vi.fn() } as any;
+    const family2 = {
+      jti: 'j2',
+      tokenExpiresAt: '1000',
+      revokeFamily: vi.fn(),
+    } as any;
     const familyRepository2 = {
       revokeBySession: vi.fn().mockResolvedValue([family2]),
       revokeByAccount: vi.fn().mockResolvedValue([family2]),
@@ -344,12 +428,19 @@ describe('RevokeTokensUseCase', () => {
     } as any;
     const blacklist2 = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase2 = new RevokeTokensUseCase(familyRepository2, blacklist2);
-    const command2 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command2 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase2.execute(command2);
     expect(blacklist2.add).toHaveBeenCalled();
 
     // exp as number (seconds)
-    const family3 = { accessJti: 'j3', exp: 1000, revokeFamily: vi.fn() } as any;
+    const family3 = {
+      accessJti: 'j3',
+      exp: 1000,
+      revokeFamily: vi.fn(),
+    } as any;
     const familyRepository3 = {
       revokeBySession: vi.fn().mockResolvedValue([family3]),
       revokeByAccount: vi.fn().mockResolvedValue([family3]),
@@ -358,12 +449,19 @@ describe('RevokeTokensUseCase', () => {
     } as any;
     const blacklist3 = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase3 = new RevokeTokensUseCase(familyRepository3, blacklist3);
-    const command3 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command3 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase3.execute(command3);
     expect(blacklist3.add).toHaveBeenCalled();
 
     // accessTokenExp as ms number
-    const family4 = { tokenId: 'j4', accessTokenExp: Date.now() + 60_000, revokeFamily: vi.fn() } as any;
+    const family4 = {
+      tokenId: 'j4',
+      accessTokenExp: Date.now() + 60_000,
+      revokeFamily: vi.fn(),
+    } as any;
     const familyRepository4 = {
       revokeBySession: vi.fn().mockResolvedValue([family4]),
       revokeByAccount: vi.fn().mockResolvedValue([family4]),
@@ -372,7 +470,10 @@ describe('RevokeTokensUseCase', () => {
     } as any;
     const blacklist4 = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase4 = new RevokeTokensUseCase(familyRepository4, blacklist4);
-    const command4 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command4 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase4.execute(command4);
     expect(blacklist4.add).toHaveBeenCalled();
 
@@ -386,7 +487,10 @@ describe('RevokeTokensUseCase', () => {
     } as any;
     const blacklist5 = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase5 = new RevokeTokensUseCase(familyRepository5, blacklist5);
-    const command5 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command5 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase5.execute(command5);
     expect(blacklist5.add).toHaveBeenCalled();
   });
@@ -403,23 +507,45 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
 
     // verified exp in seconds
-    const tokenIssuer1 = { verify: vi.fn().mockResolvedValue({ exp: 1000 }) } as any;
-    const useCase1 = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer1);
-    const command1 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const tokenIssuer1 = {
+      verify: vi.fn().mockResolvedValue({ exp: 1000 }),
+    } as any;
+    const useCase1 = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer1,
+    );
+    const command1 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase1.execute(command1, 'access-token');
     expect(blacklist.add).toHaveBeenCalled();
 
     // verified exp in ms
-    const tokenIssuer2 = { verify: vi.fn().mockResolvedValue({ exp: Date.now() + 60_000 }) } as any;
-    const useCase2 = new RevokeTokensUseCase(familyRepository, blacklist, tokenIssuer2);
-    const command2 = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const tokenIssuer2 = {
+      verify: vi.fn().mockResolvedValue({ exp: Date.now() + 60_000 }),
+    } as any;
+    const useCase2 = new RevokeTokensUseCase(
+      familyRepository,
+      blacklist,
+      tokenIssuer2,
+    );
+    const command2 = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase2.execute(command2, 'access-token');
     expect(blacklist.add).toHaveBeenCalled();
   });
 
   it('covers accessToken string branch in familyJti', async () => {
     const faker = createSeededFaker(49);
-    const family = { accessToken: 'some-token', id: faker.string.uuid(), revokeFamily: vi.fn() } as any;
+    const family = {
+      accessToken: 'some-token',
+      id: faker.string.uuid(),
+      revokeFamily: vi.fn(),
+    } as any;
     const familyRepository = {
       revokeBySession: vi.fn().mockResolvedValue([family]),
       revokeByAccount: vi.fn().mockResolvedValue([family]),
@@ -429,7 +555,10 @@ describe('RevokeTokensUseCase', () => {
     const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
     const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
 
-    const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+    const command = new RevocationCommand({
+      scope: 'session',
+      sessionId: 'session-1',
+    });
     await useCase.execute(command);
 
     expect(blacklist.add).toHaveBeenCalledWith(family.id, expect.any(Date));
@@ -455,13 +584,12 @@ describe('RevokeTokensUseCase', () => {
       } as any;
       const blacklist = { add: vi.fn(), has: vi.fn(), delete: vi.fn() } as any;
       const useCase = new RevokeTokensUseCase(familyRepository, blacklist);
-      const command = new RevocationCommand({ scope: 'session', sessionId: 'session-1' });
+      const command = new RevocationCommand({
+        scope: 'session',
+        sessionId: 'session-1',
+      });
       await useCase.execute(command);
       expect(blacklist.add).toHaveBeenCalled();
     }
   });
 });
-
-
-
-

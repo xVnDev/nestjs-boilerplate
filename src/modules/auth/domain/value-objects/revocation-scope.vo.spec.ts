@@ -101,10 +101,11 @@ describe('RevocationScope', () => {
     expect(session.sessionId).toBeNull();
   });
   it('constructs from a scope property', () => {
-    const scope = new RevocationScope({ scope: 'device', deviceId: 'device-1' });
+    const scope = new RevocationScope({
+      scope: 'device',
+      deviceId: 'device-1',
+    });
     expect(scope.type).toBe('device');
     expect(scope.deviceId).toBe('device-1');
   });
 });
-
-

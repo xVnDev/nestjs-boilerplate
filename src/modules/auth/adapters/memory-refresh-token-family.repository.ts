@@ -11,9 +11,7 @@ function hashValue(value: string | TokenHash): string {
   return typeof value === 'string' ? value.trim() : value.value;
 }
 
-export class MemoryRefreshTokenFamilyRepository
-  implements RefreshTokenFamilyRepository
-{
+export class MemoryRefreshTokenFamilyRepository implements RefreshTokenFamilyRepository {
   private readonly families = new Map<string, RefreshTokenFamily>();
   private readonly byHash = new Map<string, string>();
 
@@ -62,17 +60,19 @@ export class MemoryRefreshTokenFamilyRepository
     return this.revokeMatching((family) => family.userId === userId);
   }
 
-  public async revokeByAccount(accountId: string): Promise<RefreshTokenFamily[]> {
-    return this.revokeMatching(
-      (family) => family.accountId === accountId,
-    );
+  public async revokeByAccount(
+    accountId: string,
+  ): Promise<RefreshTokenFamily[]> {
+    return this.revokeMatching((family) => family.accountId === accountId);
   }
 
   public async revokeByDevice(deviceId: string): Promise<RefreshTokenFamily[]> {
     return this.revokeMatching((family) => family.deviceId === deviceId);
   }
 
-  public async revokeBySession(sessionId: string): Promise<RefreshTokenFamily[]> {
+  public async revokeBySession(
+    sessionId: string,
+  ): Promise<RefreshTokenFamily[]> {
     return this.revokeMatching((family) => family.sessionId === sessionId);
   }
 }
