@@ -29,7 +29,7 @@ const dbConfigured = isDatabaseConfigured();
 @Module({
   imports: [
     ConfigModule.forFeature(authConfig),
-    TypeOrmModule.forFeature([UserOrmEntity]),
+    ...(dbConfigured ? [TypeOrmModule.forFeature([UserOrmEntity])] : []),
   ],
   controllers: [AdminUserController],
   providers: [

@@ -37,7 +37,7 @@ const DEFAULT_TIME_COST = 3;
 const DEFAULT_PARALLELISM = 4;
 
 export class Argon2PasswordHasherAdapter implements PasswordHasher {
-  private params: Argon2Params;
+  private readonly params: Argon2Params;
 
   public constructor(config?: ConfigInput) {
     const raw =

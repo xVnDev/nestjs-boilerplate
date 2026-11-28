@@ -19,10 +19,6 @@ class ComplexValueObject extends ValueObject<{
   public constructor(props: { items: number[]; date: Date; pattern: RegExp }) {
     super(props);
   }
-
-  public readProps() {
-    return this.getProps();
-  }
 }
 
 class TestValueObject extends ValueObject<{

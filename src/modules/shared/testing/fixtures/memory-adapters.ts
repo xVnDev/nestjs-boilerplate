@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Test-only in-memory adapters for the shared port conformance specs.
  */
 
@@ -37,9 +37,14 @@ export const encryptionServiceMemoryAdapter = {
 export const tokenIssuerMemoryAdapter = {
   name: 'in-memory',
   create: (): TokenIssuer => {
-    const issue = vi.fn(async (payload: Claims) => JSON.stringify(payload));
+    const issueAccessToken = vi.fn(async (payload: Claims) =>
+      JSON.stringify(payload),
+    );
+    const issueRefreshToken = vi.fn(async (payload: Claims) =>
+      JSON.stringify(payload),
+    );
     const verify = vi.fn(async (token: string) => JSON.parse(token) as Claims);
-    return { issue, verify };
+    return { issueAccessToken, issueRefreshToken, verify };
   },
 };
 

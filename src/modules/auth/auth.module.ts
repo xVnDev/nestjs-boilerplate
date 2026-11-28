@@ -1,7 +1,56 @@
-import { Module } from '@nestjs/common';
-
-/**
- * Composition root for the `auth` bounded context.
+﻿/**
+ * @file Composition root for the `auth` bounded context.
  */
-@Module({})
+
+import { existsSync } from 'node:fs';
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { UserModule } from '../user/user.module.js';
+import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
+import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
+import { LocalStrategy } from './strategies/local.strategy.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { LoginUseCase } from './use-cases/login.use-case.js';
+import { AuthController } from './interfaces/auth.controller.js';
+import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
+import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
+import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
+import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
+
+@Module({
+  imports: [ConfigModule.forFeature(authConfig), UserModule],
+  controllers: [AuthController],
+  providers: [
+    LocalStrategy,
+    JwtStrategy,
+    LoginUseCase,
+    {
+      provide: KeyRegistryAdapter,
+      useFactory: (cfg: AuthConfigType) => new KeyRegistryAdapter(cfg),
+      inject: [AUTH_CONFIG],
+    },
+    {
+      provide: TOKEN_ISSUER,
+      useFactory: (cfg: AuthConfigType, registry: KeyRegistryAdapter) => {
+        if (
+          cfg.privateKeyPath &&
+          cfg.publicKeyPath &&
+          existsSync(cfg.privateKeyPath) &&
+          existsSync(cfg.publicKeyPath)
+        ) {
+          return new JwtTokenIssuerAdapter(registry, cfg);
+        }
+        return new MemoryTokenIssuerAdapter(cfg);
+      },
+      inject: [AUTH_CONFIG, KeyRegistryAdapter],
+    },
+  ],
+  exports: [
+    LocalStrategy,
+    JwtStrategy,
+    LoginUseCase,
+    KeyRegistryAdapter,
+    TOKEN_ISSUER,
+  ],
+})
 export class AuthModule {}

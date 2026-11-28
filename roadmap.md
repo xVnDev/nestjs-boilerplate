@@ -1,4 +1,4 @@
-# nestjs-ddd — Master Roadmap
+﻿# nestjs-ddd — Master Roadmap
 
 > **DDD-first, secure-by-default NestJS 12 production boilerplate.**
 > This document is the single source of truth for *what* gets built, *in what order*, and *what "done" means*.
@@ -137,10 +137,10 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P04-04` | P04 · Identity Domain | 2 | `feat(user): add admin DTOs and RBAC guard placeholder` | ✅ Done |
 | `P04-05` | P04 · Identity Domain | 2 | `feat(user): add admin CRUD use cases and controller` | ✅ Done |
 | `P04-06` | P04 · Identity Domain | 2 | `chore(test): add admin API E2E coverage` | ✅ Done |
-| `P05-01` | P05 · Authentication | 1 | `feat(auth): implement local strategy with Argon2id verification` | ⬜ Planned |
-| `P05-02` | P05 · Authentication | 1 | `feat(auth): expose local login endpoint` | ⬜ Planned |
-| `P05-03` | P05 · Authentication | 1 | `feat(auth): add RS256 key pair config with kid` | ⬜ Planned |
-| `P05-04` | P05 · Authentication | 1 | `feat(auth): add token issuer port/adapter, JWT strategy and guard` | ⬜ Planned |
+| `P05-01` | P05 · Authentication | 1 | `feat(auth): implement local strategy with Argon2id verification` | ✅ Done |
+| `P05-02` | P05 · Authentication | 1 | `feat(auth): expose local login endpoint` | ✅ Done |
+| `P05-03` | P05 · Authentication | 1 | `feat(auth): add RS256 key pair config with kid` | ✅ Done |
+| `P05-04` | P05 · Authentication | 1 | `feat(auth): add token issuer port/adapter, JWT strategy and guard` | ✅ Done |
 | `P05-05` | P05 · Authentication | 2 | `feat(auth): implement refresh rotation with reuse detection` | ⬜ Planned |
 | `P05-06` | P05 · Authentication | 2 | `feat(auth): add token blacklist port with Redis/memory adapters and TTL cleanup` | ⬜ Planned |
 | `P05-07` | P05 · Authentication | 2 | `feat(auth): add logout and multi-scope revocation (account/user/device/session)` | ⬜ Planned |
@@ -418,3 +418,4 @@ Before the next step: prefer NestJS 12 built-ins (config, HTTP client, throttle,
 | `.opencode/prompts/phase-gate.md` | Prompt to run the Phase Gate checklist |
 
 When a task completes: set its status to ✅ in §4, tick its checkbox in the step plan, and re-check the phase exit criteria in §6.1.
+
