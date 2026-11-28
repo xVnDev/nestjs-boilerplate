@@ -11,6 +11,8 @@ import { PASSWORD_HASHER, USER_REPOSITORY } from '../src/modules/shared/ports/to
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
 import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 @Controller('protected')
 class ProtectedController {
@@ -29,7 +31,10 @@ describe('JWT guard (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AuthModule,
+      ],
       controllers: [ProtectedController],
     }).compile();
 

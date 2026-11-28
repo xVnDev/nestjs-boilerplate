@@ -152,11 +152,17 @@ describe('MemoryTokenIssuerAdapter', () => {
     const dAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '2d' });
     const defaultAdapter = new MemoryTokenIssuerAdapter({ kid: 'memory-kid', accessTtl: '5x' });
 
-    await msAdapter.issueAccessToken({ sub: 's', userId: 'u' });
-    await sAdapter.issueAccessToken({ sub: 's', userId: 'u' });
-    await hAdapter.issueAccessToken({ sub: 's', userId: 'u' });
-    await dAdapter.issueAccessToken({ sub: 's', userId: 'u' });
-    await defaultAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const msToken = await msAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const sToken = await sAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const hToken = await hAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const dToken = await dAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+    const defaultToken = await defaultAdapter.issueAccessToken({ sub: 's', userId: 'u' });
+
+    expect(typeof msToken).toBe('string');
+    expect(typeof sToken).toBe('string');
+    expect(typeof hToken).toBe('string');
+    expect(typeof dToken).toBe('string');
+    expect(typeof defaultToken).toBe('string');
   });
 
   it('rejects an invalid token shape', async () => {
@@ -171,7 +177,7 @@ describe('MemoryTokenIssuerAdapter', () => {
     expect(ttlToMs('3m')).toBe(180000);
     expect(ttlToMs('4h')).toBe(14400000);
     expect(ttlToMs('5d')).toBe(432000000);
-    expect(ttlToMs('5x')).toBe(5000);
+    expect(ttlToMs('5x')).toBe(900000);
     expect(ttlToMs('bad')).toBe(900000);
   });
 });

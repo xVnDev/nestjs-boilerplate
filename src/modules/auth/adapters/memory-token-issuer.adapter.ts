@@ -14,7 +14,7 @@ type MemoryConfig = Partial<AuthConfig> & {
   secret?: string | Buffer;
 };
 
-function ttlToMs(ttl: string): number {
+export function ttlToMs(ttl: string): number {
   const match = /^(\d+)(ms|s|m|h|d)?$/.exec(ttl.trim());
   if (!match) return 15 * 60 * 1000;
   const value = Number(match[1]);
