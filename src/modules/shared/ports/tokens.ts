@@ -19,6 +19,7 @@ import type { UserRepository } from './user-repository.port.js';
 import type { HttpClientPort } from './http-client.port.js';
 import type { CircuitBreakerPort } from './circuit-breaker.port.js';
 import type { RefreshTokenFamilyRepository } from './refresh-token-family-repository.port.js';
+import type { TokenBlacklist } from './token-blacklist.port.js';
 
 /**
  * Branded helper that binds an injection token to its port interface.
@@ -87,6 +88,11 @@ export const REFRESH_TOKEN_FAMILY_REPOSITORY: PortToken<RefreshTokenFamilyReposi
   Symbol.for(
     'REFRESH_TOKEN_FAMILY_REPOSITORY',
   ) as PortToken<RefreshTokenFamilyRepository>;
+
+/** Token blacklist port token. */
+export const TOKEN_BLACKLIST: PortToken<TokenBlacklist> = Symbol.for(
+  'TOKEN_BLACKLIST',
+) as PortToken<TokenBlacklist>;
 
 /** HTTP client port token. */
 export const HTTP_CLIENT_PORT: PortToken<HttpClientPort> = Symbol.for(

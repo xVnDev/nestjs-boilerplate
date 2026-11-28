@@ -23,6 +23,7 @@ const TOKENS = [
   'CIRCUIT_BREAKER_PORT',
   'USER_REPOSITORY',
   'REFRESH_TOKEN_FAMILY_REPOSITORY',
+  'TOKEN_BLACKLIST',
 ] as const;
 
 function walk(dir: string): string[] {
@@ -127,7 +128,7 @@ describe('port conformance', () => {
       (acc, f) => acc + countExportedInterfaces(readFileSync(f, 'utf8')),
       0,
     );
-    expect(total).toBe(13);
+    expect(total).toBe(14);
   });
 
   it('detects a forbidden import via a stubbed file reader', () => {

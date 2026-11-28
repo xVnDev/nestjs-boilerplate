@@ -13,3 +13,4 @@ export * from './mail.port.js';
 export * from './repository.port.js';
 export * from './user-repository.port.js';
 export * from './refresh-token-family-repository.port.js';
+export * from './token-blacklist.port.js';
