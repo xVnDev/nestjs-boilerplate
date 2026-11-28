@@ -1,8 +1,9 @@
-/**
+﻿/**
  * @file Immutable domain types for the auth bounded context.
  */
 
 import type { Sub } from '../../../user/domain/value-objects/sub.vo.js';
+import type { IssuedTokens } from './token.types.js';
 
 /** Plain credentials supplied by a caller. */
 export interface Credentials {
@@ -21,12 +22,7 @@ export interface AuthenticatedPrincipal {
 export interface AuthResult {
   readonly principal: AuthenticatedPrincipal;
   readonly session: string;
-  readonly tokens?: {
-    readonly accessToken: string;
-    readonly refreshToken: string;
-    readonly expiresIn: number;
-    readonly kid: string;
-  };
+  readonly tokens?: IssuedTokens;
   readonly accessToken?: string;
   readonly refreshToken?: string;
   readonly expiresIn?: number;
