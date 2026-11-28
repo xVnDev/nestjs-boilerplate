@@ -2,8 +2,8 @@
  * @file Unit tests for AuthModule wiring.
  */
 
-import { generateKeyPairSync, randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
@@ -66,11 +66,7 @@ describe('AuthModule', () => {
   });
 
   it('uses the JWT token issuer when key files exist', async () => {
-    const dir = join(
-      tmpdir(),
-      `nestjs-ddd-keys-${randomBytes(6).toString('hex')}`,
-    );
-    mkdirSync(dir, { recursive: true });
+    const dir = mkdtempSync(join(tmpdir(), 'nestjs-ddd-keys-'));
     const privateKeyPath = join(dir, 'jwt-private.pem');
     const publicKeyPath = join(dir, 'jwt-public.pem');
     const { privateKey, publicKey } = generateKeyPairSync('rsa', {

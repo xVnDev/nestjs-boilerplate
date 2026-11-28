@@ -2,8 +2,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
-import { Body } from '@nestjs/common';
+import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
 import { JwtAuthGuard } from '../src/modules/auth/interfaces/guards/jwt-auth.guard.js';
