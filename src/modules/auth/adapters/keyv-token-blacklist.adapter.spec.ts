@@ -71,6 +71,31 @@ describe('KeyvTokenBlacklistAdapter', () => {
     const adapter = new KeyvTokenBlacklistAdapter(keyv as never, 'positional:ns');
     expect(adapter).toBeInstanceOf(KeyvTokenBlacklistAdapter);
   });
+  it('constructs from null options', () => {
+    const adapter = new KeyvTokenBlacklistAdapter(null as never);
+    expect(adapter).toBeInstanceOf(KeyvTokenBlacklistAdapter);
+  });
+
+  it('falls back to get returning a present value', async () => {
+    const keyv = {
+      get: vi.fn(async () => 'present'),
+      set: vi.fn(async () => true),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new KeyvTokenBlacklistAdapter(keyv as never);
+    expect(await adapter.has('jti')).toBe(true);
+  });
+
+  it('falls back to get returning null', async () => {
+    const keyv = {
+      get: vi.fn(async () => null),
+      set: vi.fn(async () => true),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new KeyvTokenBlacklistAdapter(keyv as never);
+    expect(await adapter.has('jti')).toBe(false);
+  });
 });
+
 
 
