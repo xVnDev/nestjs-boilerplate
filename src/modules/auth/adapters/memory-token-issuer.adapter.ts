@@ -64,7 +64,8 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
   }
 
   public async verify(token: string): Promise<TokenPayload> {
-    if (Buffer.from(token, 'base64url').toString('base64url') !== token) {
+    const buffer = Buffer.from(token, 'base64url');
+    if (buffer.toString('base64url') !== token) {
       throw new Error('Invalid token');
     }
 
@@ -76,7 +77,7 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
       sig?: string;
     };
     try {
-      parsed = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
+      parsed = JSON.parse(buffer.toString('utf8'));
     } catch {
       throw new Error('Invalid token');
     }
