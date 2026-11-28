@@ -1,0 +1,97 @@
+﻿/**
+ * @file JWT Passport strategy.
+ */
+
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { PassportStrategy } from '@nestjs/passport';
+import { ExtractJwt, Strategy as JwtStrategyBase } from 'passport-jwt';
+import { TOKEN_ISSUER } from '../../shared/ports/tokens.js';
+import type { TokenIssuer } from '../../shared/ports/token-issuer.port.js';
+import { KeyRegistryAdapter } from '../adapters/key-registry.adapter.js';
+import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
+  private readonly tokenIssuer: TokenIssuer;
+  private readonly registry?: KeyRegistryAdapter;
+
+  public constructor(
+    @Inject(TOKEN_ISSUER) tokenIssuer: TokenIssuer,
+    @Inject(KeyRegistryAdapter) registry?: KeyRegistryAdapter,
+  ) {
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ignoreExpiration: false,
+      passReqToCallback: true,
+      algorithms: ['RS256'],
+      issuer: 'nestjs-ddd',
+      audience: 'nestjs-ddd',
+      secretOrKeyProvider: (
+        _request: unknown,
+        _token: string,
+        done: (err: Error | null, secretOrKey?: string | Buffer) => void,
+      ) => {
+        try {
+          done(
+            null,
+            registry
+              ? (registry.getPublicKey().export({ type: 'spki', format: 'pem' }) as string)
+              : 'nestjs-ddd-jwt',
+          );
+        } catch (error) {
+          done(error as Error | null);
+        }
+      },
+    });
+    this.tokenIssuer = tokenIssuer;
+    this.registry = registry;
+  }
+
+  public async validate(...args: unknown[]): Promise<AuthenticatedPrincipal> {
+    let token: string | undefined;
+    for (const arg of args) {
+      if (typeof arg === 'string') {
+        token = arg;
+        break;
+      }
+      if (arg && typeof arg === 'object') {
+        const candidate = arg as Record<string, unknown>;
+        if (typeof candidate.token === 'string') {
+          token = candidate.token;
+          break;
+        }
+        if (typeof candidate.accessToken === 'string') {
+          token = candidate.accessToken;
+          break;
+        }
+      }
+    }
+
+    if (token) {
+      try {
+        const verified = await this.tokenIssuer.verify(token);
+        return {
+          userId: verified.userId,
+          sub: verified.sub as any,
+          email: typeof verified.email === 'string' ? verified.email : '',
+        };
+      } catch {
+        throw new UnauthorizedException();
+      }
+    }
+
+    const last = args[args.length - 1];
+    if (last && typeof last === 'object') {
+      const payload = last as Record<string, unknown>;
+      if (typeof payload.userId === 'string' && typeof payload.sub === 'string') {
+        return {
+          userId: payload.userId,
+          sub: payload.sub as any,
+          email: typeof payload.email === 'string' ? payload.email : '',
+        };
+      }
+    }
+
+    throw new UnauthorizedException();
+  }
+}

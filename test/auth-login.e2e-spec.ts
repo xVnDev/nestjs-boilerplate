@@ -77,5 +77,13 @@ describe('Auth login (e2e)', () => {
       .expect(400);
   });
 
-  it.todo('returns access + refresh tokens');
+  it('returns access and refresh tokens', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email, password })
+      .expect(200);
+    expect(response.body).toHaveProperty('accessToken');
+    expect(response.body).toHaveProperty('refreshToken');
+    expect(response.body).toHaveProperty('kid');
+  });
 });

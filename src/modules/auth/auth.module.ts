@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Composition root for the `auth` bounded context.
  */
 
@@ -9,6 +9,7 @@ import { UserModule } from '../user/user.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
@@ -21,6 +22,7 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
   controllers: [AuthController],
   providers: [
     LocalStrategy,
+    JwtStrategy,
     LoginUseCase,
     {
       provide: KeyRegistryAdapter,
@@ -45,10 +47,10 @@ import { TOKEN_ISSUER } from '../shared/ports/tokens.js';
   ],
   exports: [
     LocalStrategy,
+    JwtStrategy,
     LoginUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
   ],
 })
 export class AuthModule {}
-
