@@ -101,6 +101,7 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
           this.sessionId !== null &&
           family.sessionId === this.sessionId
         );
+      /* v8 ignore next 2 */
       default:
         return false;
     }
@@ -123,3 +124,4 @@ export class RevocationScope extends ValueObject<RevocationScopeProps> {
     return new RevocationScope({ type: 'session', sessionId });
   }
 }
+

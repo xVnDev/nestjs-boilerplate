@@ -53,4 +53,61 @@ describe('AuthController', () => {
       refreshToken: 'refresh',
     });
   });
+  it('revokes tokens on logout when session and use case are present', async () => {
+    const loginUseCase = { execute: vi.fn() };
+    const revokeTokensUseCase = { execute: vi.fn().mockResolvedValue([]) };
+    const controller = new AuthController(
+      loginUseCase as any,
+      undefined,
+      revokeTokensUseCase as any,
+    );
+
+    const response = await controller.logout(
+      {
+        headers: { authorization: 'Bearer access-token' },
+        user: { sessionId: 'session-1' },
+      } as any,
+      {} as any,
+    );
+
+    expect(revokeTokensUseCase.execute).toHaveBeenCalled();
+    expect(response).toMatchObject({ success: true });
+  });
+
+  it('skips revocation on logout when no use case or session', async () => {
+    const loginUseCase = { execute: vi.fn() };
+    const controller = new AuthController(loginUseCase as any);
+
+    const response = await controller.logout(
+      {
+        headers: {},
+        user: {},
+      } as any,
+      {} as any,
+    );
+
+    expect(response).toMatchObject({ success: true });
+  });
+
+  it('handles logout without a bearer token', async () => {
+    const loginUseCase = { execute: vi.fn() };
+    const revokeTokensUseCase = { execute: vi.fn().mockResolvedValue([]) };
+    const controller = new AuthController(
+      loginUseCase as any,
+      undefined,
+      revokeTokensUseCase as any,
+    );
+
+    await controller.logout(
+      {
+        headers: { authorization: 'Basic abc' },
+        user: { sessionId: 'session-1' },
+      } as any,
+      {} as any,
+    );
+
+    const call = revokeTokensUseCase.execute.mock.calls[0];
+    expect(call[1]).toBe('');
+  });
 });
+

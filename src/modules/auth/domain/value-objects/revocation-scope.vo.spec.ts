@@ -66,4 +66,45 @@ describe('RevocationScope', () => {
     expect(RevocationScope.device('other').matches(family)).toBe(false);
     expect(RevocationScope.session('other').matches(family)).toBe(false);
   });
+  it('constructs from an existing scope', () => {
+    const original = RevocationScope.user('user-1', 'account-1');
+    const copy = new RevocationScope(original);
+    expect(copy.type).toBe('user');
+    expect(copy.userId).toBe('user-1');
+    expect(copy.accountId).toBe('account-1');
+  });
+
+  it('ignores non-string fields', () => {
+    const scope = new RevocationScope({
+      type: 'account',
+      accountId: 123 as any,
+      userId: 456 as any,
+      deviceId: 789 as any,
+      sessionId: 999 as any,
+    });
+    expect(scope.accountId).toBeUndefined();
+    expect(scope.userId).toBeUndefined();
+    expect(scope.deviceId).toBeUndefined();
+    expect(scope.sessionId).toBeUndefined();
+  });
+
+  it('accepts null device and session', () => {
+    const scope = new RevocationScope({
+      type: 'device',
+      deviceId: null,
+    });
+    expect(scope.deviceId).toBeNull();
+    const session = new RevocationScope({
+      type: 'session',
+      sessionId: null,
+    });
+    expect(session.sessionId).toBeNull();
+  });
+  it('constructs from a scope property', () => {
+    const scope = new RevocationScope({ scope: 'device', deviceId: 'device-1' });
+    expect(scope.type).toBe('device');
+    expect(scope.deviceId).toBe('device-1');
+  });
 });
+
+
