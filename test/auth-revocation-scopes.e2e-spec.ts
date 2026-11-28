@@ -9,6 +9,8 @@ import { RevokeTokensUseCase } from '../src/modules/auth/use-cases/revoke-tokens
 import { RevocationCommand } from '../src/modules/auth/domain/value-objects/revocation-command.vo.js';
 import { RefreshTokenFamily } from '../src/modules/auth/domain/entities/refresh-token-family.entity.js';
 import { TOKEN_BLACKLIST } from '../src/modules/shared/ports/tokens.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('Auth revocation scopes (e2e)', () => {
   let app: INestApplication;
@@ -18,7 +20,10 @@ describe('Auth revocation scopes (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AuthModule,
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();
