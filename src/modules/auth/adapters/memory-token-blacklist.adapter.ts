@@ -97,3 +97,4 @@ export class MemoryTokenBlacklistAdapter
     this.store.delete(jti);
   }
 }
+

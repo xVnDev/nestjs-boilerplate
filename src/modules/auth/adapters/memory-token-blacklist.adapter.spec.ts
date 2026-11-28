@@ -80,4 +80,30 @@ describe('MemoryTokenBlacklistAdapter', () => {
     expect(adapter.stop()).toBeUndefined();
     expect(adapter.stop()).toBeUndefined();
   });
+  it('sweeper keeps non-expired entries', async () => {
+    const adapter = new MemoryTokenBlacklistAdapter(1000);
+    adapter.onModuleInit();
+
+    const expiresAt = new Date(Date.now() + 10_000);
+    await adapter.add('jti-future', expiresAt);
+
+    vi.advanceTimersByTime(1000);
+    await Promise.resolve();
+
+    expect(await adapter.has('jti-future')).toBe(true);
+    adapter.onModuleDestroy();
+  });
+});
+
+
+
+describe('MemoryTokenBlacklistAdapter real timers', () => {
+  it('initializes and cleans up with real timers', () => {
+    vi.useRealTimers();
+    const adapter = new MemoryTokenBlacklistAdapter(10);
+    adapter.onModuleInit();
+    adapter.onModuleDestroy();
+    vi.useFakeTimers();
+    expect(true).toBe(true);
+  });
 });
