@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Test-only in-memory adapters for the shared port conformance specs.
  */
 

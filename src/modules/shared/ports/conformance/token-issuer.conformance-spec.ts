@@ -98,7 +98,11 @@ definePortConformance<TokenIssuer>(
     it('rejects a tampered token', async () => {
       const adapter = getAdapter();
       const token = await adapter.issueAccessToken({ sub: 'sub-1', userId: 'user-1' });
-      const tampered = `${token}x`;
+      const index = Math.floor(token.length / 2);
+      const tampered =
+        token.slice(0, index) +
+        (token[index] === 'A' ? 'B' : 'A') +
+        token.slice(index + 1);
       await expect(adapter.verify(tampered)).rejects.toThrow();
     });
 

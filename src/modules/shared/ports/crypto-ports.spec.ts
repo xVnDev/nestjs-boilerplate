@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Crypto/identity port spec.
  */
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';

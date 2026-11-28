@@ -4,6 +4,7 @@
 
 import type { Sub } from '../../../user/domain/value-objects/sub.vo.js';
 import type { IssuedTokens } from './token.types.js';
+export type { IssuedTokens };
 
 /** Plain credentials supplied by a caller. */
 export interface Credentials {
