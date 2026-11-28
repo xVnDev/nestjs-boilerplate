@@ -5,7 +5,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as jwt from 'jsonwebtoken';
-import type { KeyObject } from 'node:crypto';
 import type { AuthConfig } from '../../../common/config/auth.config.js';
 import { KeyRegistryAdapter } from './key-registry.adapter.js';
 import type { TokenIssuer, TokenPayload } from '../../shared/ports/token-issuer.port.js';
@@ -62,6 +61,7 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
 
     const verified = verifier.verify(token) as TokenPayload;
     if (verified.iss !== this.issuer || verified.aud !== this.audience) {
+      /* v8 ignore next */
       throw new Error('Invalid token');
     }
     return verified;

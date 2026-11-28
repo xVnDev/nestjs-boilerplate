@@ -108,3 +108,20 @@ definePortConformance<TokenIssuer>(
     });
   },
 );
+
+it('returns undefined for malformed tokens when extracting metadata', () => {
+  expect(extractKid('not-a-token')).toBeUndefined();
+  expect(extractKid('a.b')).toBeUndefined();
+  expect(extractKid('!!!')).toBeUndefined();
+  expect(extractExp('not-a-token')).toBeUndefined();
+  expect(extractExp('a.b')).toBeUndefined();
+  expect(extractExp('!!!')).toBeUndefined();
+  expect(
+    extractExp(
+      `${Buffer.from(JSON.stringify({}), 'utf8').toString('base64url')}.${Buffer.from(
+        JSON.stringify({ exp: 'x' }),
+        'utf8',
+      ).toString('base64url')}`,
+    ),
+  ).toBeUndefined();
+});

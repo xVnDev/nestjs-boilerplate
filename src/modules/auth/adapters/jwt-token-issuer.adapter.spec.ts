@@ -62,7 +62,6 @@ describe('JwtTokenIssuerAdapter', () => {
       issuer: 'iss',
       audience: 'aud',
     });
-    const kid = registry.getCurrentKid();
     const token = jwt.sign({ sub: 'x', userId: 'y' }, privateKey, {
       algorithm: 'RS256',
       keyid: 'unknown-kid',
@@ -101,6 +100,24 @@ describe('JwtTokenIssuerAdapter', () => {
       issuer: 'iss',
       audience: 'aud',
       expiresIn: '-1s',
+    });
+
+    await expect(adapter.verify(token)).rejects.toThrow();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('rejects a token with mismatched issuer or audience', async () => {
+    const { registry, dir, privateKey } = makeRegistry();
+    const adapter = new JwtTokenIssuerAdapter(registry, {
+      issuer: 'iss',
+      audience: 'aud',
+    });
+    const kid = registry.getCurrentKid();
+    const token = jwt.sign({ sub: 'x', userId: 'y' }, privateKey, {
+      algorithm: 'RS256',
+      keyid: kid,
+      issuer: 'wrong-iss',
+      audience: 'wrong-aud',
     });
 
     await expect(adapter.verify(token)).rejects.toThrow();

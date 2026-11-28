@@ -31,7 +31,7 @@ describe('crypto and identity ports', () => {
   });
 
   it('TokenIssuer has async issue/verify returning Claims', () => {
-    expectTypeOf<TokenIssuer['issue']>().returns.toEqualTypeOf<
+    expectTypeOf<TokenIssuer['issueAccessToken']>().returns.toEqualTypeOf<
       Promise<string>
     >();
     expectTypeOf<TokenIssuer['verify']>().returns.toEqualTypeOf<
@@ -50,8 +50,9 @@ describe('crypto and identity ports', () => {
       decrypt: vi.fn(async () => 'plain'),
     };
     const issuer: TokenIssuer = {
-      issue: vi.fn(async () => 'token'),
-      verify: vi.fn(async () => ({ sub: '1' })),
+      issueAccessToken: vi.fn(async () => 'token'),
+      issueRefreshToken: vi.fn(async () => 'token'),
+      verify: vi.fn(async () => ({ sub: '1', userId: '1' })),
     };
     expect(hasher).toBeDefined();
     expect(enc).toBeDefined();

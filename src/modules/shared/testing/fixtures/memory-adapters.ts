@@ -40,8 +40,9 @@ export const tokenIssuerMemoryAdapter = {
     const issueAccessToken = vi.fn(async (payload: Claims) => JSON.stringify(payload));
     const issueRefreshToken = vi.fn(async (payload: Claims) => JSON.stringify(payload));
     const verify = vi.fn(async (token: string) => JSON.parse(token) as Claims);
-    return { issueAccessToken, issueRefreshToken, verify };
-};
+    return {issueAccessToken, issueRefreshToken, verify};
+  },
+}
 
 export const idGeneratorMemoryAdapter = {
   name: 'in-memory',

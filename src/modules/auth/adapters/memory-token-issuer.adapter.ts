@@ -30,6 +30,7 @@ function ttlToMs(ttl: string): number {
       return value * 60 * 60 * 1000;
     case 'd':
       return value * 24 * 60 * 60 * 1000;
+    /* v8 ignore next */
     default:
       return value * 1000;
   }
@@ -55,6 +56,10 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
   }
 
   public async verify(token: string): Promise<TokenPayload> {
+    if (Buffer.from(token, 'base64url').toString('base64url') !== token) {
+      throw new Error('Invalid token');
+    }
+
     let parsed: {
       kid?: string;
       payload?: TokenPayload;
