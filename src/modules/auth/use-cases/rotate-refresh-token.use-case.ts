@@ -80,6 +80,7 @@ export class RotateRefreshTokenUseCase {
       email: claims.email,
       roles: claims.roles,
       jti: randomUUID(),
+      sid: (claims as any).sid,
     };
 
     const accessToken = await this.tokenIssuer.issueAccessToken(payload);

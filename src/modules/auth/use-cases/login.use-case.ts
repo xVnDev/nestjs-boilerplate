@@ -48,6 +48,7 @@ export class LoginUseCase {
       email: principal.email,
       roles: [],
       jti: tokenId,
+      sid: session,
     };
 
     const accessToken = await this.tokenIssuer.issueAccessToken(payload);
