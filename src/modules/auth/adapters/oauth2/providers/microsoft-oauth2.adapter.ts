@@ -8,21 +8,21 @@ import type { RawOAuth2Profile } from '../profile-normalizer.js';
 export class MicrosoftOAuth2Adapter extends OAuth2ProviderAdapterBase {
   public readonly providerName = 'microsoft';
 
-  protected get defaultAuthorizationURL(): string {
+  public get defaultAuthorizationURL(): string {
     const tenant = this.tenant || 'common';
     return `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize`;
   }
 
-  protected get defaultTokenURL(): string {
+  public get defaultTokenURL(): string {
     const tenant = this.tenant || 'common';
     return `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`;
   }
 
-  protected get defaultUserInfoURL(): string {
+  public get defaultUserInfoURL(): string {
     return 'https://graph.microsoft.com/v1.0/me';
   }
 
-  protected get defaultScope(): string | string[] {
+  public get defaultScope(): string | string[] {
     return ['openid', 'email', 'profile', 'User.Read'];
   }
 

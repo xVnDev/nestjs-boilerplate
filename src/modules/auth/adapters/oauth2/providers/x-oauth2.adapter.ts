@@ -8,19 +8,19 @@ import type { RawOAuth2Profile } from '../profile-normalizer.js';
 export class XOAuth2Adapter extends OAuth2ProviderAdapterBase {
   public readonly providerName = 'x';
 
-  protected get defaultAuthorizationURL(): string {
+  public get defaultAuthorizationURL(): string {
     return 'https://twitter.com/i/oauth2/authorize';
   }
 
-  protected get defaultTokenURL(): string {
+  public get defaultTokenURL(): string {
     return 'https://api.twitter.com/2/oauth2/token';
   }
 
-  protected get defaultUserInfoURL(): string {
+  public get defaultUserInfoURL(): string {
     return 'https://api.twitter.com/2/users/me?user.fields=verified';
   }
 
-  protected get defaultScope(): string | string[] {
+  public get defaultScope(): string | string[] {
     return ['tweet.read', 'users.read', 'offline.access'];
   }
 

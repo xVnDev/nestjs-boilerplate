@@ -8,19 +8,19 @@ import type { RawOAuth2Profile } from '../profile-normalizer.js';
 export class GitHubOAuth2Adapter extends OAuth2ProviderAdapterBase {
   public readonly providerName = 'github';
 
-  protected get defaultAuthorizationURL(): string {
+  public get defaultAuthorizationURL(): string {
     return 'https://github.com/login/oauth/authorize';
   }
 
-  protected get defaultTokenURL(): string {
+  public get defaultTokenURL(): string {
     return 'https://github.com/login/oauth/access_token';
   }
 
-  protected get defaultUserInfoURL(): string {
+  public get defaultUserInfoURL(): string {
     return 'https://api.github.com/user';
   }
 
-  protected get defaultScope(): string | string[] {
+  public get defaultScope(): string | string[] {
     return ['read:user', 'user:email'];
   }
 

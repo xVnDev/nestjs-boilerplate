@@ -8,19 +8,19 @@ import type { RawOAuth2Profile } from '../profile-normalizer.js';
 export class GoogleOAuth2Adapter extends OAuth2ProviderAdapterBase {
   public readonly providerName = 'google';
 
-  protected get defaultAuthorizationURL(): string {
+  public get defaultAuthorizationURL(): string {
     return 'https://accounts.google.com/o/oauth2/v2/auth';
   }
 
-  protected get defaultTokenURL(): string {
+  public get defaultTokenURL(): string {
     return 'https://oauth2.googleapis.com/token';
   }
 
-  protected get defaultUserInfoURL(): string {
+  public get defaultUserInfoURL(): string {
     return 'https://openidconnect.googleapis.com/v1/userinfo';
   }
 
-  protected get defaultScope(): string | string[] {
+  public get defaultScope(): string | string[] {
     return ['openid', 'email', 'profile'];
   }
 

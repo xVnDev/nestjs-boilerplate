@@ -8,19 +8,19 @@ import type { RawOAuth2Profile } from '../profile-normalizer.js';
 export class AppleOAuth2Adapter extends OAuth2ProviderAdapterBase {
   public readonly providerName = 'apple';
 
-  protected get defaultAuthorizationURL(): string {
+  public get defaultAuthorizationURL(): string {
     return 'https://appleid.apple.com/auth/authorize';
   }
 
-  protected get defaultTokenURL(): string {
+  public get defaultTokenURL(): string {
     return 'https://appleid.apple.com/auth/token';
   }
 
-  protected get defaultUserInfoURL(): string {
+  public get defaultUserInfoURL(): string {
     return '';
   }
 
-  protected get defaultScope(): string | string[] {
+  public get defaultScope(): string | string[] {
     return ['name', 'email'];
   }
 
