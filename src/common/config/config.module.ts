@@ -19,6 +19,7 @@ import { queueConfig } from './queue.config.js';
 import { observeConfig } from './observe.config.js';
 import { validationPipeConfig } from './validation-pipe.config.js';
 import { databaseConfig } from './database.config.js';
+import { securityConfig } from './security.config.js';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { databaseConfig } from './database.config.js';
         observeConfig,
         validationPipeConfig,
         databaseConfig,
+        securityConfig,
       ],
       cache: true,
     }),
