@@ -12,14 +12,12 @@ describe('createOAuth2Strategy', () => {
 
   it('maps config to passport options', () => {
     const provider: OAuth2ProviderPort = { getProfile: vi.fn() };
-    const strategy: any = createOAuth2Strategy(
-      {
-        ...baseConfig,
-        callbackURL: 'https://app.example.com/callback',
-        scope: 'openid email',
-        provider,
-      },
-    );
+    const strategy: any = createOAuth2Strategy({
+      ...baseConfig,
+      callbackURL: 'https://app.example.com/callback',
+      scope: 'openid email',
+      provider,
+    });
     expect(strategy).toBeTruthy();
     expect((strategy as any)._oauth2).toBeTruthy();
     expect((strategy as any).__provider).toBe(provider);
@@ -69,7 +67,13 @@ describe('createOAuth2Strategy', () => {
   });
 
   it('delegates to getProfile', async () => {
-    const profile = { sub: 'sub-1', email: 'a@b.com', emailVerified: true, provider: 'x', displayName: 'X' };
+    const profile = {
+      sub: 'sub-1',
+      email: 'a@b.com',
+      emailVerified: true,
+      provider: 'x',
+      displayName: 'X',
+    };
     const getProfile = vi.fn().mockResolvedValue(profile);
     const provider: OAuth2ProviderPort = { getProfile };
     const strategy: any = createOAuth2Strategy({

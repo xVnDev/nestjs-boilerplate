@@ -32,7 +32,9 @@ describe('StandardProfile', () => {
   });
 
   it('rejects missing/undefined sub', () => {
-    expect(() => new StandardProfile(undefined as any)).toThrow(ValidationDomainError);
+    expect(() => new StandardProfile(undefined as any)).toThrow(
+      ValidationDomainError,
+    );
   });
 
   it('defaults emailVerified to false for non-true', () => {
@@ -114,33 +116,75 @@ describe('StandardProfile', () => {
   });
 
   it('toString returns sub', () => {
-    const p = new StandardProfile({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
+    const p = new StandardProfile({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
     expect(p.toString()).toBe('abc');
   });
 
   it('equals returns true for same props', () => {
-    const a = new StandardProfile({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
-    const b = new StandardProfile({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
+    const a = new StandardProfile({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
+    const b = new StandardProfile({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
     expect(a.equals(b)).toBe(true);
     expect(a.equals(a)).toBe(true);
   });
 
   it('equals returns false for different props or types', () => {
-    const a = new StandardProfile({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
-    const b = new StandardProfile({ sub: 'other', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
+    const a = new StandardProfile({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
+    const b = new StandardProfile({
+      sub: 'other',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
     expect(a.equals(b)).toBe(false);
     expect(a.equals('abc' as any)).toBe(false);
     expect(a.equals(null)).toBe(false);
   });
 
   it('from static factory creates instance', () => {
-    const p = StandardProfile.from({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
+    const p = StandardProfile.from({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
     expect(p).toBeInstanceOf(StandardProfile);
     expect(p.sub).toBe('abc');
   });
 
   it('from static factory accepts existing instance', () => {
-    const original = new StandardProfile({ sub: 'abc', email: 'a@b.com', emailVerified: false, provider: 'g', displayName: 'x' });
+    const original = new StandardProfile({
+      sub: 'abc',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'g',
+      displayName: 'x',
+    });
     const p = StandardProfile.from(original);
     expect(p.sub).toBe('abc');
   });

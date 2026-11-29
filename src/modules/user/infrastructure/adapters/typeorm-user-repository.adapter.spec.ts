@@ -237,7 +237,11 @@ describe('TypeOrmUserRepositoryAdapter', () => {
       find: vi.fn(),
     } as unknown as Repository<any>;
     const adapter = new TypeOrmUserRepositoryAdapter(repo);
-    const user = await adapter.linkExternalIdentity('u1', new Sub('google:1'), 'google');
+    const user = await adapter.linkExternalIdentity(
+      'u1',
+      new Sub('google:1'),
+      'google',
+    );
     expect(user?.sub.toString()).toBe('google:1');
   });
 

@@ -40,12 +40,15 @@ export function createOAuth2Strategy(
     scope: config.scope,
   };
 
-  const strategy = new OAuth2Strategy(options, (accessToken: any, refreshToken: any, _profile: any, done: any) => {
-    port
-      .getProfile({ accessToken, refreshToken })
-      .then((profile) => done(null, profile as any))
-      .catch((err) => done(err));
-  });
+  const strategy = new OAuth2Strategy(
+    options,
+    (accessToken: any, refreshToken: any, _profile: any, done: any) => {
+      port
+        .getProfile({ accessToken, refreshToken })
+        .then((profile) => done(null, profile as any))
+        .catch((err) => done(err));
+    },
+  );
 
   (strategy as any).__provider = port;
   return strategy;

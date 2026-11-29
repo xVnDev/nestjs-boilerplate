@@ -15,10 +15,19 @@ function makeRepo() {
 describe('LinkOrCreateUserUseCase', () => {
   it('returns existing user when sub matches', async () => {
     const repo = makeRepo();
-    const existing = { id: 'u1', sub: { equals: () => true, toString: () => 'g:1' } } as any;
+    const existing = {
+      id: 'u1',
+      sub: { equals: () => true, toString: () => 'g:1' },
+    } as any;
     repo.findBySub.mockResolvedValue(existing);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:1', email: 'a@b.com', emailVerified: true, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:1',
+      email: 'a@b.com',
+      emailVerified: true,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.execute(profile);
     expect(result).toBe(existing);
     expect(repo.linkExternalIdentity).not.toHaveBeenCalled();
@@ -32,7 +41,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findByEmail.mockResolvedValue(existing);
     repo.linkExternalIdentity.mockResolvedValue({ id: 'u2' });
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:2', email: 'a@b.com', emailVerified: true, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:2',
+      email: 'a@b.com',
+      emailVerified: true,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.execute(profile);
     expect(repo.linkExternalIdentity).toHaveBeenCalledTimes(1);
     expect(repo.save).not.toHaveBeenCalled();
@@ -45,8 +60,16 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findBySub.mockResolvedValue(null);
     repo.findByEmail.mockResolvedValue(existing);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:3', email: 'a@b.com', emailVerified: false, provider: 'google', displayName: 'A' });
-    await expect(uc.execute(profile)).rejects.toBeInstanceOf(ConflictDomainError);
+    const profile = new StandardProfile({
+      sub: 'g:3',
+      email: 'a@b.com',
+      emailVerified: false,
+      provider: 'google',
+      displayName: 'A',
+    });
+    await expect(uc.execute(profile)).rejects.toBeInstanceOf(
+      ConflictDomainError,
+    );
     expect(repo.linkExternalIdentity).not.toHaveBeenCalled();
     expect(repo.save).not.toHaveBeenCalled();
   });
@@ -56,7 +79,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findBySub.mockResolvedValue(null);
     repo.findByEmail.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:4', email: 'new@b.com', emailVerified: false, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:4',
+      email: 'new@b.com',
+      emailVerified: false,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.execute(profile);
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(result.email).toBe('new@b.com');
@@ -67,7 +96,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findBySub.mockResolvedValue(null);
     repo.findByEmail.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:5', email: 'new2@b.com', emailVerified: true, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:5',
+      email: 'new2@b.com',
+      emailVerified: true,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.execute(profile);
     expect(repo.findByEmail).toHaveBeenCalledTimes(2);
     expect(repo.save).toHaveBeenCalledTimes(1);
@@ -81,7 +116,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findByEmail.mockResolvedValue(existing);
     repo.linkExternalIdentity.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:9', email: 'a@b.com', emailVerified: true, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:9',
+      email: 'a@b.com',
+      emailVerified: true,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.execute(profile);
     expect(repo.linkExternalIdentity).toHaveBeenCalledTimes(1);
     expect(result).toBe(existing);
@@ -91,7 +132,13 @@ describe('LinkOrCreateUserUseCase', () => {
     const repo = makeRepo();
     repo.findBySub.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:10', email: '', emailVerified: false, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:10',
+      email: '',
+      emailVerified: false,
+      provider: 'google',
+      displayName: 'A',
+    });
     await expect(uc.execute(profile)).rejects.toThrow();
     expect(repo.findByEmail).not.toHaveBeenCalled();
   });
@@ -101,7 +148,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findBySub.mockResolvedValue(null);
     repo.findByEmail.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:11', email: 'run@b.com', emailVerified: false, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:11',
+      email: 'run@b.com',
+      emailVerified: false,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.run(profile);
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(result.email).toBe('run@b.com');
@@ -112,7 +165,13 @@ describe('LinkOrCreateUserUseCase', () => {
     repo.findBySub.mockResolvedValue(null);
     repo.findByEmail.mockResolvedValue(null);
     const uc = new LinkOrCreateUserUseCase(repo as any);
-    const profile = new StandardProfile({ sub: 'g:12', email: 'link@b.com', emailVerified: false, provider: 'google', displayName: 'A' });
+    const profile = new StandardProfile({
+      sub: 'g:12',
+      email: 'link@b.com',
+      emailVerified: false,
+      provider: 'google',
+      displayName: 'A',
+    });
     const result = await uc.linkOrCreate(profile);
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(result.email).toBe('link@b.com');

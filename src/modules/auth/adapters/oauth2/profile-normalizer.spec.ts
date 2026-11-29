@@ -44,7 +44,12 @@ describe('StandardProfileNormalizer', () => {
   it('supports id, verified_email and name aliases', () => {
     const n = new StandardProfileNormalizer();
     const p = n.normalize(
-      { id: 'alias-id', email: 'alias@example.com', verified_email: true, name: 'Alias' },
+      {
+        id: 'alias-id',
+        email: 'alias@example.com',
+        verified_email: true,
+        name: 'Alias',
+      },
       'microsoft',
     );
     expect(p.sub).toBe('alias-id');

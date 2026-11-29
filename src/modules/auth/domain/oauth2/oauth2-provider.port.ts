@@ -20,6 +20,8 @@ export type OAuth2TokenSet = {
 /**
  * Narrow port implemented by every OAuth2 provider adapter.
  */
+export type OAuth2Provider = OAuth2ProviderPort;
+
 export interface OAuth2ProviderPort {
   getProfile(tokens: OAuth2TokenSet): Promise<StandardProfile>;
 }

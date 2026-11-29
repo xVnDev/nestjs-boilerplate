@@ -109,3 +109,15 @@ export const CIRCUIT_BREAKER_PORT: PortToken<CircuitBreakerPort> = Symbol.for(
 export const OAUTH2_PROVIDER: PortToken<OAuth2ProviderPort> = Symbol.for(
   'OAUTH2_PROVIDER',
 ) as PortToken<OAuth2ProviderPort>;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH2_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH2_PROVIDER_TOKEN: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;

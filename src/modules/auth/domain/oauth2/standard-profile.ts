@@ -20,11 +20,7 @@ export type StandardProfileProps = {
  */
 export class StandardProfile extends ValueObject<StandardProfileProps> {
   public constructor(
-    input:
-      | StandardProfileProps
-      | StandardProfile
-      | string
-      | undefined,
+    input: StandardProfileProps | StandardProfile | string | undefined,
     email?: string,
     emailVerified?: boolean,
     provider?: string,
@@ -99,7 +95,12 @@ export class StandardProfile extends ValueObject<StandardProfileProps> {
     return super.equals(other);
   }
 
-  public static from(input: StandardProfileProps | StandardProfile): StandardProfile {
+  public static from(
+    input: StandardProfileProps | StandardProfile,
+  ): StandardProfile {
     return new StandardProfile(input);
   }
 }
+
+export { StandardProfile as StandardOAuth2Profile };
+export type { StandardProfile as StandardOAuth2ProfileType };

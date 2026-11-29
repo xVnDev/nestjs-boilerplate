@@ -28,8 +28,10 @@ export class StandardProfileNormalizer {
       raw.emailVerified ?? raw.email_verified ?? raw.verified_email;
     const emailVerified = verifiedFlag === true || verifiedFlag === 'true';
     const displayName = (raw.displayName ?? raw.name ?? '').toString();
-    const resolvedProvider =
-      (raw.provider ?? provider ?? '').toString().trim().toLowerCase();
+    const resolvedProvider = (raw.provider ?? provider ?? '')
+      .toString()
+      .trim()
+      .toLowerCase();
 
     const props: StandardProfileProps = {
       sub,
@@ -41,7 +43,13 @@ export class StandardProfileNormalizer {
     return new StandardProfile(props);
   }
 
-  public normalizeProfile(raw: RawOAuth2Profile, provider?: string): StandardProfile {
+  public normalizeProfile(
+    raw: RawOAuth2Profile,
+    provider?: string,
+  ): StandardProfile {
     return this.normalize(raw, provider);
   }
 }
+
+export { StandardProfileNormalizer as OAuth2ProfileNormalizer };
+export { StandardProfileNormalizer as ProfileNormalizer };
