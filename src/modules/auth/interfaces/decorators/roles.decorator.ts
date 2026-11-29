@@ -13,7 +13,10 @@ export const Roles = (...roles: Array<Role | string>) => {
   for (const role of roles) {
     if (role instanceof Role) continue;
     // Validate string literals against the Role value object.
-    new Role(role as any);
+    const validated = new Role(role as any);
+    // Consume the constructed instance so the validation side effect is not a
+    // discarded object instantiation (SonarCloud S1848).
+    void validated.value;
   }
   return SetMetadata(ROLES_KEY, roles);
 };

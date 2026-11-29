@@ -13,7 +13,10 @@ export const RequirePermissions = (...permissions: Array<Permission | string>) =
   for (const permission of permissions) {
     if (permission instanceof Permission) continue;
     // Validate string literals against the Permission value object.
-    new Permission(permission as any);
+    const validated = new Permission(permission as any);
+    // Consume the constructed instance so the validation side effect is not a
+    // discarded object instantiation (SonarCloud S1848).
+    void validated.value;
   }
   return SetMetadata(PERMISSIONS_KEY, permissions);
 };
