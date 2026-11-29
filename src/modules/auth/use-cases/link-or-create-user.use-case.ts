@@ -5,6 +5,7 @@
 import { ConflictDomainError } from '../../shared/domain/domain-error.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { StandardProfile } from '../domain/oauth2/standard-profile.js';
+import { randomUUID } from 'node:crypto';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { User } from '../../user/domain/entities/user.entity.js';
 
@@ -39,13 +40,12 @@ export class LinkOrCreateUserUseCase {
     }
 
     const created = User.createFederated({
-      id: sub.toString(),
+      id: randomUUID(),
       sub,
       email: profile.email,
       passwordHash: null,
       isActive: true,
     });
-    // ensure id unique? Use id from sub; repository enforces uniqueness.
     const saved = await this.users.save(created);
     return saved;
   }
