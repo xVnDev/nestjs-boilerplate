@@ -104,9 +104,7 @@ export class ChangePasswordUseCase {
     return new CredentialVerifier({
       hasher: {
         verify: async () => false,
-        hash: async () => '',
-        needsRehash: () => false,
-      },
+      } as any,
     } as any);
   }
 
