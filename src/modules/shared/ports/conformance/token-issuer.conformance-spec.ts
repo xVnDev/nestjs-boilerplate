@@ -84,11 +84,12 @@ definePortConformance<TokenIssuer>(
   (getAdapter) => {
     it('round-trips a payload', async () => {
       const adapter = getAdapter();
-      const payload = { sub: 'sub-1', userId: 'user-1' };
+      const payload = { sub: 'sub-1', userId: 'user-1', roles: ['admin', 'user'] };
       const token = await adapter.issueAccessToken(payload);
       const verified = await adapter.verify(token);
       expect(verified.sub).toBe(payload.sub);
       expect(verified.userId).toBe(payload.userId);
+      expect(verified.roles).toEqual(payload.roles);
     });
 
     it('includes a kid', async () => {

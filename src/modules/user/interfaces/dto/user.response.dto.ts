@@ -18,6 +18,9 @@ export class UserResponseDto {
   @ApiProperty()
   isActive!: boolean;
 
+  @ApiProperty({ required: false, type: [String] })
+  roles?: string[];
+
   @ApiProperty()
   createdAt!: string;
 
