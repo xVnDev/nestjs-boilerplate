@@ -42,6 +42,7 @@ export const envSchema = Joi.object({
     then: Joi.required(),
     otherwise: Joi.string().allow('').optional(),
   }),
+  GOOGLE_CALLBACK_URL: Joi.string().allow('').optional(),
   MICROSOFT_CLIENT_ID: Joi.string().when('NODE_ENV', {
     is: 'production',
     then: Joi.required(),
@@ -52,6 +53,8 @@ export const envSchema = Joi.object({
     then: Joi.required(),
     otherwise: Joi.string().allow('').optional(),
   }),
+  MICROSOFT_CALLBACK_URL: Joi.string().allow('').optional(),
+  MICROSOFT_TENANT: Joi.string().allow('').optional(),
   GITHUB_CLIENT_ID: Joi.string().when('NODE_ENV', {
     is: 'production',
     then: Joi.required(),
@@ -62,6 +65,7 @@ export const envSchema = Joi.object({
     then: Joi.required(),
     otherwise: Joi.string().allow('').optional(),
   }),
+  GITHUB_CALLBACK_URL: Joi.string().allow('').optional(),
   APPLE_CLIENT_ID: Joi.string().when('NODE_ENV', {
     is: 'production',
     then: Joi.required(),
@@ -72,6 +76,10 @@ export const envSchema = Joi.object({
     then: Joi.required(),
     otherwise: Joi.string().allow('').optional(),
   }),
+  APPLE_CALLBACK_URL: Joi.string().allow('').optional(),
+  APPLE_TEAM_ID: Joi.string().allow('').optional(),
+  APPLE_KEY_ID: Joi.string().allow('').optional(),
+  APPLE_PRIVATE_KEY_PATH: Joi.string().allow('').optional(),
   X_CLIENT_ID: Joi.string().when('NODE_ENV', {
     is: 'production',
     then: Joi.required(),
@@ -82,6 +90,8 @@ export const envSchema = Joi.object({
     then: Joi.required(),
     otherwise: Joi.string().allow('').optional(),
   }),
+  X_CALLBACK_URL: Joi.string().allow('').optional(),
+  X_USE_PKCE: Joi.string().valid('true', 'false').allow('').optional(),
 
   QUEUE_REDIS_URL: Joi.string().uri().allow('').optional(),
   QUEUE_PREFIX: Joi.string().allow('').optional(),
@@ -129,14 +139,24 @@ export interface Env {
 
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_CALLBACK_URL?: string;
   MICROSOFT_CLIENT_ID?: string;
   MICROSOFT_CLIENT_SECRET?: string;
+  MICROSOFT_CALLBACK_URL?: string;
+  MICROSOFT_TENANT?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
+  GITHUB_CALLBACK_URL?: string;
   APPLE_CLIENT_ID?: string;
   APPLE_CLIENT_SECRET?: string;
+  APPLE_CALLBACK_URL?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  APPLE_PRIVATE_KEY_PATH?: string;
   X_CLIENT_ID?: string;
   X_CLIENT_SECRET?: string;
+  X_CALLBACK_URL?: string;
+  X_USE_PKCE?: string;
   DATABASE_URL: string;
   DATABASE_SSL?: string;
   DATABASE_POOL_SIZE?: number;

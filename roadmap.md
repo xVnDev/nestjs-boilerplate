@@ -148,11 +148,11 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P05-09` | P05 · Authentication | 3 | `feat(auth): seed roles and protect admin APIs` | ✅ Done |
 | `P06-01` | P06 · Federated Identity | 1 | `feat(auth): add generic OAuth2 strategy factory and profile normalizer` | ✅ Done |
 | `P06-02` | P06 · Federated Identity | 1 | `feat(auth): add link-or-create with verified-email merge gate` | ✅ Done |
-| `P06-03` | P06 · Federated Identity | 2 | `feat(auth): add Google OAuth2 provider adapter` | ⬜ Planned |
-| `P06-04` | P06 · Federated Identity | 2 | `feat(auth): add Microsoft OAuth2 provider adapter` | ⬜ Planned |
-| `P06-05` | P06 · Federated Identity | 2 | `feat(auth): add GitHub OAuth2 provider adapter` | ⬜ Planned |
-| `P06-06` | P06 · Federated Identity | 2 | `feat(auth): add Apple OAuth2 provider adapter` | ⬜ Planned |
-| `P06-07` | P06 · Federated Identity | 2 | `feat(auth): add X OAuth2 provider adapter` | ⬜ Planned |
+| `P06-03` | P06 · Federated Identity | 2 | `feat(auth): add Google OAuth2 provider adapter` | ✅ Done |
+| `P06-04` | P06 · Federated Identity | 2 | `feat(auth): add Microsoft OAuth2 provider adapter` | ✅ Done |
+| `P06-05` | P06 · Federated Identity | 2 | `feat(auth): add GitHub OAuth2 provider adapter` | ✅ Done |
+| `P06-06` | P06 · Federated Identity | 2 | `feat(auth): add Apple OAuth2 provider adapter` | ✅ Done |
+| `P06-07` | P06 · Federated Identity | 2 | `feat(auth): add X OAuth2 provider adapter` | ✅ Done |
 | `P07-01` | P07 · End-user Auth APIs | 1 | `feat(auth): add registration use case and API` | ⬜ Planned |
 | `P07-02` | P07 · End-user Auth APIs | 1 | `feat(auth): add end-user login API with verification mail hook` | ⬜ Planned |
 | `P07-03` | P07 · End-user Auth APIs | 2 | `feat(auth): add forgot-password request with queued mail` | ⬜ Planned |
