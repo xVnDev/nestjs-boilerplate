@@ -50,12 +50,7 @@ describe('Admin protection (e2e)', () => {
   afterAll(async () => {
     await app.close();
   });
-
-  const routes: Array<{ method: 'get' | 'post' | 'patch' | 'delete'; path: string }> = [
-    { method: 'get', path: '/admin/users/00000000-0000-0000-0000-000000000000' },
-    { method: 'post', path: '/admin/users' },
-  ];
-
+  
   it('admin token succeeds on sample route', async () => {
     await request(app.getHttpServer())
       .get('/admin/users/00000000-0000-0000-0000-000000000000')
