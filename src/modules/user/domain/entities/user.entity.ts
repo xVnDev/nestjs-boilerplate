@@ -19,6 +19,10 @@ type UserConstructorArgs = {
   email: string;
   passwordHash?: string | null;
   isActive?: boolean;
+  emailVerified?: boolean;
+  verified?: boolean;
+  isEmailVerified?: boolean;
+  email_verified?: boolean;
   roles?: unknown;
   createdAt?: Date;
   updatedAt?: Date;
@@ -65,6 +69,7 @@ export class User extends Entity<string> {
   public email: string;
   public passwordHash: string | null;
   public isActive: boolean;
+  public emailVerified: boolean;
   public roles: string[];
   public createdAt: Date;
   public updatedAt: Date;
@@ -106,6 +111,12 @@ export class User extends Entity<string> {
     this.email = email;
     this.passwordHash = props.passwordHash ? props.passwordHash : null;
     this.isActive = props.isActive ?? true;
+    const verified =
+      props.emailVerified ??
+      props.verified ??
+      props.isEmailVerified ??
+      props.email_verified;
+    this.emailVerified = verified === undefined ? true : Boolean(verified);
     this.roles = normaliseUserRoles(props.roles);
     this.createdAt = now;
     this.updatedAt = props.updatedAt ?? now;
