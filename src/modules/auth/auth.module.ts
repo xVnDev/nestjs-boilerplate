@@ -8,6 +8,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
+import { QueueModule } from '../shared/infrastructure/queue/queue.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import {
   oauthConfig,
@@ -30,6 +31,7 @@ import { AppleOAuth2Adapter } from './adapters/oauth2/providers/apple-oauth2.ada
 import { XOAuth2Adapter } from './adapters/oauth2/providers/x-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { AuthRegisterController } from './interfaces/controllers/auth-register.controller.js';
+import { AuthLoginController } from './interfaces/controllers/auth-login.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -45,6 +47,7 @@ import {
   USER_REPOSITORY,
   ID_GENERATOR,
   PASSWORD_HASHER,
+  QUEUE,
 } from '../shared/ports/tokens.js';
 
 @Module({
@@ -52,15 +55,27 @@ import {
     ConfigModule.forFeature(authConfig),
     ConfigModule.forFeature(oauthConfig),
     forwardRef(() => UserModule),
+    QueueModule,
   ],
-  controllers: [AuthController, OAuth2CallbackController, AuthRegisterController],
+  controllers: [AuthController, OAuth2CallbackController, AuthRegisterController, AuthLoginController],
   providers: [
     LocalStrategy,
     JwtStrategy,
     JwtAuthGuard,
     RolesGuard,
     OAuth2AuthGuard,
-    LoginUseCase,
+    {
+      provide: LoginUseCase,
+      useFactory: (users: any, hasher: any, issuer: any, queue: any, families?: any) =>
+        new LoginUseCase(users, hasher, issuer, queue, families),
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        TOKEN_ISSUER,
+        QUEUE,
+        { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
+      ],
+    },
     RotateRefreshTokenUseCase,
     {
       provide: KeyRegistryAdapter,
