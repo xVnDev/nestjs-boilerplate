@@ -228,6 +228,7 @@ import {
     JwtAuthGuard,
     RolesGuard,
     LoginUseCase,
+    ResetPasswordUseCase,
     RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
