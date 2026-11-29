@@ -97,7 +97,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "glob": "^14.0.6"
   },
   "overrides": {
     "@nestjs/mau": {
@@ -108,6 +109,9 @@
       "ioredis": "^6.1.0"
     },
     "testcontainers": {
+      "minimatch": "^11.0.9"
+    },
+    "glob": {
       "minimatch": "^11.0.9"
     },
     "@nestjs-modules/mailer": {
