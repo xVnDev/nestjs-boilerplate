@@ -24,6 +24,7 @@ const TOKENS = [
   'USER_REPOSITORY',
   'REFRESH_TOKEN_FAMILY_REPOSITORY',
   'TOKEN_BLACKLIST',
+  'PASSWORD_RESET_TOKEN',
 ] as const;
 
 function walk(dir: string): string[] {
@@ -111,7 +112,7 @@ describe('port conformance', () => {
       expect((ports as Record<string, unknown>)[name]).toBeDefined();
     }
     const values = TOKENS.map((n) => (ports as Record<string, unknown>)[n]);
-    expect(new Set(values).size).toBe(14);
+    expect(new Set(values).size).toBe(15);
   });
 
   it('port layer is import-pure', () => {
@@ -122,13 +123,13 @@ describe('port conformance', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('has one interface per token (12 total)', () => {
+  it('has one interface per token (15 total)', () => {
     const files = walk(PORTS_DIR).filter((f) => f.endsWith('.port.ts'));
     const total = files.reduce(
       (acc, f) => acc + countExportedInterfaces(readFileSync(f, 'utf8')),
       0,
     );
-    expect(total).toBe(14);
+    expect(total).toBe(15);
   });
 
   it('detects a forbidden import via a stubbed file reader', () => {
