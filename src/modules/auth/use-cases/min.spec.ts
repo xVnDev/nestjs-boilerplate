@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { ForgotPasswordUseCase } from '/Users/vn.chemgio/WebstormProjects/nestjs-ddd/src/modules/auth/use-cases/forgot-password.use-case.js';
+import { describe, it, vi } from 'vitest';
+import { ForgotPasswordUseCase } from './forgot-password.use-case.js';
 
 describe('min', () => {
   it('enqueue only', async () => {
