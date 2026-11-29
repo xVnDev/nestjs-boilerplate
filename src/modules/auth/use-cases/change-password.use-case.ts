@@ -5,7 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
-import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
+import { CredentialVerifier, resolveCredentialVerifier } from '../../security/domain/credential-verifier.js';
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ChangePasswordResult } from './change-password.result.js';
@@ -98,16 +98,6 @@ export class ChangePasswordUseCase {
     }
   }
 
-  private resolveVerifier(): CredentialVerifier {
-    if (this.verifier) return this.verifier;
-    if (this.hasher) return new CredentialVerifier(this.hasher);
-    return new CredentialVerifier({
-      hasher: {
-        verify: async () => false,
-      } as any,
-    } as any);
-  }
-
   public async execute(
     input: unknown,
     ...rest: unknown[]
@@ -126,11 +116,11 @@ export class ChangePasswordUseCase {
 
     const user = await this.users!.findById(userId);
     if (!user) {
-      await this.resolveVerifier().verify(currentPassword, null);
+      await resolveCredentialVerifier(this.verifier, this.hasher).verify(currentPassword, null);
       return INVALID_CURRENT_PASSWORD_RESULT;
     }
 
-    const valid = await this.resolveVerifier().verify(
+    const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(
       currentPassword,
       (user as any).passwordHash ?? null,
     );

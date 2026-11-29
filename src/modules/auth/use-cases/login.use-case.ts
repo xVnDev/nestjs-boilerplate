@@ -12,7 +12,7 @@ import type {
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
-import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
+import { CredentialVerifier, resolveCredentialVerifier } from '../../security/domain/credential-verifier.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -86,16 +86,6 @@ export class LoginUseCase {
     }
   }
 
-  private resolveVerifier(): CredentialVerifier {
-    if (this.verifier) return this.verifier;
-    if (this.hasher) return new CredentialVerifier(this.hasher);
-    return new CredentialVerifier({
-      hasher: {
-        verify: async () => false,
-      } as any,
-    } as any);
-  }
-
   private async enqueueVerification(userId: string): Promise<void> {
     const q = this.queue;
     /* v8 ignore next */
@@ -151,14 +141,14 @@ export class LoginUseCase {
         String(email).trim().toLowerCase(),
       );
       if (!user || !user.passwordHash) {
-        await this.resolveVerifier().verify(password, null);
+        await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, null);
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
       }
-      const valid = await this.resolveVerifier().verify(password, user.passwordHash);
+      const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, user.passwordHash);
       if (!valid) {
         /* v8 ignore next */
         return {

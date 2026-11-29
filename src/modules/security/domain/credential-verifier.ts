@@ -61,3 +61,19 @@ export class CredentialVerifier {
     }
   }
 }
+
+/**
+ * Resolves a CredentialVerifier from an optional verifier or hasher.
+ */
+export function resolveCredentialVerifier(
+  verifier: CredentialVerifier | undefined,
+  hasher: { verify(plain: string, digest: string): Promise<boolean> } | undefined,
+): CredentialVerifier {
+  if (verifier) return verifier;
+  if (hasher) return new CredentialVerifier(hasher as PasswordVerifier);
+  return new CredentialVerifier({
+    hasher: {
+      verify: async () => false,
+    } as PasswordVerifier,
+  } as CredentialVerifierDeps);
+}
