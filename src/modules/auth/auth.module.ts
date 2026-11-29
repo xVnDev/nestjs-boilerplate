@@ -21,6 +21,7 @@ import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-cas
 import { GoogleOAuth2Adapter } from './adapters/oauth2/providers/google-oauth2.adapter.js';
 import { MicrosoftOAuth2Adapter } from './adapters/oauth2/providers/microsoft-oauth2.adapter.js';
 import { GitHubOAuth2Adapter } from './adapters/oauth2/providers/github-oauth2.adapter.js';
+import { AppleOAuth2Adapter } from './adapters/oauth2/providers/apple-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
@@ -116,6 +117,20 @@ import {
         }),
       inject: [OAUTH2_CONFIG],
     },
+    {
+      provide: AppleOAuth2Adapter,
+      useFactory: (cfg: OAuth2ConfigType) =>
+        new AppleOAuth2Adapter({
+          clientId: cfg.apple.clientId,
+          clientSecret: cfg.apple.clientSecret,
+          callbackURL: cfg.apple.callbackURL,
+          callbackUrl: cfg.apple.callbackUrl,
+          teamId: cfg.apple.teamId,
+          keyId: cfg.apple.keyId,
+          privateKeyPath: cfg.apple.privateKeyPath,
+        }),
+      inject: [OAUTH2_CONFIG],
+    },
   ],
   exports: [
     LocalStrategy,
@@ -133,6 +148,7 @@ import {
     GoogleOAuth2Adapter,
     MicrosoftOAuth2Adapter,
     GitHubOAuth2Adapter,
+    AppleOAuth2Adapter,
   ],
 })
 export class AuthModule {}
