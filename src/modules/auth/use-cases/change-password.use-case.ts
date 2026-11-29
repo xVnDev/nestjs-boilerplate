@@ -10,6 +10,7 @@ import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js'
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ChangePasswordResult } from './change-password.result.js';
 import { revokeAllTokens } from './revoke-all-tokens.js';
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 import {
   isRepo,
   isFamilyRepo,
@@ -18,9 +19,8 @@ import {
   isRevocationObject,
   isHasher,
   isVerifier,
+  isPolicy,
 } from './auth-use-case-guards.js';
-
-// isHasher and isVerifier imported from auth-use-case-guards.js
 
 function extractUserId(input: unknown): string {
   const obj = input as any;
@@ -58,7 +58,7 @@ const INVALID_CURRENT_PASSWORD_RESULT: ChangePasswordResult = {
 };
 
 @Injectable()
-export class ChangePasswordUseCase {
+export class ChangePasswordUseCase extends PasswordPolicyProtectedUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
   private verifier?: CredentialVerifier;
@@ -68,6 +68,7 @@ export class ChangePasswordUseCase {
   private revocationObjects: unknown[] = [];
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
@@ -79,6 +80,7 @@ export class ChangePasswordUseCase {
       else if (isRevokeUseCase(arg))
         this.revokeUseCases.push(arg as { execute: (...args: any[]) => any });
       else if (isRevocationObject(arg)) this.revocationObjects.push(arg);
+      else if (isPolicy(arg)) this.policy = arg;
     }
   }
 
@@ -111,6 +113,8 @@ export class ChangePasswordUseCase {
     if (!valid) {
       return INVALID_CURRENT_PASSWORD_RESULT;
     }
+
+    await this.enforcePasswordPolicy(newPassword);
 
     const hash = await this.hasher!.hash(newPassword);
     if (typeof (user as any).setPasswordHash === 'function') {

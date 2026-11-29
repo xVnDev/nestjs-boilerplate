@@ -180,6 +180,7 @@ describe('ResetPasswordUseCase coverage extras', () => {
       blacklist,
     );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
+    expect(blacklist.add).toHaveBeenCalled();
 
     const user2 = { id: 'user-2', setPasswordHash: vi.fn() };
     const users2 = {
@@ -341,5 +342,48 @@ describe('ResetPasswordUseCase coverage extras', () => {
     );
     const result = await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(result).toMatchObject({ kind: 'success' });
+  });
+});
+describe('ResetPasswordUseCase policy', () => {
+  function makeMocks(policy?: any) {
+    const user = { id: 'user-1', passwordHash: 'old-hash', setPasswordHash: vi.fn() };
+    const users = {
+      findByEmail: vi.fn(),
+      findById: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
+    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const args: any[] = [users, hasher, resetTokens];
+    if (policy) args.push(policy);
+    const useCase = new ResetPasswordUseCase(...args);
+    return { users, hasher, useCase };
+  }
+
+  it('uses enforce branch', async () => {
+    const enforce = vi.fn().mockResolvedValue(undefined);
+    const { useCase } = makeMocks({ enforce });
+    await useCase.execute({ token: 't', newPassword: 'new' });
+    expect(enforce).toHaveBeenCalledWith('new');
+  });
+
+  it('uses validate branch', async () => {
+    const validate = vi.fn().mockResolvedValue(undefined);
+    const { useCase } = makeMocks({ validate, check: vi.fn() });
+    await useCase.execute({ token: 't', newPassword: 'new' });
+    expect(validate).toHaveBeenCalledWith('new');
+  });
+
+  it('uses check branch success', async () => {
+    const check = vi.fn().mockResolvedValue({ ok: true, reasons: [] });
+    const { useCase } = makeMocks({ check });
+    await useCase.execute({ token: 't', newPassword: 'new' });
+    expect(check).toHaveBeenCalledWith('new');
+  });
+
+  it('throws on check branch failure', async () => {
+    const check = vi.fn().mockResolvedValue({ ok: false, reasons: ['too-short'] });
+    const { useCase } = makeMocks({ check });
+    await expect(useCase.execute({ token: 't', newPassword: 'new' })).rejects.toThrow('Password policy violation');
   });
 });

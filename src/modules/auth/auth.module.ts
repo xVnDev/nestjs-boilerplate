@@ -8,6 +8,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
+import { SecurityModule } from '../security/security.module.js';
+import { PasswordPolicyEnforcer } from '../security/application/use-cases/password-policy.enforcer.js';
 import { QueueModule } from '../shared/infrastructure/queue/queue.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import {
@@ -64,6 +66,7 @@ import {
     ConfigModule.forFeature(oauthConfig),
     forwardRef(() => UserModule),
     QueueModule,
+    SecurityModule,
   ],
   controllers: [
     AuthController,
@@ -138,9 +141,9 @@ import {
     },
     {
       provide: RegisterUserUseCase,
-      useFactory: (users: any, hasher: any, idGen: any) =>
-        new RegisterUserUseCase(users, hasher, idGen),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, ID_GENERATOR],
+      useFactory: (users: any, hasher: any, idGen: any, enforcer: any) =>
+        new RegisterUserUseCase(users, hasher, idGen, enforcer),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, ID_GENERATOR, PasswordPolicyEnforcer],
     },
     {
       provide: PASSWORD_RESET_TOKEN,
@@ -160,6 +163,7 @@ import {
         resetTokens: any,
         families: any,
         blacklist: any,
+        enforcer: any,
       ) =>
         new ResetPasswordUseCase(
           users,
@@ -167,6 +171,7 @@ import {
           resetTokens,
           families,
           blacklist,
+          enforcer,
         ),
       inject: [
         USER_REPOSITORY,
@@ -174,6 +179,7 @@ import {
         PASSWORD_RESET_TOKEN,
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         TOKEN_BLACKLIST,
+        PasswordPolicyEnforcer,
       ],
     },
     {
@@ -184,6 +190,7 @@ import {
         families: any,
         blacklist: any,
         revokeTokens: any,
+        enforcer: any,
       ) =>
         new ChangePasswordUseCase(
           users,
@@ -191,6 +198,7 @@ import {
           families,
           blacklist,
           revokeTokens,
+          enforcer,
         ),
       inject: [
         USER_REPOSITORY,
@@ -198,6 +206,7 @@ import {
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         TOKEN_BLACKLIST,
         RevokeTokensUseCase,
+        PasswordPolicyEnforcer,
       ],
     },
     {
