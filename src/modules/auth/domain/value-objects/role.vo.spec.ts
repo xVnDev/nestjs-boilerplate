@@ -28,4 +28,25 @@ describe('Role', () => {
     expect(user.has('user:read')).toBe(true);
     expect(user.has('user:write')).toBe(false);
   });
+
+  it('constructs from object and factories', () => {
+    const role = new Role({ name: 'user', permissions: ['user:read'] });
+    expect(role.name).toBe('user');
+    expect(Role.admin().name).toBe('admin');
+    expect(Role.user().name).toBe('user');
+    expect(Role.from('admin', ['user:read']).has('user:read')).toBe(true);
+    expect(Role.of('user').has('user:read')).toBe(true);
+  });
+
+  it('dedupes permissions', () => {
+    const role = new Role('admin', ['user:read', 'user:read']);
+    expect(role.permissions).toHaveLength(1);
+  });
+
+  it('does not equal different role', () => {
+    const a = new Role('admin');
+    const b = new Role('user');
+    expect(a.equals(b)).toBe(false);
+    expect(a.equals('admin' as any)).toBe(false);
+  });
 });

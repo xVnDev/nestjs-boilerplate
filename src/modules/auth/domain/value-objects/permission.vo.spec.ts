@@ -17,4 +17,17 @@ describe('Permission', () => {
     expect(a.equals(c)).toBe(false);
     expect(a.toString()).toBe('user:read');
   });
+
+  it('constructs from object and factories', () => {
+    const p = new Permission({ value: 'user:delete' });
+    expect(p.value).toBe('user:delete');
+    expect(Permission.from('user:read').value).toBe('user:read');
+    expect(Permission.of('user:write').value).toBe('user:write');
+  });
+
+  it('does not equal non-permission', () => {
+    const p = new Permission('user:read');
+    expect(p.equals('user:read' as any)).toBe(false);
+    expect(p.equals(null)).toBe(false);
+  });
 });

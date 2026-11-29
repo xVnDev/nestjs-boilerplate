@@ -25,4 +25,42 @@ describe('RolePermissionService', () => {
     const admin = Role.admin();
     expect(RolePermissionService.satisfies([admin], [new Role('admin')])).toBe(true);
   });
+
+  it('admin satisfies user route requirement', () => {
+    expect(RolePermissionService.satisfies(['admin'], ['user'])).toBe(true);
+  });
+
+  it('user does not satisfy admin requirement', () => {
+    expect(RolePermissionService.satisfies(['user'], ['admin'])).toBe(false);
+  });
+
+  it('multiple required roles use any semantics', () => {
+    expect(RolePermissionService.satisfies(['user'], ['admin', 'user'])).toBe(true);
+    expect(RolePermissionService.satisfies(['user'], ['admin', 'moderator' as any])).toBe(false);
+  });
+
+  it('permission checks require all', () => {
+    expect(
+      RolePermissionService.satisfies(['admin'], [], ['user:read', 'user:write']),
+    ).toBe(true);
+    expect(
+      RolePermissionService.satisfies(['admin'], [], ['user:read', 'user:delete', 'nope']),
+    ).toBe(false);
+  });
+
+  it('works with object input', () => {
+    expect(
+      RolePermissionService.satisfies({
+        userRoles: ['admin'],
+        requiredRoles: ['admin'],
+        requiredPermissions: ['user:read'],
+      }),
+    ).toBe(true);
+  });
+
+  it('hasPermission and hasAllRoles helpers', () => {
+    expect(RolePermissionService.hasPermission(['admin'], 'user:write')).toBe(true);
+    expect(RolePermissionService.hasAllRoles(['admin'], ['user'])).toBe(true);
+    expect(RolePermissionService.hasRequiredPermissions(['user'], ['user:read'])).toBe(true);
+  });
 });

@@ -14,7 +14,7 @@ describe('RolesGuard', () => {
       getClass: vi.fn(() => controller),
       switchToHttp: vi.fn(() => ({ getRequest: vi.fn(() => req) })),
     } as unknown as ExecutionContext;
-    return { context, handler, controller };
+    return { context, handler, controller, req };
   }
 
   it('allows when no metadata', () => {
@@ -25,13 +25,12 @@ describe('RolesGuard', () => {
   });
 
   it('allows matching role', () => {
-    const { context, handler } = makeContext({ roles: ['admin'] });
+    const { context } = makeContext({ roles: ['admin'] });
     const reflector = {
       getAllAndOverride: vi.fn((key: string) =>
         key === ROLES_KEY ? ['admin'] : undefined,
       ),
     } as any;
-    Reflect.defineMetadata(ROLES_KEY, ['admin'], handler);
     const guard = new RolesGuard(reflector);
     expect(guard.canActivate(context)).toBe(true);
   });
@@ -74,6 +73,28 @@ describe('RolesGuard', () => {
     const reflector = {
       getAllAndOverride: vi.fn((key: string) =>
         key === PERMISSIONS_KEY ? ['user:write'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
+
+  it('handles multiple required roles', () => {
+    const { context } = makeContext({ roles: ['user'] });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === ROLES_KEY ? ['admin', 'user'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(guard.canActivate(context)).toBe(true);
+  });
+
+  it('denies expired-claim principal with no roles', () => {
+    const { context } = makeContext({ roles: [], expired: true });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === ROLES_KEY ? ['admin'] : undefined,
       ),
     } as any;
     const guard = new RolesGuard(reflector);
