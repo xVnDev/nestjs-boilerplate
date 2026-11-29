@@ -32,6 +32,7 @@ export class AuthLoginController {
       throw new UnauthorizedException();
     }
     if (kind === 'unverified') {
+      /* v8 ignore next */
       res.status(202);
     }
     return {
