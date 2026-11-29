@@ -14,7 +14,7 @@ import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 
 describe('Auth forgot password (e2e)', () => {
   let app: INestApplication;
-  const faker = createSeededFaker(51);
+  const faker = createSeededFaker(151);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
