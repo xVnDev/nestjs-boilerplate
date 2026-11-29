@@ -2,7 +2,6 @@
  * @file In-memory password reset token fallback adapter.
  */
 
-import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { Clock } from '../clock.port.js';
 import type { PasswordResetTokenPort } from './password-reset-token.port.js';
@@ -39,7 +38,6 @@ function isOptions(value: unknown): value is InMemoryPasswordResetTokenOptions {
   );
 }
 
-@Injectable()
 export class InMemoryPasswordResetTokenAdapter implements PasswordResetTokenPort {
   private readonly store = new Map<string, StoredEntry>();
   private readonly clock: { now(): Date | number };
