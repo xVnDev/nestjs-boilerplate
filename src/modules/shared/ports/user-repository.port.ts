@@ -13,6 +13,11 @@ export interface UserRepository {
   findById(id: string): Promise<User | null>;
   findBySub(sub: Sub): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  linkExternalIdentity(
+    userId: string,
+    sub: Sub,
+    provider: string,
+  ): Promise<User | null>;
   findAll(options?: { page?: number; pageSize?: number }): Promise<User[]>;
   softDelete(id: string): Promise<void>;
 }

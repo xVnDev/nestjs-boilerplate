@@ -1,6 +1,6 @@
 # P06 · Step 1 — OAuth2 Foundation
 
-**Project:** nestjs-ddd  |  **Phase:** P06 — Federated Identity  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P06 — Federated Identity  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P06-01`, `P06-02` stay in the roadmap; this file lists the final atomic split (`P06-01a` … `P06-02d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -119,11 +119,11 @@ Establish one generic OAuth2 strategy factory and one standard profile normalize
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for OAuth2 callback, sub-lookup, verified-email merge gate and no-duplicate-user invariant.
-- [ ] Conformance specs pass for the extended user repository port across TypeORM and in-memory adapters.
-- [ ] Security audit & version sync pass; no client secrets or PII committed.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for OAuth2 callback, sub-lookup, verified-email merge gate and no-duplicate-user invariant.
+- [x] Conformance specs pass for the extended user repository port across TypeORM and in-memory adapters.
+- [x] Security audit & version sync pass; no client secrets or PII committed.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P06-01a` → `P06-01b` → `P06-01c` → `P06-01d` → `P06-02a` → `P06-02b` → `P06-02c` → `P06-02d`.
-- [ ] Status for umbrella IDs `P06-01`, `P06-02` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P06 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P06-01`, `P06-02` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P06 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

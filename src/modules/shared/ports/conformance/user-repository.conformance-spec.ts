@@ -100,6 +100,25 @@ definePortConformance<UserRepository>(
       expect(found?.id).toBe('u3');
     });
 
+    it('links external identity to an existing user', async () => {
+      const adapter = getAdapter();
+      const user = new User({
+        id: 'link1',
+        sub: Sub.fromLocal('link1'),
+        email: 'link@t.com',
+        passwordHash: 'h',
+      });
+      await adapter.save(user);
+      const linked = await adapter.linkExternalIdentity(
+        'link1',
+        Sub.fromFederated('google', 'gid'),
+        'google',
+      );
+      expect(linked?.id).toBe('link1');
+      const found = await adapter.findBySub(Sub.fromFederated('google', 'gid'));
+      expect(found?.id).toBe('link1');
+    });
+
     it('pages results', async () => {
       const adapter = getAdapter();
       for (let i = 0; i < 5; i++) {

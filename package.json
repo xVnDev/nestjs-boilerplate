@@ -66,6 +66,7 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
+    "passport-oauth2": "^1.8.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -80,8 +81,10 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
+    "@types/passport": "^1.0.17",
     "@types/passport-jwt": "^4.0.2",
     "@types/passport-local": "^1.0.38",
+    "@types/passport-oauth2": "^1.8.0",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^4.1.12",
@@ -94,7 +97,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "glob": "^14.0.6"
   },
   "overrides": {
     "@nestjs/mau": {
@@ -105,6 +109,9 @@
       "ioredis": "^6.1.0"
     },
     "testcontainers": {
+      "minimatch": "^11.0.9"
+    },
+    "glob": {
       "minimatch": "^11.0.9"
     },
     "@nestjs-modules/mailer": {

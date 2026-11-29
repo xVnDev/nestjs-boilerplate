@@ -20,6 +20,7 @@ import type { HttpClientPort } from './http-client.port.js';
 import type { CircuitBreakerPort } from './circuit-breaker.port.js';
 import type { RefreshTokenFamilyRepository } from './refresh-token-family-repository.port.js';
 import type { TokenBlacklist } from './token-blacklist.port.js';
+import type { OAuth2ProviderPort } from '../../auth/domain/oauth2/oauth2-provider.port.js';
 
 /**
  * Branded helper that binds an injection token to its port interface.
@@ -103,3 +104,20 @@ export const HTTP_CLIENT_PORT: PortToken<HttpClientPort> = Symbol.for(
 export const CIRCUIT_BREAKER_PORT: PortToken<CircuitBreakerPort> = Symbol.for(
   'CIRCUIT_BREAKER_PORT',
 ) as PortToken<CircuitBreakerPort>;
+
+/** OAuth2 provider port token. */
+export const OAUTH2_PROVIDER: PortToken<OAuth2ProviderPort> = Symbol.for(
+  'OAUTH2_PROVIDER',
+) as PortToken<OAuth2ProviderPort>;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH2_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH2_PROVIDER_TOKEN: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;
+
+/** Backwards-compatible alias for the OAuth2 provider port token. */
+export const OAUTH_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
+  OAUTH2_PROVIDER;

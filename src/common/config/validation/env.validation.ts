@@ -32,6 +32,57 @@ export const envSchema = Joi.object({
   JWT_ACCESS_TTL: Joi.string().allow('').optional(),
   JWT_REFRESH_TTL: Joi.string().allow('').optional(),
 
+  GOOGLE_CLIENT_ID: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  GOOGLE_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  MICROSOFT_CLIENT_ID: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  MICROSOFT_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  GITHUB_CLIENT_ID: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  GITHUB_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  APPLE_CLIENT_ID: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  APPLE_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  X_CLIENT_ID: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+  X_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
+
   QUEUE_REDIS_URL: Joi.string().uri().allow('').optional(),
   QUEUE_PREFIX: Joi.string().allow('').optional(),
   QUEUE_DEFAULT_ATTEMPTS: Joi.number().integer().min(1).optional(),
@@ -75,6 +126,17 @@ export interface Env {
   JWT_AUDIENCE?: string;
   JWT_ACCESS_TTL?: string;
   JWT_REFRESH_TTL?: string;
+
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  MICROSOFT_CLIENT_ID?: string;
+  MICROSOFT_CLIENT_SECRET?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  APPLE_CLIENT_ID?: string;
+  APPLE_CLIENT_SECRET?: string;
+  X_CLIENT_ID?: string;
+  X_CLIENT_SECRET?: string;
   DATABASE_URL: string;
   DATABASE_SSL?: string;
   DATABASE_POOL_SIZE?: number;

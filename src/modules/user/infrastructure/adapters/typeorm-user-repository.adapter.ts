@@ -94,6 +94,19 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  async linkExternalIdentity(
+    userId: string,
+    sub: Sub,
+    _provider: string,
+  ): Promise<User | null> {
+    const repo = this.getRepository();
+    const row = await repo.findOne({ where: { id: userId } });
+    if (!row) return null;
+    row.sub = sub.toString();
+    const saved = await repo.save(row);
+    return this.toDomain(saved);
+  }
+
   async findAll(options?: {
     page?: number;
     pageSize?: number;
