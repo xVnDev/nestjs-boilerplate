@@ -22,6 +22,7 @@ import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RegisterUserUseCase } from './use-cases/register-user.use-case.js';
 import { ForgotPasswordUseCase } from './use-cases/forgot-password.use-case.js';
+import { ResetPasswordUseCase } from './use-cases/reset-password.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
@@ -34,6 +35,7 @@ import { AuthController } from './interfaces/auth.controller.js';
 import { AuthRegisterController } from './interfaces/controllers/auth-register.controller.js';
 import { AuthLoginController } from './interfaces/controllers/auth-login.controller.js';
 import { ForgotPasswordController } from './interfaces/controllers/forgot-password.controller.js';
+import { ResetPasswordController } from './interfaces/controllers/reset-password.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -67,6 +69,7 @@ import {
     AuthRegisterController,
     AuthLoginController,
     ForgotPasswordController,
+    ResetPasswordController,
   ],
   providers: [
     LocalStrategy,
@@ -147,6 +150,18 @@ import {
       inject: [USER_REPOSITORY, PASSWORD_RESET_TOKEN, QUEUE],
     },
     {
+      provide: ResetPasswordUseCase,
+      useFactory: (users: any, hasher: any, resetTokens: any, families: any, blacklist: any) =>
+        new ResetPasswordUseCase(users, hasher, resetTokens, families, blacklist),
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        PASSWORD_RESET_TOKEN,
+        { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
+        TOKEN_BLACKLIST,
+      ],
+    },
+    {
       provide: GoogleOAuth2Adapter,
       useFactory: (cfg: OAuth2ConfigType) =>
         new GoogleOAuth2Adapter({
@@ -213,13 +228,11 @@ import {
     JwtAuthGuard,
     RolesGuard,
     LoginUseCase,
-    ForgotPasswordUseCase,
     RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
     REFRESH_TOKEN_FAMILY_REPOSITORY,
     TOKEN_BLACKLIST,
-    PASSWORD_RESET_TOKEN,
     RevokeTokensUseCase,
     LinkOrCreateUserUseCase,
     GoogleOAuth2Adapter,

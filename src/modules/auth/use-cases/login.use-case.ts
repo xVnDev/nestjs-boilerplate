@@ -158,6 +158,7 @@ export class LoginUseCase {
           sessionId: session,
           hash: createHash('sha256').update(refreshToken).digest('hex'),
         } as any);
+        (family as any).accessTokenJti = tokenId;
         await this.families.save(family);
         /* v8 ignore stop */
       }
@@ -235,6 +236,7 @@ export class LoginUseCase {
           .update(refreshToken)
           .digest('hex'),
       } as any);
+      (family as any).accessTokenJti = tokenId;
       await this.families.save(family);
     }
     return {
