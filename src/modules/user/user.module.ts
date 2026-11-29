@@ -2,7 +2,7 @@
  * @file Composition root for the `user` bounded context.
  */
 
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import { isDatabaseConfigured } from '../../common/config/database.config.js';
@@ -20,6 +20,7 @@ import { UpdateUserUseCase } from './application/use-cases/update-user.use-case.
 import { DeleteUserUseCase } from './application/use-cases/delete-user.use-case.js';
 import { GetUserUseCase } from './application/use-cases/get-user.use-case.js';
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 // Capture the database availability decision at module-definition time so it
 // cannot flip between decorator evaluation and factory execution (e.g. once
@@ -29,6 +30,7 @@ const dbConfigured = isDatabaseConfigured();
 @Module({
   imports: [
     ConfigModule.forFeature(authConfig),
+    forwardRef(() => AuthModule),
     ...(dbConfigured ? [TypeOrmModule.forFeature([UserOrmEntity])] : []),
   ],
   controllers: [AdminUserController],

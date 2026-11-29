@@ -2,7 +2,7 @@
  * @file Idempotent role seeder.
  */
 
-import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, OnApplicationBootstrap, Optional } from '@nestjs/common';
 import { SEED_ROLES } from './seed-roles.config.js';
 
 export interface RoleStore {
@@ -14,7 +14,7 @@ export interface RoleStore {
 
 @Injectable()
 export class RoleSeeder implements OnApplicationBootstrap {
-  public constructor(private readonly store?: RoleStore) {}
+  public constructor(@Optional() private readonly store?: RoleStore) {}
 
   public async seed(store?: RoleStore): Promise<void> {
     const target = store ?? this.store;
