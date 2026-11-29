@@ -15,6 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/interfaces/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../auth/interfaces/guards/roles.guard.js';
 import { Roles } from '../../auth/interfaces/decorators/roles.decorator.js';
 import { CreateUserUseCase } from '../application/use-cases/create-user.use-case.js';
@@ -30,7 +31,7 @@ import { toUserResponse } from './mappers/user-response.mapper.js';
 
 @ApiTags('admin')
 @Controller('admin/users')
-@UseGuards(RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
 export class AdminUserController {
   public constructor(

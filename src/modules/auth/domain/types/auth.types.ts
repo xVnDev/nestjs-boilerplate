@@ -17,6 +17,7 @@ export interface AuthenticatedPrincipal {
   readonly userId: string;
   readonly sub: Sub;
   readonly email: string;
+  readonly roles?: readonly string[];
 }
 
 /** Result of a successful login orchestration. */

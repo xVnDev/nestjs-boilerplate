@@ -72,10 +72,17 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
     if (token) {
       try {
         const verified = await this.tokenIssuer.verify(token);
+        const rawRoles = (verified as any).roles;
+        const roles = Array.isArray(rawRoles)
+          ? rawRoles
+          : typeof rawRoles === 'string'
+            ? [rawRoles]
+            : undefined;
         return {
           userId: verified.userId,
           sub: verified.sub as any,
           email: typeof verified.email === 'string' ? verified.email : '',
+          roles,
         };
       } catch {
         throw new UnauthorizedException();
@@ -89,10 +96,17 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
         typeof payload.userId === 'string' &&
         typeof payload.sub === 'string'
       ) {
+        const rawRoles2 = (payload as any).roles;
+        const roles2 = Array.isArray(rawRoles2)
+          ? rawRoles2
+          : typeof rawRoles2 === 'string'
+            ? [rawRoles2]
+            : undefined;
         return {
           userId: payload.userId,
           sub: payload.sub as any,
           email: typeof payload.email === 'string' ? payload.email : '',
+          roles: roles2,
         };
       }
     }

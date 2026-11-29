@@ -40,10 +40,17 @@ export class JwtAuthGuard implements CanActivate {
       if (this.blacklist && (await this.blacklist.has(key))) {
         throw new UnauthorizedException();
       }
+      const rawRoles = (verified as any).roles;
+      const roles = Array.isArray(rawRoles)
+        ? rawRoles
+        : typeof rawRoles === 'string'
+          ? [rawRoles]
+          : [];
       request.user = {
         userId: verified.userId,
         sub: verified.sub,
         email: typeof verified.email === 'string' ? verified.email : '',
+        roles,
         sessionId:
           typeof (verified as any).sid === 'string'
             ? (verified as any).sid

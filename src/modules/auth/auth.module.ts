@@ -5,15 +5,18 @@
 import { existsSync } from 'node:fs';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
+import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
@@ -26,11 +29,13 @@ import {
 } from '../shared/ports/tokens.js';
 
 @Module({
-  imports: [ConfigModule.forFeature(authConfig), UserModule],
+  imports: [ConfigModule.forFeature(authConfig), forwardRef(() => UserModule)],
   controllers: [AuthController],
   providers: [
     LocalStrategy,
     JwtStrategy,
+    JwtAuthGuard,
+    RolesGuard,
     LoginUseCase,
     RotateRefreshTokenUseCase,
     {
@@ -66,6 +71,8 @@ import {
   exports: [
     LocalStrategy,
     JwtStrategy,
+    JwtAuthGuard,
+    RolesGuard,
     LoginUseCase,
     RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
