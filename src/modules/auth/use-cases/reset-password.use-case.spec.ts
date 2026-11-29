@@ -9,6 +9,7 @@ describe('ResetPasswordUseCase', () => {
   function makeMocks(consumeResult: any = 'user-1') {
     const user = { id: 'user-1', setPasswordHash: vi.fn() };
     const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
       findById: vi.fn().mockResolvedValue(user),
       save: vi.fn().mockResolvedValue(user),
     } as any;
