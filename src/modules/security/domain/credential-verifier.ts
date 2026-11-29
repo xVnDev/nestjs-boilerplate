@@ -20,7 +20,7 @@ export interface CredentialVerifierDeps {
  * Verifies credentials while performing comparable work for unknown users.
  */
 export class CredentialVerifier {
-  private readonly hasher: PasswordHasher;
+  private readonly hasher: PasswordVerifier;
   private readonly dummyHash: string;
 
   public constructor(
@@ -29,7 +29,7 @@ export class CredentialVerifier {
   ) {
     if (
       hasherOrDeps &&
-      typeof (hasherOrDeps as PasswordHasher).verify === 'function'
+      typeof (hasherOrDeps as PasswordVerifier).verify === 'function'
     ) {
       this.hasher = hasherOrDeps as PasswordVerifier;
       this.dummyHash =
