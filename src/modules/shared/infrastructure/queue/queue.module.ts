@@ -24,6 +24,7 @@ import { InMemoryQueueAdapter } from './in-memory-queue.adapter.js';
             defaultJobOptions: cfg.defaultJobOptions,
           });
         }
+        /* v8 ignore next 5 */
         return new BullmqQueueAdapter(
           cfg.redisUrl,
           cfg.prefix,

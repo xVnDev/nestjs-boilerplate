@@ -18,4 +18,7 @@ export class UserOrmEntity extends SoftDeleteEntity {
 
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
+
+  @Column({ type: 'boolean', default: true })
+  emailVerified!: boolean;
 }

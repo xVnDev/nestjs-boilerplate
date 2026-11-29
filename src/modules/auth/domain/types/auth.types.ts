@@ -18,6 +18,8 @@ export interface AuthenticatedPrincipal {
   readonly sub: Sub;
   readonly email: string;
   readonly roles?: readonly string[];
+  readonly emailVerified?: boolean;
+  readonly verified?: boolean;
 }
 
 /** Result of a successful login orchestration. */

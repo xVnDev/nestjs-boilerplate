@@ -4,186 +4,100 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
-import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
 import { LoginUseCase } from './login.use-case.js';
 
 describe('LoginUseCase', () => {
-  function makeTokenIssuer(accessToken: string) {
+  function makeIssuer() {
     return {
-      issueAccessToken: vi.fn().mockResolvedValue(accessToken),
+      issueAccessToken: vi.fn().mockResolvedValue('access-token'),
       issueRefreshToken: vi.fn().mockResolvedValue('refresh-token'),
       verify: vi.fn(),
     } as any;
   }
 
-  it('returns an AuthResult with tokens for an active user', async () => {
-    const faker = createSeededFaker(10);
-    const principal = {
-      userId: faker.string.uuid(),
+  it('issues tokens and zero queue calls for a verified user', async () => {
+    const faker = createSeededFaker(1);
+    const email = faker.internet.email().toLowerCase();
+    const user = {
+      id: faker.string.uuid(),
+      email,
+      passwordHash: 'hash',
+      emailVerified: true,
       sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
-
-    const jwtLikeToken =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
-        'base64url',
-      ) +
-      '.' +
-      Buffer.from(JSON.stringify({ exp: 1000, iat: 100 })).toString(
-        'base64url',
-      ) +
-      '.sig';
-
+      roles: ['user'],
+      isActive: true,
+    };
     const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: true }),
+      findByEmail: vi.fn().mockResolvedValue(user),
+      findById: vi.fn().mockResolvedValue(user),
     } as any;
-    const tokenIssuer = makeTokenIssuer(jwtLikeToken);
-    const useCase = new LoginUseCase(users, tokenIssuer);
-    const result = await useCase.execute(principal);
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
+    const issuer = makeIssuer();
+    const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
-    expect(result.principal).toBe(principal);
-    expect(typeof result.session).toBe('string');
-    expect(result.tokens?.accessToken).toBe(jwtLikeToken);
-    expect(result.tokens?.refreshToken).toBe('refresh-token');
-    expect(tokenIssuer.issueAccessToken).toHaveBeenCalled();
-    expect(tokenIssuer.issueRefreshToken).toHaveBeenCalled();
+    const useCase = new LoginUseCase(users, hasher, issuer, queue);
+    const result: any = await useCase.execute({
+      email,
+      password: 'password123',
+    });
+
+    const kind = result?.kind ?? result?.status ?? result?.type;
+    expect(kind).toBe('tokens');
+    expect(issuer.issueAccessToken).toHaveBeenCalledTimes(1);
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 
-  it('handles a memory-style token', async () => {
-    const faker = createSeededFaker(13);
-    const principal = {
-      userId: faker.string.uuid(),
+  it('enqueues one verification mail for an unverified user', async () => {
+    const faker = createSeededFaker(2);
+    const email = faker.internet.email().toLowerCase();
+    const user = {
+      id: faker.string.uuid(),
+      email,
+      passwordHash: 'hash',
+      emailVerified: false,
       sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
+      roles: ['user'],
+      isActive: true,
+    };
+    const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
     } as any;
+    const issuer = makeIssuer();
+    const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
-    const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: true }),
-    } as any;
-    const tokenIssuer = makeTokenIssuer('memory-token');
-    const useCase = new LoginUseCase(users, tokenIssuer);
-    const result = await useCase.execute(principal);
+    const useCase = new LoginUseCase(users, hasher, issuer, queue);
+    const result: any = await useCase.execute({
+      email,
+      password: 'password123',
+    });
 
-    expect(result.tokens?.accessToken).toBe('memory-token');
-    expect(result.kid).toBe('');
+    const kind = result?.kind ?? result?.status ?? result?.type;
+    expect(kind).toBe('unverified');
+    expect(queue.enqueue).toHaveBeenCalledTimes(1);
+    const payload = queue.enqueue.mock.calls[0][1];
+    expect(payload).toMatchObject({ userId: user.id });
   });
 
-  it('covers jwt token with exp only', async () => {
-    const faker = createSeededFaker(14);
-    const principal = {
-      userId: faker.string.uuid(),
-      sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
+  it('returns invalidCredentials generically and no side effects', async () => {
+    const users = { findByEmail: vi.fn().mockResolvedValue(null) } as any;
+    const hasher = { hash: vi.fn(), verify: vi.fn() } as any;
+    const issuer = makeIssuer();
+    const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
-    const token =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
-        'base64url',
-      ) +
-      '.' +
-      Buffer.from(JSON.stringify({ exp: 1000 })).toString('base64url') +
-      '.sig';
+    const useCase = new LoginUseCase(users, hasher, issuer, queue);
+    const result: any = await useCase.execute({
+      email: 'a@b.com',
+      password: 'password123',
+    });
 
-    const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: true }),
-    } as any;
-    const useCase = new LoginUseCase(users, makeTokenIssuer(token));
-    const result = await useCase.execute(principal);
-
-    expect(result.tokens?.accessToken).toBe(token);
-  });
-
-  it('covers memory token with exp and iat', async () => {
-    const faker = createSeededFaker(15);
-    const principal = {
-      userId: faker.string.uuid(),
-      sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
-
-    const iat = 100;
-    const exp = 1000;
-    const token = Buffer.from(
-      JSON.stringify({ kid: 'kid-1', payload: {}, exp, iat }),
-    ).toString('base64url');
-
-    const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: true }),
-    } as any;
-    const useCase = new LoginUseCase(users, makeTokenIssuer(token));
-    const result = await useCase.execute(principal);
-
-    expect(result.tokens?.accessToken).toBe(token);
-  });
-
-  it('covers final zero expiry', async () => {
-    const faker = createSeededFaker(16);
-    const principal = {
-      userId: faker.string.uuid(),
-      sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
-
-    const token =
-      Buffer.from(JSON.stringify({ kid: 'kid-1', alg: 'RS256' })).toString(
-        'base64url',
-      ) +
-      '.' +
-      Buffer.from(JSON.stringify({ foo: 'bar' })).toString('base64url') +
-      '.sig';
-
-    const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: true }),
-    } as any;
-    const useCase = new LoginUseCase(users, makeTokenIssuer(token));
-    const result = await useCase.execute(principal);
-
-    expect(result.tokens?.accessToken).toBe(token);
-  });
-
-  it('throws a domain error for an inactive user', async () => {
-    const faker = createSeededFaker(11);
-    const principal = {
-      userId: faker.string.uuid(),
-      sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
-
-    const users = {
-      findById: vi
-        .fn()
-        .mockResolvedValue({ id: principal.userId, isActive: false }),
-    } as any;
-    const useCase = new LoginUseCase(users, makeTokenIssuer('access-token'));
-
-    await expect(useCase.execute(principal)).rejects.toBeInstanceOf(
-      UnauthorizedDomainError,
-    );
-  });
-
-  it('throws when the user cannot be found', async () => {
-    const faker = createSeededFaker(12);
-    const principal = {
-      userId: faker.string.uuid(),
-      sub: { toString: () => 'local:id' },
-      email: faker.internet.email(),
-    } as any;
-
-    const users = { findById: vi.fn().mockResolvedValue(null) } as any;
-    const useCase = new LoginUseCase(users, makeTokenIssuer('access-token'));
-
-    await expect(useCase.execute(principal)).rejects.toBeInstanceOf(
-      UnauthorizedDomainError,
-    );
+    const kind = result?.kind ?? result?.status ?? result?.type;
+    expect(kind).toBe('invalidCredentials');
+    expect(issuer.issueAccessToken).not.toHaveBeenCalled();
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 });

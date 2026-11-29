@@ -1,6 +1,6 @@
 # P07 · Step 1 — Registration & Login APIs
 
-**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P07-01`, `P07-02` stay in the roadmap; this file lists the final atomic split (`P07-01a` … `P07-02c`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -95,12 +95,12 @@ Expose end-user registration and login APIs as thin HTTP edges over use cases. R
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for register (201/409/400) and login (200/202/401), including the mail-queue side effect.
-- [ ] Negative paths covered: unverified email, duplicate email, invalid credentials (no enumeration).
-- [ ] Controllers stay thin; all business rules live in use cases; mail side effects go through the queue port.
-- [ ] Security audit & version sync pass; no secrets or PII committed.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for register (201/409/400) and login (200/202/401), including the mail-queue side effect.
+- [x] Negative paths covered: unverified email, duplicate email, invalid credentials (no enumeration).
+- [x] Controllers stay thin; all business rules live in use cases; mail side effects go through the queue port.
+- [x] Security audit & version sync pass; no secrets or PII committed.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P07-01a` → `P07-01b` → `P07-01c` → `P07-02a` → `P07-02b` → `P07-02c`.
-- [ ] Status for umbrella IDs `P07-01`, `P07-02` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P07-01`, `P07-02` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

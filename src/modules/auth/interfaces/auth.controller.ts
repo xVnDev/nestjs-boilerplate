@@ -39,17 +39,6 @@ export class AuthController {
     private readonly revokeTokensUseCase?: RevokeTokensUseCase,
   ) {}
 
-  @Post('login')
-  @HttpCode(200)
-  @UseGuards(LocalAuthGuard)
-  public async login(
-    @Req() req: { user: AuthenticatedPrincipal },
-    @Body() _dto: LoginDto,
-  ) {
-    const result = await this.loginUseCase.execute(req.user);
-    return toAuthResponse(result);
-  }
-
   @Post('refresh')
   @HttpCode(200)
   public async refresh(@Body() dto: RefreshDto) {

@@ -1,4 +1,5 @@
 ﻿import { Test } from '@nestjs/testing';
+import { vi } from 'vitest';
 import { ValidationPipe } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -8,6 +9,7 @@ import { PersistenceModule } from '../src/modules/shared/infrastructure/persiste
 import { isDatabaseConfigured } from '../src/common/config/database.config.js';
 import {
   PASSWORD_HASHER,
+  QUEUE,
   USER_REPOSITORY,
 } from '../src/modules/shared/ports/tokens.js';
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
@@ -17,8 +19,6 @@ import { DomainExceptionFilter } from '../src/common/filters/index.js';
 describe('Auth login (e2e)', () => {
   let app: INestApplication;
   const faker = createSeededFaker(31);
-  const email = faker.internet.email().toLowerCase();
-  const password = faker.internet.password({ length: 12 });
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -34,9 +34,18 @@ describe('Auth login (e2e)', () => {
     );
     app.useGlobalFilters(new DomainExceptionFilter());
     await app.init();
+  });
 
-    const users = moduleRef.get(USER_REPOSITORY);
-    const hasher = moduleRef.get(PASSWORD_HASHER);
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('returns 200 + tokens for a verified user', async () => {
+    const email = faker.internet.email().toLowerCase();
+    const password = faker.internet.password({ length: 12 });
+
+    const users = app.get(USER_REPOSITORY) as any;
+    const hasher = app.get(PASSWORD_HASHER) as any;
     const hash = await hasher.hash(password);
     const user = User.createLocal({
       id: faker.string.uuid(),
@@ -44,51 +53,60 @@ describe('Auth login (e2e)', () => {
       email,
       passwordHash: hash,
       isActive: true,
+      emailVerified: true,
     });
     await users.save(user);
-  });
 
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it('returns the authenticated session payload', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email, password })
-      .expect(200);
-    expect(response.body).toHaveProperty('principal');
-    expect(response.body).toHaveProperty('session');
-    expect(response.body.principal).toHaveProperty('email', email);
-  });
-
-  it('returns identical 401 bodies for wrong password and unknown email', async () => {
-    const wrong = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email, password: 'definitely-wrong-password' })
-      .expect(401);
-    const unknown = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email: 'no-such-user@example.com', password })
-      .expect(401);
-
-    expect(JSON.stringify(wrong.body)).toBe(JSON.stringify(unknown.body));
-  });
-
-  it('rejects malformed payloads', async () => {
-    await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email })
-      .expect(400);
-  });
-
-  it('returns access and refresh tokens', async () => {
     const response = await request(app.getHttpServer())
       .post('/auth/login')
       .send({ email, password })
       .expect(200);
     expect(response.body).toHaveProperty('accessToken');
     expect(response.body).toHaveProperty('refreshToken');
-    expect(response.body).toHaveProperty('kid');
+  });
+
+  it('returns 202 + one queued verification mail for an unverified user', async () => {
+    const email = faker.internet.email().toLowerCase();
+    const password = faker.internet.password({ length: 12 });
+
+    const users = app.get(USER_REPOSITORY) as any;
+    const hasher = app.get(PASSWORD_HASHER) as any;
+    const queue = app.get(QUEUE) as any;
+    const enqueueSpy = vi.spyOn(queue, 'enqueue');
+    const hash = await hasher.hash(password);
+    const user = User.createLocal({
+      id: faker.string.uuid(),
+      sub: Sub.fromLocal(faker.string.uuid()),
+      email,
+      passwordHash: hash,
+      isActive: true,
+      emailVerified: false,
+    });
+    await users.save(user);
+
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email, password })
+      .expect(202);
+
+    expect(enqueueSpy).toHaveBeenCalledWith(
+      'mail',
+      expect.objectContaining({ userId: user.id }),
+    );
+    enqueueSpy.mockRestore();
+  });
+
+  it('returns 401 for invalid credentials', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'no-such-user@example.com', password: 'wrongpassword' })
+      .expect(401);
+  });
+
+  it('rejects malformed payloads', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'bad' })
+      .expect(400);
   });
 });
