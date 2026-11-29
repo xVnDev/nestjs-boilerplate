@@ -9,7 +9,9 @@ import { Permission } from '../../domain/value-objects/permission.vo.js';
 export const PERMISSIONS_KEY = 'permissions';
 
 /** Declares the permissions required to access a route. */
-export const RequirePermissions = (...permissions: Array<Permission | string>) => {
+export const RequirePermissions = (
+  ...permissions: Array<Permission | string>
+) => {
   for (const permission of permissions) {
     if (permission instanceof Permission) continue;
     // Validate string literals against the Permission value object.

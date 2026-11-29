@@ -1,11 +1,7 @@
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
-import {
-  Controller,
-  Get,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
 import { JwtAuthGuard } from '../src/modules/auth/interfaces/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../src/modules/auth/interfaces/guards/roles.guard.js';

@@ -368,7 +368,7 @@ describe('User', () => {
     });
     expect(user.events.length).toBe(1);
   });
-﻿  it('normalises null roles to empty', () => {
+  it('normalises null roles to empty', () => {
     const faker = seeded(200);
     const user = new User({
       id: faker.string.uuid(),
@@ -378,7 +378,7 @@ describe('User', () => {
     expect(user.roles).toEqual([]);
   });
 
-﻿  it('normalises string and object roles', () => {
+  it('normalises string and object roles', () => {
     const faker = seeded(201);
     const user = new User({
       id: faker.string.uuid(),
@@ -389,17 +389,20 @@ describe('User', () => {
     expect(user.roles).toEqual(['admin', 'user']);
   });
 
-﻿  it('rejects unknown roles', () => {
+  it('rejects unknown roles', () => {
     const faker = seeded(202);
-    expect(() => new User({
-      id: faker.string.uuid(),
-      sub: Sub.fromLocal(faker.string.uuid()),
-      email: faker.internet.email(),
-      roles: ['superadmin'],
-    })).toThrow(ValidationDomainError);
+    expect(
+      () =>
+        new User({
+          id: faker.string.uuid(),
+          sub: Sub.fromLocal(faker.string.uuid()),
+          email: faker.internet.email(),
+          roles: ['superadmin'],
+        }),
+    ).toThrow(ValidationDomainError);
   });
 
-﻿  it('deduplicates roles', () => {
+  it('deduplicates roles', () => {
     const faker = seeded(203);
     const user = new User({
       id: faker.string.uuid(),
@@ -410,7 +413,7 @@ describe('User', () => {
     expect(user.roles).toEqual(['admin']);
   });
 
-﻿  it('assigns roles', () => {
+  it('assigns roles', () => {
     const faker = seeded(204);
     const user = new User({
       id: faker.string.uuid(),
@@ -423,7 +426,7 @@ describe('User', () => {
     expect(user.roles).toEqual(['admin']);
   });
 
-﻿  it('skips empty role names', () => {
+  it('skips empty role names', () => {
     const faker = seeded(205);
     const user = new User({
       id: faker.string.uuid(),
@@ -434,7 +437,7 @@ describe('User', () => {
     expect(user.roles).toEqual([]);
   });
 
-﻿  it('adds a single role', () => {
+  it('adds a single role', () => {
     const faker = seeded(206);
     const user = new User({
       id: faker.string.uuid(),
@@ -468,7 +471,7 @@ describe('User', () => {
     expect(() => user.addRole('superadmin')).toThrow(ValidationDomainError);
   });
 
-﻿  it('sets password hash', () => {
+  it('sets password hash', () => {
     const faker = seeded(209);
     const user = new User({
       id: faker.string.uuid(),
@@ -494,13 +497,16 @@ describe('User', () => {
     expect(user.roles).toEqual([]);
   });
 
-﻿  it('normalises a null email before rejecting it', () => {
+  it('normalises a null email before rejecting it', () => {
     const faker = seeded(211);
-    expect(() => new User({
-      id: faker.string.uuid(),
-      sub: Sub.fromLocal(faker.string.uuid()),
-      email: null as any,
-    })).toThrow(ValidationDomainError);
+    expect(
+      () =>
+        new User({
+          id: faker.string.uuid(),
+          sub: Sub.fromLocal(faker.string.uuid()),
+          email: null as any,
+        }),
+    ).toThrow(ValidationDomainError);
   });
 
   it('normalises roles from objects with fallback fields', () => {
@@ -517,8 +523,11 @@ describe('User', () => {
   it('creates a federated user positionally with few args', () => {
     const faker = seeded(213);
     const id = faker.string.uuid();
-    const user = User.createFederated(id, Sub.fromLocal(id), faker.internet.email());
+    const user = User.createFederated(
+      id,
+      Sub.fromLocal(id),
+      faker.internet.email(),
+    );
     expect(user.isFederated()).toBe(true);
   });
-
 });

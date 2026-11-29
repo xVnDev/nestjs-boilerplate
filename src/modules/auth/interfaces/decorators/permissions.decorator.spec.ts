@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PERMISSIONS_KEY, RequirePermissions } from './permissions.decorator.js';
+import {
+  PERMISSIONS_KEY,
+  RequirePermissions,
+} from './permissions.decorator.js';
 import { Permission } from '../../domain/value-objects/permission.vo.js';
 
 describe('RequirePermissions decorator', () => {

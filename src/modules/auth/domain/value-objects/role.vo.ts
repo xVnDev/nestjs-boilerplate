@@ -33,7 +33,11 @@ function normaliseName(raw: unknown): string {
   return normalised;
 }
 
-function normalisePermissions(raw: unknown, name: string, provided: boolean): string[] {
+function normalisePermissions(
+  raw: unknown,
+  name: string,
+  provided: boolean,
+): string[] {
   if (!provided) {
     return [...(DEFAULT_PERMISSIONS[name] ?? [])];
   }
@@ -57,12 +61,20 @@ export class Role extends ValueObject<RoleProps> {
     nameOrProps:
       | string
       | Role
-      | { name?: string; role?: string; value?: string; permissions?: unknown; perms?: unknown },
+      | {
+          name?: string;
+          role?: string;
+          value?: string;
+          permissions?: unknown;
+          perms?: unknown;
+        },
     permissions?: unknown,
     options?: { permissionsProvided?: boolean },
   ) {
     const propsLike =
-      nameOrProps && typeof nameOrProps === 'object' && !(nameOrProps instanceof Role)
+      nameOrProps &&
+      typeof nameOrProps === 'object' &&
+      !(nameOrProps instanceof Role)
         ? (nameOrProps as Record<string, unknown>)
         : null;
 
@@ -119,20 +131,32 @@ export class Role extends ValueObject<RoleProps> {
     return super.equals(other);
   }
 
-  public static from(name: string, permissions?: Array<Permission | string>): Role {
-    return new Role(name, permissions, { permissionsProvided: permissions !== undefined });
+  public static from(
+    name: string,
+    permissions?: Array<Permission | string>,
+  ): Role {
+    return new Role(name, permissions, {
+      permissionsProvided: permissions !== undefined,
+    });
   }
 
-  public static of(name: string, permissions?: Array<Permission | string>): Role {
+  public static of(
+    name: string,
+    permissions?: Array<Permission | string>,
+  ): Role {
     return Role.from(name, permissions);
   }
 
   public static admin(permissions?: Array<Permission | string>): Role {
-    return permissions === undefined ? new Role('admin') : Role.from('admin', permissions);
+    return permissions === undefined
+      ? new Role('admin')
+      : Role.from('admin', permissions);
   }
 
   public static user(permissions?: Array<Permission | string>): Role {
-    return permissions === undefined ? new Role('user') : Role.from('user', permissions);
+    return permissions === undefined
+      ? new Role('user')
+      : Role.from('user', permissions);
   }
 }
 

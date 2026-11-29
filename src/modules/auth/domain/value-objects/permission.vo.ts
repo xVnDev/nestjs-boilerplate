@@ -8,7 +8,9 @@ import { ValueObject } from '../../../shared/domain/value-object.base.js';
 type PermissionProps = { value: string };
 
 export class Permission extends ValueObject<PermissionProps> {
-  public constructor(value: string | { value?: string; name?: string; permission?: string }) {
+  public constructor(
+    value: string | { value?: string; name?: string; permission?: string },
+  ) {
     let raw: unknown;
     if (value && typeof value === 'object' && !(value instanceof Permission)) {
       const obj = value as Record<string, unknown>;

@@ -13,8 +13,12 @@ describe('RolePermissionService', () => {
   });
 
   it('checks permissions', () => {
-    expect(RolePermissionService.satisfies(['admin'], [], ['user:write'])).toBe(true);
-    expect(RolePermissionService.satisfies(['user'], [], ['user:write'])).toBe(false);
+    expect(RolePermissionService.satisfies(['admin'], [], ['user:write'])).toBe(
+      true,
+    );
+    expect(RolePermissionService.satisfies(['user'], [], ['user:write'])).toBe(
+      false,
+    );
   });
 
   it('no requirements passes', () => {
@@ -23,7 +27,9 @@ describe('RolePermissionService', () => {
 
   it('works with Role instances', () => {
     const admin = Role.admin();
-    expect(RolePermissionService.satisfies([admin], [new Role('admin')])).toBe(true);
+    expect(RolePermissionService.satisfies([admin], [new Role('admin')])).toBe(
+      true,
+    );
   });
 
   it('admin satisfies user route requirement', () => {
@@ -35,16 +41,28 @@ describe('RolePermissionService', () => {
   });
 
   it('multiple required roles use any semantics', () => {
-    expect(RolePermissionService.satisfies(['user'], ['admin', 'user'])).toBe(true);
-    expect(RolePermissionService.satisfies(['user'], ['admin', 'moderator' as any])).toBe(false);
+    expect(RolePermissionService.satisfies(['user'], ['admin', 'user'])).toBe(
+      true,
+    );
+    expect(
+      RolePermissionService.satisfies(['user'], ['admin', 'moderator' as any]),
+    ).toBe(false);
   });
 
   it('permission checks require all', () => {
     expect(
-      RolePermissionService.satisfies(['admin'], [], ['user:read', 'user:write']),
+      RolePermissionService.satisfies(
+        ['admin'],
+        [],
+        ['user:read', 'user:write'],
+      ),
     ).toBe(true);
     expect(
-      RolePermissionService.satisfies(['admin'], [], ['user:read', 'user:delete', 'nope']),
+      RolePermissionService.satisfies(
+        ['admin'],
+        [],
+        ['user:read', 'user:delete', 'nope'],
+      ),
     ).toBe(false);
   });
 
@@ -59,9 +77,13 @@ describe('RolePermissionService', () => {
   });
 
   it('hasPermission and hasAllRoles helpers', () => {
-    expect(RolePermissionService.hasPermission(['admin'], 'user:write')).toBe(true);
+    expect(RolePermissionService.hasPermission(['admin'], 'user:write')).toBe(
+      true,
+    );
     expect(RolePermissionService.hasAllRoles(['admin'], ['user'])).toBe(true);
-    expect(RolePermissionService.hasRequiredPermissions(['user'], ['user:read'])).toBe(true);
+    expect(
+      RolePermissionService.hasRequiredPermissions(['user'], ['user:read']),
+    ).toBe(true);
   });
 
   it('covers all helpers and aliases', () => {
@@ -80,7 +102,7 @@ describe('RolePermissionService', () => {
 
     for (const input of inputs) {
       RolePermissionService.defaultPermissions('admin');
-    RolePermissionService.defaultPermissions('unknown-role');
+      RolePermissionService.defaultPermissions('unknown-role');
       RolePermissionService.toRoleEntries(input as any);
       RolePermissionService.userRoleNames(input as any);
       RolePermissionService.userPermissions(input as any);
@@ -122,14 +144,46 @@ describe('RolePermissionService', () => {
     }
 
     // Object-style inputs to cover resolveArgs branches.
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredRoles: ['user'], requiredPermissions: ['user:read'] });
-    RolePermissionService.satisfies({ roles: ['user'], requiredRoles: ['user'], requiredPermissions: ['user:read'] });
-    RolePermissionService.satisfies({ actualRoles: ['user'], requiredRoles: ['user'], requiredPermissions: ['user:read'] });
-    RolePermissionService.satisfies({ subjectRoles: ['user'], requiredRoles: ['user'], requiredPermissions: ['user:read'] });
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredRole: 'user', requiredPermissions: ['user:read'] });
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredRoles: ['user'], permissions: ['user:read'] });
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredRoles: ['user'], requiredPerms: ['user:read'] });
-    RolePermissionService.satisfies({ userRoles: ['user'], required: ['user'], requiredPermissions: ['user:read'] });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      roles: ['user'],
+      requiredRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      actualRoles: ['user'],
+      requiredRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      subjectRoles: ['user'],
+      requiredRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredRole: 'user',
+      requiredPermissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredRoles: ['user'],
+      permissions: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredRoles: ['user'],
+      requiredPerms: ['user:read'],
+    });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      required: ['user'],
+      requiredPermissions: ['user:read'],
+    });
     RolePermissionService.satisfies({ requiredRoles: ['user'] });
 
     // Empty required roles/permissions branches.
@@ -138,15 +192,25 @@ describe('RolePermissionService', () => {
     RolePermissionService.hasAllPermissions(['admin'], []);
 
     // toRoleEntries branches.
-    expect(RolePermissionService.toRoleEntries({ userRoles: ['admin'] })).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries({ userRoles: ['admin'] }),
+    ).toHaveLength(1);
     expect(RolePermissionService.toRoleEntries('admin')).toHaveLength(1);
-    expect(RolePermissionService.toRoleEntries({ roles: ['admin'] })).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries({ roles: ['admin'] }),
+    ).toHaveLength(1);
     RolePermissionService.toRoleEntries({ roles: ['admin'] });
     RolePermissionService.toRoleEntries({ name: 'admin' });
     RolePermissionService.toRoleEntries({ role: 'admin' });
     RolePermissionService.toRoleEntries({ value: 'admin' });
-    RolePermissionService.toRoleEntries({ name: 'admin', permissions: ['user:read'] });
-    RolePermissionService.toRoleEntries({ name: 'admin', perms: ['user:read'] });
+    RolePermissionService.toRoleEntries({
+      name: 'admin',
+      permissions: ['user:read'],
+    });
+    RolePermissionService.toRoleEntries({
+      name: 'admin',
+      perms: ['user:read'],
+    });
     RolePermissionService.toRoleEntries({ requiredRoles: ['admin'] });
     RolePermissionService.toRoleEntries({ requiredPermissions: ['user:read'] });
     RolePermissionService.toRoleEntries({ permissions: ['user:read'] });
@@ -162,7 +226,9 @@ describe('RolePermissionService', () => {
     // toStringArray object branches via hasAnyRole requiredRoles objects.
     RolePermissionService.hasAnyRole(['admin'], { roles: ['user'] });
     RolePermissionService.hasAnyRole(['admin'], { requiredRoles: ['user'] });
-    RolePermissionService.hasAnyRole(['admin'], { requiredPermissions: ['user:read'] });
+    RolePermissionService.hasAnyRole(['admin'], {
+      requiredPermissions: ['user:read'],
+    });
     RolePermissionService.hasAnyRole(['admin'], { permissions: ['user:read'] });
     RolePermissionService.hasAnyRole(['admin'], { perms: ['user:read'] });
     RolePermissionService.hasAnyRole(['admin'], { role: 'user' });
@@ -171,15 +237,27 @@ describe('RolePermissionService', () => {
     RolePermissionService.hasAnyRole(['admin'], { foo: 'bar' });
 
     // Explicit branch coverage.
-    RolePermissionService.toRoleEntries({ name: 'admin', permissions: ['user:read'] });
-    RolePermissionService.toRoleEntries({ name: 'admin', perms: ['user:read'] });
-    RolePermissionService.toRoleEntries({ userRoles: ['admin'], requiredRoles: ['user'], requiredPermissions: ['user:read'] });
+    RolePermissionService.toRoleEntries({
+      name: 'admin',
+      permissions: ['user:read'],
+    });
+    RolePermissionService.toRoleEntries({
+      name: 'admin',
+      perms: ['user:read'],
+    });
+    RolePermissionService.toRoleEntries({
+      userRoles: ['admin'],
+      requiredRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
     RolePermissionService.satisfies({ requiredRoles: ['user'] });
     RolePermissionService.hasPermission(['admin'], 'user:read');
     RolePermissionService.hasPermission(['admin'], null as any);
 
     // Empty/edge cases.
-    expect(RolePermissionService.satisfies(null as any, null as any, null as any)).toBe(true);
+    expect(
+      RolePermissionService.satisfies(null as any, null as any, null as any),
+    ).toBe(true);
     expect(RolePermissionService.satisfies([], [], [])).toBe(true);
     expect(RolePermissionService.hasPermission(null as any, 'x')).toBe(false);
     expect(RolePermissionService.userPermissions(null as any)).toEqual([]);
@@ -188,33 +266,66 @@ describe('RolePermissionService', () => {
   it('covers remaining branches', () => {
     // toStringArray null/Set/Permission/number/boolean branches.
     expect(RolePermissionService.hasAnyRole(['admin'], null)).toBe(true);
-    expect(RolePermissionService.hasAnyRole(['admin'], new Set(['user']))).toBe(true);
-    expect(RolePermissionService.hasAnyRole(['admin'], new Permission('user'))).toBe(true);
+    expect(RolePermissionService.hasAnyRole(['admin'], new Set(['user']))).toBe(
+      true,
+    );
+    expect(
+      RolePermissionService.hasAnyRole(['admin'], new Permission('user')),
+    ).toBe(true);
     expect(RolePermissionService.hasAnyRole(['admin'], 42)).toBe(false);
     expect(RolePermissionService.hasAnyRole(['admin'], true)).toBe(false);
 
     // toRoleEntries string unknown branch (line 54 ??).
-    expect(RolePermissionService.toRoleEntries('moderator')).toEqual([{ name: 'moderator', permissions: [] }]);
+    expect(RolePermissionService.toRoleEntries('moderator')).toEqual([
+      { name: 'moderator', permissions: [] },
+    ]);
 
     // toRoleEntries Set branch.
-    expect(RolePermissionService.toRoleEntries(new Set(['admin']))).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries(new Set(['admin'])),
+    ).toHaveLength(1);
 
     // toRoleEntries unwrap actualRoles/subjectRoles (line 60 ?? branches).
-    expect(RolePermissionService.toRoleEntries({ actualRoles: ['admin'] })).toHaveLength(1);
-    expect(RolePermissionService.toRoleEntries({ subjectRoles: ['admin'] })).toHaveLength(1);
-    expect(RolePermissionService.toRoleEntries({ userRoles: ['admin'], actualRoles: ['user'], subjectRoles: ['user'] })).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries({ actualRoles: ['admin'] }),
+    ).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries({ subjectRoles: ['admin'] }),
+    ).toHaveLength(1);
+    expect(
+      RolePermissionService.toRoleEntries({
+        userRoles: ['admin'],
+        actualRoles: ['user'],
+        subjectRoles: ['user'],
+      }),
+    ).toHaveLength(1);
 
     // toRoleEntries single role entry unknown name (line 73 ??).
-    expect(RolePermissionService.toRoleEntries({ name: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
-    expect(RolePermissionService.toRoleEntries({ role: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
-    expect(RolePermissionService.toRoleEntries({ value: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
+    expect(RolePermissionService.toRoleEntries({ name: 'moderator' })).toEqual([
+      { name: 'moderator', permissions: [] },
+    ]);
+    expect(RolePermissionService.toRoleEntries({ role: 'moderator' })).toEqual([
+      { name: 'moderator', permissions: [] },
+    ]);
+    expect(RolePermissionService.toRoleEntries({ value: 'moderator' })).toEqual(
+      [{ name: 'moderator', permissions: [] }],
+    );
 
     // resolveArgs: requiredPermissions non-null while requiredRoles null.
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredPermissions: ['user:read'] });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredPermissions: ['user:read'],
+    });
     // resolveArgs: requiredPerms non-null while requiredRoles null.
-    RolePermissionService.satisfies({ userRoles: ['user'], requiredPerms: ['user:read'] });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      requiredPerms: ['user:read'],
+    });
     // resolveArgs: required non-null while requiredRoles null.
-    RolePermissionService.satisfies({ userRoles: ['user'], required: ['user'] });
+    RolePermissionService.satisfies({
+      userRoles: ['user'],
+      required: ['user'],
+    });
     // resolveArgs: hasRequired false but userRoles non-null.
     RolePermissionService.satisfies({ userRoles: ['user'] });
     // resolveArgs: hasRequired false but actualRoles non-null.

@@ -86,7 +86,11 @@ export class RolesGuard implements CanActivate {
         Reflect.getMetadata(PERMISSIONS_KEY, controller);
     }
 
-    const rolesList = Array.isArray(requiredRoles) ? requiredRoles : requiredRoles != null ? [requiredRoles] : [];
+    const rolesList = Array.isArray(requiredRoles)
+      ? requiredRoles
+      : requiredRoles != null
+        ? [requiredRoles]
+        : [];
     const permsList = Array.isArray(requiredPermissions)
       ? requiredPermissions
       : requiredPermissions != null
@@ -107,7 +111,7 @@ export class RolesGuard implements CanActivate {
     const requiredRoleStrings = rolesList.map(normalizeRoleValue);
     const requiredPermStrings = permsList.map((p) =>
       p && typeof p === 'object'
-        ? (p as any).value ?? (p as any).name ?? String(p)
+        ? ((p as any).value ?? (p as any).name ?? String(p))
         : String(p),
     );
 

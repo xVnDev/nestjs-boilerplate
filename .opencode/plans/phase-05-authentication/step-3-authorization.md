@@ -1,6 +1,6 @@
 # P05 · Step 3 — Authorization
 
-**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P05 — Authentication  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P05-08`, `P05-09` stay in the roadmap; this file lists the final atomic split (`P05-08a` … `P05-09c`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -108,12 +108,12 @@ Add a domain role/permission model, a declarative `@Roles()` decorator and a rea
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass; the `RolesGuard` spec uses `vi.fn()` mocks for `Reflector`/`ExecutionContext`.
-- [ ] E2E passes for the RBAC role matrix and admin API protection: admin 200, user/no-role 403, default-deny on missing claims.
-- [ ] `TOKEN_ISSUER` conformance spec (both JWT + memory adapters) still passes with the new `roles` claim; role seeder is idempotent.
-- [ ] RBAC is declarative — required roles live in decorators and the guard reads metadata + claims, with no endpoint-specific rules.
-- [ ] Lint / format / typecheck clean; security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass; the `RolesGuard` spec uses `vi.fn()` mocks for `Reflector`/`ExecutionContext`.
+- [x] E2E passes for the RBAC role matrix and admin API protection: admin 200, user/no-role 403, default-deny on missing claims.
+- [x] `TOKEN_ISSUER` conformance spec (both JWT + memory adapters) still passes with the new `roles` claim; role seeder is idempotent.
+- [x] RBAC is declarative — required roles live in decorators and the guard reads metadata + claims, with no endpoint-specific rules.
+- [x] Lint / format / typecheck clean; security audit & version sync pass.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P05-08a` → `P05-08b` → `P05-08c` → `P05-08d` → `P05-09a` → `P05-09b` → `P05-09c`.
-- [ ] Status for umbrella IDs `P05-08`, `P05-09` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step — Phase P05 is now complete (login → tokens → refresh → logout → revocation works, RBAC protects admin APIs).
+- [x] Status for umbrella IDs `P05-08`, `P05-09` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P05 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step — Phase P05 is now complete (login → tokens → refresh → logout → revocation works, RBAC protects admin APIs).

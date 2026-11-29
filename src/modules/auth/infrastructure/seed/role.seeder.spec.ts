@@ -109,7 +109,12 @@ describe('RoleSeeder', () => {
   });
 
   it('prefers upsert over other methods when multiple are present', async () => {
-    const store = { upsert: vi.fn(), save: vi.fn(), create: vi.fn(), set: vi.fn() };
+    const store = {
+      upsert: vi.fn(),
+      save: vi.fn(),
+      create: vi.fn(),
+      set: vi.fn(),
+    };
     const seeder = new RoleSeeder(store as any);
     await seeder.seed();
     expect(store.upsert).toHaveBeenCalledTimes(SEED_ROLES.length);
