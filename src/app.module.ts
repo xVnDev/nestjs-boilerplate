@@ -7,6 +7,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { HealthModule } from './modules/health/health.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { RoleSeederModule } from './modules/auth/infrastructure/seed/role.seeder.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
 import { UserModule } from './modules/user/user.module.js';
@@ -39,6 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     HealthModule,
     AlertsModule,
     AuthModule,
+    RoleSeederModule,
     MailModule,
     SecurityModule,
     UserModule,
