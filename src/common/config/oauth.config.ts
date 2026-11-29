@@ -46,14 +46,34 @@ const pick = (
 
 export const oauthConfig = registerAs<OAuth2Config>('oauth2', () => {
   const env = process.env as unknown as Env;
-  const google = pick(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_CALLBACK_URL');
+  const google = pick(
+    env,
+    'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET',
+    'GOOGLE_CALLBACK_URL',
+  );
   const microsoft = {
-    ...pick(env, 'MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'MICROSOFT_CALLBACK_URL'),
+    ...pick(
+      env,
+      'MICROSOFT_CLIENT_ID',
+      'MICROSOFT_CLIENT_SECRET',
+      'MICROSOFT_CALLBACK_URL',
+    ),
     tenant: env.MICROSOFT_TENANT || 'common',
   };
-  const github = pick(env, 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'GITHUB_CALLBACK_URL');
+  const github = pick(
+    env,
+    'GITHUB_CLIENT_ID',
+    'GITHUB_CLIENT_SECRET',
+    'GITHUB_CALLBACK_URL',
+  );
   const apple = {
-    ...pick(env, 'APPLE_CLIENT_ID', 'APPLE_CLIENT_SECRET', 'APPLE_CALLBACK_URL'),
+    ...pick(
+      env,
+      'APPLE_CLIENT_ID',
+      'APPLE_CLIENT_SECRET',
+      'APPLE_CALLBACK_URL',
+    ),
     teamId: env.APPLE_TEAM_ID || '',
     keyId: env.APPLE_KEY_ID || '',
     privateKeyPath: env.APPLE_PRIVATE_KEY_PATH || '',

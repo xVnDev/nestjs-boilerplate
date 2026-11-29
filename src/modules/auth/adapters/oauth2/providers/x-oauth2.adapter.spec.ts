@@ -15,7 +15,9 @@ describe('XOAuth2Adapter', () => {
 
   it('uses email/verified when present', async () => {
     const adapter = new XOAuth2Adapter();
-    const raw = { data: { id: 1, email: 'Foo@Bar.com', verified: true, username: 'u' } };
+    const raw = {
+      data: { id: 1, email: 'Foo@Bar.com', verified: true, username: 'u' },
+    };
     const p = await adapter.getProfile({ profile: raw } as any);
     expect(p.email).toBe('foo@bar.com');
     expect(p.emailVerified).toBe(true);
@@ -42,7 +44,9 @@ describe('XOAuth2Adapter', () => {
 
   it('empty sub throws', async () => {
     const adapter = new XOAuth2Adapter();
-    await expect(adapter.getProfile({ profile: { data: {} } } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ profile: { data: {} } } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('pkce config/urls', () => {
@@ -75,7 +79,10 @@ describe('XOAuth2Adapter', () => {
   });
 
   it('constructor variants', async () => {
-    const http = { get: vi.fn().mockResolvedValue({ data: { id: 7, email: 'h@b.com' } }), request: vi.fn() };
+    const http = {
+      get: vi.fn().mockResolvedValue({ data: { id: 7, email: 'h@b.com' } }),
+      request: vi.fn(),
+    };
     const n = new StandardProfileNormalizer();
     const a1 = new XOAuth2Adapter(n, http as any);
     expect((await a1.getProfile({ accessToken: 'tok' } as any)).sub).toBe('7');
@@ -93,16 +100,27 @@ describe('XOAuth2Adapter', () => {
     const payload = { sub: 'id-x', email: 'id@b.com', verified: true };
     const b64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
     const token = `x.${b64}.y`;
-    expect((await adapter.getProfile({ idToken: token } as any)).sub).toBe('id-x');
+    expect((await adapter.getProfile({ idToken: token } as any)).sub).toBe(
+      'id-x',
+    );
 
     const orig = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ data: { id: 11, email: 'gf@b.com' } }) }) as any;
-    expect((await new XOAuth2Adapter().getProfile({ accessToken: 'tok' } as any)).sub).toBe('11');
+    global.fetch = vi.fn().mockResolvedValue({
+      json: () => Promise.resolve({ data: { id: 11, email: 'gf@b.com' } }),
+    }) as any;
+    expect(
+      (await new XOAuth2Adapter().getProfile({ accessToken: 'tok' } as any))
+        .sub,
+    ).toBe('11');
     global.fetch = orig;
   });
 
   it('config object', () => {
-    const adapter = new XOAuth2Adapter({ clientID: 'cid', clientSecret: 'sec', callbackURL: 'cb' });
+    const adapter = new XOAuth2Adapter({
+      clientID: 'cid',
+      clientSecret: 'sec',
+      callbackURL: 'cb',
+    });
     expect(adapter.clientId).toBe('cid');
     expect(adapter.clientSecret).toBe('sec');
     expect(adapter.callbackURL).toBe('cb');

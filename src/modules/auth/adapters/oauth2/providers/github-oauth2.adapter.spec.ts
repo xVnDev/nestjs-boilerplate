@@ -16,7 +16,13 @@ describe('GitHubOAuth2Adapter', () => {
 
   it('uses emails array primary', async () => {
     const adapter = new GitHubOAuth2Adapter();
-    const raw = { id: 7, emails: [{ email: 'p@b.com', primary: true, verified: true }, { email: 's@b.com', verified: false }] };
+    const raw = {
+      id: 7,
+      emails: [
+        { email: 'p@b.com', primary: true, verified: true },
+        { email: 's@b.com', verified: false },
+      ],
+    };
     const p = await adapter.getProfile({ profile: raw } as any);
     expect(p.email).toBe('p@b.com');
     expect(p.emailVerified).toBe(true);
@@ -24,7 +30,12 @@ describe('GitHubOAuth2Adapter', () => {
 
   it('verified_email flag', async () => {
     const adapter = new GitHubOAuth2Adapter();
-    const raw = { id: 1, email: 'e@b.com', verified_email: true, login: 'login' };
+    const raw = {
+      id: 1,
+      email: 'e@b.com',
+      verified_email: true,
+      login: 'login',
+    };
     const p = await adapter.getProfile(raw as any);
     expect(p.emailVerified).toBe(true);
     expect(p.displayName).toBe('login');
@@ -33,7 +44,9 @@ describe('GitHubOAuth2Adapter', () => {
   it('empty sub throws (empty id)', async () => {
     const adapter = new GitHubOAuth2Adapter();
     // id undefined -> sub '' -> throws
-    await expect(adapter.getProfile({ profile: { email: 'x@y.com' } } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ profile: { email: 'x@y.com' } } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('urls/scopes', () => {
@@ -60,7 +73,10 @@ describe('GitHubOAuth2Adapter', () => {
   });
 
   it('constructor normalizer+http+fetchProfile', async () => {
-    const http = { get: vi.fn().mockResolvedValue({ id: 5, email: 'h@b.com' }), request: vi.fn() };
+    const http = {
+      get: vi.fn().mockResolvedValue({ id: 5, email: 'h@b.com' }),
+      request: vi.fn(),
+    };
     const n = new StandardProfileNormalizer();
     const a1 = new GitHubOAuth2Adapter(n, http as any);
     expect((await a1.getProfile({ accessToken: 'tok' } as any)).sub).toBe('5');
@@ -78,11 +94,21 @@ describe('GitHubOAuth2Adapter', () => {
     const payload = { sub: 'id-gh', email: 'id@b.com', email_verified: true };
     const b64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
     const token = `x.${b64}.y`;
-    expect((await adapter.getProfile({ idToken: token } as any)).sub).toBe('id-gh');
+    expect((await adapter.getProfile({ idToken: token } as any)).sub).toBe(
+      'id-gh',
+    );
 
     const orig = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ id: 11, email: 'gf@b.com' }) }) as any;
-    expect((await new GitHubOAuth2Adapter().getProfile({ accessToken: 'tok' } as any)).sub).toBe('11');
+    global.fetch = vi.fn().mockResolvedValue({
+      json: () => Promise.resolve({ id: 11, email: 'gf@b.com' }),
+    }) as any;
+    expect(
+      (
+        await new GitHubOAuth2Adapter().getProfile({
+          accessToken: 'tok',
+        } as any)
+      ).sub,
+    ).toBe('11');
     global.fetch = orig;
   });
 });

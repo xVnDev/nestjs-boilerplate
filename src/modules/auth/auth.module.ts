@@ -8,7 +8,10 @@ import { ConfigModule } from '@nestjs/config';
 import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
-import { oauthConfig, OAUTH2_CONFIG } from '../../common/config/oauth.config.js';
+import {
+  oauthConfig,
+  OAUTH2_CONFIG,
+} from '../../common/config/oauth.config.js';
 import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth.config.js';
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
@@ -40,7 +43,11 @@ import {
 } from '../shared/ports/tokens.js';
 
 @Module({
-  imports: [ConfigModule.forFeature(authConfig), ConfigModule.forFeature(oauthConfig), forwardRef(() => UserModule)],
+  imports: [
+    ConfigModule.forFeature(authConfig),
+    ConfigModule.forFeature(oauthConfig),
+    forwardRef(() => UserModule),
+  ],
   controllers: [AuthController, OAuth2CallbackController],
   providers: [
     LocalStrategy,

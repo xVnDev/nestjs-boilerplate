@@ -6,7 +6,10 @@ describe('MicrosoftOAuth2Adapter', () => {
   it('uses oid/mail/displayName', async () => {
     const adapter = new MicrosoftOAuth2Adapter();
     const raw = { oid: 'oid-1', mail: 'Foo@Bar.com', displayName: 'Foo' };
-    const p = await adapter.getProfile({ accessToken: 't', profile: raw } as any);
+    const p = await adapter.getProfile({
+      accessToken: 't',
+      profile: raw,
+    } as any);
     expect(p.sub).toBe('oid-1');
     expect(p.email).toBe('foo@bar.com');
     expect(p.displayName).toBe('Foo');
@@ -52,7 +55,9 @@ describe('MicrosoftOAuth2Adapter', () => {
 
   it('empty sub throws', async () => {
     const adapter = new MicrosoftOAuth2Adapter();
-    await expect(adapter.getProfile({ profile: { sub: '', mail: 'x@y.com' } } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ profile: { sub: '', mail: 'x@y.com' } } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('normalize/mapProfile/toStandardProfile', () => {
@@ -73,7 +78,10 @@ describe('MicrosoftOAuth2Adapter', () => {
   });
 
   it('constructor with normalizer + http', async () => {
-    const http = { get: vi.fn().mockResolvedValue({ oid: 'h', mail: 'h@b.com' }), request: vi.fn() };
+    const http = {
+      get: vi.fn().mockResolvedValue({ oid: 'h', mail: 'h@b.com' }),
+      request: vi.fn(),
+    };
     const n = new StandardProfileNormalizer();
     const adapter = new MicrosoftOAuth2Adapter(n, http as any);
     const p = await adapter.getProfile({ accessToken: 'tok' } as any);
@@ -98,7 +106,9 @@ describe('MicrosoftOAuth2Adapter', () => {
 
   it('global fetch', async () => {
     const orig = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ oid: 'gf', mail: 'gf@b.com' }) }) as any;
+    global.fetch = vi.fn().mockResolvedValue({
+      json: () => Promise.resolve({ oid: 'gf', mail: 'gf@b.com' }),
+    }) as any;
     const adapter = new MicrosoftOAuth2Adapter();
     const p = await adapter.getProfile({ accessToken: 'tok' } as any);
     expect(p.sub).toBe('gf');

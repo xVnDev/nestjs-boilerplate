@@ -1,6 +1,6 @@
 # P06 · Step 2 — OAuth2 Provider Adapters
 
-**Project:** nestjs-ddd  |  **Phase:** P06 — Federated Identity  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P06 — Federated Identity  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P06-03`, `P06-04`, `P06-05`, `P06-06`, `P06-07` stay in the roadmap; this file lists the final atomic split (`P06-03a` … `P06-07c`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -203,11 +203,11 @@ Add five thin OAuth2 provider adapters — Google, Microsoft, GitHub, Apple and 
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for all five providers with mocked provider responses, including unverified-email, duplicate-email and idempotency negative paths.
-- [ ] Every adapter remains thin: one generic factory, one normalizer, no duplicated merge or mapping logic; no duplicate users per email.
-- [ ] Security audit & version sync pass; no client secrets, private keys or PII committed.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for all five providers with mocked provider responses, including unverified-email, duplicate-email and idempotency negative paths.
+- [x] Every adapter remains thin: one generic factory, one normalizer, no duplicated merge or mapping logic; no duplicate users per email.
+- [x] Security audit & version sync pass; no client secrets, private keys or PII committed.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P06-03a` → `P06-03b` → `P06-03c` → `P06-04a` → `P06-04b` → `P06-04c` → `P06-05a` → `P06-05b` → `P06-05c` → `P06-06a` → `P06-06b` → `P06-06c` → `P06-07a` → `P06-07b` → `P06-07c`.
-- [ ] Status for umbrella IDs `P06-03`, `P06-04`, `P06-05`, `P06-06`, `P06-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P06 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P06-03`, `P06-04`, `P06-05`, `P06-06`, `P06-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P06 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

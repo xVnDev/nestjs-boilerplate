@@ -28,14 +28,20 @@ export class XOAuth2Adapter extends OAuth2ProviderAdapterBase {
     const r = (raw ?? {}) as Record<string, unknown>;
     const data = (r.data ?? r) as Record<string, unknown>;
     return {
-      sub: data.id !== undefined ? String(data.id) : (data.sub ?? r.id ?? r.sub) as unknown,
+      sub:
+        data.id !== undefined
+          ? String(data.id)
+          : ((data.sub ?? r.id ?? r.sub) as unknown),
       id: data.id ?? r.id,
       email: (data.email ?? r.email) as unknown,
       emailVerified: (data.verified ??
         data.email_verified ??
         r.verified ??
         r.email_verified) as unknown,
-      displayName: (data.name ?? data.username ?? r.name ?? r.username) as unknown,
+      displayName: (data.name ??
+        data.username ??
+        r.name ??
+        r.username) as unknown,
       provider: 'x',
     };
   }

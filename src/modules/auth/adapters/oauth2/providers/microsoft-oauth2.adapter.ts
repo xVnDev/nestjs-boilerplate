@@ -30,7 +30,10 @@ export class MicrosoftOAuth2Adapter extends OAuth2ProviderAdapterBase {
     const r = (raw ?? {}) as Record<string, unknown>;
     return {
       sub: (r.sub ?? r.oid ?? r.id) as unknown,
-      email: (r.mail ?? r.userPrincipalName ?? r.email ?? r.preferred_username) as unknown,
+      email: (r.mail ??
+        r.userPrincipalName ??
+        r.email ??
+        r.preferred_username) as unknown,
       emailVerified: (r.email_verified ??
         r.verified_email ??
         r.emailVerified ??

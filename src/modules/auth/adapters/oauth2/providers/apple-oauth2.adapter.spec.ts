@@ -5,7 +5,11 @@ import { StandardProfileNormalizer } from '../profile-normalizer.js';
 describe('AppleOAuth2Adapter', () => {
   it('maps sub/email/email_verified', async () => {
     const adapter = new AppleOAuth2Adapter();
-    const raw = { sub: 'apple-sub', email: 'Foo@Bar.com', email_verified: true };
+    const raw = {
+      sub: 'apple-sub',
+      email: 'Foo@Bar.com',
+      email_verified: true,
+    };
     const p = await adapter.getProfile({ profile: raw } as any);
     expect(p.sub).toBe('apple-sub');
     expect(p.email).toBe('foo@bar.com');
@@ -29,7 +33,11 @@ describe('AppleOAuth2Adapter', () => {
 
   it('parses id_token', async () => {
     const adapter = new AppleOAuth2Adapter();
-    const payload = { sub: 'apple-id', email: 'id@b.com', email_verified: true };
+    const payload = {
+      sub: 'apple-id',
+      email: 'id@b.com',
+      email_verified: true,
+    };
     const b64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
     const token = `x.${b64}.y`;
     const p = await adapter.getProfile({ idToken: token } as any);
@@ -48,7 +56,9 @@ describe('AppleOAuth2Adapter', () => {
 
   it('empty sub throws', async () => {
     const adapter = new AppleOAuth2Adapter();
-    await expect(adapter.getProfile({ profile: { sub: '', email: 'x@y.com' } } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ profile: { sub: '', email: 'x@y.com' } } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('urls/scopes', () => {
@@ -77,7 +87,10 @@ describe('AppleOAuth2Adapter', () => {
   });
 
   it('constructor variants', async () => {
-    const http = { get: vi.fn().mockResolvedValue({ sub: 'h', email: 'h@b.com' }), request: vi.fn() };
+    const http = {
+      get: vi.fn().mockResolvedValue({ sub: 'h', email: 'h@b.com' }),
+      request: vi.fn(),
+    };
     const n = new StandardProfileNormalizer();
     const a1 = new AppleOAuth2Adapter(n, http as any);
     expect((await a1.getProfile({ accessToken: 'tok' } as any)).sub).toBe('h');
@@ -93,22 +106,35 @@ describe('AppleOAuth2Adapter', () => {
   it('global fetch + failure', async () => {
     const orig = global.fetch;
     global.fetch = vi.fn().mockRejectedValue(new Error('net')) as any;
-    await expect(new AppleOAuth2Adapter().getProfile({ accessToken: 'tok' } as any)).rejects.toBeTruthy();
+    await expect(
+      new AppleOAuth2Adapter().getProfile({ accessToken: 'tok' } as any),
+    ).rejects.toBeTruthy();
     global.fetch = orig;
   });
 
   it('invalid idToken decode (catch)', async () => {
     const adapter = new AppleOAuth2Adapter();
-    await expect(adapter.getProfile({ idToken: 'not-a-jwt' } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ idToken: 'not-a-jwt' } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('accessToken + idToken fallback lines', async () => {
     const adapter = new AppleOAuth2Adapter();
-    await expect(adapter.getProfile({ accessToken: 'tok', idToken: 'not-a-jwt' } as any)).rejects.toBeTruthy();
+    await expect(
+      adapter.getProfile({ accessToken: 'tok', idToken: 'not-a-jwt' } as any),
+    ).rejects.toBeTruthy();
   });
 
   it('config object fields', () => {
-    const adapter = new AppleOAuth2Adapter({ clientID: 'cid', clientSecret: 'sec', callbackURL: 'cb', teamId: 't', keyId: 'k', privateKeyPath: 'p' });
+    const adapter = new AppleOAuth2Adapter({
+      clientID: 'cid',
+      clientSecret: 'sec',
+      callbackURL: 'cb',
+      teamId: 't',
+      keyId: 'k',
+      privateKeyPath: 'p',
+    });
     expect(adapter.clientId).toBe('cid');
     expect(adapter.clientSecret).toBe('sec');
     expect(adapter.callbackURL).toBe('cb');

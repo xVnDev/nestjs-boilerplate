@@ -4,7 +4,10 @@
 
 import { StandardProfileNormalizer } from '../profile-normalizer.js';
 import type { RawOAuth2Profile } from '../profile-normalizer.js';
-import type { OAuth2ProviderPort, OAuth2TokenSet } from '../../../domain/oauth2/oauth2-provider.port.js';
+import type {
+  OAuth2ProviderPort,
+  OAuth2TokenSet,
+} from '../../../domain/oauth2/oauth2-provider.port.js';
 import { StandardProfile } from '../../../domain/oauth2/standard-profile.js';
 import type { HttpClientPort } from '../../../../shared/ports/http-client.port.js';
 import { createOAuth2Strategy } from '../oauth2-strategy.factory.js';
@@ -46,7 +49,8 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
       if (arg === null || arg === undefined) continue;
       if (typeof arg === 'function') {
         fetchProfile = arg as Fetcher;
-        continue; }
+        continue;
+      }
       if (arg instanceof StandardProfileNormalizer) {
         normalizer = arg;
         continue;
@@ -55,7 +59,8 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
         const obj = arg as Record<string, unknown>;
         if (
           typeof (obj as { normalize?: unknown }).normalize === 'function' ||
-          typeof (obj as { normalizeProfile?: unknown }).normalizeProfile === 'function'
+          typeof (obj as { normalizeProfile?: unknown }).normalizeProfile ===
+            'function'
         ) {
           normalizer = obj as unknown as StandardProfileNormalizer;
           continue;
@@ -71,8 +76,9 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
           normalizer = obj.normalizer as StandardProfileNormalizer;
         }
         if (obj.httpClient || obj.http || obj.httpPort) {
-          httpClient =
-            (obj.httpClient ?? obj.http ?? obj.httpPort) as HttpClientPort;
+          httpClient = (obj.httpClient ??
+            obj.http ??
+            obj.httpPort) as HttpClientPort;
         }
         if (typeof obj.fetchProfile === 'function') {
           fetchProfile = obj.fetchProfile as Fetcher;
@@ -80,9 +86,12 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
         if (obj.config && typeof obj.config === 'object') {
           Object.assign(config, obj.config as OAuth2AdapterConfig);
         }
-        if (obj.clientID !== undefined) config.clientId = obj.clientID as string;
-        if (obj.clientSecret !== undefined) config.clientSecret = obj.clientSecret as string;
-        if (obj.callbackURL !== undefined) config.callbackURL = obj.callbackURL as string;
+        if (obj.clientID !== undefined)
+          config.clientId = obj.clientID as string;
+        if (obj.clientSecret !== undefined)
+          config.clientSecret = obj.clientSecret as string;
+        if (obj.callbackURL !== undefined)
+          config.callbackURL = obj.callbackURL as string;
         for (const key of [
           'clientId',
           'clientSecret',
@@ -144,7 +153,9 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
   }
 
   public get authorizationURL(): string {
-    return (this.config.authorizationURL as string) ?? this.defaultAuthorizationURL;
+    return (
+      (this.config.authorizationURL as string) ?? this.defaultAuthorizationURL
+    );
   }
 
   public get tokenURL(): string {
@@ -210,7 +221,10 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
     if (typeof n.normalizeProfile === 'function') {
       return n.normalizeProfile(raw, provider);
     }
-    return new StandardProfile({ ...(raw as Record<string, unknown>), provider } as any);
+    return new StandardProfile({
+      ...(raw as Record<string, unknown>),
+      provider,
+    } as any);
   }
 
   protected isRawProfile(value: unknown): boolean {
@@ -218,12 +232,12 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
     const v = value as Record<string, unknown>;
     return Boolean(
       v.sub !== undefined ||
-        v.id !== undefined ||
-        v.email !== undefined ||
-        v.emails !== undefined ||
-        v.displayName !== undefined ||
-        v.name !== undefined ||
-        v.data !== undefined,
+      v.id !== undefined ||
+      v.email !== undefined ||
+      v.emails !== undefined ||
+      v.displayName !== undefined ||
+      v.name !== undefined ||
+      v.data !== undefined,
     );
   }
 
@@ -269,36 +283,35 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
           (tokens as Record<string, unknown>).idToken as string,
         );
       } else {
-      try {
-        if (this.fetchProfile) {
-          source = await this.fetchProfile(tokens);
-        } else if (this.httpClient) {
-          source = await this.httpClient.get(this.userInfoURL || '', {
-            headers: {
-              Authorization: `Bearer ${(tokens as Record<string, unknown>)
-                .accessToken}`,
-            },
-          });
-        } else if (
-          typeof fetch === 'function' &&
-          this.userInfoURL
-        ) {
-          const res = await fetch(this.userInfoURL, {
-            headers: {
-              Authorization: `Bearer ${(tokens as Record<string, unknown>)
-                .accessToken}`,
-            },
-          });
-          source = await res.json();
-        } else if ((tokens as Record<string, unknown>).idToken) {
-          source = this.decodeIdToken(
-            (tokens as Record<string, unknown>).idToken as string,
-          );
+        try {
+          if (this.fetchProfile) {
+            source = await this.fetchProfile(tokens);
+          } else if (this.httpClient) {
+            source = await this.httpClient.get(this.userInfoURL || '', {
+              headers: {
+                Authorization: `Bearer ${
+                  (tokens as Record<string, unknown>).accessToken
+                }`,
+              },
+            });
+          } else if (typeof fetch === 'function' && this.userInfoURL) {
+            const res = await fetch(this.userInfoURL, {
+              headers: {
+                Authorization: `Bearer ${
+                  (tokens as Record<string, unknown>).accessToken
+                }`,
+              },
+            });
+            source = await res.json();
+          } else if ((tokens as Record<string, unknown>).idToken) {
+            source = this.decodeIdToken(
+              (tokens as Record<string, unknown>).idToken as string,
+            );
+          }
+        } catch {
+          /* istanbul ignore next */
+          source = source ?? {};
         }
-      } catch {
-        /* istanbul ignore next */
-        source = source ?? {};
-      }
       }
     }
 
@@ -330,7 +343,9 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
     return this.normalize(raw);
   }
 
-  public createStrategy(provider?: OAuth2ProviderPort): ReturnType<typeof createOAuth2Strategy> {
+  public createStrategy(
+    provider?: OAuth2ProviderPort,
+  ): ReturnType<typeof createOAuth2Strategy> {
     const p = provider ?? this;
     return createOAuth2Strategy(
       {
@@ -347,7 +362,9 @@ export abstract class OAuth2ProviderAdapterBase implements OAuth2ProviderPort {
     );
   }
 
-  public getStrategy(provider?: OAuth2ProviderPort): ReturnType<typeof createOAuth2Strategy> {
+  public getStrategy(
+    provider?: OAuth2ProviderPort,
+  ): ReturnType<typeof createOAuth2Strategy> {
     return this.createStrategy(provider);
   }
 }

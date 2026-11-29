@@ -32,8 +32,8 @@ export class GitHubOAuth2Adapter extends OAuth2ProviderAdapterBase {
     if (!email && emails) {
       const primary =
         (emails.find((e) => (e as Record<string, unknown>).primary) as
-          | Record<string, unknown>
-          | undefined) ?? (emails[0] as Record<string, unknown> | undefined);
+          Record<string, unknown> | undefined) ??
+        (emails[0] as Record<string, unknown> | undefined);
       email = primary?.email;
       verified = primary?.verified ?? verified;
     }
