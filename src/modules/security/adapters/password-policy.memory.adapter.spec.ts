@@ -3,7 +3,7 @@
  */
 
 import { describe } from 'vitest';
-import { definePasswordPolicyConformance } from '../domain/ports/password-policy.conformance-spec.js';
+import { definePasswordPolicyConformance } from '../password-policy.conformance-spec.js';
 import { PasswordPolicyMemoryAdapter } from './password-policy.memory.adapter.js';
 
 definePasswordPolicyConformance([
@@ -12,7 +12,8 @@ definePasswordPolicyConformance([
 
 describe('PasswordPolicyMemoryAdapter extra', () => {
   it('rejects weak and breached samples', async () => {
-    const { PasswordPolicyMemoryAdapter } = await import('./password-policy.memory.adapter.js');
+    const { PasswordPolicyMemoryAdapter } =
+      await import('./password-policy.memory.adapter.js');
     const adapter = new PasswordPolicyMemoryAdapter();
     const weak = await adapter.check('password');
     expect(weak.ok).toBe(false);

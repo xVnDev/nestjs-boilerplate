@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { definePasswordPolicyConformance } from '../domain/ports/password-policy.conformance-spec.js';
+import { definePasswordPolicyConformance } from '../password-policy.conformance-spec.js';
 import { PasswordPolicyBreachAdapter } from './password-policy.breach.adapter.js';
 
 const originalFetch = globalThis.fetch;
@@ -48,7 +48,8 @@ describe('PasswordPolicyBreachAdapter extra', () => {
   });
 
   it('detects a breached hash', async () => {
-    const hash = (await import('node:crypto')).createHash('sha1')
+    const hash = (await import('node:crypto'))
+      .createHash('sha1')
       .update('password')
       .digest('hex')
       .toUpperCase();
