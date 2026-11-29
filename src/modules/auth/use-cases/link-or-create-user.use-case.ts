@@ -49,4 +49,12 @@ export class LinkOrCreateUserUseCase {
     const saved = await this.users.save(created);
     return saved;
   }
+
+  public async run(profile: StandardProfile): Promise<User> {
+    return this.execute(profile);
+  }
+
+  public async linkOrCreate(profile: StandardProfile): Promise<User> {
+    return this.execute(profile);
+  }
 }

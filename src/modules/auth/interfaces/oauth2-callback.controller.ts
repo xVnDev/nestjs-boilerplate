@@ -20,6 +20,14 @@ export class OAuth2CallbackController {
   @Get('callback')
   @UseGuards(OAuth2AuthGuard)
   public async callback(@Req() req: { user: StandardProfile }) {
+    return this.handle(req);
+  }
+
+  public async handleCallback(@Req() req: { user: StandardProfile }) {
+    return this.handle(req);
+  }
+
+  public async handle(@Req() req: { user: StandardProfile }) {
     const user = await this.linkOrCreate.execute(req.user);
     const payload: TokenPayload = {
       sub: user.sub.toString(),
