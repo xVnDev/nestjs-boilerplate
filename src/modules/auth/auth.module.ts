@@ -22,6 +22,7 @@ import { GoogleOAuth2Adapter } from './adapters/oauth2/providers/google-oauth2.a
 import { MicrosoftOAuth2Adapter } from './adapters/oauth2/providers/microsoft-oauth2.adapter.js';
 import { GitHubOAuth2Adapter } from './adapters/oauth2/providers/github-oauth2.adapter.js';
 import { AppleOAuth2Adapter } from './adapters/oauth2/providers/apple-oauth2.adapter.js';
+import { XOAuth2Adapter } from './adapters/oauth2/providers/x-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
@@ -131,6 +132,18 @@ import {
         }),
       inject: [OAUTH2_CONFIG],
     },
+    {
+      provide: XOAuth2Adapter,
+      useFactory: (cfg: OAuth2ConfigType) =>
+        new XOAuth2Adapter({
+          clientId: cfg.x.clientId,
+          clientSecret: cfg.x.clientSecret,
+          callbackURL: cfg.x.callbackURL,
+          callbackUrl: cfg.x.callbackUrl,
+          usePkce: cfg.x.usePkce,
+        }),
+      inject: [OAUTH2_CONFIG],
+    },
   ],
   exports: [
     LocalStrategy,
@@ -149,6 +162,7 @@ import {
     MicrosoftOAuth2Adapter,
     GitHubOAuth2Adapter,
     AppleOAuth2Adapter,
+    XOAuth2Adapter,
   ],
 })
 export class AuthModule {}
