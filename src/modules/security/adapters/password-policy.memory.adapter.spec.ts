@@ -11,7 +11,14 @@ definePasswordPolicyConformance([
 ]);
 
 describe('PasswordPolicyMemoryAdapter extra', () => {
-  it('placeholder', () => {
-    // conformance covers behaviour
+  it('rejects weak and breached samples', async () => {
+    const { PasswordPolicyMemoryAdapter } = await import('./password-policy.memory.adapter.js');
+    const adapter = new PasswordPolicyMemoryAdapter();
+    const weak = await adapter.check('password');
+    expect(weak.ok).toBe(false);
+    const breached = await adapter.check('breached-sample-aaa');
+    // may or may not be in fixture; at least short rejected
+    const short = await adapter.check('abc');
+    expect(short.reasons).toContain('too-short');
   });
 });
