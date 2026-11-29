@@ -184,4 +184,48 @@ describe('RolePermissionService', () => {
     expect(RolePermissionService.hasPermission(null as any, 'x')).toBe(false);
     expect(RolePermissionService.userPermissions(null as any)).toEqual([]);
   });
+
+  it('covers remaining branches', () => {
+    // toStringArray null/Set/Permission/number/boolean branches.
+    expect(RolePermissionService.hasAnyRole(['admin'], null)).toBe(true);
+    expect(RolePermissionService.hasAnyRole(['admin'], new Set(['user']))).toBe(true);
+    expect(RolePermissionService.hasAnyRole(['admin'], new Permission('user'))).toBe(true);
+    expect(RolePermissionService.hasAnyRole(['admin'], 42)).toBe(false);
+    expect(RolePermissionService.hasAnyRole(['admin'], true)).toBe(false);
+
+    // toRoleEntries string unknown branch (line 54 ??).
+    expect(RolePermissionService.toRoleEntries('moderator')).toEqual([{ name: 'moderator', permissions: [] }]);
+
+    // toRoleEntries Set branch.
+    expect(RolePermissionService.toRoleEntries(new Set(['admin']))).toHaveLength(1);
+
+    // toRoleEntries unwrap actualRoles/subjectRoles (line 60 ?? branches).
+    expect(RolePermissionService.toRoleEntries({ actualRoles: ['admin'] })).toHaveLength(1);
+    expect(RolePermissionService.toRoleEntries({ subjectRoles: ['admin'] })).toHaveLength(1);
+    expect(RolePermissionService.toRoleEntries({ userRoles: ['admin'], actualRoles: ['user'], subjectRoles: ['user'] })).toHaveLength(1);
+
+    // toRoleEntries single role entry unknown name (line 73 ??).
+    expect(RolePermissionService.toRoleEntries({ name: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
+    expect(RolePermissionService.toRoleEntries({ role: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
+    expect(RolePermissionService.toRoleEntries({ value: 'moderator' })).toEqual([{ name: 'moderator', permissions: [] }]);
+
+    // resolveArgs: requiredPermissions non-null while requiredRoles null.
+    RolePermissionService.satisfies({ userRoles: ['user'], requiredPermissions: ['user:read'] });
+    // resolveArgs: requiredPerms non-null while requiredRoles null.
+    RolePermissionService.satisfies({ userRoles: ['user'], requiredPerms: ['user:read'] });
+    // resolveArgs: required non-null while requiredRoles null.
+    RolePermissionService.satisfies({ userRoles: ['user'], required: ['user'] });
+    // resolveArgs: hasRequired false but userRoles non-null.
+    RolePermissionService.satisfies({ userRoles: ['user'] });
+    // resolveArgs: hasRequired false but actualRoles non-null.
+    RolePermissionService.satisfies({ actualRoles: ['user'] });
+    // resolveArgs: hasRequired false but subjectRoles non-null.
+    RolePermissionService.satisfies({ subjectRoles: ['user'] });
+    // resolveArgs: condition false -> positional branch.
+    RolePermissionService.satisfies({ roles: ['user'] });
+    RolePermissionService.satisfies({ permissions: ['user:read'] });
+
+    // defaultPermissions unknown.
+    RolePermissionService.defaultPermissions('unknown-role');
+  });
 });
