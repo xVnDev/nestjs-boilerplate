@@ -19,6 +19,7 @@ import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
 import { GoogleOAuth2Adapter } from './adapters/oauth2/providers/google-oauth2.adapter.js';
+import { MicrosoftOAuth2Adapter } from './adapters/oauth2/providers/microsoft-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
@@ -91,6 +92,18 @@ import {
         }),
       inject: [OAUTH2_CONFIG],
     },
+    {
+      provide: MicrosoftOAuth2Adapter,
+      useFactory: (cfg: OAuth2ConfigType) =>
+        new MicrosoftOAuth2Adapter({
+          clientId: cfg.microsoft.clientId,
+          clientSecret: cfg.microsoft.clientSecret,
+          callbackURL: cfg.microsoft.callbackURL,
+          callbackUrl: cfg.microsoft.callbackUrl,
+          tenant: cfg.microsoft.tenant,
+        }),
+      inject: [OAUTH2_CONFIG],
+    },
   ],
   exports: [
     LocalStrategy,
@@ -106,6 +119,7 @@ import {
     RevokeTokensUseCase,
     LinkOrCreateUserUseCase,
     GoogleOAuth2Adapter,
+    MicrosoftOAuth2Adapter,
   ],
 })
 export class AuthModule {}
