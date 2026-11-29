@@ -157,8 +157,8 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P07-02` | P07 · End-user Auth APIs | 1 | `feat(auth): add end-user login API with verification mail hook` | ✅ Done |
 | `P07-03` | P07 · End-user Auth APIs | 2 | `feat(auth): add forgot-password request with queued mail` | ✅ Done |
 | `P07-04` | P07 · End-user Auth APIs | 2 | `feat(auth): add reset-password handler and token invalidation` | ✅ Done |
-| `P07-05` | P07 · End-user Auth APIs | 3 | `feat(auth): add change-password use case, API and token revocation` | ⬜ Planned |
-| `P07-06` | P07 · End-user Auth APIs | 3 | `chore(test): add E2E coverage for all self-service auth flows` | ⬜ Planned |
+| `P07-05` | P07 · End-user Auth APIs | 3 | `feat(auth): add change-password use case, API and token revocation` | ✅ Done |
+| `P07-06` | P07 · End-user Auth APIs | 3 | `chore(test): add E2E coverage for all self-service auth flows` | ✅ Done |
 | `P08-01` | P08 · Advanced Security | 1 | `feat(sec): add timing-attack defense with dummy hash` | ⬜ Planned |
 | `P08-02` | P08 · Advanced Security | 1 | `feat(sec): add breach-list password policy port and adapter` | ⬜ Planned |
 | `P08-03` | P08 · Advanced Security | 1 | `feat(auth): add account lockout and identity-verified self-unlock` | ⬜ Planned |

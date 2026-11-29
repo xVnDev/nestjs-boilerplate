@@ -1,6 +1,6 @@
 # P07 · Step 3 — Change Password & E2E
 
-**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P07-05`, `P07-06` stay in the roadmap; this file lists the final atomic split (`P07-05a` … `P07-06c`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -95,12 +95,12 @@ Add an authenticated change-password flow that verifies the current password, ha
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for change-password (success, wrong password, unauthenticated, token revocation) and the consolidated self-service happy-path and negative-path suites.
-- [ ] All self-service flows E2E covered including failure paths (unverified email, duplicate email, expired token, token replay, wrong current password) and mail side effects.
-- [ ] Controllers stay thin; all business rules live in use cases; mail side effects go through the queue port; no external services required.
-- [ ] Security audit & version sync pass; no secrets, tokens or PII committed or logged.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for change-password (success, wrong password, unauthenticated, token revocation) and the consolidated self-service happy-path and negative-path suites.
+- [x] All self-service flows E2E covered including failure paths (unverified email, duplicate email, expired token, token replay, wrong current password) and mail side effects.
+- [x] Controllers stay thin; all business rules live in use cases; mail side effects go through the queue port; no external services required.
+- [x] Security audit & version sync pass; no secrets, tokens or PII committed or logged.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P07-05a` → `P07-05b` → `P07-05c` → `P07-06a` → `P07-06b` → `P07-06c`.
-- [ ] Status for umbrella IDs `P07-05`, `P07-06` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P07-05`, `P07-06` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
