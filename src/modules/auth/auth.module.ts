@@ -3,6 +3,7 @@
  */
 
 import { existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { forwardRef } from '@nestjs/common';
@@ -18,6 +19,7 @@ import { LocalStrategy } from './strategies/local.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
+import { RegisterUserUseCase } from './use-cases/register-user.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
@@ -27,6 +29,7 @@ import { GitHubOAuth2Adapter } from './adapters/oauth2/providers/github-oauth2.a
 import { AppleOAuth2Adapter } from './adapters/oauth2/providers/apple-oauth2.adapter.js';
 import { XOAuth2Adapter } from './adapters/oauth2/providers/x-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
+import { AuthRegisterController } from './interfaces/controllers/auth-register.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -40,6 +43,8 @@ import {
   REFRESH_TOKEN_FAMILY_REPOSITORY,
   TOKEN_BLACKLIST,
   USER_REPOSITORY,
+  ID_GENERATOR,
+  PASSWORD_HASHER,
 } from '../shared/ports/tokens.js';
 
 @Module({
@@ -48,7 +53,7 @@ import {
     ConfigModule.forFeature(oauthConfig),
     forwardRef(() => UserModule),
   ],
-  controllers: [AuthController, OAuth2CallbackController],
+  controllers: [AuthController, OAuth2CallbackController, AuthRegisterController],
   providers: [
     LocalStrategy,
     JwtStrategy,
@@ -90,6 +95,16 @@ import {
       provide: LinkOrCreateUserUseCase,
       useFactory: (users: any) => new LinkOrCreateUserUseCase(users),
       inject: [USER_REPOSITORY],
+    },
+    {
+      provide: ID_GENERATOR,
+      useFactory: () => ({ next: () => randomUUID() }),
+    },
+    {
+      provide: RegisterUserUseCase,
+      useFactory: (users: any, hasher: any, idGen: any) =>
+        new RegisterUserUseCase(users, hasher, idGen),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, ID_GENERATOR],
     },
     {
       provide: GoogleOAuth2Adapter,
