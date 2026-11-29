@@ -10,7 +10,6 @@ import { isDatabaseConfigured } from '../src/common/config/database.config.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
 import {
   PASSWORD_HASHER,
-  PASSWORD_RESET_TOKEN,
   QUEUE,
   USER_REPOSITORY,
 } from '../src/modules/shared/ports/tokens.js';
@@ -58,7 +57,7 @@ describe('Auth reset password (e2e)', () => {
   }
 
   it('resets password and rejects replay/expired/invalid tokens', async () => {
-    const { email, password, user } = await seedUser();
+    const { email } = await seedUser();
     const queue = app.get(QUEUE) as any;
     const enqueueSpy = vi.spyOn(queue, 'enqueue');
 

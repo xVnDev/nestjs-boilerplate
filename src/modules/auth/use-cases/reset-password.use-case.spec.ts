@@ -24,7 +24,7 @@ describe('ResetPasswordUseCase', () => {
   }
 
   it('consumes token, hashes and saves password, revokes sessions', async () => {
-    const { user, users, hasher, resetTokens, blacklist, useCase } = makeMocks();
+    const { users, hasher, resetTokens, blacklist, useCase } = makeMocks();
     const result = await useCase.execute({ token: 'tok', newPassword: 'Password123!' });
     expect(result).toMatchObject({ kind: 'success' });
     expect(resetTokens.consume).toHaveBeenCalledWith('tok');
@@ -34,7 +34,7 @@ describe('ResetPasswordUseCase', () => {
   });
 
   it('returns invalidOrExpiredToken and does no work when token invalid', async () => {
-    const { users, hasher, resetTokens, blacklist, useCase } = makeMocks(null);
+    const { users, hasher, blacklist, useCase } = makeMocks(null);
     const result = await useCase.execute({ token: 'tok', newPassword: 'Password123!' });
     expect(result).toMatchObject({ kind: 'invalidOrExpiredToken' });
     expect(hasher.hash).not.toHaveBeenCalled();
@@ -53,7 +53,6 @@ describe('ResetPasswordUseCase', () => {
 
 describe('ResetPasswordUseCase coverage extras', () => {
   it('returns invalid when user not found', async () => {
-    const user = { id: 'user-1', setPasswordHash: vi.fn() };
     const users = {
       findByEmail: vi.fn(),
       findById: vi.fn().mockResolvedValue(null),
