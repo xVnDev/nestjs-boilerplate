@@ -1,6 +1,5 @@
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { ConfigService } from '@nestjs/config';
 import { INestApplication } from '@nestjs/common';
 import {
   Controller,
@@ -46,7 +45,6 @@ describe('RBAC role matrix (e2e)', () => {
       controllers: [RbacTestController],
     }).compile();
     app = moduleRef.createNestApplication();
-    const configService = app.get(ConfigService);
     app.useGlobalPipes();
     await app.init();
     issuer = app.get(TOKEN_ISSUER);

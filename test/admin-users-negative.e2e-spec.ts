@@ -3,12 +3,12 @@ import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
 import { INestApplication } from '@nestjs/common';
 import { ValidationPipe, ValidationPipeOptions } from '@nestjs/common';
-import { AppModule } from '../src/app.module.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 import { isDatabaseConfigured } from '../src/common/config/database.config.js';
 import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
+import { ConfigModule } from '../src/common/config/config.module.js';
 
 describe('Admin users negative (e2e)', () => {
   let app: INestApplication;
@@ -18,6 +18,7 @@ describe('Admin users negative (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        ConfigModule,
         AuthModule,
       ],
     }).compile();
