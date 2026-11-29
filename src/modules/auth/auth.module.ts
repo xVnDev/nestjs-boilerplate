@@ -8,6 +8,8 @@ import { ConfigModule } from '@nestjs/config';
 import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
+import { oauthConfig, OAUTH2_CONFIG } from '../../common/config/oauth.config.js';
+import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth.config.js';
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
@@ -16,6 +18,7 @@ import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
+import { GoogleOAuth2Adapter } from './adapters/oauth2/providers/google-oauth2.adapter.js';
 import { AuthController } from './interfaces/auth.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
@@ -33,7 +36,7 @@ import {
 } from '../shared/ports/tokens.js';
 
 @Module({
-  imports: [ConfigModule.forFeature(authConfig), forwardRef(() => UserModule)],
+  imports: [ConfigModule.forFeature(authConfig), ConfigModule.forFeature(oauthConfig), forwardRef(() => UserModule)],
   controllers: [AuthController, OAuth2CallbackController],
   providers: [
     LocalStrategy,
@@ -77,6 +80,17 @@ import {
       useFactory: (users: any) => new LinkOrCreateUserUseCase(users),
       inject: [USER_REPOSITORY],
     },
+    {
+      provide: GoogleOAuth2Adapter,
+      useFactory: (cfg: OAuth2ConfigType) =>
+        new GoogleOAuth2Adapter({
+          clientId: cfg.google.clientId,
+          clientSecret: cfg.google.clientSecret,
+          callbackURL: cfg.google.callbackURL,
+          callbackUrl: cfg.google.callbackUrl,
+        }),
+      inject: [OAUTH2_CONFIG],
+    },
   ],
   exports: [
     LocalStrategy,
@@ -91,6 +105,7 @@ import {
     TOKEN_BLACKLIST,
     RevokeTokensUseCase,
     LinkOrCreateUserUseCase,
+    GoogleOAuth2Adapter,
   ],
 })
 export class AuthModule {}
