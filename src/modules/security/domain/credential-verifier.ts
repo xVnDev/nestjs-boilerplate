@@ -2,14 +2,17 @@
  * @file Credential verifier with timing-defence path.
  */
 
-import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
+/** Narrow password verification capability used by the domain. */
+export interface PasswordVerifier {
+  verify(plain: string, digest: string): Promise<boolean>;
+}
 
 /** Public Argon2id test vector used as the dummy verification target. */
 export const DEFAULT_DUMMY_HASH =
   '$argon2id$v=19$m=65536,t=3,p=4$18d+6G/MKcCsTCgUue0CuA$QwbXOqm/JZf5QtGjBIcM7vHAhyG8FryoqNXuno79ul4';
 
 export interface CredentialVerifierDeps {
-  hasher: PasswordHasher;
+  hasher: PasswordVerifier;
   dummyHash?: string;
 }
 
@@ -21,14 +24,14 @@ export class CredentialVerifier {
   private readonly dummyHash: string;
 
   public constructor(
-    hasherOrDeps: PasswordHasher | CredentialVerifierDeps,
+    hasherOrDeps: PasswordVerifier | CredentialVerifierDeps,
     dummyHash?: string,
   ) {
     if (
       hasherOrDeps &&
       typeof (hasherOrDeps as PasswordHasher).verify === 'function'
     ) {
-      this.hasher = hasherOrDeps as PasswordHasher;
+      this.hasher = hasherOrDeps as PasswordVerifier;
       this.dummyHash =
         typeof dummyHash === 'string' && dummyHash.length > 0
           ? dummyHash

@@ -4,10 +4,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { performance } from 'node:perf_hooks';
-import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
-import { Argon2PasswordHasherAdapter } from '../../user/infrastructure/adapters/argon2-password-hasher.adapter.js';
-import { CredentialVerifier } from './credential-verifier.js';
-import { securityConfig } from '../../../common/config/security.config.js';
+import { createSeededFaker } from '../../common/fixtures/seeded-faker.js';
+import { Argon2PasswordHasherAdapter } from '../user/infrastructure/adapters/argon2-password-hasher.adapter.js';
+import { CredentialVerifier } from './domain/credential-verifier.js';
+import { securityConfig } from '../../common/config/security.config.js';
 
 describe('credential-verifier timing', () => {
   it('keeps known and unknown verification medians within tolerance', async () => {
