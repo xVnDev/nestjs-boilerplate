@@ -62,4 +62,42 @@ describe('RegisterUserUseCase', () => {
       'boom',
     );
   });
+
+  it('builds an instance via fromTokens', () => {
+    const users = { findByEmail: vi.fn(), save: vi.fn() } as any;
+    const hasher = { hash: vi.fn() } as any;
+    const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
+
+    const useCase = RegisterUserUseCase.fromTokens(users, hasher, idGen);
+
+    expect(useCase).toBeInstanceOf(RegisterUserUseCase);
+  });
+
+  it('accepts constructor args in any order and skips nullish ones', () => {
+    const users = { findByEmail: vi.fn(), save: vi.fn() } as any;
+    const hasher = { hash: vi.fn() } as any;
+    const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
+
+    const useCase = new RegisterUserUseCase(null, users, undefined, hasher, idGen);
+
+    expect(useCase).toBeInstanceOf(RegisterUserUseCase);
+  });
+
+  it('reads email and password from a dto payload', async () => {
+    const faker = createSeededFaker(3);
+    const email = faker.internet.email().toLowerCase();
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(null),
+      save: vi.fn().mockImplementation(async (u: any) => u),
+    } as any;
+    const hasher = { hash: vi.fn().mockResolvedValue('hash') } as any;
+    const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
+
+    const useCase = new RegisterUserUseCase(users, hasher, idGen);
+    const result = await useCase.execute({ dto: { email, password: 'password123' } });
+
+    expect((result as any).kind ?? (result as any).status ?? (result as any).type).toBe(
+      'created',
+    );
+  });
 });
