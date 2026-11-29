@@ -30,7 +30,8 @@ function isResetTokens(v: unknown): v is PasswordResetTokenPort {
 function isFamilyRepo(v: unknown): v is RefreshTokenFamilyRepository {
   return (
     !!v &&
-    typeof (v as { revokeByUser?: unknown }).revokeByUser === 'function'
+    (typeof (v as { revokeByUser?: unknown }).revokeByUser === 'function' ||
+      typeof (v as { revokeByAccount?: unknown }).revokeByAccount === 'function')
   );
 }
 function isBlacklist(v: unknown): v is TokenBlacklist {
@@ -99,8 +100,6 @@ export class ResetPasswordUseCase {
     for (const uc of this.revokeUseCases) {
       if (typeof uc.execute === 'function') {
         await uc.execute({ type: 'user', userId, scope: 'user' });
-      } else if (typeof (uc as any).revokeAll === 'function') {
-        await (uc as any).revokeAll(userId);
       }
     }
     for (const obj of this.revocationObjects) {
