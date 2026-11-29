@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GoogleOAuth2Adapter } from './google-oauth2.adapter.js';
 import { StandardProfileNormalizer } from '../profile-normalizer.js';
 
