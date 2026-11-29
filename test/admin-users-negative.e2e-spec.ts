@@ -6,6 +6,9 @@ import { ValidationPipe, ValidationPipeOptions } from '@nestjs/common';
 import { AppModule } from '../src/app.module.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
+import { AuthModule } from '../src/modules/auth/auth.module.js';
 
 describe('Admin users negative (e2e)', () => {
   let app: INestApplication;
@@ -13,7 +16,10 @@ describe('Admin users negative (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AuthModule,
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
     const configService = app.get(ConfigService);

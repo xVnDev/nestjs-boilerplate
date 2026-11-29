@@ -13,6 +13,8 @@ import { RolesGuard } from '../src/modules/auth/interfaces/guards/roles.guard.js
 import { Roles } from '../src/modules/auth/interfaces/decorators/roles.decorator.js';
 import { TOKEN_ISSUER } from '../src/modules/shared/ports/tokens.js';
 import type { TokenIssuer } from '../src/modules/shared/ports/token-issuer.port.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 @Controller('rbac-test')
 class RbacTestController {
@@ -37,7 +39,10 @@ describe('RBAC role matrix (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AuthModule,
+      ],
       controllers: [RbacTestController],
     }).compile();
     app = moduleRef.createNestApplication();
