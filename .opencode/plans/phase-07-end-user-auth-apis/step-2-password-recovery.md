@@ -1,6 +1,6 @@
 # P07 · Step 2 — Password Recovery
 
-**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P07 — End-user Auth APIs  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P07-03`, `P07-04` stay in the roadmap; this file lists the final atomic split (`P07-03a` … `P07-04c`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -95,12 +95,12 @@ Add a forgot-password request that issues a TTL-bound, single-use reset token an
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] Conformance specs pass for the password-reset token port across memory and Redis adapters.
-- [ ] E2E passes for forgot-password (known/unknown email) and reset-password (success, replay, expired, invalid, revocation).
-- [ ] Negative paths covered: unknown email (no enumeration), expired token, token replay; mail sent only via the queue port.
-- [ ] Security audit & version sync pass; no tokens, secrets or PII committed or logged.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] Conformance specs pass for the password-reset token port across memory and Redis adapters.
+- [x] E2E passes for forgot-password (known/unknown email) and reset-password (success, replay, expired, invalid, revocation).
+- [x] Negative paths covered: unknown email (no enumeration), expired token, token replay; mail sent only via the queue port.
+- [x] Security audit & version sync pass; no tokens, secrets or PII committed or logged.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P07-03a` → `P07-03b` → `P07-03c` → `P07-04a` → `P07-04b` → `P07-04c`.
-- [ ] Status for umbrella IDs `P07-03`, `P07-04` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P07-03`, `P07-04` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P07 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

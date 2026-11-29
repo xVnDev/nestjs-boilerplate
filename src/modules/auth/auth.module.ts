@@ -21,6 +21,8 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RegisterUserUseCase } from './use-cases/register-user.use-case.js';
+import { ForgotPasswordUseCase } from './use-cases/forgot-password.use-case.js';
+import { ResetPasswordUseCase } from './use-cases/reset-password.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
@@ -32,6 +34,8 @@ import { XOAuth2Adapter } from './adapters/oauth2/providers/x-oauth2.adapter.js'
 import { AuthController } from './interfaces/auth.controller.js';
 import { AuthRegisterController } from './interfaces/controllers/auth-register.controller.js';
 import { AuthLoginController } from './interfaces/controllers/auth-login.controller.js';
+import { ForgotPasswordController } from './interfaces/controllers/forgot-password.controller.js';
+import { ResetPasswordController } from './interfaces/controllers/reset-password.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -40,10 +44,12 @@ import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
 import { MemoryRefreshTokenFamilyRepository } from './adapters/memory-refresh-token-family.repository.js';
 import { MemoryTokenBlacklistAdapter } from './adapters/memory-token-blacklist.adapter.js';
+import { InMemoryPasswordResetTokenAdapter } from '../shared/ports/password-reset-token/in-memory-password-reset-token.adapter.js';
 import {
   TOKEN_ISSUER,
   REFRESH_TOKEN_FAMILY_REPOSITORY,
   TOKEN_BLACKLIST,
+  PASSWORD_RESET_TOKEN,
   USER_REPOSITORY,
   ID_GENERATOR,
   PASSWORD_HASHER,
@@ -62,6 +68,8 @@ import {
     OAuth2CallbackController,
     AuthRegisterController,
     AuthLoginController,
+    ForgotPasswordController,
+    ResetPasswordController,
   ],
   providers: [
     LocalStrategy,
@@ -132,6 +140,40 @@ import {
       inject: [USER_REPOSITORY, PASSWORD_HASHER, ID_GENERATOR],
     },
     {
+      provide: PASSWORD_RESET_TOKEN,
+      useFactory: () => new InMemoryPasswordResetTokenAdapter(),
+    },
+    {
+      provide: ForgotPasswordUseCase,
+      useFactory: (users: any, resetTokens: any, queue: any) =>
+        new ForgotPasswordUseCase(users, resetTokens, queue),
+      inject: [USER_REPOSITORY, PASSWORD_RESET_TOKEN, QUEUE],
+    },
+    {
+      provide: ResetPasswordUseCase,
+      useFactory: (
+        users: any,
+        hasher: any,
+        resetTokens: any,
+        families: any,
+        blacklist: any,
+      ) =>
+        new ResetPasswordUseCase(
+          users,
+          hasher,
+          resetTokens,
+          families,
+          blacklist,
+        ),
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        PASSWORD_RESET_TOKEN,
+        { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
+        TOKEN_BLACKLIST,
+      ],
+    },
+    {
       provide: GoogleOAuth2Adapter,
       useFactory: (cfg: OAuth2ConfigType) =>
         new GoogleOAuth2Adapter({
@@ -198,6 +240,7 @@ import {
     JwtAuthGuard,
     RolesGuard,
     LoginUseCase,
+    ResetPasswordUseCase,
     RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
     TOKEN_ISSUER,
