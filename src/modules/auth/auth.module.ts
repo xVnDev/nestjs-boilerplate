@@ -23,6 +23,7 @@ import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RegisterUserUseCase } from './use-cases/register-user.use-case.js';
 import { ForgotPasswordUseCase } from './use-cases/forgot-password.use-case.js';
 import { ResetPasswordUseCase } from './use-cases/reset-password.use-case.js';
+import { ChangePasswordUseCase } from './use-cases/change-password.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
@@ -36,6 +37,7 @@ import { AuthRegisterController } from './interfaces/controllers/auth-register.c
 import { AuthLoginController } from './interfaces/controllers/auth-login.controller.js';
 import { ForgotPasswordController } from './interfaces/controllers/forgot-password.controller.js';
 import { ResetPasswordController } from './interfaces/controllers/reset-password.controller.js';
+import { ChangePasswordController } from './interfaces/controllers/change-password.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -70,6 +72,7 @@ import {
     AuthLoginController,
     ForgotPasswordController,
     ResetPasswordController,
+    ChangePasswordController,
   ],
   providers: [
     LocalStrategy,
@@ -171,6 +174,30 @@ import {
         PASSWORD_RESET_TOKEN,
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         TOKEN_BLACKLIST,
+      ],
+    },
+    {
+      provide: ChangePasswordUseCase,
+      useFactory: (
+        users: any,
+        hasher: any,
+        families: any,
+        blacklist: any,
+        revokeTokens: any,
+      ) =>
+        new ChangePasswordUseCase(
+          users,
+          hasher,
+          families,
+          blacklist,
+          revokeTokens,
+        ),
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
+        TOKEN_BLACKLIST,
+        RevokeTokensUseCase,
       ],
     },
     {
