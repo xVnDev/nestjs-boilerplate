@@ -25,8 +25,8 @@ export class ChangePasswordController {
   @HttpCode(200)
   @UseGuards(JwtAuthGuard)
   public async changePassword(
-    @Req() req: any,
-    @Body() dto: ChangePasswordDto,
+    @Req() req?: any,
+    @Body() dto?: ChangePasswordDto,
   ): Promise<{ success: boolean }> {
     // Support being called with (dto) only in unit tests.
     let request = req;
@@ -41,11 +41,12 @@ export class ChangePasswordController {
       request = undefined;
     }
 
+    const bodyAny = body as any;
     const userId =
       request?.user?.userId ??
       request?.user?.id ??
-      body?.userId ??
-      body?.id ??
+      bodyAny?.userId ??
+      bodyAny?.id ??
       '';
 
     const result: any = await this.useCase.execute({

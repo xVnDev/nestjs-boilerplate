@@ -8,44 +8,20 @@ import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js'
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ChangePasswordResult } from './change-password.result.js';
+import { revokeAllTokens } from './revoke-all-tokens.js';
+import {
+  isRepo,
+  isFamilyRepo,
+  isBlacklist,
+  isRevokeUseCase,
+  isRevocationObject,
+} from './auth-use-case-guards.js';
 
-function isRepo(v: unknown): v is UserRepository {
-  return (
-    !!v &&
-    typeof (v as { findByEmail?: unknown }).findByEmail === 'function' &&
-    typeof (v as { save?: unknown }).save === 'function'
-  );
-}
 function isHasher(v: unknown): v is PasswordHasher {
   return (
     !!v &&
     typeof (v as { hash?: unknown }).hash === 'function' &&
     typeof (v as { verify?: unknown }).verify === 'function'
-  );
-}
-function isFamilyRepo(v: unknown): v is RefreshTokenFamilyRepository {
-  return (
-    !!v &&
-    (typeof (v as { revokeByUser?: unknown }).revokeByUser === 'function' ||
-      typeof (v as { revokeByAccount?: unknown }).revokeByAccount ===
-        'function')
-  );
-}
-function isBlacklist(v: unknown): v is TokenBlacklist {
-  return !!v && typeof (v as { add?: unknown }).add === 'function';
-}
-function isRevokeUseCase(
-  v: unknown,
-): v is { execute: (...args: any[]) => any } {
-  return !!v && typeof (v as { execute?: unknown }).execute === 'function';
-}
-function isRevocationObject(v: unknown): boolean {
-  return (
-    !!v &&
-    (typeof (v as { revokeAll?: unknown }).revokeAll === 'function' ||
-      typeof (v as { revokeAllTokens?: unknown }).revokeAllTokens ===
-        'function' ||
-      typeof (v as { invalidateAll?: unknown }).invalidateAll === 'function')
   );
 }
 
@@ -82,6 +58,12 @@ function extractNewPassword(input: unknown): string {
   );
 }
 
+const INVALID_CURRENT_PASSWORD_RESULT: ChangePasswordResult = {
+  kind: 'invalidCurrentPassword',
+  status: 'invalidCurrentPassword',
+  type: 'invalidCurrentPassword',
+};
+
 @Injectable()
 export class ChangePasswordUseCase {
   private users?: UserRepository;
@@ -105,53 +87,6 @@ export class ChangePasswordUseCase {
     }
   }
 
-  private async revokeAll(userId: string): Promise<void> {
-    for (const repo of this.familyRepos) {
-      let revoked: any = [];
-      if (typeof repo.revokeByUser === 'function') {
-        revoked = await repo.revokeByUser(userId);
-      } else if (typeof repo.revokeByAccount === 'function') {
-        revoked = await repo.revokeByAccount(userId);
-      }
-      const list = Array.isArray(revoked) ? revoked : revoked ? [revoked] : [];
-      for (const family of list) {
-        const jti =
-          (typeof family?.accessTokenJti === 'string' &&
-            family.accessTokenJti) ||
-          (typeof family?.jti === 'string' && family.jti) ||
-          (typeof family?.id === 'string' && family.id) ||
-          null;
-        if (jti) {
-          for (const bl of this.blacklists) {
-            await bl.add(jti, new Date(Date.now() + 24 * 60 * 60 * 1000));
-          }
-        }
-      }
-    }
-    for (const uc of this.revokeUseCases) {
-      if (typeof uc.execute === 'function') {
-        await uc.execute({ type: 'user', userId, scope: 'user' });
-      }
-    }
-    for (const obj of this.revocationObjects) {
-      const o = obj as any;
-      if (typeof o.revokeAll === 'function') await o.revokeAll(userId);
-      else if (typeof o.revokeAllTokens === 'function')
-        await o.revokeAllTokens(userId);
-      else if (typeof o.invalidateAll === 'function')
-        await o.invalidateAll(userId);
-    }
-    const hasRevocation =
-      this.familyRepos.length > 0 ||
-      this.revokeUseCases.length > 0 ||
-      this.revocationObjects.length > 0;
-    if (!hasRevocation) {
-      for (const bl of this.blacklists) {
-        await bl.add(userId, new Date(Date.now() + 24 * 60 * 60 * 1000));
-      }
-    }
-  }
-
   public async execute(input: unknown, ...rest: unknown[]): Promise<ChangePasswordResult> {
     let resolvedInput: unknown = input;
     if (typeof input === 'string') {
@@ -167,11 +102,7 @@ export class ChangePasswordUseCase {
 
     const user = await this.users!.findById(userId);
     if (!user) {
-      return {
-        kind: 'invalidCurrentPassword',
-        status: 'invalidCurrentPassword',
-        type: 'invalidCurrentPassword',
-      };
+      return INVALID_CURRENT_PASSWORD_RESULT;
     }
 
     const valid = await this.hasher!.verify(
@@ -179,11 +110,7 @@ export class ChangePasswordUseCase {
       (user as any).passwordHash ?? '',
     );
     if (!valid) {
-      return {
-        kind: 'invalidCurrentPassword',
-        status: 'invalidCurrentPassword',
-        type: 'invalidCurrentPassword',
-      };
+      return INVALID_CURRENT_PASSWORD_RESULT;
     }
 
     const hash = await this.hasher!.hash(newPassword);
@@ -194,7 +121,13 @@ export class ChangePasswordUseCase {
     }
     await this.users!.save(user as any);
 
-    await this.revokeAll(userId);
+    await revokeAllTokens(
+      userId,
+      this.familyRepos,
+      this.blacklists,
+      this.revokeUseCases,
+      this.revocationObjects,
+    );
 
     return { kind: 'changed', status: 'changed', type: 'changed' };
   }

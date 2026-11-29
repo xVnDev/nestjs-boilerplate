@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { vi } from 'vitest';
+
 import { ValidationPipe } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -10,8 +10,6 @@ import { isDatabaseConfigured } from '../src/common/config/database.config.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
 import {
   PASSWORD_HASHER,
-  QUEUE,
-  TOKEN_ISSUER,
   USER_REPOSITORY,
 } from '../src/modules/shared/ports/tokens.js';
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
