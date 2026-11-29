@@ -2,12 +2,7 @@
  * @file Register user use case.
  */
 
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-  ID_GENERATOR,
-  PASSWORD_HASHER,
-  USER_REPOSITORY,
-} from '../../shared/ports/tokens.js';
+import { Injectable } from '@nestjs/common';
 import type { IdGenerator } from '../../shared/ports/id-generator.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
