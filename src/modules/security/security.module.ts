@@ -5,6 +5,7 @@
 import { Module } from '@nestjs/common';
 import { PASSWORD_POLICY } from './domain/ports/password-policy.port.js';
 import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.adapter.js';
+import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
 
 @Module({
   providers: [
@@ -12,7 +13,8 @@ import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.a
       provide: PASSWORD_POLICY,
       useFactory: () => new PasswordPolicyMemoryAdapter(),
     },
+    PasswordPolicyEnforcer,
   ],
-  exports: [PASSWORD_POLICY],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer],
 })
 export class SecurityModule {}
