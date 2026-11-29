@@ -87,7 +87,10 @@ describe('Auth change password (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/auth/change-password')
       .set('Authorization', `Bearer ${token}`)
-      .send({ currentPassword: 'WrongPassword123!', newPassword: 'NewPassword123!' });
+      .send({
+        currentPassword: 'WrongPassword123!',
+        newPassword: 'NewPassword123!',
+      });
     expect([400, 401]).toContain(res.status);
   });
 

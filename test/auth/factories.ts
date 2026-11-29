@@ -14,8 +14,7 @@ export function createUserFixture(overrides: Record<string, unknown> = {}) {
   const faker = createSeededFaker(1);
   const id = (overrides.id as string) ?? faker.string.uuid();
   const email =
-    (overrides.email as string) ??
-    faker.internet.email().toLowerCase();
+    (overrides.email as string) ?? faker.internet.email().toLowerCase();
   const password = (overrides.password as string) ?? 'Password123!';
   return {
     id,
@@ -27,7 +26,8 @@ export function createUserFixture(overrides: Record<string, unknown> = {}) {
       email,
       passwordHash:
         (overrides.passwordHash as string | undefined) ?? 'placeholder-hash',
-      isActive: overrides.isActive === undefined ? true : Boolean(overrides.isActive),
+      isActive:
+        overrides.isActive === undefined ? true : Boolean(overrides.isActive),
       emailVerified:
         overrides.emailVerified === undefined
           ? true

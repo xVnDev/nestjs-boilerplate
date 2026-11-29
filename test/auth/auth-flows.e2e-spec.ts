@@ -41,7 +41,9 @@ describe('Auth self-service flows (happy path)', () => {
       .post('/auth/forgot-password')
       .send({ email })
       .expect(202);
-    const resetCall = enqueueSpy.mock.calls.find((c: any) => c[0] === 'mail' && (c[1] as any)?.token);
+    const resetCall = enqueueSpy.mock.calls.find(
+      (c: any) => c[0] === 'mail' && (c[1] as any)?.token,
+    );
     const resetToken = (resetCall?.[1] as any)?.token as string;
     enqueueSpy.mockRestore();
     expect(resetToken).toBeTruthy();
@@ -70,7 +72,10 @@ describe('Auth self-service flows (happy path)', () => {
     await request(app.getHttpServer())
       .post('/auth/change-password')
       .set('Authorization', `Bearer ${access2}`)
-      .send({ currentPassword: 'ResetPassword123!', newPassword: 'ChangedPassword123!' })
+      .send({
+        currentPassword: 'ResetPassword123!',
+        newPassword: 'ChangedPassword123!',
+      })
       .expect(200);
 
     // login with changed password

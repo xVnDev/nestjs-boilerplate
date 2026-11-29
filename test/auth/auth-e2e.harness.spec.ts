@@ -18,7 +18,9 @@ describe('Auth E2E harness', () => {
 
   it('records queue jobs and advances clock', async () => {
     const harness = await createAuthE2EHarness({ seed: 2 });
-    const { email, password } = await harness.seedUser({ emailVerified: false });
+    const { email, password } = await harness.seedUser({
+      emailVerified: false,
+    });
     // trigger verification mail by login (unverified)
     await request(harness.app.getHttpServer())
       .post('/auth/login')

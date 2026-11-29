@@ -57,7 +57,8 @@ export class AuthE2EHarness {
   public async start(): Promise<this> {
     if (this._started) return this;
     delete process.env.DATABASE_URL;
-    const { AuthModule } = await import('../../src/modules/auth/auth.module.js');
+    const { AuthModule } =
+      await import('../../src/modules/auth/auth.module.js');
     this.moduleRef = await Test.createTestingModule({
       imports: [AuthModule],
       providers: [{ provide: CLOCK, useValue: this.clock }],
@@ -97,8 +98,7 @@ export class AuthE2EHarness {
   }
 
   public setClock(value: Date | string): void {
-    this.clockState.now =
-      value instanceof Date ? value : new Date(value);
+    this.clockState.now = value instanceof Date ? value : new Date(value);
   }
 
   public async seedUser(overrides: Record<string, unknown> = {}) {
@@ -113,13 +113,11 @@ export class AuthE2EHarness {
 
   public async verifyUser(userOrEmail: any) {
     const email =
-      typeof userOrEmail === 'string'
-        ? userOrEmail
-        : userOrEmail?.email;
+      typeof userOrEmail === 'string' ? userOrEmail : userOrEmail?.email;
     const id =
       typeof userOrEmail === 'string'
         ? null
-        : userOrEmail?.id ?? userOrEmail?.user?.id;
+        : (userOrEmail?.id ?? userOrEmail?.user?.id);
     let user = null;
     if (id) user = await this.users.findById(id);
     if (!user && email) user = await this.users.findByEmail(email);

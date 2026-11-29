@@ -41,10 +41,13 @@ describe('ChangePasswordController', () => {
     } as any;
     const controller = new ChangePasswordController(useCase);
     await expect(
-      controller.changePassword({ user: { id: 'u-2' } } as any, {
-        currentPassword: 'x',
-        newPassword: 'y',
-      } as any),
+      controller.changePassword(
+        { user: { id: 'u-2' } } as any,
+        {
+          currentPassword: 'x',
+          newPassword: 'y',
+        } as any,
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 

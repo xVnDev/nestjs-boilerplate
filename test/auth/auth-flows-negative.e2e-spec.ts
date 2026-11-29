@@ -32,9 +32,7 @@ describe('Auth self-service flows (negative)', () => {
       .post('/auth/login')
       .send({ email, password })
       .expect(202);
-    const verificationJobs = q1.mock.calls.filter(
-      (c: any) => c[0] === 'mail',
-    );
+    const verificationJobs = q1.mock.calls.filter((c: any) => c[0] === 'mail');
     expect(verificationJobs.length).toBe(1);
     q1.mockRestore();
 
@@ -93,7 +91,10 @@ describe('Auth self-service flows (negative)', () => {
     const cp = await request(app.getHttpServer())
       .post('/auth/change-password')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({ currentPassword: 'WrongPassword123!', newPassword: 'NewPassword123!' });
+      .send({
+        currentPassword: 'WrongPassword123!',
+        newPassword: 'NewPassword123!',
+      });
     expect([400, 401]).toContain(cp.status);
 
     await harness.close();

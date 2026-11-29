@@ -22,8 +22,7 @@ export async function revokeAllTokens(
     const list = Array.isArray(revoked) ? revoked : revoked ? [revoked] : [];
     for (const family of list) {
       const jti =
-        (typeof family?.accessTokenJti === 'string' &&
-          family.accessTokenJti) ||
+        (typeof family?.accessTokenJti === 'string' && family.accessTokenJti) ||
         (typeof family?.jti === 'string' && family.jti) ||
         (typeof family?.id === 'string' && family.id) ||
         null;

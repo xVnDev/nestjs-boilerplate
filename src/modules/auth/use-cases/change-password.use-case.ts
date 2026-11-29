@@ -51,11 +51,7 @@ function extractCurrentPassword(input: unknown): string {
 
 function extractNewPassword(input: unknown): string {
   const obj = input as any;
-  return String(
-    obj?.newPassword ??
-      obj?.dto?.newPassword ??
-      '',
-  );
+  return String(obj?.newPassword ?? obj?.dto?.newPassword ?? '');
 }
 
 const INVALID_CURRENT_PASSWORD_RESULT: ChangePasswordResult = {
@@ -87,7 +83,10 @@ export class ChangePasswordUseCase {
     }
   }
 
-  public async execute(input: unknown, ...rest: unknown[]): Promise<ChangePasswordResult> {
+  public async execute(
+    input: unknown,
+    ...rest: unknown[]
+  ): Promise<ChangePasswordResult> {
     let resolvedInput: unknown = input;
     if (typeof input === 'string') {
       resolvedInput = {
