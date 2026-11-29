@@ -153,8 +153,8 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P06-05` | P06 · Federated Identity | 2 | `feat(auth): add GitHub OAuth2 provider adapter` | ✅ Done |
 | `P06-06` | P06 · Federated Identity | 2 | `feat(auth): add Apple OAuth2 provider adapter` | ✅ Done |
 | `P06-07` | P06 · Federated Identity | 2 | `feat(auth): add X OAuth2 provider adapter` | ✅ Done |
-| `P07-01` | P07 · End-user Auth APIs | 1 | `feat(auth): add registration use case and API` | ⬜ Planned |
-| `P07-02` | P07 · End-user Auth APIs | 1 | `feat(auth): add end-user login API with verification mail hook` | ⬜ Planned |
+| `P07-01` | P07 · End-user Auth APIs | 1 | `feat(auth): add registration use case and API` | ✅ Done |
+| `P07-02` | P07 · End-user Auth APIs | 1 | `feat(auth): add end-user login API with verification mail hook` | ✅ Done |
 | `P07-03` | P07 · End-user Auth APIs | 2 | `feat(auth): add forgot-password request with queued mail` | ⬜ Planned |
 | `P07-04` | P07 · End-user Auth APIs | 2 | `feat(auth): add reset-password handler and token invalidation` | ⬜ Planned |
 | `P07-05` | P07 · End-user Auth APIs | 3 | `feat(auth): add change-password use case, API and token revocation` | ⬜ Planned |

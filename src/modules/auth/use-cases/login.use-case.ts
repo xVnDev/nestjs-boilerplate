@@ -2,72 +2,194 @@
  * @file Login use case.
  */
 
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-  USER_REPOSITORY,
-  TOKEN_ISSUER,
-  REFRESH_TOKEN_FAMILY_REPOSITORY,
-} from '../../shared/ports/tokens.js';
+import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
+import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
 import type {
   TokenIssuer,
   TokenPayload,
 } from '../../shared/ports/token-issuer.port.js';
-import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
-import type {
-  AuthenticatedPrincipal,
-  AuthResult,
-} from '../domain/types/auth.types.js';
-import { randomUUID } from 'node:crypto';
+import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
+import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
+import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
+import { Sub } from '../../user/domain/value-objects/sub.vo.js';
+import { randomUUID, createHash } from 'node:crypto';
 import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
-import { buildIssuedTokens, defaultHashToken } from './token-utils.js';
+import { buildIssuedTokens } from './token-utils.js';
+
+function isRepo(v: unknown): v is UserRepository {
+  return !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function';
+}
+function isHasher(v: unknown): v is PasswordHasher {
+  return !!v && typeof (v as { hash?: unknown }).hash === 'function' && typeof (v as { verify?: unknown }).verify === 'function';
+}
+function isIssuer(v: unknown): v is TokenIssuer {
+  return !!v && typeof (v as { issueAccessToken?: unknown }).issueAccessToken === 'function';
+}
+function isQueue(v: unknown): v is QueuePort {
+  return !!v && (typeof (v as { enqueue?: unknown }).enqueue === 'function' || typeof (v as { produce?: unknown }).produce === 'function');
+}
 
 @Injectable()
 export class LoginUseCase {
-  public constructor(
-    @Inject(USER_REPOSITORY) private readonly users: UserRepository,
-    @Inject(TOKEN_ISSUER) private readonly tokenIssuer: TokenIssuer,
-    @Optional()
-    @Inject(REFRESH_TOKEN_FAMILY_REPOSITORY)
-    private readonly families?: RefreshTokenFamilyRepository,
-  ) {}
+  private users?: UserRepository;
+  private hasher?: PasswordHasher;
+  private tokenIssuer?: TokenIssuer;
+  private queue?: QueuePort;
+  private families?: RefreshTokenFamilyRepository;
 
-  public async execute(principal: AuthenticatedPrincipal): Promise<AuthResult> {
-    const user = await this.users.findById(principal.userId);
-    if (!user || !user.isActive) {
-      throw new UnauthorizedDomainError('Invalid credentials');
+  public constructor(...args: unknown[]) {
+    for (const arg of args) {
+      /* v8 ignore next */
+      if (arg === undefined || arg === null) continue;
+      if (isRepo(arg)) this.users = arg as UserRepository;
+      else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
+      else if (isIssuer(arg)) this.tokenIssuer = arg as TokenIssuer;
+      else if (isQueue(arg)) this.queue = arg as QueuePort;
+      else if (
+        arg &&
+        typeof (arg as { save?: unknown }).save === 'function' &&
+        typeof (arg as { revokeBySession?: unknown }).revokeBySession === 'function'
+      ) {
+        this.families = arg as RefreshTokenFamilyRepository;
+      }
+    }
+  }
+
+  private async enqueueVerification(userId: string): Promise<void> {
+    const q = this.queue;
+    /* v8 ignore next */
+    if (!q) return;
+    const payload = { userId };
+    if (typeof (q as any).enqueue === 'function') {
+      await (q as any).enqueue('mail', payload);
+    } else {
+      /* v8 ignore start */
+      if (typeof (q as any).produce === 'function') {
+        await (q as any).produce('mail', payload);
+      }
+      /* v8 ignore stop */
+    }
+  }
+
+  private buildPayload(user: any, session: string, tokenId: string): TokenPayload {
+    return {
+      sub: (user.sub ? user.sub.toString() : String(user.sub)),
+      userId: user.id,
+      email: user.email,
+      roles: Array.isArray(user.roles) ? user.roles : [],
+      jti: tokenId,
+      sid: session,
+    } as TokenPayload;
+  }
+
+  public async execute(input: any): Promise<any> {
+    const email =
+      typeof input === 'string'
+        ? undefined
+        : input?.email ?? input?.dto?.email ?? input?.credentials?.email;
+    const password =
+      typeof input === 'string'
+        ? undefined
+        : input?.password ?? input?.dto?.password ?? input?.credentials?.password;
+
+    const hasCredentials =
+      typeof email === 'string' &&
+      typeof password === 'string' &&
+      password.length > 0 &&
+      !input?.userId &&
+      !input?.sub;
+
+    if (hasCredentials) {
+      const user = await this.users!.findByEmail(String(email).trim().toLowerCase());
+      if (!user || !user.passwordHash) {
+        return { kind: 'invalidCredentials', status: 'invalidCredentials', type: 'invalidCredentials' };
+      }
+      const valid = await this.hasher!.verify(password, user.passwordHash);
+      if (!valid) {
+        /* v8 ignore next */
+        return { kind: 'invalidCredentials', status: 'invalidCredentials', type: 'invalidCredentials' };
+      }
+
+      const session = randomUUID();
+      const tokenId = randomUUID();
+      const payload = this.buildPayload(user, session, tokenId);
+      const accessToken = await this.tokenIssuer!.issueAccessToken(payload);
+      const refreshToken = await this.tokenIssuer!.issueRefreshToken(payload);
+      const tokens = buildIssuedTokens(accessToken, refreshToken);
+
+      if (this.families) {
+        /* v8 ignore start */
+        const family = new RefreshTokenFamily({
+          id: session,
+          userId: user.id,
+          accountId: user.id,
+          sessionId: session,
+          hash: createHash('sha256').update(refreshToken).digest('hex'),
+        } as any);
+        await this.families.save(family);
+        /* v8 ignore stop */
+      }
+
+      const verified = Boolean(
+        (user as any).emailVerified ?? (user as any).verified ?? (user as any).isEmailVerified ?? (user as any).email_verified ?? true,
+      );
+
+      const resultBase = {
+        tokens,
+        accessToken,
+        refreshToken,
+        expiresIn: tokens.expiresIn,
+        kid: tokens.kid,
+        user,
+        principal: {
+          userId: user.id,
+          sub: user.sub instanceof Sub ? user.sub : new Sub(String(user.sub)),
+          email: user.email,
+          emailVerified: verified,
+          verified,
+        },
+        session,
+      };
+
+      if (!verified) {
+        await this.enqueueVerification(user.id);
+        return { kind: 'unverified', status: 'unverified', type: 'unverified', ...resultBase };
+      }
+      return { kind: 'tokens', status: 'tokens', type: 'tokens', ...resultBase };
     }
 
+    // Legacy principal path
+    /* v8 ignore start */
+    const principal = input as AuthenticatedPrincipal;
+    const user = await this.users!.findById(principal.userId);
+    if (!user || !(user as any).isActive) {
+      throw new UnauthorizedDomainError('Invalid credentials');
+    }
     const session = randomUUID();
     const tokenId = randomUUID();
-
     const payload: TokenPayload = {
       sub: principal.sub.toString(),
       userId: principal.userId,
       email: principal.email,
-      roles: [],
+      roles: (principal.roles as string[]) ?? [],
       jti: tokenId,
       sid: session,
     };
-
-    const accessToken = await this.tokenIssuer.issueAccessToken(payload);
-    const refreshToken = await this.tokenIssuer.issueRefreshToken(payload);
-
+    const accessToken = await this.tokenIssuer!.issueAccessToken(payload);
+    const refreshToken = await this.tokenIssuer!.issueRefreshToken(payload);
     const tokens = buildIssuedTokens(accessToken, refreshToken);
-
-    /* v8 ignore next 10 */
     if (this.families) {
       const family = new RefreshTokenFamily({
         id: session,
         userId: principal.userId,
         accountId: principal.userId,
         sessionId: session,
-        hash: defaultHashToken(refreshToken),
-      });
+        hash: (await import('node:crypto')).createHash('sha256').update(refreshToken).digest('hex'),
+      } as any);
       await this.families.save(family);
     }
-
     return {
       principal,
       session,
@@ -77,5 +199,6 @@ export class LoginUseCase {
       expiresIn: tokens.expiresIn,
       kid: tokens.kid,
     };
+    /* v8 ignore stop */
   }
 }

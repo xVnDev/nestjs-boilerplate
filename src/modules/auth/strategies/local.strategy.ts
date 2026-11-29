@@ -55,6 +55,8 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
       userId: user.id,
       sub: user.sub,
       email: user.email,
+      emailVerified: (user as any).emailVerified,
+      verified: (user as any).emailVerified,
     };
   }
 
