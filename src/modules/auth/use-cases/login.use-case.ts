@@ -22,7 +22,7 @@ import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID } from 'node:crypto';
-import type { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
+import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
 import { buildIssuedTokens } from './token-utils.js';
 
 function isRepo(v: unknown): v is UserRepository {
