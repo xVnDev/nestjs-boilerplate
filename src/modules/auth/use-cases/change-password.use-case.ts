@@ -16,27 +16,11 @@ import {
   isBlacklist,
   isRevokeUseCase,
   isRevocationObject,
+  isHasher,
+  isVerifier,
 } from './auth-use-case-guards.js';
 
-function isHasher(v: unknown): v is PasswordHasher {
-  return (
-    !!v &&
-    typeof (v as { hash?: unknown }).hash === 'function' &&
-    typeof (v as { verify?: unknown }).verify === 'function'
-  );
-}
-function isVerifier(v: unknown): v is CredentialVerifier {
-  const o = v as any;
-  return (
-    !!v &&
-    typeof o.verify === 'function' &&
-    typeof o.hash !== 'function' &&
-    typeof o.issueAccessToken !== 'function' &&
-    typeof o.enqueue !== 'function' &&
-    typeof o.produce !== 'function' &&
-    typeof o.findByEmail !== 'function'
-  );
-}
+// isHasher and isVerifier imported from auth-use-case-guards.js
 
 function extractUserId(input: unknown): string {
   const obj = input as any;
