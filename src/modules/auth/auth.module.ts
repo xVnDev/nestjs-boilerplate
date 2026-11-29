@@ -15,8 +15,11 @@ import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
+import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
+import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
+import { OAuth2AuthGuard } from './guards/oauth2-auth.guard.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
@@ -26,16 +29,18 @@ import {
   TOKEN_ISSUER,
   REFRESH_TOKEN_FAMILY_REPOSITORY,
   TOKEN_BLACKLIST,
+  USER_REPOSITORY,
 } from '../shared/ports/tokens.js';
 
 @Module({
   imports: [ConfigModule.forFeature(authConfig), forwardRef(() => UserModule)],
-  controllers: [AuthController],
+  controllers: [AuthController, OAuth2CallbackController],
   providers: [
     LocalStrategy,
     JwtStrategy,
     JwtAuthGuard,
     RolesGuard,
+    OAuth2AuthGuard,
     LoginUseCase,
     RotateRefreshTokenUseCase,
     {
@@ -67,6 +72,11 @@ import {
       useFactory: () => new MemoryTokenBlacklistAdapter(60_000),
     },
     RevokeTokensUseCase,
+    {
+      provide: LinkOrCreateUserUseCase,
+      useFactory: (users: any) => new LinkOrCreateUserUseCase(users),
+      inject: [USER_REPOSITORY],
+    },
   ],
   exports: [
     LocalStrategy,
@@ -80,6 +90,7 @@ import {
     REFRESH_TOKEN_FAMILY_REPOSITORY,
     TOKEN_BLACKLIST,
     RevokeTokensUseCase,
+    LinkOrCreateUserUseCase,
   ],
 })
 export class AuthModule {}
