@@ -30,4 +30,18 @@ describe('Permission', () => {
     expect(p.equals('user:read' as any)).toBe(false);
     expect(p.equals(null)).toBe(false);
   });
+
+  it('constructs from a Permission instance', () => {
+    const original = new Permission('user:write');
+    const copy = new Permission(original as any);
+    expect(copy.value).toBe('user:write');
+    expect(copy.equals(original)).toBe(true);
+  });
+
+  it('constructs from object variants', () => {
+    expect(new Permission({ name: 'user:read' }).value).toBe('user:read');
+    expect(new Permission({ permission: 'user:write' }).value).toBe('user:write');
+    expect(() => new Permission({} as any)).toThrow();
+    expect(() => new Permission(null as any)).toThrow();
+  });
 });

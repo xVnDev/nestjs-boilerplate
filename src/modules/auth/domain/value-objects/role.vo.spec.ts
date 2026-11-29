@@ -49,4 +49,41 @@ describe('Role', () => {
     expect(a.equals(b)).toBe(false);
     expect(a.equals('admin' as any)).toBe(false);
   });
+
+  it('constructs from object with external permissions param', () => {
+    const role = new Role({ name: 'user' }, ['user:read']);
+    expect(role.name).toBe('user');
+    expect(role.has('user:read')).toBe(true);
+  });
+
+  it('constructs from object with perms property', () => {
+    const role = new Role({ name: 'admin', perms: ['user:read'] });
+    expect(role.name).toBe('admin');
+    expect(role.has('user:read')).toBe(true);
+  });
+
+  it('constructs from a Role instance', () => {
+    const original = new Role('admin', ['user:read']);
+    const copy = new Role(original as any);
+    expect(copy.name).toBe('admin');
+    expect(copy.value).toBe('admin');
+    expect(copy.equals(original)).toBe(true);
+  });
+
+  it('exposes value getter', () => {
+    const role = new Role('user');
+    expect(role.value).toBe('user');
+  });
+
+  it('covers factories with permissions', () => {
+    expect(Role.from('admin', ['user:read']).has('user:read')).toBe(true);
+    expect(Role.of('user', ['user:read']).has('user:read')).toBe(true);
+    expect(Role.admin(['user:read']).has('user:read')).toBe(true);
+    expect(Role.user(['user:read']).has('user:read')).toBe(true);
+  });
+
+  it('covers null permissions branch', () => {
+    const role = new Role({ name: 'admin', permissions: null as any });
+    expect(role.permissions).toEqual([]);
+  });
 });
