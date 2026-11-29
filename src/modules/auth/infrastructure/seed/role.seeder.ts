@@ -6,10 +6,10 @@ import { Injectable, OnApplicationBootstrap, Optional } from '@nestjs/common';
 import { SEED_ROLES } from './seed-roles.config.js';
 
 export interface RoleStore {
-  upsert?(name: string, permissions: readonly string[]): Promise<unknown> | unknown;
-  save?(role: { name: string; permissions: readonly string[] }): Promise<unknown> | unknown;
-  create?(role: { name: string; permissions: readonly string[] }): Promise<unknown> | unknown;
-  set?(name: string, permissions: readonly string[]): Promise<unknown> | unknown;
+  upsert?(name: string, permissions: readonly string[]): Promise<unknown> | void;
+  save?(role: { name: string; permissions: readonly string[] }): Promise<unknown> | void;
+  create?(role: { name: string; permissions: readonly string[] }): Promise<unknown> | void;
+  set?(name: string, permissions: readonly string[]): Promise<unknown> | void;
 }
 
 @Injectable()
