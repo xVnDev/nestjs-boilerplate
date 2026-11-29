@@ -11,9 +11,10 @@ import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
 import { ValidationDomainError } from '../../shared/domain/domain-error.js';
 
-function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
-}
+import {
+  isHasher,
+  isPolicy,
+} from './auth-use-case-guards.js';
 
 function isRepo(v: unknown): v is UserRepository {
   return (
@@ -22,10 +23,6 @@ function isRepo(v: unknown): v is UserRepository {
 }
 function isIdGen(v: unknown): v is IdGenerator {
   return !!v && typeof (v as { next?: unknown }).next === 'function';
-}
-function isPolicy(v: unknown): boolean {
-  const o = v as any;
-  return !!v && (typeof o.check === 'function' || typeof o.enforce === 'function' || typeof o.execute === 'function');
 }
 
 @Injectable()

@@ -17,22 +17,11 @@ import {
   isBlacklist,
   isRevokeUseCase,
   isRevocationObject,
+  isHasher,
+  isPolicy,
+  isResetTokens,
 } from './auth-use-case-guards.js';
 
-function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
-}
-function isPolicy(v: unknown): boolean {
-  const o = v as any;
-  return !!v && (typeof o.check === 'function' || typeof o.enforce === 'function' || typeof o.execute === 'function');
-}
-function isResetTokens(v: unknown): v is PasswordResetTokenPort {
-  return (
-    !!v &&
-    typeof (v as { issue?: unknown }).issue === 'function' &&
-    typeof (v as { consume?: unknown }).consume === 'function'
-  );
-}
 
 @Injectable()
 export class ResetPasswordUseCase {
@@ -71,10 +60,6 @@ export class ResetPasswordUseCase {
     }
     if (typeof p.validate === 'function') {
       await p.validate(password);
-      return;
-    }
-    if (typeof p.execute === 'function') {
-      await p.execute(password);
       return;
     }
     if (typeof p.check === 'function') {

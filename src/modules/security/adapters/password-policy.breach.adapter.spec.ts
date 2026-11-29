@@ -63,3 +63,33 @@ describe('PasswordPolicyBreachAdapter extra', () => {
     expect(result.reasons).toContain('breached');
   });
 });
+describe('PasswordPolicyBreachAdapter extra2', () => {
+  it('constructs from an http client', async () => {
+    const client = { get: vi.fn().mockResolvedValue('') };
+    const adapter = new PasswordPolicyBreachAdapter(client as any);
+    const res = await adapter.check('Str0ng!Passw0rd-12345');
+    expect(res).toBeDefined();
+  });
+
+  it('constructs from a base url string', async () => {
+    const client = { get: vi.fn().mockResolvedValue('') };
+    const adapter = new PasswordPolicyBreachAdapter('https://example.com/range', client as any);
+    const res = await adapter.check('Str0ng!Passw0rd-12345');
+    expect(res).toBeDefined();
+  });
+
+  it('uses request method when get is absent', async () => {
+    const client = { request: vi.fn().mockResolvedValue('') };
+    const adapter = new PasswordPolicyBreachAdapter(client as any);
+    const res = await adapter.check('Str0ng!Passw0rd-12345');
+    expect(res).toBeDefined();
+    expect(client.request).toHaveBeenCalled();
+  });
+
+  it('fails closed on non-ok http response', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500, text: async () => '' }) as any;
+    const adapter = new PasswordPolicyBreachAdapter();
+    const res = await adapter.check('Str0ng!Passw0rd-12345');
+    expect(res.reasons).toContain('unavailable');
+  });
+});

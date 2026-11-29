@@ -27,3 +27,48 @@ describe('PasswordPolicyEnforcer', () => {
     expect(enforce).toHaveBeenCalledWith('x');
   });
 });
+describe('PasswordPolicyEnforcer extra', () => {
+  it('constructs from a wrapped policy', () => {
+    const policy = { check: vi.fn().mockResolvedValue({ ok: true, reasons: [] }) };
+    const enforcer = new PasswordPolicyEnforcer({ policy } as any);
+    expect(enforcer).toBeDefined();
+  });
+
+  it('exposes check', async () => {
+    const policy = { check: vi.fn().mockResolvedValue({ ok: true, reasons: [] }) };
+    const enforcer = new PasswordPolicyEnforcer(policy as any);
+    const res = await enforcer.check('x');
+    expect(res.ok).toBe(true);
+  });
+
+  it('uses validate branch', async () => {
+    const validate = vi.fn().mockResolvedValue(undefined);
+    const enforcer = new PasswordPolicyEnforcer({ validate } as any);
+    await enforcer.validate('x');
+    expect(validate).toHaveBeenCalledWith('x');
+  });
+
+  it('uses execute branch', async () => {
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const enforcer = new PasswordPolicyEnforcer({ execute } as any);
+    await enforcer.execute({ password: 'x' });
+    expect(execute).toHaveBeenCalledWith('x');
+  });
+
+  it('extracts password from string input', async () => {
+    const check = vi.fn().mockResolvedValue({ ok: true, reasons: [] });
+    const enforcer = new PasswordPolicyEnforcer({ check } as any);
+    await enforcer.execute('secret' as any);
+    expect(check).toHaveBeenCalledWith('secret');
+  });
+
+  it('uses check branch success and failure', async () => {
+    const okPolicy = { check: vi.fn().mockResolvedValue({ ok: true, reasons: [] }) };
+    const enforcerOk = new PasswordPolicyEnforcer(okPolicy as any);
+    await expect(enforcerOk.enforce('x')).resolves.toBeUndefined();
+
+    const badPolicy = { check: vi.fn().mockResolvedValue({ ok: false, reasons: ['too-short'] }) };
+    const enforcerBad = new PasswordPolicyEnforcer(badPolicy as any);
+    await expect(enforcerBad.enforce('x')).rejects.toBeInstanceOf(ValidationDomainError);
+  });
+});

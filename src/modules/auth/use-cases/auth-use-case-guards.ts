@@ -6,6 +6,7 @@ import type { UserRepository } from '../../shared/ports/user-repository.port.js'
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
+import type { PasswordResetTokenPort } from '../../shared/ports/password-reset-token/password-reset-token.port.js';
 
 export function isRepo(v: unknown): v is UserRepository {
   return (
@@ -36,10 +37,14 @@ export function isRevokeUseCase(
 
 export function isHasher(v: unknown): v is PasswordHasher {
   const o = v as any;
+  return !!v && typeof o?.hash === 'function';
+}
+
+export function isResetTokens(v: unknown): v is PasswordResetTokenPort {
   return (
     !!v &&
-    typeof o?.hash === 'function' &&
-    typeof o?.verify === 'function'
+    typeof (v as { issue?: unknown }).issue === 'function' &&
+    typeof (v as { consume?: unknown }).consume === 'function'
   );
 }
 
@@ -53,6 +58,16 @@ export function isVerifier(v: unknown): boolean {
     typeof o?.enqueue !== 'function' &&
     typeof o?.produce !== 'function' &&
     typeof o?.findByEmail !== 'function'
+  );
+}
+
+export function isPolicy(v: unknown): boolean {
+  const o = v as any;
+  return (
+    !!v &&
+    (typeof o?.check === 'function' ||
+      typeof o?.enforce === 'function' ||
+      typeof o?.execute === 'function')
   );
 }
 

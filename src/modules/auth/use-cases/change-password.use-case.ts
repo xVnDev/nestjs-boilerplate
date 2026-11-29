@@ -19,13 +19,9 @@ import {
   isRevocationObject,
   isHasher,
   isVerifier,
+  isPolicy,
 } from './auth-use-case-guards.js';
 
-// isHasher and isVerifier imported from auth-use-case-guards.js
-function isPolicy(v: unknown): boolean {
-  const o = v as any;
-  return !!v && (typeof o.check === 'function' || typeof o.enforce === 'function' || typeof o.execute === 'function');
-}
 function extractUserId(input: unknown): string {
   const obj = input as any;
   return String(
@@ -97,10 +93,6 @@ export class ChangePasswordUseCase {
     }
     if (typeof p.validate === 'function') {
       await p.validate(password);
-      return;
-    }
-    if (typeof p.execute === 'function') {
-      await p.execute(password);
       return;
     }
     if (typeof p.check === 'function') {
