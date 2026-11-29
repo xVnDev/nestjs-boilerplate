@@ -1,78 +1,96 @@
-/**
- * @file Unit tests for {@link RolesGuard}.
- */
-
 import { describe, expect, it, vi } from 'vitest';
-import { ExecutionContext } from '@nestjs/common';
-import { ROLES_KEY } from '../decorators/roles.decorator.js';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { ROLES_KEY, PERMISSIONS_KEY } from '../decorators/index.js';
 import { RolesGuard } from './roles.guard.js';
 
 describe('RolesGuard', () => {
-  it('reads roles metadata and allows (placeholder)', () => {
+  function makeContext(user?: any) {
+    const handler = function handler() {};
+    const controller = class Controller {};
+    const req = { user };
+    const context = {
+      getHandler: vi.fn(() => handler),
+      getClass: vi.fn(() => controller),
+      switchToHttp: vi.fn(() => ({ getRequest: vi.fn(() => req) })),
+    } as unknown as ExecutionContext;
+    return { context, handler, controller };
+  }
+
+  it('allows when no metadata', () => {
+    const { context } = makeContext({ roles: ['user'] });
+    const reflector = { getAllAndOverride: vi.fn(() => undefined) } as any;
+    const guard = new RolesGuard(reflector);
+    expect(guard.canActivate(context)).toBe(true);
+  });
+
+  it('allows matching role', () => {
+    const { context, handler } = makeContext({ roles: ['admin'] });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === ROLES_KEY ? ['admin'] : undefined,
+      ),
+    } as any;
+    Reflect.defineMetadata(ROLES_KEY, ['admin'], handler);
+    const guard = new RolesGuard(reflector);
+    expect(guard.canActivate(context)).toBe(true);
+  });
+
+  it('throws 403 for missing role', () => {
+    const { context } = makeContext({ roles: ['user'] });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === ROLES_KEY ? ['admin'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
+
+  it('throws 403 for unauthenticated principal', () => {
+    const { context } = makeContext(undefined);
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === ROLES_KEY ? ['admin'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
+
+  it('allows by permission', () => {
+    const { context } = makeContext({ roles: ['admin'] });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === PERMISSIONS_KEY ? ['user:write'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(guard.canActivate(context)).toBe(true);
+  });
+
+  it('denies by permission for user', () => {
+    const { context } = makeContext({ roles: ['user'] });
+    const reflector = {
+      getAllAndOverride: vi.fn((key: string) =>
+        key === PERMISSIONS_KEY ? ['user:write'] : undefined,
+      ),
+    } as any;
+    const guard = new RolesGuard(reflector);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
+
+  it('falls back to Reflect metadata', () => {
     const handler = function handler() {};
     const controller = class Controller {};
     Reflect.defineMetadata(ROLES_KEY, ['admin'], handler);
-
+    const req = { user: { roles: ['admin'] } };
     const context = {
       getHandler: vi.fn(() => handler),
       getClass: vi.fn(() => controller),
+      switchToHttp: vi.fn(() => ({ getRequest: vi.fn(() => req) })),
     } as unknown as ExecutionContext;
-
     const guard = new RolesGuard();
     expect(guard.canActivate(context)).toBe(true);
-  });
-
-  it('falls back to Reflect metadata on controller when handler has none', () => {
-    const handler = function handler() {};
-    const controller = class Controller {};
-    Reflect.defineMetadata(ROLES_KEY, ['admin'], controller);
-
-    const context = {
-      getHandler: vi.fn(() => handler),
-      getClass: vi.fn(() => controller),
-    } as unknown as ExecutionContext;
-
-    const guard = new RolesGuard();
-    expect(guard.canActivate(context)).toBe(true);
-  });
-
-  it('handles missing metadata on both handler and controller', () => {
-    const handler = function handler() {};
-    const controller = class Controller {};
-
-    const context = {
-      getHandler: vi.fn(() => handler),
-      getClass: vi.fn(() => controller),
-    } as unknown as ExecutionContext;
-
-    const guard = new RolesGuard();
-    expect(guard.canActivate(context)).toBe(true);
-  });
-
-  it('handles explicit undefined reflector', () => {
-    const handler = function handler() {};
-    const controller = class Controller {};
-    const context = {
-      getHandler: vi.fn(() => handler),
-      getClass: vi.fn(() => controller),
-    } as unknown as ExecutionContext;
-    const guard = new RolesGuard(undefined);
-    expect(guard.canActivate(context)).toBe(true);
-  });
-
-  it('uses reflector when provided', () => {
-    const reflector = {
-      getAllAndOverride: vi.fn(() => ['admin']),
-    } as any;
-    const context = {
-      getHandler: vi.fn(() => function h() {}),
-      getClass: vi.fn(() => class C {}),
-    } as unknown as ExecutionContext;
-    const guard = new RolesGuard(reflector);
-    expect(guard.canActivate(context)).toBe(true);
-    expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
-      ROLES_KEY,
-      expect.any(Array),
-    );
   });
 });
