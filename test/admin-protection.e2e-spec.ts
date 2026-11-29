@@ -6,6 +6,8 @@ import { UserModule } from '../src/modules/user/user.module.js';
 import { AuthModule } from '../src/modules/auth/auth.module.js';
 import { TOKEN_ISSUER } from '../src/modules/shared/ports/tokens.js';
 import type { TokenIssuer } from '../src/modules/shared/ports/token-issuer.port.js';
+import { isDatabaseConfigured } from "../src/common/config/database.config.js";
+import { PersistenceModule } from "../src/modules/shared/infrastructure/persistence/persistence.module.js";
 
 describe('Admin protection (e2e)', () => {
   let app: INestApplication;
@@ -15,7 +17,11 @@ describe('Admin protection (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [UserModule, AuthModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        UserModule,
+        AuthModule,
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new DomainExceptionFilter());
