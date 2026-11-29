@@ -7,6 +7,7 @@ import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import { envSchema, validateEnv } from './validation/env.validation.js';
 import { appConfig } from './app.config.js';
 import { authConfig } from './auth.config.js';
+import { oauthConfig } from './oauth.config.js';
 import { cacheConfig } from './cache.config.js';
 import { httpConfig } from './http.config.js';
 import { idempotencyConfig } from './idempotency.config.js';
@@ -30,6 +31,7 @@ import { databaseConfig } from './database.config.js';
       load: [
         appConfig,
         authConfig,
+        oauthConfig,
         cacheConfig,
         httpConfig,
         throttlerConfig,
