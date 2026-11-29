@@ -14,6 +14,7 @@ import { LoginUseCase } from './use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { AuthController } from './interfaces/auth.controller.js';
+import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';
@@ -31,6 +32,7 @@ import {
   providers: [
     LocalStrategy,
     JwtStrategy,
+    RolesGuard,
     LoginUseCase,
     RotateRefreshTokenUseCase,
     {
@@ -66,6 +68,7 @@ import {
   exports: [
     LocalStrategy,
     JwtStrategy,
+    RolesGuard,
     LoginUseCase,
     RotateRefreshTokenUseCase,
     KeyRegistryAdapter,
