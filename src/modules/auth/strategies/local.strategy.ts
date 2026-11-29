@@ -14,17 +14,39 @@ import { PASSWORD_HASHER, USER_REPOSITORY } from '../../shared/ports/tokens.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
+import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
 
 /**
  * Local username/password strategy. All rules are delegated to ports.
  */
 @Injectable()
 export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
+  private readonly verifier: CredentialVerifier;
+
   public constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
-    @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
+    @Inject(PASSWORD_HASHER) hasherOrVerifier?: PasswordHasher | CredentialVerifier,
   ) {
     super({ usernameField: 'email', passwordField: 'password' });
+    if (hasherOrVerifier instanceof CredentialVerifier) {
+      this.verifier = hasherOrVerifier;
+    } else if (
+      hasherOrVerifier &&
+      typeof (hasherOrVerifier as PasswordHasher).verify === 'function' &&
+      typeof (hasherOrVerifier as PasswordHasher).hash === 'function'
+    ) {
+      this.verifier = new CredentialVerifier(hasherOrVerifier as PasswordHasher);
+    } else if (hasherOrVerifier) {
+      this.verifier = hasherOrVerifier as unknown as CredentialVerifier;
+    } else {
+      this.verifier = new CredentialVerifier({
+        hasher: {
+          verify: async () => false,
+          hash: async () => '',
+          needsRehash: () => false,
+        },
+      } as any);
+    }
   }
 
   public async validate(
@@ -42,11 +64,11 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
 
     const user = await this.users.findByEmail(email);
     if (!user || !user.passwordHash) {
-      await this.performDummyVerification(password);
+      await this.verifier.verify(password, null);
       throw new UnauthorizedException();
     }
 
-    const valid = await this.hasher.verify(password, user.passwordHash);
+    const valid = await this.verifier.verify(password, user.passwordHash);
     if (!valid) {
       throw new UnauthorizedException();
     }
@@ -58,14 +80,5 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
       emailVerified: (user as any).emailVerified,
       verified: (user as any).emailVerified,
     };
-  }
-
-  /**
-   * Hook for the timing defence implemented in P08-01.
-   *
-   * @param _password - Supplied password.
-   */
-  private async performDummyVerification(_password: string): Promise<void> {
-    void _password;
   }
 }

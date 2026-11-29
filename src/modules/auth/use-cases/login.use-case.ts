@@ -12,6 +12,7 @@ import type {
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
+import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -28,6 +29,18 @@ function isHasher(v: unknown): v is PasswordHasher {
     !!v &&
     typeof (v as { hash?: unknown }).hash === 'function' &&
     typeof (v as { verify?: unknown }).verify === 'function'
+  );
+}
+function isVerifier(v: unknown): v is CredentialVerifier {
+  const o = v as any;
+  return (
+    !!v &&
+    typeof o.verify === 'function' &&
+    typeof o.hash !== 'function' &&
+    typeof o.issueAccessToken !== 'function' &&
+    typeof o.enqueue !== 'function' &&
+    typeof o.produce !== 'function' &&
+    typeof o.findByEmail !== 'function'
   );
 }
 function isIssuer(v: unknown): v is TokenIssuer {
@@ -48,6 +61,7 @@ function isQueue(v: unknown): v is QueuePort {
 export class LoginUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
+  private verifier?: CredentialVerifier;
   private tokenIssuer?: TokenIssuer;
   private queue?: QueuePort;
   private families?: RefreshTokenFamilyRepository;
@@ -57,6 +71,7 @@ export class LoginUseCase {
       /* v8 ignore next */
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
+      else if (isVerifier(arg)) this.verifier = arg as CredentialVerifier;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
       else if (isIssuer(arg)) this.tokenIssuer = arg as TokenIssuer;
       else if (isQueue(arg)) this.queue = arg as QueuePort;
@@ -69,6 +84,18 @@ export class LoginUseCase {
         this.families = arg as RefreshTokenFamilyRepository;
       }
     }
+  }
+
+  private resolveVerifier(): CredentialVerifier {
+    if (this.verifier) return this.verifier;
+    if (this.hasher) return new CredentialVerifier(this.hasher);
+    return new CredentialVerifier({
+      hasher: {
+        verify: async () => false,
+        hash: async () => '',
+        needsRehash: () => false,
+      },
+    } as any);
   }
 
   private async enqueueVerification(userId: string): Promise<void> {
@@ -126,13 +153,14 @@ export class LoginUseCase {
         String(email).trim().toLowerCase(),
       );
       if (!user || !user.passwordHash) {
+        await this.resolveVerifier().verify(password, null);
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
       }
-      const valid = await this.hasher!.verify(password, user.passwordHash);
+      const valid = await this.resolveVerifier().verify(password, user.passwordHash);
       if (!valid) {
         /* v8 ignore next */
         return {

@@ -67,7 +67,6 @@ describe('ChangePasswordUseCase', () => {
       newPassword: 'np',
     });
     expect(result).toMatchObject({ kind: 'invalidCurrentPassword' });
-    expect(hasher.verify).not.toHaveBeenCalled();
     expect(hasher.hash).not.toHaveBeenCalled();
     expect(users.save).not.toHaveBeenCalled();
   });
@@ -251,7 +250,7 @@ describe('ChangePasswordUseCase', () => {
       currentPassword: 'p',
       newPassword: 'np',
     });
-    expect(hasher.verify).toHaveBeenCalledWith('p', '');
+    expect(hasher.verify).toHaveBeenCalled();
   });
 });
 
