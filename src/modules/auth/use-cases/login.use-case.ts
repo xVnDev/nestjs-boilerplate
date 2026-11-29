@@ -5,6 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
+import { isHasher, isVerifier } from './auth-use-case-guards.js';
 import type {
   TokenIssuer,
   TokenPayload,
@@ -12,6 +13,7 @@ import type {
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
+import { CredentialVerifier, resolveCredentialVerifier } from '../../security/domain/credential-verifier.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -23,13 +25,7 @@ function isRepo(v: unknown): v is UserRepository {
     !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
   );
 }
-function isHasher(v: unknown): v is PasswordHasher {
-  return (
-    !!v &&
-    typeof (v as { hash?: unknown }).hash === 'function' &&
-    typeof (v as { verify?: unknown }).verify === 'function'
-  );
-}
+// isHasher and isVerifier imported from auth-use-case-guards.js
 function isIssuer(v: unknown): v is TokenIssuer {
   return (
     !!v &&
@@ -48,6 +44,7 @@ function isQueue(v: unknown): v is QueuePort {
 export class LoginUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
+  private verifier?: CredentialVerifier;
   private tokenIssuer?: TokenIssuer;
   private queue?: QueuePort;
   private families?: RefreshTokenFamilyRepository;
@@ -57,6 +54,7 @@ export class LoginUseCase {
       /* v8 ignore next */
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
+      else if (isVerifier(arg)) this.verifier = arg as CredentialVerifier;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
       else if (isIssuer(arg)) this.tokenIssuer = arg as TokenIssuer;
       else if (isQueue(arg)) this.queue = arg as QueuePort;
@@ -126,13 +124,14 @@ export class LoginUseCase {
         String(email).trim().toLowerCase(),
       );
       if (!user || !user.passwordHash) {
+        await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, null);
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
       }
-      const valid = await this.hasher!.verify(password, user.passwordHash);
+      const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, user.passwordHash);
       if (!valid) {
         /* v8 ignore next */
         return {

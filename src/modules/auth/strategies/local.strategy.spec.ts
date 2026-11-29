@@ -8,6 +8,7 @@ import { LocalStrategy } from './local.strategy.js';
 import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
+import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
 
 describe('LocalStrategy', () => {
   function makeUser(faker: ReturnType<typeof createSeededFaker>) {
@@ -110,5 +111,36 @@ describe('LocalStrategy', () => {
     await expect(
       strategy.validate('user@example.com', ''),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe('LocalStrategy extra coverage', () => {
+  it('accepts a CredentialVerifier instance', () => {
+    const users = { findByEmail: vi.fn() } as any;
+    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const verifier = new CredentialVerifier(hasher);
+    const strategy = new LocalStrategy(users, verifier);
+    expect(strategy).toBeDefined();
+  });
+
+  it('wraps a full hasher', () => {
+    const users = { findByEmail: vi.fn() } as any;
+    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const strategy = new LocalStrategy(users, hasher);
+    expect(strategy).toBeDefined();
+  });
+
+  it('works without a hasher (fallback)', async () => {
+    const faker = createSeededFaker(5);
+    const user = {
+      id: faker.string.uuid(),
+      sub: { toString: () => 'local:id' },
+      email: faker.internet.email().toLowerCase(),
+      passwordHash: 'stored-hash',
+      isActive: true,
+    } as any;
+    const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
+    const strategy = new LocalStrategy(users);
+    await expect(strategy.validate(user.email, 'pw')).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

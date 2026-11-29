@@ -10,13 +10,14 @@ import { User } from '../../user/domain/entities/user.entity.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
 
+function isHasher(v: unknown): v is PasswordHasher {
+  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
+}
+
 function isRepo(v: unknown): v is UserRepository {
   return (
     !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
   );
-}
-function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
 }
 function isIdGen(v: unknown): v is IdGenerator {
   return !!v && typeof (v as { next?: unknown }).next === 'function';

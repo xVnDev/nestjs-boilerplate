@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
 import { LoginUseCase } from './login.use-case.js';
+import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
 
 describe('LoginUseCase', () => {
   function makeIssuer() {
@@ -99,5 +100,38 @@ describe('LoginUseCase', () => {
     expect(kind).toBe('invalidCredentials');
     expect(issuer.issueAccessToken).not.toHaveBeenCalled();
     expect(queue.enqueue).not.toHaveBeenCalled();
+  });
+});
+
+describe('LoginUseCase resolveVerifier coverage', () => {
+  it('uses provided verifier instance', async () => {
+    const faker = createSeededFaker(3);
+    const email = faker.internet.email().toLowerCase();
+    const user = {
+      id: faker.string.uuid(),
+      email,
+      passwordHash: 'hash',
+      emailVerified: true,
+      sub: { toString: () => 'local:id' },
+      roles: ['user'],
+      isActive: true,
+    };
+    const users = { findByEmail: vi.fn().mockResolvedValue(user), findById: vi.fn().mockResolvedValue(user) } as any;
+    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const issuer = { issueAccessToken: vi.fn().mockResolvedValue('a'), issueRefreshToken: vi.fn().mockResolvedValue('r'), verify: vi.fn() } as any;
+    const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
+    const cv = new CredentialVerifier(hasher);
+    const useCase = new LoginUseCase(users, cv, issuer, queue);
+    const result: any = await useCase.execute({ email, password: 'password123' });
+    expect(result.kind ?? result.status).toBe('tokens');
+  });
+
+  it('falls back when no hasher/verifier', async () => {
+    const users = { findByEmail: vi.fn().mockResolvedValue(null) } as any;
+    const issuer = { issueAccessToken: vi.fn(), issueRefreshToken: vi.fn(), verify: vi.fn() } as any;
+    const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
+    const useCase = new LoginUseCase(users, issuer, queue);
+    const result: any = await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    expect(result.kind ?? result.status).toBe('invalidCredentials');
   });
 });
