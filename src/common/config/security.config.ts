@@ -21,6 +21,10 @@ export interface SecurityConfig {
   timingSampleSize: number;
   /** Alias for timingSampleSize. */
   timingSamples: number;
+  /** Base URL for the k-anonymity breach API. */
+  breachApiBaseUrl: string;
+  /** Optional token for the breach API. */
+  breachApiToken: string;
 }
 
 /**
@@ -49,6 +53,8 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
       Number.isFinite(parsedSamples) && parsedSamples > 0 ? parsedSamples : 20,
     timingSamples:
       Number.isFinite(parsedSamples) && parsedSamples > 0 ? parsedSamples : 20,
+    breachApiBaseUrl: env.BREACH_API_BASE_URL || 'https://api.pwnedpasswords.com/range',
+    breachApiToken: env.BREACH_API_TOKEN || '',
   };
 });
 

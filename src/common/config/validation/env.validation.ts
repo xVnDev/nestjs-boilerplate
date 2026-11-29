@@ -120,6 +120,9 @@ export const envSchema = Joi.object({
   SECURITY_DUMMY_HASH: Joi.string().allow('').optional(),
   SECURITY_TIMING_TOLERANCE_MS: Joi.number().integer().min(1).optional(),
   SECURITY_TIMING_SAMPLES: Joi.number().integer().min(1).optional(),
+
+  BREACH_API_BASE_URL: Joi.string().uri().allow('').optional(),
+  BREACH_API_TOKEN: Joi.string().allow('').optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -183,6 +186,9 @@ export interface Env {
   SECURITY_DUMMY_HASH?: string;
   SECURITY_TIMING_TOLERANCE_MS?: number;
   SECURITY_TIMING_SAMPLES?: number;
+
+  BREACH_API_BASE_URL?: string;
+  BREACH_API_TOKEN?: string;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

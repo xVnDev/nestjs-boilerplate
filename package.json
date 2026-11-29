@@ -95,6 +95,7 @@
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^4.1.12",
     "glob": "^14.0.6",
+    "nock": "^15.0.7",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.2",
