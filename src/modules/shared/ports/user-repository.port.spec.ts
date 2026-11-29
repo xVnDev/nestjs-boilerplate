@@ -19,6 +19,7 @@ describe('user repository port', () => {
       findById: vi.fn(async () => null),
       findBySub: vi.fn(async (_sub: Sub) => null),
       findByEmail: vi.fn(async () => null),
+      linkExternalIdentity: vi.fn(async () => null),
       findAll: vi.fn(async () => []),
       softDelete: vi.fn(async () => undefined),
     };

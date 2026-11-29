@@ -146,8 +146,8 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P05-07` | P05 · Authentication | 2 | `feat(auth): add logout and multi-scope revocation (account/user/device/session)` | ✅ Done |
 | `P05-08` | P05 · Authentication | 3 | `feat(auth): add RBAC role model, decorator and guard` | ✅ Done |
 | `P05-09` | P05 · Authentication | 3 | `feat(auth): seed roles and protect admin APIs` | ✅ Done |
-| `P06-01` | P06 · Federated Identity | 1 | `feat(auth): add generic OAuth2 strategy factory and profile normalizer` | ⬜ Planned |
-| `P06-02` | P06 · Federated Identity | 1 | `feat(auth): add link-or-create with verified-email merge gate` | ⬜ Planned |
+| `P06-01` | P06 · Federated Identity | 1 | `feat(auth): add generic OAuth2 strategy factory and profile normalizer` | ✅ Done |
+| `P06-02` | P06 · Federated Identity | 1 | `feat(auth): add link-or-create with verified-email merge gate` | ✅ Done |
 | `P06-03` | P06 · Federated Identity | 2 | `feat(auth): add Google OAuth2 provider adapter` | ⬜ Planned |
 | `P06-04` | P06 · Federated Identity | 2 | `feat(auth): add Microsoft OAuth2 provider adapter` | ⬜ Planned |
 | `P06-05` | P06 · Federated Identity | 2 | `feat(auth): add GitHub OAuth2 provider adapter` | ⬜ Planned |

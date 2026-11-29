@@ -40,4 +40,8 @@ export class StandardProfileNormalizer {
     };
     return new StandardProfile(props);
   }
+
+  public normalizeProfile(raw: RawOAuth2Profile, provider?: string): StandardProfile {
+    return this.normalize(raw, provider);
+  }
 }
