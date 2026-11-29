@@ -151,8 +151,20 @@ import {
     },
     {
       provide: ResetPasswordUseCase,
-      useFactory: (users: any, hasher: any, resetTokens: any, families: any, blacklist: any) =>
-        new ResetPasswordUseCase(users, hasher, resetTokens, families, blacklist),
+      useFactory: (
+        users: any,
+        hasher: any,
+        resetTokens: any,
+        families: any,
+        blacklist: any,
+      ) =>
+        new ResetPasswordUseCase(
+          users,
+          hasher,
+          resetTokens,
+          families,
+          blacklist,
+        ),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,

@@ -73,7 +73,9 @@ describe('RedisPasswordResetTokenAdapter', () => {
     const adapter = new RedisPasswordResetTokenAdapter(keyv as never);
     const token = await adapter.issue('user-1', 5);
     expect(token.length).toBeGreaterThan(0);
-    const ttl = (keyv.set.mock.calls[0] as unknown as [unknown, unknown, number])[2];
+    const ttl = (
+      keyv.set.mock.calls[0] as unknown as [unknown, unknown, number]
+    )[2];
     expect(ttl).toBe(5000);
   });
 
@@ -85,7 +87,9 @@ describe('RedisPasswordResetTokenAdapter', () => {
     };
     const adapter = new RedisPasswordResetTokenAdapter(keyv as never);
     await adapter.issue('user-1', NaN);
-    const ttl = (keyv.set.mock.calls[0] as unknown as [unknown, unknown, number])[2];
+    const ttl = (
+      keyv.set.mock.calls[0] as unknown as [unknown, unknown, number]
+    )[2];
     expect(ttl).toBe(0);
   });
 
@@ -97,7 +101,9 @@ describe('RedisPasswordResetTokenAdapter', () => {
     };
     const adapter = new RedisPasswordResetTokenAdapter(keyv as never);
     await adapter.issue('user-1', -5);
-    const ttl = (keyv.set.mock.calls[0] as unknown as [unknown, unknown, number])[2];
+    const ttl = (
+      keyv.set.mock.calls[0] as unknown as [unknown, unknown, number]
+    )[2];
     expect(ttl).toBe(0);
   });
 
@@ -194,7 +200,8 @@ describe('RedisPasswordResetTokenAdapter', () => {
   });
 
   it('alias export works', async () => {
-    const { KeyvPasswordResetTokenAdapter } = await import('./redis-password-reset-token.adapter.js');
+    const { KeyvPasswordResetTokenAdapter } =
+      await import('./redis-password-reset-token.adapter.js');
     expect(KeyvPasswordResetTokenAdapter).toBe(RedisPasswordResetTokenAdapter);
   });
 });

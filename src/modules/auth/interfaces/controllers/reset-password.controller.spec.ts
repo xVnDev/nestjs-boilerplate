@@ -25,7 +25,10 @@ describe('ResetPasswordController', () => {
     } as any;
     const controller = new ResetPasswordController(useCase);
     await expect(
-      controller.resetPassword({ token: 't', newPassword: 'Password123!' } as any),
+      controller.resetPassword({
+        token: 't',
+        newPassword: 'Password123!',
+      } as any),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

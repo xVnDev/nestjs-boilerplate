@@ -19,13 +19,21 @@ describe('ResetPasswordUseCase', () => {
       issue: vi.fn(),
     } as any;
     const blacklist = { add: vi.fn().mockResolvedValue(undefined) } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, blacklist);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      blacklist,
+    );
     return { user, users, hasher, resetTokens, blacklist, useCase };
   }
 
   it('consumes token, hashes and saves password, revokes sessions', async () => {
     const { users, hasher, resetTokens, blacklist, useCase } = makeMocks();
-    const result = await useCase.execute({ token: 'tok', newPassword: 'Password123!' });
+    const result = await useCase.execute({
+      token: 'tok',
+      newPassword: 'Password123!',
+    });
     expect(result).toMatchObject({ kind: 'success' });
     expect(resetTokens.consume).toHaveBeenCalledWith('tok');
     expect(hasher.hash).toHaveBeenCalledWith('Password123!');
@@ -35,7 +43,10 @@ describe('ResetPasswordUseCase', () => {
 
   it('returns invalidOrExpiredToken and does no work when token invalid', async () => {
     const { users, hasher, blacklist, useCase } = makeMocks(null);
-    const result = await useCase.execute({ token: 'tok', newPassword: 'Password123!' });
+    const result = await useCase.execute({
+      token: 'tok',
+      newPassword: 'Password123!',
+    });
     expect(result).toMatchObject({ kind: 'invalidOrExpiredToken' });
     expect(hasher.hash).not.toHaveBeenCalled();
     expect(users.save).not.toHaveBeenCalled();
@@ -46,7 +57,10 @@ describe('ResetPasswordUseCase', () => {
     const { resetTokens, useCase } = makeMocks(null);
     // First consume already happened in previous; simulate by null
     resetTokens.consume.mockResolvedValue(null);
-    const result = await useCase.execute({ token: 'tok', newPassword: 'Password123!' });
+    const result = await useCase.execute({
+      token: 'tok',
+      newPassword: 'Password123!',
+    });
     expect(result).toMatchObject({ kind: 'invalidOrExpiredToken' });
   });
 });
@@ -59,7 +73,10 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn(),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const useCase = new ResetPasswordUseCase(users, hasher, resetTokens);
     const result = await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(result).toMatchObject({ kind: 'invalidOrExpiredToken' });
@@ -74,9 +91,14 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const useCase = new ResetPasswordUseCase(users, hasher, resetTokens);
-    const result = await useCase.execute({ dto: { token: 'dto-tok', newPassword: 'dto-pw' } });
+    const result = await useCase.execute({
+      dto: { token: 'dto-tok', newPassword: 'dto-pw' },
+    });
     expect(result).toMatchObject({ kind: 'success' });
     expect(resetTokens.consume).toHaveBeenCalledWith('dto-tok');
     expect(hasher.hash).toHaveBeenCalledWith('dto-pw');
@@ -90,7 +112,10 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const useCase = new ResetPasswordUseCase(users, hasher, resetTokens);
     const result = await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(result).toMatchObject({ kind: 'success' });
@@ -105,17 +130,28 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const blacklist = { add: vi.fn().mockResolvedValue(undefined) } as any;
     const familyRepo = {
-      revokeByUser: vi.fn().mockResolvedValue([
-        { accessTokenJti: 'jti-1' },
-        { jti: 'jti-2' },
-        { id: 'jti-3' },
-        {},
-      ]),
+      revokeByUser: vi
+        .fn()
+        .mockResolvedValue([
+          { accessTokenJti: 'jti-1' },
+          { jti: 'jti-2' },
+          { id: 'jti-3' },
+          {},
+        ]),
     } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, familyRepo, blacklist);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      familyRepo,
+      blacklist,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(blacklist.add).toHaveBeenCalled();
   });
@@ -128,12 +164,21 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const blacklist = { add: vi.fn().mockResolvedValue(undefined) } as any;
     const familyRepo = {
       revokeByUser: vi.fn().mockResolvedValue({ id: 'jti-x' }),
     } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, familyRepo, blacklist);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      familyRepo,
+      blacklist,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
 
     const user2 = { id: 'user-2', setPasswordHash: vi.fn() };
@@ -142,11 +187,19 @@ describe('ResetPasswordUseCase coverage extras', () => {
       findById: vi.fn().mockResolvedValue(user2),
       save: vi.fn().mockResolvedValue(user2),
     } as any;
-    const resetTokens2 = { consume: vi.fn().mockResolvedValue('user-2'), issue: vi.fn() } as any;
+    const resetTokens2 = {
+      consume: vi.fn().mockResolvedValue('user-2'),
+      issue: vi.fn(),
+    } as any;
     const familyRepo2 = {
       revokeByUser: vi.fn().mockResolvedValue(null),
     } as any;
-    const useCase2 = new ResetPasswordUseCase(users2, hasher, resetTokens2, familyRepo2);
+    const useCase2 = new ResetPasswordUseCase(
+      users2,
+      hasher,
+      resetTokens2,
+      familyRepo2,
+    );
     await useCase2.execute({ token: 'tok', newPassword: 'pw' });
   });
 
@@ -158,11 +211,25 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
-    const revokeUseCase = { execute: vi.fn().mockResolvedValue(undefined) } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, revokeUseCase);
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
+    const revokeUseCase = {
+      execute: vi.fn().mockResolvedValue(undefined),
+    } as any;
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      revokeUseCase,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
-    expect(revokeUseCase.execute).toHaveBeenCalledWith({ type: 'user', userId: 'user-1', scope: 'user' });
+    expect(revokeUseCase.execute).toHaveBeenCalledWith({
+      type: 'user',
+      userId: 'user-1',
+      scope: 'user',
+    });
   });
 
   it('revokes via revocation objects variants', async () => {
@@ -173,11 +240,23 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const obj1 = { revokeAll: vi.fn().mockResolvedValue(undefined) } as any;
-    const obj2 = { revokeAllTokens: vi.fn().mockResolvedValue(undefined) } as any;
+    const obj2 = {
+      revokeAllTokens: vi.fn().mockResolvedValue(undefined),
+    } as any;
     const obj3 = { invalidateAll: vi.fn().mockResolvedValue(undefined) } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, obj1, obj2, obj3);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      obj1,
+      obj2,
+      obj3,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(obj1.revokeAll).toHaveBeenCalledWith('user-1');
     expect(obj2.revokeAllTokens).toHaveBeenCalledWith('user-1');
@@ -192,9 +271,17 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const blacklist = { add: vi.fn().mockResolvedValue(undefined) } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, blacklist);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      blacklist,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(blacklist.add).toHaveBeenCalled();
   });
@@ -207,12 +294,21 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const blacklist = { add: vi.fn().mockResolvedValue(undefined) } as any;
     const familyRepo = {
       revokeByAccount: vi.fn().mockResolvedValue([{ id: 'jti-acc' }]),
     } as any;
-    const useCase = new ResetPasswordUseCase(users, hasher, resetTokens, familyRepo, blacklist);
+    const useCase = new ResetPasswordUseCase(
+      users,
+      hasher,
+      resetTokens,
+      familyRepo,
+      blacklist,
+    );
     await useCase.execute({ token: 'tok', newPassword: 'pw' });
     expect(blacklist.add).toHaveBeenCalled();
   });
@@ -225,7 +321,10 @@ describe('ResetPasswordUseCase coverage extras', () => {
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const useCase = new ResetPasswordUseCase(
       undefined,
       null,

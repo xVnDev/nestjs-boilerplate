@@ -31,13 +31,16 @@ function isFamilyRepo(v: unknown): v is RefreshTokenFamilyRepository {
   return (
     !!v &&
     (typeof (v as { revokeByUser?: unknown }).revokeByUser === 'function' ||
-      typeof (v as { revokeByAccount?: unknown }).revokeByAccount === 'function')
+      typeof (v as { revokeByAccount?: unknown }).revokeByAccount ===
+        'function')
   );
 }
 function isBlacklist(v: unknown): v is TokenBlacklist {
   return !!v && typeof (v as { add?: unknown }).add === 'function';
 }
-function isRevokeUseCase(v: unknown): v is { execute: (...args: any[]) => any } {
+function isRevokeUseCase(
+  v: unknown,
+): v is { execute: (...args: any[]) => any } {
   return !!v && typeof (v as { execute?: unknown }).execute === 'function';
 }
 function isRevocationObject(v: unknown): boolean {
@@ -65,7 +68,8 @@ export class ResetPasswordUseCase {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
-      else if (isResetTokens(arg)) this.resetTokens = arg as PasswordResetTokenPort;
+      else if (isResetTokens(arg))
+        this.resetTokens = arg as PasswordResetTokenPort;
       else if (isFamilyRepo(arg))
         this.familyRepos.push(arg as RefreshTokenFamilyRepository);
       else if (isBlacklist(arg)) this.blacklists.push(arg as TokenBlacklist);
@@ -86,7 +90,8 @@ export class ResetPasswordUseCase {
       const list = Array.isArray(revoked) ? revoked : revoked ? [revoked] : [];
       for (const family of list) {
         const jti =
-          (typeof family?.accessTokenJti === 'string' && family.accessTokenJti) ||
+          (typeof family?.accessTokenJti === 'string' &&
+            family.accessTokenJti) ||
           (typeof family?.jti === 'string' && family.jti) ||
           (typeof family?.id === 'string' && family.id) ||
           null;
@@ -122,7 +127,9 @@ export class ResetPasswordUseCase {
   }
 
   public async execute(input: unknown): Promise<ResetPasswordResult> {
-    const token = String((input as any)?.token ?? (input as any)?.dto?.token ?? '');
+    const token = String(
+      (input as any)?.token ?? (input as any)?.dto?.token ?? '',
+    );
     const newPassword = String(
       (input as any)?.newPassword ?? (input as any)?.dto?.newPassword ?? '',
     );

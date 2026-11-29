@@ -57,7 +57,10 @@ describe('ForgotPasswordUseCase', () => {
   it('uses enqueue when produce is not available', async () => {
     const user = { id: 'user-1', email: 'a@b.com' };
     const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
-    const resetTokens = { issue: vi.fn().mockResolvedValue('token-1'), consume: vi.fn() } as any;
+    const resetTokens = {
+      issue: vi.fn().mockResolvedValue('token-1'),
+      consume: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn().mockResolvedValue(undefined) } as any;
     const useCase = new ForgotPasswordUseCase(users, resetTokens, queue);
     const result = await useCase.execute({ dto: { email: 'A@B.com ' } });
@@ -72,7 +75,10 @@ describe('ForgotPasswordUseCase', () => {
   it('works without a queue', async () => {
     const user = { id: 'user-1', email: 'a@b.com' };
     const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
-    const resetTokens = { issue: vi.fn().mockResolvedValue('token-1'), consume: vi.fn() } as any;
+    const resetTokens = {
+      issue: vi.fn().mockResolvedValue('token-1'),
+      consume: vi.fn(),
+    } as any;
     const useCase = new ForgotPasswordUseCase(users, resetTokens);
     const result = await useCase.execute({ email: 'a@b.com' });
     expect(result).toMatchObject({ kind: 'sent' });
@@ -82,10 +88,17 @@ describe('ForgotPasswordUseCase', () => {
   it('surfaces enqueue failures', async () => {
     const user = { id: 'user-1', email: 'a@b.com' };
     const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
-    const resetTokens = { issue: vi.fn().mockResolvedValue('token-1'), consume: vi.fn() } as any;
-    const queue = { enqueue: vi.fn().mockRejectedValue(new Error('boom2')) } as any;
+    const resetTokens = {
+      issue: vi.fn().mockResolvedValue('token-1'),
+      consume: vi.fn(),
+    } as any;
+    const queue = {
+      enqueue: vi.fn().mockRejectedValue(new Error('boom2')),
+    } as any;
     const useCase = new ForgotPasswordUseCase(users, resetTokens, queue);
-    await expect(useCase.execute({ email: 'a@b.com' })).rejects.toThrow('boom2');
+    await expect(useCase.execute({ email: 'a@b.com' })).rejects.toThrow(
+      'boom2',
+    );
   });
 
   it('handles missing user with dto email', async () => {

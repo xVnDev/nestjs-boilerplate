@@ -97,9 +97,8 @@ export const TOKEN_BLACKLIST: PortToken<TokenBlacklist> = Symbol.for(
 ) as PortToken<TokenBlacklist>;
 
 /** Password reset token port token. */
-export const PASSWORD_RESET_TOKEN: PortToken<PasswordResetTokenPort> = Symbol.for(
-  'PASSWORD_RESET_TOKEN',
-) as PortToken<PasswordResetTokenPort>;
+export const PASSWORD_RESET_TOKEN: PortToken<PasswordResetTokenPort> =
+  Symbol.for('PASSWORD_RESET_TOKEN') as PortToken<PasswordResetTokenPort>;
 
 /** HTTP client port token. */
 export const HTTP_CLIENT_PORT: PortToken<HttpClientPort> = Symbol.for(

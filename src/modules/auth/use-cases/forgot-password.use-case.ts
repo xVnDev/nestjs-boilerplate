@@ -40,7 +40,8 @@ export class ForgotPasswordUseCase {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
       else if (isQueue(arg)) this.queue = arg as QueuePort;
-      else if (isResetTokens(arg)) this.resetTokens = arg as PasswordResetTokenPort;
+      else if (isResetTokens(arg))
+        this.resetTokens = arg as PasswordResetTokenPort;
     }
   }
 

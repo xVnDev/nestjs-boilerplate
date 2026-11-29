@@ -24,9 +24,7 @@ export class RedisPasswordResetTokenAdapter implements PasswordResetTokenPort {
   private readonly namespace: string;
 
   public constructor(
-    keyvOrOptions:
-      | KeyvLike
-      | RedisPasswordResetTokenOptions = {} as never,
+    keyvOrOptions: KeyvLike | RedisPasswordResetTokenOptions = {} as never,
     namespace?: string,
   ) {
     if (
@@ -45,7 +43,8 @@ export class RedisPasswordResetTokenAdapter implements PasswordResetTokenPort {
       } else {
         this.keyv = new Keyv() as unknown as KeyvLike;
       }
-      this.namespace = opts.namespace ?? namespace ?? 'nestjs-ddd:password-reset';
+      this.namespace =
+        opts.namespace ?? namespace ?? 'nestjs-ddd:password-reset';
     }
   }
 

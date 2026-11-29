@@ -97,11 +97,9 @@ describe('InMemoryPasswordResetTokenAdapter', () => {
 
   it('handles options passed after a clock and undefined args', async () => {
     const clock = { now: () => new Date('2021-01-01T00:00:00.000Z') };
-    const adapter = new InMemoryPasswordResetTokenAdapter(
-      undefined,
-      clock,
-      { namespace: 'ns:mixed' },
-    );
+    const adapter = new InMemoryPasswordResetTokenAdapter(undefined, clock, {
+      namespace: 'ns:mixed',
+    });
     const token = await adapter.issue('user-1', 60);
     expect(await adapter.consume(token)).toBe('user-1');
   });
