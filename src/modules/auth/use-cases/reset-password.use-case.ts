@@ -9,8 +9,8 @@ import type { PasswordResetTokenPort } from '../../shared/ports/password-reset-t
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ResetPasswordResult } from './reset-password.result.js';
-import { ValidationDomainError } from '../../shared/domain/domain-error.js';
 import { revokeAllTokens } from './revoke-all-tokens.js';
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 import {
   isRepo,
   isFamilyRepo,
@@ -24,17 +24,17 @@ import {
 
 
 @Injectable()
-export class ResetPasswordUseCase {
+export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
   private resetTokens?: PasswordResetTokenPort;
-  private policy: any;
   private familyRepos: RefreshTokenFamilyRepository[] = [];
   private blacklists: TokenBlacklist[] = [];
   private revokeUseCases: Array<{ execute: (...args: any[]) => any }> = [];
   private revocationObjects: unknown[] = [];
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
@@ -48,27 +48,6 @@ export class ResetPasswordUseCase {
         this.revokeUseCases.push(arg as { execute: (...args: any[]) => any });
       else if (isRevocationObject(arg)) this.revocationObjects.push(arg);
       else if (isPolicy(arg)) this.policy = arg;
-    }
-  }
-
-  private async enforcePolicy(password: string): Promise<void> {
-    if (!this.policy) return;
-    const p = this.policy;
-    if (typeof p.enforce === 'function') {
-      await p.enforce(password);
-      return;
-    }
-    if (typeof p.validate === 'function') {
-      await p.validate(password);
-      return;
-    }
-    if (typeof p.check === 'function') {
-      const res = await p.check(password);
-      if (!res || !res.ok || (Array.isArray(res.reasons) && res.reasons.length > 0)) {
-        throw new ValidationDomainError(
-          `Password policy violation: ${(res?.reasons ?? []).join(', ')}`,
-        );
-      }
     }
   }
 
@@ -98,7 +77,7 @@ export class ResetPasswordUseCase {
       };
     }
 
-    await this.enforcePolicy(newPassword);
+    await this.enforcePasswordPolicy(newPassword);
 
     const hash = await this.hasher!.hash(newPassword);
     (user as any).setPasswordHash?.(hash);

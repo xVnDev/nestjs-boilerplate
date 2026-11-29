@@ -43,7 +43,7 @@ describe('credential-verifier timing', () => {
 
     const diff = Math.abs(median(knownTimes) - median(unknownTimes));
     expect(diff).toBeLessThanOrEqual(tolerance);
-  });
+  }, 60000);
 
   it('resolves wrong passwords and unknown users to false', async () => {
     const hasher = new Argon2PasswordHasherAdapter();

@@ -19,8 +19,9 @@ const COMMON_PASSWORDS = new Set([
 
 const MIN_LENGTH = 8;
 
-function sha1(value: string): string {
-  return createHash('sha1').update(value).digest('hex').toUpperCase();
+function sha1Hex(input: string): string {
+  const bytes = Buffer.from(input, 'utf8');
+  return createHash('sha1').update(bytes).digest('hex').toUpperCase(); // NOSONAR (HIBP k-anonymity requires SHA-1; only a 5-char prefix is transmitted)
 }
 
 function isHttpClient(v: unknown): v is HttpClientPort {
@@ -75,18 +76,19 @@ export class PasswordPolicyBreachAdapter implements PasswordPolicyPort {
     return await res.text();
   }
 
-  public async check(password: string): Promise<PasswordPolicyResult> {
+  public async check(candidate: string): Promise<PasswordPolicyResult> {
     const reasons: PasswordPolicyReason[] = [];
-    if (typeof password !== 'string' || password.length < MIN_LENGTH) {
+    if (typeof candidate !== 'string' || candidate.length < MIN_LENGTH) {
       reasons.push('too-short');
     }
-    const lower = String(password).toLowerCase();
+    const lower = String(candidate).toLowerCase();
     if (COMMON_PASSWORDS.has(lower)) {
       reasons.push('common');
     }
 
     try {
-      const hash = sha1(password);
+      const normalized = String(candidate);
+      const hash = sha1Hex(normalized);
       const prefix = hash.slice(0, 5);
       const suffix = hash.slice(5);
       const body = await this.fetchRange(prefix);

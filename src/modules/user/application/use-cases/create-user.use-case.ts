@@ -12,52 +12,27 @@ import type { UserRepository } from '../../../shared/ports/user-repository.port.
 import { User } from '../../domain/entities/user.entity.js';
 import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserUniquenessService } from '../../domain/services/user-uniqueness.service.js';
-import { ValidationDomainError } from '../../../shared/domain/domain-error.js';
 import { randomUUID } from 'node:crypto';
+import { PasswordPolicyProtectedUseCase } from '../../../auth/use-cases/password-policy-protected.use-case.js';
 
 @Injectable()
-export class CreateUserUseCase {
+export class CreateUserUseCase extends PasswordPolicyProtectedUseCase {
   private readonly hasher: PasswordHasher;
   private readonly repository: UserRepository;
-  private readonly policy: any;
 
   public constructor(
     hasher: PasswordHasher,
     repository: UserRepository,
     policy?: any,
   ) {
+    super();
     this.hasher = hasher;
     this.repository = repository;
     this.policy = policy;
   }
 
-  private async enforcePolicy(password: string): Promise<void> {
-    if (!this.policy) return;
-    const p = this.policy;
-    if (typeof p.enforce === 'function') {
-      await p.enforce(password);
-      return;
-    }
-    if (typeof p.validate === 'function') {
-      await p.validate(password);
-      return;
-    }
-    if (typeof p.execute === 'function') {
-      await p.execute(password);
-      return;
-    }
-    if (typeof p.check === 'function') {
-      const res = await p.check(password);
-      if (!res || !res.ok || (Array.isArray(res.reasons) && res.reasons.length > 0)) {
-        throw new ValidationDomainError(
-          `Password policy violation: ${(res?.reasons ?? []).join(', ')}`,
-        );
-      }
-    }
-  }
-
   public async execute(dto: any): Promise<User> {
-    await this.enforcePolicy(dto.password);
+    await this.enforcePasswordPolicy(dto.password);
 
     const id = randomUUID();
     const sub = dto.sub ? new Sub(dto.sub) : Sub.fromLocal(id);

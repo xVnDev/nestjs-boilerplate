@@ -9,12 +9,13 @@ import type { UserRepository } from '../../shared/ports/user-repository.port.js'
 import { User } from '../../user/domain/entities/user.entity.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
-import { ValidationDomainError } from '../../shared/domain/domain-error.js';
 
 import {
   isHasher,
   isPolicy,
 } from './auth-use-case-guards.js';
+
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 
 function isRepo(v: unknown): v is UserRepository {
   return (
@@ -26,13 +27,13 @@ function isIdGen(v: unknown): v is IdGenerator {
 }
 
 @Injectable()
-export class RegisterUserUseCase {
+export class RegisterUserUseCase extends PasswordPolicyProtectedUseCase {
   private users!: UserRepository;
   private hasher!: PasswordHasher;
   private idGenerator!: IdGenerator;
-  private policy: any;
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
@@ -51,38 +52,13 @@ export class RegisterUserUseCase {
     return new RegisterUserUseCase(users, hasher, idGenerator);
   }
 
-  private async enforcePolicy(password: string): Promise<void> {
-    if (!this.policy) return;
-    const p = this.policy;
-    if (typeof p.enforce === 'function') {
-      await p.enforce(password);
-      return;
-    }
-    if (typeof p.validate === 'function') {
-      await p.validate(password);
-      return;
-    }
-    if (typeof p.execute === 'function') {
-      await p.execute(password);
-      return;
-    }
-    if (typeof p.check === 'function') {
-      const res = await p.check(password);
-      if (!res || !res.ok || (Array.isArray(res.reasons) && res.reasons.length > 0)) {
-        throw new ValidationDomainError(
-          `Password policy violation: ${(res?.reasons ?? []).join(', ')}`,
-        );
-      }
-    }
-  }
-
   public async execute(input: any): Promise<RegisterUserResult> {
     const email = String(input?.email ?? input?.dto?.email ?? '')
       .trim()
       .toLowerCase();
     const password = String(input?.password ?? input?.dto?.password ?? '');
 
-    await this.enforcePolicy(password);
+    await this.enforcePasswordPolicy(password);
 
     const existing = await this.users.findByEmail(email);
     if (existing) {
