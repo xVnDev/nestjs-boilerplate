@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { createAuthE2EHarness } from './auth-e2e.harness.js';
 import { createSeededFaker } from '../../src/common/fixtures/seeded-faker.js';

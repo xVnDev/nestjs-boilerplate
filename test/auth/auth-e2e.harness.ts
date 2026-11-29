@@ -11,7 +11,6 @@ import { INestApplication } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { createSeededFaker } from '../../src/common/fixtures/seeded-faker.js';
-import { AuthModule } from '../../src/modules/auth/auth.module.js';
 import { DomainExceptionFilter } from '../../src/common/filters/index.js';
 import {
   QUEUE,
@@ -57,6 +56,8 @@ export class AuthE2EHarness {
 
   public async start(): Promise<this> {
     if (this._started) return this;
+    delete process.env.DATABASE_URL;
+    const { AuthModule } = await import('../../src/modules/auth/auth.module.js');
     this.moduleRef = await Test.createTestingModule({
       imports: [AuthModule],
       providers: [{ provide: CLOCK, useValue: this.clock }],
