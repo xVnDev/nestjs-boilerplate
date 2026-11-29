@@ -32,7 +32,14 @@ export function isBlacklist(v: unknown): v is TokenBlacklist {
 export function isRevokeUseCase(
   v: unknown,
 ): v is { execute: (...args: any[]) => any } {
-  return !!v && typeof (v as { execute?: unknown }).execute === 'function';
+  const o = v as any;
+  return (
+    !!v &&
+    typeof o?.execute === 'function' &&
+    typeof o?.check !== 'function' &&
+    typeof o?.enforce !== 'function' &&
+    typeof o?.validate !== 'function'
+  );
 }
 
 export function isHasher(v: unknown): v is PasswordHasher {
@@ -67,6 +74,7 @@ export function isPolicy(v: unknown): boolean {
     !!v &&
     (typeof o?.check === 'function' ||
       typeof o?.enforce === 'function' ||
+      typeof o?.validate === 'function' ||
       typeof o?.execute === 'function')
   );
 }
