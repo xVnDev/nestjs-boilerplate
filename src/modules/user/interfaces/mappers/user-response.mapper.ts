@@ -11,6 +11,7 @@ export function toUserResponse(user: User): UserResponseDto {
   dto.sub = user.sub.toString();
   dto.email = user.email;
   dto.isActive = user.isActive;
+  dto.roles = Array.isArray(user.roles) ? [...user.roles] : [];
   dto.createdAt = user.createdAt.toISOString();
   dto.updatedAt = user.updatedAt.toISOString();
   return dto;

@@ -144,8 +144,8 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P05-05` | P05 · Authentication | 2 | `feat(auth): implement refresh rotation with reuse detection` | ✅ Done |
 | `P05-06` | P05 · Authentication | 2 | `feat(auth): add token blacklist port with Redis/memory adapters and TTL cleanup` | ✅ Done |
 | `P05-07` | P05 · Authentication | 2 | `feat(auth): add logout and multi-scope revocation (account/user/device/session)` | ✅ Done |
-| `P05-08` | P05 · Authentication | 3 | `feat(auth): add RBAC role model, decorator and guard` | ⬜ Planned |
-| `P05-09` | P05 · Authentication | 3 | `feat(auth): seed roles and protect admin APIs` | ⬜ Planned |
+| `P05-08` | P05 · Authentication | 3 | `feat(auth): add RBAC role model, decorator and guard` | ✅ Done |
+| `P05-09` | P05 · Authentication | 3 | `feat(auth): seed roles and protect admin APIs` | ✅ Done |
 | `P06-01` | P06 · Federated Identity | 1 | `feat(auth): add generic OAuth2 strategy factory and profile normalizer` | ⬜ Planned |
 | `P06-02` | P06 · Federated Identity | 1 | `feat(auth): add link-or-create with verified-email merge gate` | ⬜ Planned |
 | `P06-03` | P06 · Federated Identity | 2 | `feat(auth): add Google OAuth2 provider adapter` | ⬜ Planned |

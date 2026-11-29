@@ -19,6 +19,7 @@ type UserConstructorArgs = {
   email: string;
   passwordHash?: string | null;
   isActive?: boolean;
+  roles?: unknown;
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -31,11 +32,40 @@ function toSub(value: Sub | string): Sub {
   return value instanceof Sub ? value : new Sub(value);
 }
 
+const KNOWN_USER_ROLES = new Set<string>(['admin', 'user']);
+
+function normaliseUserRoles(input: unknown): string[] {
+  if (input == null) return [];
+  const list = Array.isArray(input) ? input : [input];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of list) {
+    let name = '';
+    if (typeof item === 'string') {
+      name = item.trim().toLowerCase();
+    } else if (item && typeof item === 'object') {
+      const obj = item as Record<string, unknown>;
+      name = String(obj.name ?? obj.role ?? obj.value ?? '')
+        .trim()
+        .toLowerCase();
+    }
+    if (name.length === 0) continue;
+    if (!KNOWN_USER_ROLES.has(name)) {
+      throw new ValidationDomainError(`Unknown role: ${name}`);
+    }
+    if (seen.has(name)) continue;
+    seen.add(name);
+    out.push(name);
+  }
+  return out;
+}
+
 export class User extends Entity<string> {
   public sub: Sub;
   public email: string;
   public passwordHash: string | null;
   public isActive: boolean;
+  public roles: string[];
   public createdAt: Date;
   public updatedAt: Date;
 
@@ -76,6 +106,7 @@ export class User extends Entity<string> {
     this.email = email;
     this.passwordHash = props.passwordHash ? props.passwordHash : null;
     this.isActive = props.isActive ?? true;
+    this.roles = normaliseUserRoles(props.roles);
     this.createdAt = now;
     this.updatedAt = props.updatedAt ?? now;
 
@@ -184,6 +215,34 @@ export class User extends Entity<string> {
     this.passwordHash = hash ? hash : null;
     this.updatedAt = new Date();
     this.recordEvent(new UserPasswordChangedEvent(this.id, this.updatedAt));
+  }
+
+  public assignRoles(...roles: unknown[]): void {
+    const payload = roles.length === 1 ? roles[0] : roles;
+    this.roles = normaliseUserRoles(payload);
+    this.updatedAt = new Date();
+  }
+
+  public addRole(role: unknown): void {
+    const name =
+      typeof role === 'string'
+        ? role.trim().toLowerCase()
+        : String(
+            (role as Record<string, unknown>)?.name ??
+              (role as Record<string, unknown>)?.role ??
+              (role as Record<string, unknown>)?.value ??
+              '',
+          )
+            .trim()
+            .toLowerCase();
+    if (name.length === 0) return;
+    if (!KNOWN_USER_ROLES.has(name)) {
+      throw new ValidationDomainError(`Unknown role: ${name}`);
+    }
+    if (!this.roles.includes(name)) {
+      this.roles = [...this.roles, name];
+      this.updatedAt = new Date();
+    }
   }
 
   public activate(): void {

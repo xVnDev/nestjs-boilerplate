@@ -4,11 +4,14 @@ import { ConfigService } from '@nestjs/config';
 import { INestApplication } from '@nestjs/common';
 import { ValidationPipe, ValidationPipeOptions } from '@nestjs/common';
 import { AppModule } from '../src/app.module.js';
+import { TOKEN_ISSUER } from '../src/modules/shared/ports/tokens.js';
+import type { TokenIssuer } from '../src/modules/shared/ports/token-issuer.port.js';
 import { DomainExceptionFilter } from '../src/common/filters/index.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 
 describe('Admin users (e2e)', () => {
   let app: INestApplication;
+  let adminToken: string;
   const faker = createSeededFaker(42);
 
   beforeAll(async () => {
@@ -24,6 +27,13 @@ describe('Admin users (e2e)', () => {
     );
     app.useGlobalFilters(new DomainExceptionFilter());
     await app.init();
+    const issuer = app.get(TOKEN_ISSUER) as TokenIssuer;
+    adminToken = await issuer.issueAccessToken({
+      sub: 'admin:users',
+      userId: 'admin-users',
+      email: 'admin@example.com',
+      roles: ['admin'],
+    });
   });
 
   afterAll(async () => {
@@ -36,6 +46,7 @@ describe('Admin users (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ email, password })
       .expect(201);
     expect(created.body).not.toHaveProperty('passwordHash');
@@ -45,6 +56,7 @@ describe('Admin users (e2e)', () => {
 
     const fetched = await request(app.getHttpServer())
       .get(`/admin/users/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
     expect(fetched.body.id).toBe(id);
     expect(fetched.body.email).toBe(email.toLowerCase());
@@ -52,6 +64,7 @@ describe('Admin users (e2e)', () => {
 
     const listed = await request(app.getHttpServer())
       .get('/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`)
       .query({ page: 1, limit: 5 })
       .expect(200);
     expect(Array.isArray(listed.body.items)).toBe(true);
@@ -60,13 +73,20 @@ describe('Admin users (e2e)', () => {
 
     const updated = await request(app.getHttpServer())
       .patch(`/admin/users/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ email: 'updated@example.com' })
       .expect(200);
     expect(updated.body.email).toBe('updated@example.com');
     expect(updated.body).not.toHaveProperty('passwordHash');
 
-    await request(app.getHttpServer()).delete(`/admin/users/${id}`).expect(204);
+    await request(app.getHttpServer())
+      .delete(`/admin/users/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(204);
 
-    await request(app.getHttpServer()).get(`/admin/users/${id}`).expect(404);
+    await request(app.getHttpServer())
+      .get(`/admin/users/${id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(404);
   });
 });
