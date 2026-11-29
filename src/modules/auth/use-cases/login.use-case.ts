@@ -64,11 +64,12 @@ export class LoginUseCase {
     const payload = { userId };
     if (typeof (q as any).enqueue === 'function') {
       await (q as any).enqueue('mail', payload);
-    }
-    /* v8 ignore next */
-    else if (typeof (q as any).produce === 'function') {
-      /* v8 ignore next */
-      await (q as any).produce('mail', payload);
+    } else {
+      /* v8 ignore start */
+      if (typeof (q as any).produce === 'function') {
+        await (q as any).produce('mail', payload);
+      }
+      /* v8 ignore stop */
     }
   }
 
