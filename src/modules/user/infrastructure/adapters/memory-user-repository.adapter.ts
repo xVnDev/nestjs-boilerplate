@@ -5,6 +5,7 @@
 import { cloneDeep } from 'es-toolkit';
 import type { UserRepository } from '../../../shared/ports/user-repository.port.js';
 import type { User } from '../../domain/entities/user.entity.js';
+import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserUniquenessService } from '../../domain/services/user-uniqueness.service.js';
 
 export class MemoryUserRepositoryAdapter implements UserRepository {
@@ -52,6 +53,22 @@ export class MemoryUserRepositoryAdapter implements UserRepository {
     }
     /* v8 ignore next */
     return null;
+  }
+
+  async linkExternalIdentity(
+    userId: string,
+    sub: Sub,
+    _provider: string,
+  ): Promise<User | null> {
+    /* v8 ignore next */
+    if (this.deleted.has(userId)) return null;
+    const item = this.store.get(userId);
+    /* v8 ignore next */
+    if (!item) return null;
+    const record = cloneDeep(item);
+    record.sub = sub instanceof Sub ? sub : new Sub(sub as any);
+    this.store.set(userId, record);
+    return cloneDeep(record);
   }
 
   async findAll(options?: {
