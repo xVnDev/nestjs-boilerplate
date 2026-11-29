@@ -45,6 +45,7 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     row.email = user.email;
     row.passwordHash = user.passwordHash;
     row.isActive = user.isActive;
+    row.emailVerified = user.emailVerified;
     row.createdAt = user.createdAt;
     row.updatedAt = user.updatedAt;
     row.deletedAt = null;
@@ -59,6 +60,7 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
       email: row.email,
       passwordHash: row.passwordHash,
       isActive: row.isActive,
+      emailVerified: row.emailVerified,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
