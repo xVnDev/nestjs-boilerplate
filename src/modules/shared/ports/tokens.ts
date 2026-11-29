@@ -20,6 +20,7 @@ import type { HttpClientPort } from './http-client.port.js';
 import type { CircuitBreakerPort } from './circuit-breaker.port.js';
 import type { RefreshTokenFamilyRepository } from './refresh-token-family-repository.port.js';
 import type { TokenBlacklist } from './token-blacklist.port.js';
+import type { PasswordResetTokenPort } from './password-reset-token/password-reset-token.port.js';
 import type { OAuth2ProviderPort } from '../../auth/domain/oauth2/oauth2-provider.port.js';
 
 /**
@@ -94,6 +95,11 @@ export const REFRESH_TOKEN_FAMILY_REPOSITORY: PortToken<RefreshTokenFamilyReposi
 export const TOKEN_BLACKLIST: PortToken<TokenBlacklist> = Symbol.for(
   'TOKEN_BLACKLIST',
 ) as PortToken<TokenBlacklist>;
+
+/** Password reset token port token. */
+export const PASSWORD_RESET_TOKEN: PortToken<PasswordResetTokenPort> = Symbol.for(
+  'PASSWORD_RESET_TOKEN',
+) as PortToken<PasswordResetTokenPort>;
 
 /** HTTP client port token. */
 export const HTTP_CLIENT_PORT: PortToken<HttpClientPort> = Symbol.for(
