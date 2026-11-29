@@ -57,7 +57,12 @@ import {
     forwardRef(() => UserModule),
     QueueModule,
   ],
-  controllers: [AuthController, OAuth2CallbackController, AuthRegisterController, AuthLoginController],
+  controllers: [
+    AuthController,
+    OAuth2CallbackController,
+    AuthRegisterController,
+    AuthLoginController,
+  ],
   providers: [
     LocalStrategy,
     JwtStrategy,
@@ -66,8 +71,13 @@ import {
     OAuth2AuthGuard,
     {
       provide: LoginUseCase,
-      useFactory: (users: any, hasher: any, issuer: any, queue: any, families?: any) =>
-        new LoginUseCase(users, hasher, issuer, queue, families),
+      useFactory: (
+        users: any,
+        hasher: any,
+        issuer: any,
+        queue: any,
+        families?: any,
+      ) => new LoginUseCase(users, hasher, issuer, queue, families),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,

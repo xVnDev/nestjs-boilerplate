@@ -18,14 +18,31 @@ describe('LoginUseCase', () => {
   it('issues tokens and zero queue calls for a verified user', async () => {
     const faker = createSeededFaker(1);
     const email = faker.internet.email().toLowerCase();
-    const user = { id: faker.string.uuid(), email, passwordHash: 'hash', emailVerified: true, sub: { toString: () => 'local:id' }, roles: ['user'], isActive: true };
-    const users = { findByEmail: vi.fn().mockResolvedValue(user), findById: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const user = {
+      id: faker.string.uuid(),
+      email,
+      passwordHash: 'hash',
+      emailVerified: true,
+      sub: { toString: () => 'local:id' },
+      roles: ['user'],
+      isActive: true,
+    };
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
+      findById: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
     const issuer = makeIssuer();
     const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
     const useCase = new LoginUseCase(users, hasher, issuer, queue);
-    const result: any = await useCase.execute({ email, password: 'password123' });
+    const result: any = await useCase.execute({
+      email,
+      password: 'password123',
+    });
 
     const kind = result?.kind ?? result?.status ?? result?.type;
     expect(kind).toBe('tokens');
@@ -36,14 +53,28 @@ describe('LoginUseCase', () => {
   it('enqueues one verification mail for an unverified user', async () => {
     const faker = createSeededFaker(2);
     const email = faker.internet.email().toLowerCase();
-    const user = { id: faker.string.uuid(), email, passwordHash: 'hash', emailVerified: false, sub: { toString: () => 'local:id' }, roles: ['user'], isActive: true };
+    const user = {
+      id: faker.string.uuid(),
+      email,
+      passwordHash: 'hash',
+      emailVerified: false,
+      sub: { toString: () => 'local:id' },
+      roles: ['user'],
+      isActive: true,
+    };
     const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
     const issuer = makeIssuer();
     const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
     const useCase = new LoginUseCase(users, hasher, issuer, queue);
-    const result: any = await useCase.execute({ email, password: 'password123' });
+    const result: any = await useCase.execute({
+      email,
+      password: 'password123',
+    });
 
     const kind = result?.kind ?? result?.status ?? result?.type;
     expect(kind).toBe('unverified');
@@ -59,7 +90,10 @@ describe('LoginUseCase', () => {
     const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
 
     const useCase = new LoginUseCase(users, hasher, issuer, queue);
-    const result: any = await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    const result: any = await useCase.execute({
+      email: 'a@b.com',
+      password: 'password123',
+    });
 
     const kind = result?.kind ?? result?.status ?? result?.type;
     expect(kind).toBe('invalidCredentials');

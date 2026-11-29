@@ -123,7 +123,9 @@ describe('AuthModule', () => {
 
     const generator = moduleRef.get(ID_GENERATOR);
     expect(typeof generator.next()).toBe('string');
-    expect(moduleRef.get(RegisterUserUseCase)).toBeInstanceOf(RegisterUserUseCase);
+    expect(moduleRef.get(RegisterUserUseCase)).toBeInstanceOf(
+      RegisterUserUseCase,
+    );
 
     vi.unstubAllEnvs();
   });

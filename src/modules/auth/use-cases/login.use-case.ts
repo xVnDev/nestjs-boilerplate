@@ -19,16 +19,29 @@ import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.enti
 import { buildIssuedTokens } from './token-utils.js';
 
 function isRepo(v: unknown): v is UserRepository {
-  return !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function';
+  return (
+    !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
+  );
 }
 function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function' && typeof (v as { verify?: unknown }).verify === 'function';
+  return (
+    !!v &&
+    typeof (v as { hash?: unknown }).hash === 'function' &&
+    typeof (v as { verify?: unknown }).verify === 'function'
+  );
 }
 function isIssuer(v: unknown): v is TokenIssuer {
-  return !!v && typeof (v as { issueAccessToken?: unknown }).issueAccessToken === 'function';
+  return (
+    !!v &&
+    typeof (v as { issueAccessToken?: unknown }).issueAccessToken === 'function'
+  );
 }
 function isQueue(v: unknown): v is QueuePort {
-  return !!v && (typeof (v as { enqueue?: unknown }).enqueue === 'function' || typeof (v as { produce?: unknown }).produce === 'function');
+  return (
+    !!v &&
+    (typeof (v as { enqueue?: unknown }).enqueue === 'function' ||
+      typeof (v as { produce?: unknown }).produce === 'function')
+  );
 }
 
 @Injectable()
@@ -50,7 +63,8 @@ export class LoginUseCase {
       else if (
         arg &&
         typeof (arg as { save?: unknown }).save === 'function' &&
-        typeof (arg as { revokeBySession?: unknown }).revokeBySession === 'function'
+        typeof (arg as { revokeBySession?: unknown }).revokeBySession ===
+          'function'
       ) {
         this.families = arg as RefreshTokenFamilyRepository;
       }
@@ -73,9 +87,13 @@ export class LoginUseCase {
     }
   }
 
-  private buildPayload(user: any, session: string, tokenId: string): TokenPayload {
+  private buildPayload(
+    user: any,
+    session: string,
+    tokenId: string,
+  ): TokenPayload {
     return {
-      sub: (user.sub ? user.sub.toString() : String(user.sub)),
+      sub: user.sub ? user.sub.toString() : String(user.sub),
       userId: user.id,
       email: user.email,
       roles: Array.isArray(user.roles) ? user.roles : [],
@@ -88,11 +106,13 @@ export class LoginUseCase {
     const email =
       typeof input === 'string'
         ? undefined
-        : input?.email ?? input?.dto?.email ?? input?.credentials?.email;
+        : (input?.email ?? input?.dto?.email ?? input?.credentials?.email);
     const password =
       typeof input === 'string'
         ? undefined
-        : input?.password ?? input?.dto?.password ?? input?.credentials?.password;
+        : (input?.password ??
+          input?.dto?.password ??
+          input?.credentials?.password);
 
     const hasCredentials =
       typeof email === 'string' &&
@@ -102,14 +122,24 @@ export class LoginUseCase {
       !input?.sub;
 
     if (hasCredentials) {
-      const user = await this.users!.findByEmail(String(email).trim().toLowerCase());
+      const user = await this.users!.findByEmail(
+        String(email).trim().toLowerCase(),
+      );
       if (!user || !user.passwordHash) {
-        return { kind: 'invalidCredentials', status: 'invalidCredentials', type: 'invalidCredentials' };
+        return {
+          kind: 'invalidCredentials',
+          status: 'invalidCredentials',
+          type: 'invalidCredentials',
+        };
       }
       const valid = await this.hasher!.verify(password, user.passwordHash);
       if (!valid) {
         /* v8 ignore next */
-        return { kind: 'invalidCredentials', status: 'invalidCredentials', type: 'invalidCredentials' };
+        return {
+          kind: 'invalidCredentials',
+          status: 'invalidCredentials',
+          type: 'invalidCredentials',
+        };
       }
 
       const session = randomUUID();
@@ -133,7 +163,11 @@ export class LoginUseCase {
       }
 
       const verified = Boolean(
-        (user as any).emailVerified ?? (user as any).verified ?? (user as any).isEmailVerified ?? (user as any).email_verified ?? true,
+        (user as any).emailVerified ??
+        (user as any).verified ??
+        (user as any).isEmailVerified ??
+        (user as any).email_verified ??
+        true,
       );
 
       const resultBase = {
@@ -155,9 +189,19 @@ export class LoginUseCase {
 
       if (!verified) {
         await this.enqueueVerification(user.id);
-        return { kind: 'unverified', status: 'unverified', type: 'unverified', ...resultBase };
+        return {
+          kind: 'unverified',
+          status: 'unverified',
+          type: 'unverified',
+          ...resultBase,
+        };
       }
-      return { kind: 'tokens', status: 'tokens', type: 'tokens', ...resultBase };
+      return {
+        kind: 'tokens',
+        status: 'tokens',
+        type: 'tokens',
+        ...resultBase,
+      };
     }
 
     // Legacy principal path
@@ -186,7 +230,10 @@ export class LoginUseCase {
         userId: principal.userId,
         accountId: principal.userId,
         sessionId: session,
-        hash: (await import('node:crypto')).createHash('sha256').update(refreshToken).digest('hex'),
+        hash: (await import('node:crypto'))
+          .createHash('sha256')
+          .update(refreshToken)
+          .digest('hex'),
       } as any);
       await this.families.save(family);
     }

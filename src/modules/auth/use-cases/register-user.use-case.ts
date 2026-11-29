@@ -11,7 +11,9 @@ import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
 
 function isRepo(v: unknown): v is UserRepository {
-  return !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function';
+  return (
+    !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
+  );
 }
 function isHasher(v: unknown): v is PasswordHasher {
   return !!v && typeof (v as { hash?: unknown }).hash === 'function';
@@ -45,12 +47,18 @@ export class RegisterUserUseCase {
   }
 
   public async execute(input: any): Promise<RegisterUserResult> {
-    const email = String(input?.email ?? input?.dto?.email ?? '').trim().toLowerCase();
+    const email = String(input?.email ?? input?.dto?.email ?? '')
+      .trim()
+      .toLowerCase();
     const password = String(input?.password ?? input?.dto?.password ?? '');
 
     const existing = await this.users.findByEmail(email);
     if (existing) {
-      return { kind: 'duplicateEmail', status: 'duplicateEmail', type: 'duplicateEmail' };
+      return {
+        kind: 'duplicateEmail',
+        status: 'duplicateEmail',
+        type: 'duplicateEmail',
+      };
     }
 
     const id = this.idGenerator.next();

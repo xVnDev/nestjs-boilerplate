@@ -12,7 +12,9 @@ describe('AuthLoginController', () => {
     } as any;
     const controller = new AuthLoginController(useCase);
     const res = { status: vi.fn().mockReturnThis() } as any;
-    await expect(controller.login({ email: 'a@b.com', password: 'p' } as any, res)).rejects.toThrow();
+    await expect(
+      controller.login({ email: 'a@b.com', password: 'p' } as any, res),
+    ).rejects.toThrow();
   });
 
   it('returns tokens on success', async () => {
@@ -27,7 +29,30 @@ describe('AuthLoginController', () => {
     } as any;
     const controller = new AuthLoginController(useCase);
     const res = { status: vi.fn().mockReturnThis() } as any;
-    const out = await controller.login({ email: 'a@b.com', password: 'p' } as any, res);
+    const out = await controller.login(
+      { email: 'a@b.com', password: 'p' } as any,
+      res,
+    );
+    expect(out).toMatchObject({ accessToken: 'a', refreshToken: 'r' });
+  });
+
+  it('returns 202 for unverified user', async () => {
+    const useCase = {
+      execute: vi.fn().mockResolvedValue({
+        kind: 'unverified',
+        accessToken: 'a',
+        refreshToken: 'r',
+        expiresIn: 10,
+        kid: 'k',
+      }),
+    } as any;
+    const controller = new AuthLoginController(useCase);
+    const res = { status: vi.fn().mockReturnThis() } as any;
+    const out = await controller.login(
+      { email: 'a@b.com', password: 'p' } as any,
+      res,
+    );
+    expect(res.status).toHaveBeenCalledWith(202);
     expect(out).toMatchObject({ accessToken: 'a', refreshToken: 'r' });
   });
 });

@@ -13,7 +13,11 @@ export default async function globalSetup() {
     ssl:
       process.env.DATABASE_SSL === 'true' || process.env.DATABASE_SSL === '1',
     synchronize: false,
-    migrations: [Init1795719746297, AddUsersTable1795719746298, AddUserEmailVerified1795719746299],
+    migrations: [
+      Init1795719746297,
+      AddUsersTable1795719746298,
+      AddUserEmailVerified1795719746299,
+    ],
   });
 
   await dataSource.initialize();

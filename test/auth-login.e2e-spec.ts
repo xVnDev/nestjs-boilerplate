@@ -1,4 +1,5 @@
 ﻿import { Test } from '@nestjs/testing';
+import { vi } from 'vitest';
 import { ValidationPipe } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -8,6 +9,7 @@ import { PersistenceModule } from '../src/modules/shared/infrastructure/persiste
 import { isDatabaseConfigured } from '../src/common/config/database.config.js';
 import {
   PASSWORD_HASHER,
+  QUEUE,
   USER_REPOSITORY,
 } from '../src/modules/shared/ports/tokens.js';
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
@@ -69,6 +71,8 @@ describe('Auth login (e2e)', () => {
 
     const users = app.get(USER_REPOSITORY) as any;
     const hasher = app.get(PASSWORD_HASHER) as any;
+    const queue = app.get(QUEUE) as any;
+    const enqueueSpy = vi.spyOn(queue, 'enqueue');
     const hash = await hasher.hash(password);
     const user = User.createLocal({
       id: faker.string.uuid(),
@@ -84,6 +88,12 @@ describe('Auth login (e2e)', () => {
       .post('/auth/login')
       .send({ email, password })
       .expect(202);
+
+    expect(enqueueSpy).toHaveBeenCalledWith(
+      'mail',
+      expect.objectContaining({ userId: user.id }),
+    );
+    enqueueSpy.mockRestore();
   });
 
   it('returns 401 for invalid credentials', async () => {

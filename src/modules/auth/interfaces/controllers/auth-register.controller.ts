@@ -20,7 +20,9 @@ export class AuthRegisterController {
 
   @Post('register')
   @HttpCode(201)
-  public async register(@Body() dto: RegisterUserDto): Promise<{ id?: string }> {
+  public async register(
+    @Body() dto: RegisterUserDto,
+  ): Promise<{ id?: string }> {
     const result: any = await this.registerUser.execute(dto);
     const kind = result?.kind ?? result?.status ?? result?.type;
     if (kind === 'duplicateEmail') {

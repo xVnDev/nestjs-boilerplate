@@ -20,9 +20,9 @@ describe('RegisterUserUseCase', () => {
     const useCase = new RegisterUserUseCase(users, hasher, idGen);
     const result = await useCase.execute({ email, password: 'password123' });
 
-    expect((result as any).kind ?? (result as any).status ?? (result as any).type).toBe(
-      'duplicateEmail',
-    );
+    expect(
+      (result as any).kind ?? (result as any).status ?? (result as any).type,
+    ).toBe('duplicateEmail');
     expect(hasher.hash).not.toHaveBeenCalled();
     expect(users.save).not.toHaveBeenCalled();
   });
@@ -40,9 +40,9 @@ describe('RegisterUserUseCase', () => {
     const useCase = new RegisterUserUseCase(users, hasher, idGen);
     const result = await useCase.execute({ email, password: 'password123' });
 
-    expect((result as any).kind ?? (result as any).status ?? (result as any).type).toBe(
-      'created',
-    );
+    expect(
+      (result as any).kind ?? (result as any).status ?? (result as any).type,
+    ).toBe('created');
     expect(hasher.hash).toHaveBeenCalledTimes(1);
     expect(users.save).toHaveBeenCalledTimes(1);
     const saved = users.save.mock.calls[0][0];
@@ -58,9 +58,9 @@ describe('RegisterUserUseCase', () => {
     const idGen = { next: vi.fn() } as any;
 
     const useCase = new RegisterUserUseCase(users, hasher, idGen);
-    await expect(useCase.execute({ email: 'a@b.com', password: 'password123' })).rejects.toThrow(
-      'boom',
-    );
+    await expect(
+      useCase.execute({ email: 'a@b.com', password: 'password123' }),
+    ).rejects.toThrow('boom');
   });
 
   it('builds an instance via fromTokens', () => {
@@ -78,7 +78,13 @@ describe('RegisterUserUseCase', () => {
     const hasher = { hash: vi.fn() } as any;
     const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
 
-    const useCase = new RegisterUserUseCase(null, users, undefined, hasher, idGen);
+    const useCase = new RegisterUserUseCase(
+      null,
+      users,
+      undefined,
+      hasher,
+      idGen,
+    );
 
     expect(useCase).toBeInstanceOf(RegisterUserUseCase);
   });
@@ -94,10 +100,12 @@ describe('RegisterUserUseCase', () => {
     const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
 
     const useCase = new RegisterUserUseCase(users, hasher, idGen);
-    const result = await useCase.execute({ dto: { email, password: 'password123' } });
+    const result = await useCase.execute({
+      dto: { email, password: 'password123' },
+    });
 
-    expect((result as any).kind ?? (result as any).status ?? (result as any).type).toBe(
-      'created',
-    );
+    expect(
+      (result as any).kind ?? (result as any).status ?? (result as any).type,
+    ).toBe('created');
   });
 });
