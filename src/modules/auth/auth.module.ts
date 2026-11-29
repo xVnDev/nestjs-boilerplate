@@ -19,7 +19,7 @@ import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-cas
 import { AuthController } from './interfaces/auth.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
-import { OAuth2AuthGuard } from './guards/oauth2-auth.guard.js';
+import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
 import { KeyRegistryAdapter } from './adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from './adapters/jwt-token-issuer.adapter.js';
 import { MemoryTokenIssuerAdapter } from './adapters/memory-token-issuer.adapter.js';

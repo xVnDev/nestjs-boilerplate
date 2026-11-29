@@ -5,7 +5,7 @@
 import { Controller, Get, Inject, Req, UseGuards } from '@nestjs/common';
 import { TOKEN_ISSUER } from '../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../shared/ports/token-issuer.port.js';
-import { OAuth2AuthGuard } from '../guards/oauth2-auth.guard.js';
+import { OAuth2AuthGuard } from './guards/oauth2-auth.guard.js';
 import { LinkOrCreateUserUseCase } from '../use-cases/link-or-create-user.use-case.js';
 import type { StandardProfile } from '../domain/oauth2/standard-profile.js';
 import type { TokenPayload } from '../../shared/ports/token-issuer.port.js';
