@@ -12,7 +12,7 @@ import { type ChangePasswordResult } from './change-password.result.js';
 function isRepo(v: unknown): v is UserRepository {
   return (
     !!v &&
-    typeof (v as { findById?: unknown }).findById === 'function' &&
+    typeof (v as { findByEmail?: unknown }).findByEmail === 'function' &&
     typeof (v as { save?: unknown }).save === 'function'
   );
 }
