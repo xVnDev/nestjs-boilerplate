@@ -8,6 +8,7 @@ import { definePortConformance } from '../../shared/testing/conformance.js';
 import type { PortAdapterEntry } from '../../shared/testing/conformance.js';
 import type { TotpPort } from '../domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './totp.otplib.adapter.js';
+import { TotpMemoryAdapter } from './totp.memory.adapter.js';
 
 export function defineTotpConformance(
   adapters: ReadonlyArray<PortAdapterEntry<TotpPort>>,
@@ -85,5 +86,9 @@ defineTotpConformance([
   {
     name: 'Otplib',
     create: () => new TotpOtplibAdapter(1),
+  },
+  {
+    name: 'Memory',
+    create: () => new TotpMemoryAdapter(1),
   },
 ]);
