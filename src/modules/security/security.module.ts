@@ -25,12 +25,15 @@ import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.
 import { TotpController } from './interfaces/controllers/totp.controller.js';
 import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
 import { RecoveryCodeController } from './interfaces/controllers/recovery-code.controller.js';
+import { OtpController } from './interfaces/controllers/otp.controller.js';
 import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
 import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recovery-code.use-case.js';
+import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.js';
+import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
-  controllers: [TotpController, MfaChallengeController, RecoveryCodeController],
+  controllers: [TotpController, MfaChallengeController, RecoveryCodeController, OtpController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -68,6 +71,16 @@ import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recove
       provide: VerifyRecoveryCodeUseCase,
       useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
       inject: [{ token: RECOVERY_CODE, optional: true }],
+    },
+    {
+      provide: RequestOtpUseCase,
+      useFactory: (otp: any, notifier: any) => new RequestOtpUseCase(otp, notifier),
+      inject: [OTP, OTP_NOTIFIER],
+    },
+    {
+      provide: VerifyOtpUseCase,
+      useFactory: (otp: any) => new VerifyOtpUseCase(otp),
+      inject: [OTP],
     },
     {
       provide: RECOVERY_CODE,
