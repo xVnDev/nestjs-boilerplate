@@ -66,6 +66,10 @@ export class RecoveryCodeMemoryAdapter implements RecoveryCodePort {
     }
     return false;
   }
+
+  public async invalidate(userId: string): Promise<void> {
+    this.store.delete(userId);
+  }
 }
 
 export const MemoryRecoveryCodeAdapter = RecoveryCodeMemoryAdapter;

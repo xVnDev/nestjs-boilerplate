@@ -20,11 +20,13 @@ import { AuthModule } from '../auth/auth.module.js';
 import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
 import { TotpController } from './interfaces/controllers/totp.controller.js';
 import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
+import { RecoveryCodeController } from './interfaces/controllers/recovery-code.controller.js';
 import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
+import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recovery-code.use-case.js';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
-  controllers: [TotpController, MfaChallengeController],
+  controllers: [TotpController, MfaChallengeController, RecoveryCodeController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -45,8 +47,9 @@ import { MfaChallengeService } from './application/use-cases/mfa-challenge.servi
     },
     {
       provide: EnrollTotpUseCase,
-      useFactory: (totp: any, store: any) => new EnrollTotpUseCase(totp, store),
-      inject: [TOTP, TOTP_SECRET_STORE],
+      useFactory: (totp: any, store: any, recovery: any) =>
+        new EnrollTotpUseCase(totp, store, recovery),
+      inject: [TOTP, TOTP_SECRET_STORE, { token: RECOVERY_CODE, optional: true }],
     },
     {
       provide: ToggleTotpUseCase,
@@ -56,6 +59,11 @@ import { MfaChallengeService } from './application/use-cases/mfa-challenge.servi
     {
       provide: MfaChallengeService,
       useFactory: () => new MfaChallengeService(),
+    },
+    {
+      provide: VerifyRecoveryCodeUseCase,
+      useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
+      inject: [{ token: RECOVERY_CODE, optional: true }],
     },
     {
       provide: RECOVERY_CODE,

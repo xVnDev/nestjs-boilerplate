@@ -48,6 +48,7 @@ export class TotpController {
       uri: result.uri ?? result.otpauthUrl,
       otpauthUrl: result.otpauthUrl ?? result.uri,
       requiresConfirmation: result.requiresConfirmation,
+      recoveryCodes: result.recoveryCodes ?? [],
     };
   }
 

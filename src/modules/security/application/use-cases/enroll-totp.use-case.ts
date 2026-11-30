@@ -5,6 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import type { TotpPort } from '../../domain/ports/totp.port.js';
 import type { TotpSecretStorePort } from '../../domain/ports/totp-secret-store.port.js';
+import type { RecoveryCodePort } from '../../domain/ports/recovery-code.port.js';
 import { TotpEnrollment } from '../../domain/entities/totp-enrollment.entity.js';
 
 function isTotp(v: unknown): v is TotpPort {
@@ -26,12 +27,19 @@ function isStore(v: unknown): v is TotpSecretStorePort {
 export class EnrollTotpUseCase {
   private totp?: TotpPort;
   private store?: TotpSecretStorePort;
+  private recovery?: RecoveryCodePort;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isTotp(arg)) this.totp = arg as TotpPort;
       else if (isStore(arg)) this.store = arg as TotpSecretStorePort;
+      else if (
+        arg &&
+        typeof (arg as { issue?: unknown }).issue === 'function' &&
+        typeof (arg as { consume?: unknown }).consume === 'function'
+      )
+        this.recovery = arg as RecoveryCodePort;
     }
   }
 
@@ -53,6 +61,7 @@ export class EnrollTotpUseCase {
     uri: string;
     otpauthUrl: string;
     requiresConfirmation: boolean;
+    recoveryCodes: string[];
   }> {
     const userId = this.resolveUserId(input);
     const secret = this.totp!.generateSecret();
@@ -63,6 +72,9 @@ export class EnrollTotpUseCase {
     });
     const enrollment = TotpEnrollment.create(userId, secret);
     await this.store!.save(enrollment);
+    const recoveryCodes = this.recovery
+      ? await this.recovery.issue(userId, 10)
+      : [];
     return {
       kind: 'enrolled',
       status: 'enrolled',
@@ -72,6 +84,7 @@ export class EnrollTotpUseCase {
       uri,
       otpauthUrl: uri,
       requiresConfirmation: true,
+      recoveryCodes,
     };
   }
 }
