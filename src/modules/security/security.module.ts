@@ -18,6 +18,8 @@ import { OTP } from './domain/ports/otp.port.js';
 import { OtpMemoryAdapter } from './adapters/otp.memory.adapter.js';
 import { OTP_NOTIFIER } from './domain/ports/otp-notifier.port.js';
 import { OtpNotifierMemoryAdapter } from './adapters/otp-notifier.memory.adapter.js';
+import { MAGIC_LINK_TOKEN } from './domain/ports/magic-link-token.port.js';
+import { MagicLinkTokenMemoryAdapter } from './adapters/magic-link-token.memory.adapter.js';
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthModule } from '../auth/auth.module.js';
@@ -26,14 +28,17 @@ import { TotpController } from './interfaces/controllers/totp.controller.js';
 import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
 import { RecoveryCodeController } from './interfaces/controllers/recovery-code.controller.js';
 import { OtpController } from './interfaces/controllers/otp.controller.js';
+import { MagicLinkController } from './interfaces/controllers/magic-link.controller.js';
 import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
 import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recovery-code.use-case.js';
 import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.js';
 import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
+import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-link.use-case.js';
+import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
-  controllers: [TotpController, MfaChallengeController, RecoveryCodeController, OtpController],
+  controllers: [TotpController, MfaChallengeController, RecoveryCodeController, OtpController, MagicLinkController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -83,6 +88,20 @@ import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js
       inject: [OTP],
     },
     {
+      provide: MAGIC_LINK_TOKEN,
+      useFactory: () => new MagicLinkTokenMemoryAdapter(),
+    },
+    {
+      provide: RequestMagicLinkUseCase,
+      useFactory: (tokenPort: any, notifier: any) => new RequestMagicLinkUseCase(tokenPort, notifier),
+      inject: [MAGIC_LINK_TOKEN, OTP_NOTIFIER],
+    },
+    {
+      provide: VerifyMagicLinkUseCase,
+      useFactory: (tokenPort: any) => new VerifyMagicLinkUseCase(tokenPort),
+      inject: [MAGIC_LINK_TOKEN],
+    },
+    {
       provide: RECOVERY_CODE,
       useFactory: () => new RecoveryCodeMemoryAdapter(),
     },
@@ -95,6 +114,6 @@ import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js
       useFactory: () => new OtpNotifierMemoryAdapter(),
     },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, OTP, OTP_NOTIFIER, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, OTP, OTP_NOTIFIER, MAGIC_LINK_TOKEN, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
 })
 export class SecurityModule {}
