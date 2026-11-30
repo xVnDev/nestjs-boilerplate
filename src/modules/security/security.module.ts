@@ -12,6 +12,8 @@ import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
 import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
+import { RECOVERY_CODE } from './domain/ports/recovery-code.port.js';
+import { RecoveryCodeMemoryAdapter } from './adapters/recovery-code.memory.adapter.js';
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthModule } from '../auth/auth.module.js';
@@ -55,7 +57,11 @@ import { MfaChallengeService } from './application/use-cases/mfa-challenge.servi
       provide: MfaChallengeService,
       useFactory: () => new MfaChallengeService(),
     },
+    {
+      provide: RECOVERY_CODE,
+      useFactory: () => new RecoveryCodeMemoryAdapter(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
 })
 export class SecurityModule {}
