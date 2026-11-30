@@ -7,6 +7,8 @@ import { definePortConformance } from '../../shared/testing/conformance.js';
 import type { PortAdapterEntry } from '../../shared/testing/conformance.js';
 import type { OtpPort } from '../domain/ports/otp.port.js';
 import { OtpMemoryAdapter } from './otp.memory.adapter.js';
+import { OtpRedisAdapter } from './otp.redis.adapter.js';
+import Keyv from 'keyv';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
 
 export function defineOtpConformance(
@@ -54,5 +56,9 @@ defineOtpConformance([
   {
     name: 'Memory',
     create: () => new OtpMemoryAdapter(),
+  },
+  {
+    name: 'Redis',
+    create: () => new OtpRedisAdapter(new Keyv()),
   },
 ]);
