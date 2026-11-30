@@ -10,6 +10,8 @@ import { LOCKOUT_STORE } from './domain/ports/lockout-store.port.js';
 import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.adapter.js';
 import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
+import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
+import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
 
 @Module({
   providers: [
@@ -26,7 +28,11 @@ import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
       provide: TOTP,
       useFactory: () => new TotpOtplibAdapter(1),
     },
+    {
+      provide: TOTP_SECRET_STORE,
+      useFactory: () => new TotpSecretStoreMemoryAdapter(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE],
 })
 export class SecurityModule {}
