@@ -116,6 +116,23 @@ export const envSchema = Joi.object({
   BREAKER_FAILURE_THRESHOLD: Joi.number().integer().min(1).optional(),
   BREAKER_RESET_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
   BREAKER_HALF_OPEN_MAX_CALLS: Joi.number().integer().min(1).optional(),
+
+  SECURITY_DUMMY_HASH: Joi.string().allow('').optional(),
+  SECURITY_TIMING_TOLERANCE_MS: Joi.number().integer().min(1).optional(),
+  SECURITY_TIMING_SAMPLES: Joi.number().integer().min(1).optional(),
+
+  BREACH_API_BASE_URL: Joi.string().uri().allow('').optional(),
+  BREACH_API_TOKEN: Joi.string().allow('').optional(),
+
+  LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+  SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number()
+    .integer()
+    .min(1)
+    .optional(),
+  SECURITY_LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
+  SECURITY_LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -175,6 +192,20 @@ export interface Env {
   BREAKER_FAILURE_THRESHOLD?: number;
   BREAKER_RESET_TIMEOUT_MS?: number;
   BREAKER_HALF_OPEN_MAX_CALLS?: number;
+
+  SECURITY_DUMMY_HASH?: string;
+  SECURITY_TIMING_TOLERANCE_MS?: number;
+  SECURITY_TIMING_SAMPLES?: number;
+
+  BREACH_API_BASE_URL?: string;
+  BREACH_API_TOKEN?: string;
+
+  LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
+  LOCKOUT_WINDOW_SECONDS?: number;
+  LOCKOUT_LOCK_SECONDS?: number;
+  SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
+  SECURITY_LOCKOUT_WINDOW_SECONDS?: number;
+  SECURITY_LOCKOUT_LOCK_SECONDS?: number;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

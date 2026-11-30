@@ -5,25 +5,25 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
+import {
+  CredentialVerifier,
+  resolveCredentialVerifier,
+} from '../../security/domain/credential-verifier.js';
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ChangePasswordResult } from './change-password.result.js';
 import { revokeAllTokens } from './revoke-all-tokens.js';
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 import {
   isRepo,
   isFamilyRepo,
   isBlacklist,
   isRevokeUseCase,
   isRevocationObject,
+  isHasher,
+  isVerifier,
+  isPolicy,
 } from './auth-use-case-guards.js';
-
-function isHasher(v: unknown): v is PasswordHasher {
-  return (
-    !!v &&
-    typeof (v as { hash?: unknown }).hash === 'function' &&
-    typeof (v as { verify?: unknown }).verify === 'function'
-  );
-}
 
 function extractUserId(input: unknown): string {
   const obj = input as any;
@@ -61,18 +61,21 @@ const INVALID_CURRENT_PASSWORD_RESULT: ChangePasswordResult = {
 };
 
 @Injectable()
-export class ChangePasswordUseCase {
+export class ChangePasswordUseCase extends PasswordPolicyProtectedUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
+  private verifier?: CredentialVerifier;
   private familyRepos: RefreshTokenFamilyRepository[] = [];
   private blacklists: TokenBlacklist[] = [];
   private revokeUseCases: Array<{ execute: (...args: any[]) => any }> = [];
   private revocationObjects: unknown[] = [];
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
+      else if (isVerifier(arg)) this.verifier = arg as CredentialVerifier;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
       else if (isFamilyRepo(arg))
         this.familyRepos.push(arg as RefreshTokenFamilyRepository);
@@ -80,6 +83,7 @@ export class ChangePasswordUseCase {
       else if (isRevokeUseCase(arg))
         this.revokeUseCases.push(arg as { execute: (...args: any[]) => any });
       else if (isRevocationObject(arg)) this.revocationObjects.push(arg);
+      else if (isPolicy(arg)) this.policy = arg;
     }
   }
 
@@ -101,16 +105,22 @@ export class ChangePasswordUseCase {
 
     const user = await this.users!.findById(userId);
     if (!user) {
+      await resolveCredentialVerifier(this.verifier, this.hasher).verify(
+        currentPassword,
+        null,
+      );
       return INVALID_CURRENT_PASSWORD_RESULT;
     }
 
-    const valid = await this.hasher!.verify(
-      currentPassword,
-      (user as any).passwordHash ?? '',
-    );
+    const valid = await resolveCredentialVerifier(
+      this.verifier,
+      this.hasher,
+    ).verify(currentPassword, (user as any).passwordHash ?? null);
     if (!valid) {
       return INVALID_CURRENT_PASSWORD_RESULT;
     }
+
+    await this.enforcePasswordPolicy(newPassword);
 
     const hash = await this.hasher!.hash(newPassword);
     if (typeof (user as any).setPasswordHash === 'function') {

@@ -5,6 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
+import { isHasher, isVerifier } from './auth-use-case-guards.js';
 import type {
   TokenIssuer,
   TokenPayload,
@@ -12,6 +13,10 @@ import type {
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
+import {
+  CredentialVerifier,
+  resolveCredentialVerifier,
+} from '../../security/domain/credential-verifier.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -23,13 +28,7 @@ function isRepo(v: unknown): v is UserRepository {
     !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
   );
 }
-function isHasher(v: unknown): v is PasswordHasher {
-  return (
-    !!v &&
-    typeof (v as { hash?: unknown }).hash === 'function' &&
-    typeof (v as { verify?: unknown }).verify === 'function'
-  );
-}
+// isHasher and isVerifier imported from auth-use-case-guards.js
 function isIssuer(v: unknown): v is TokenIssuer {
   return (
     !!v &&
@@ -48,15 +47,18 @@ function isQueue(v: unknown): v is QueuePort {
 export class LoginUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
+  private verifier?: CredentialVerifier;
   private tokenIssuer?: TokenIssuer;
   private queue?: QueuePort;
   private families?: RefreshTokenFamilyRepository;
+  private lockoutStore?: any;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
       /* v8 ignore next */
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
+      else if (isVerifier(arg)) this.verifier = arg as CredentialVerifier;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
       else if (isIssuer(arg)) this.tokenIssuer = arg as TokenIssuer;
       else if (isQueue(arg)) this.queue = arg as QueuePort;
@@ -67,6 +69,14 @@ export class LoginUseCase {
           'function'
       ) {
         this.families = arg as RefreshTokenFamilyRepository;
+      } else if (
+        arg &&
+        typeof (arg as { recordFailure?: unknown }).recordFailure ===
+          'function' &&
+        typeof (arg as { isLocked?: unknown }).isLocked === 'function' &&
+        typeof (arg as { reset?: unknown }).reset === 'function'
+      ) {
+        this.lockoutStore = arg as any;
       }
     }
   }
@@ -122,24 +132,53 @@ export class LoginUseCase {
       !input?.sub;
 
     if (hasCredentials) {
-      const user = await this.users!.findByEmail(
-        String(email).trim().toLowerCase(),
-      );
+      const normalizedEmail = String(email).trim().toLowerCase();
+      const user = await this.users!.findByEmail(normalizedEmail);
+      const lockoutKey = String((user as any)?.id ?? normalizedEmail);
+
+      if (this.lockoutStore) {
+        const locked = await this.lockoutStore.isLocked(lockoutKey);
+        if (locked) {
+          return {
+            kind: 'locked',
+            status: 'locked',
+            type: 'locked',
+          };
+        }
+      }
+
       if (!user || !user.passwordHash) {
+        await resolveCredentialVerifier(this.verifier, this.hasher).verify(
+          password,
+          null,
+        );
+        if (this.lockoutStore) {
+          await this.lockoutStore.recordFailure(lockoutKey);
+        }
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
       }
-      const valid = await this.hasher!.verify(password, user.passwordHash);
+      const valid = await resolveCredentialVerifier(
+        this.verifier,
+        this.hasher,
+      ).verify(password, user.passwordHash);
       if (!valid) {
+        if (this.lockoutStore) {
+          await this.lockoutStore.recordFailure(lockoutKey);
+        }
         /* v8 ignore next */
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
+      }
+
+      if (this.lockoutStore) {
+        await this.lockoutStore.reset(lockoutKey);
       }
 
       const session = randomUUID();

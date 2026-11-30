@@ -10,30 +10,33 @@ import { User } from '../../user/domain/entities/user.entity.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
 
+import { isHasher, isPolicy } from './auth-use-case-guards.js';
+
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
+
 function isRepo(v: unknown): v is UserRepository {
   return (
     !!v && typeof (v as { findByEmail?: unknown }).findByEmail === 'function'
   );
-}
-function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
 }
 function isIdGen(v: unknown): v is IdGenerator {
   return !!v && typeof (v as { next?: unknown }).next === 'function';
 }
 
 @Injectable()
-export class RegisterUserUseCase {
+export class RegisterUserUseCase extends PasswordPolicyProtectedUseCase {
   private users!: UserRepository;
   private hasher!: PasswordHasher;
   private idGenerator!: IdGenerator;
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
       else if (isHasher(arg)) this.hasher = arg as PasswordHasher;
       else if (isIdGen(arg)) this.idGenerator = arg as IdGenerator;
+      else if (isPolicy(arg)) this.policy = arg;
     }
   }
 
@@ -51,6 +54,8 @@ export class RegisterUserUseCase {
       .trim()
       .toLowerCase();
     const password = String(input?.password ?? input?.dto?.password ?? '');
+
+    await this.enforcePasswordPolicy(password);
 
     const existing = await this.users.findByEmail(email);
     if (existing) {

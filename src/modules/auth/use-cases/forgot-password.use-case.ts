@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { PasswordResetTokenPort } from '../../shared/ports/password-reset-token/password-reset-token.port.js';
+import { isResetTokens } from './auth-use-case-guards.js';
 
 function isRepo(v: unknown): v is UserRepository {
   return (
@@ -17,13 +18,6 @@ function isQueue(v: unknown): v is QueuePort {
     !!v &&
     (typeof (v as { enqueue?: unknown }).enqueue === 'function' ||
       typeof (v as { produce?: unknown }).produce === 'function')
-  );
-}
-function isResetTokens(v: unknown): v is PasswordResetTokenPort {
-  return (
-    !!v &&
-    typeof (v as { issue?: unknown }).issue === 'function' &&
-    typeof (v as { consume?: unknown }).consume === 'function'
   );
 }
 

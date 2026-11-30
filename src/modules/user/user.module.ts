@@ -21,6 +21,8 @@ import { DeleteUserUseCase } from './application/use-cases/delete-user.use-case.
 import { GetUserUseCase } from './application/use-cases/get-user.use-case.js';
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { SecurityModule } from '../security/security.module.js';
+import { PasswordPolicyEnforcer } from '../security/application/use-cases/password-policy.enforcer.js';
 
 // Capture the database availability decision at module-definition time so it
 // cannot flip between decorator evaluation and factory execution (e.g. once
@@ -31,6 +33,7 @@ const dbConfigured = isDatabaseConfigured();
   imports: [
     ConfigModule.forFeature(authConfig),
     forwardRef(() => AuthModule),
+    SecurityModule,
     ...(dbConfigured ? [TypeOrmModule.forFeature([UserOrmEntity])] : []),
   ],
   controllers: [AdminUserController],
@@ -53,7 +56,12 @@ const dbConfigured = isDatabaseConfigured();
           : new MemoryUserRepositoryAdapter(),
       inject: dbConfigured ? [getRepositoryToken(UserOrmEntity)] : [],
     },
-    CreateUserUseCase,
+    {
+      provide: CreateUserUseCase,
+      useFactory: (hasher: any, repo: any, enforcer: any) =>
+        new CreateUserUseCase(hasher, repo, enforcer),
+      inject: [PASSWORD_HASHER, USER_REPOSITORY, PasswordPolicyEnforcer],
+    },
     UpdateUserUseCase,
     DeleteUserUseCase,
     GetUserUseCase,

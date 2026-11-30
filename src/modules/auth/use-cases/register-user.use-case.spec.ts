@@ -109,3 +109,55 @@ describe('RegisterUserUseCase', () => {
     ).toBe('created');
   });
 });
+describe('RegisterUserUseCase policy', () => {
+  function makeMocks(policy?: any) {
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(null),
+      save: vi.fn().mockImplementation(async (u: any) => u),
+    } as any;
+    const hasher = { hash: vi.fn().mockResolvedValue('hash') } as any;
+    const idGen = { next: vi.fn().mockReturnValue('generated-id') } as any;
+    const useCase = policy
+      ? new RegisterUserUseCase(users, hasher, idGen, policy)
+      : new RegisterUserUseCase(users, hasher, idGen);
+    return { users, hasher, useCase };
+  }
+
+  it('uses enforce branch', async () => {
+    const enforce = vi.fn().mockResolvedValue(undefined);
+    const { useCase } = makeMocks({ enforce });
+    await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    expect(enforce).toHaveBeenCalledWith('password123');
+  });
+
+  it('uses validate branch', async () => {
+    const validate = vi.fn().mockResolvedValue(undefined);
+    const { useCase } = makeMocks({ validate, check: vi.fn() });
+    await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    expect(validate).toHaveBeenCalledWith('password123');
+  });
+
+  it('uses execute branch', async () => {
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const { useCase } = makeMocks({ execute });
+    await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    expect(execute).toHaveBeenCalledWith('password123');
+  });
+
+  it('uses check branch success', async () => {
+    const check = vi.fn().mockResolvedValue({ ok: true, reasons: [] });
+    const { useCase } = makeMocks({ check });
+    await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    expect(check).toHaveBeenCalledWith('password123');
+  });
+
+  it('throws on check branch failure', async () => {
+    const check = vi
+      .fn()
+      .mockResolvedValue({ ok: false, reasons: ['too-short'] });
+    const { useCase } = makeMocks({ check });
+    await expect(
+      useCase.execute({ email: 'a@b.com', password: 'password123' }),
+    ).rejects.toThrow('Password policy violation');
+  });
+});

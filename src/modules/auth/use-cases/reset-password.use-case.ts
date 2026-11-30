@@ -10,27 +10,20 @@ import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js'
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ResetPasswordResult } from './reset-password.result.js';
 import { revokeAllTokens } from './revoke-all-tokens.js';
+import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 import {
   isRepo,
   isFamilyRepo,
   isBlacklist,
   isRevokeUseCase,
   isRevocationObject,
+  isHasher,
+  isPolicy,
+  isResetTokens,
 } from './auth-use-case-guards.js';
 
-function isHasher(v: unknown): v is PasswordHasher {
-  return !!v && typeof (v as { hash?: unknown }).hash === 'function';
-}
-function isResetTokens(v: unknown): v is PasswordResetTokenPort {
-  return (
-    !!v &&
-    typeof (v as { issue?: unknown }).issue === 'function' &&
-    typeof (v as { consume?: unknown }).consume === 'function'
-  );
-}
-
 @Injectable()
-export class ResetPasswordUseCase {
+export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
   private users?: UserRepository;
   private hasher?: PasswordHasher;
   private resetTokens?: PasswordResetTokenPort;
@@ -40,6 +33,7 @@ export class ResetPasswordUseCase {
   private revocationObjects: unknown[] = [];
 
   public constructor(...args: unknown[]) {
+    super();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isRepo(arg)) this.users = arg as UserRepository;
@@ -52,6 +46,7 @@ export class ResetPasswordUseCase {
       else if (isRevokeUseCase(arg))
         this.revokeUseCases.push(arg as { execute: (...args: any[]) => any });
       else if (isRevocationObject(arg)) this.revocationObjects.push(arg);
+      else if (isPolicy(arg)) this.policy = arg;
     }
   }
 
@@ -80,6 +75,8 @@ export class ResetPasswordUseCase {
         type: 'invalidOrExpiredToken',
       };
     }
+
+    await this.enforcePasswordPolicy(newPassword);
 
     const hash = await this.hasher!.hash(newPassword);
     (user as any).setPasswordHash?.(hash);

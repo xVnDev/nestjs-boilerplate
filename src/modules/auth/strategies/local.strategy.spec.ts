@@ -8,6 +8,7 @@ import { LocalStrategy } from './local.strategy.js';
 import { createSeededFaker } from '../../../common/fixtures/seeded-faker.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
+import { CredentialVerifier } from '../../security/domain/credential-verifier.js';
 
 describe('LocalStrategy', () => {
   function makeUser(faker: ReturnType<typeof createSeededFaker>) {
@@ -110,5 +111,119 @@ describe('LocalStrategy', () => {
     await expect(
       strategy.validate('user@example.com', ''),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('throws when account locked', async () => {
+    const faker = createSeededFaker(10);
+    const user = makeUser(faker);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(true),
+      recordFailure: vi.fn(),
+      reset: vi.fn(),
+    } as any;
+    const strategy = new LocalStrategy(
+      { findByEmail: vi.fn().mockResolvedValue(user) } as any,
+      { verify: vi.fn() } as any,
+      store,
+    );
+    await expect(
+      strategy.validate(user.email, 'password'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(store.isLocked).toHaveBeenCalledWith(user.email.toLowerCase());
+  });
+
+  it('records failure for unknown email when store present', async () => {
+    const faker = createSeededFaker(11);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn().mockResolvedValue(1),
+      reset: vi.fn(),
+    } as any;
+    const strategy = new LocalStrategy(
+      { findByEmail: vi.fn().mockResolvedValue(null) } as any,
+      { verify: vi.fn() } as any,
+      store,
+    );
+    await expect(
+      strategy.validate(faker.internet.email(), 'password'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(store.recordFailure).toHaveBeenCalled();
+  });
+
+  it('records failure for wrong password when store present', async () => {
+    const faker = createSeededFaker(12);
+    const user = makeUser(faker);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn().mockResolvedValue(1),
+      reset: vi.fn(),
+    } as any;
+    const strategy = new LocalStrategy(
+      { findByEmail: vi.fn().mockResolvedValue(user) } as any,
+      { verify: vi.fn().mockResolvedValue(false) } as any,
+      store,
+    );
+    await expect(
+      strategy.validate(user.email, 'wrong-password'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(store.recordFailure).toHaveBeenCalledWith(String(user.id));
+  });
+
+  it('resets store on valid credentials', async () => {
+    const faker = createSeededFaker(13);
+    const user = makeUser(faker);
+    const password = 'password123';
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn(),
+      reset: vi.fn().mockResolvedValue(undefined),
+    } as any;
+    const strategy = new LocalStrategy(
+      { findByEmail: vi.fn().mockResolvedValue(user) } as any,
+      { verify: vi.fn().mockResolvedValue(true) } as any,
+      store,
+    );
+    const principal = await strategy.validate(user.email, password);
+    expect(principal.userId).toBe(user.id);
+    expect(store.reset).toHaveBeenCalledWith(String(user.id));
+  });
+});
+
+describe('LocalStrategy extra coverage', () => {
+  it('accepts a CredentialVerifier instance', () => {
+    const users = { findByEmail: vi.fn() } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
+    const verifier = new CredentialVerifier(hasher);
+    const strategy = new LocalStrategy(users, verifier);
+    expect(strategy).toBeDefined();
+  });
+
+  it('wraps a full hasher', () => {
+    const users = { findByEmail: vi.fn() } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
+    const strategy = new LocalStrategy(users, hasher);
+    expect(strategy).toBeDefined();
+  });
+
+  it('works without a hasher (fallback)', async () => {
+    const faker = createSeededFaker(5);
+    const user = {
+      id: faker.string.uuid(),
+      sub: { toString: () => 'local:id' },
+      email: faker.internet.email().toLowerCase(),
+      passwordHash: 'stored-hash',
+      isActive: true,
+    } as any;
+    const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
+    const strategy = new LocalStrategy(users);
+    await expect(strategy.validate(user.email, 'pw')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });
