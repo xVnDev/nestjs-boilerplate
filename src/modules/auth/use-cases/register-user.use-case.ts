@@ -10,10 +10,7 @@ import { User } from '../../user/domain/entities/user.entity.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import type { RegisterUserResult } from './register-user.result.js';
 
-import {
-  isHasher,
-  isPolicy,
-} from './auth-use-case-guards.js';
+import { isHasher, isPolicy } from './auth-use-case-guards.js';
 
 import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 

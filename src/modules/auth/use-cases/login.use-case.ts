@@ -13,7 +13,10 @@ import type {
 import type { QueuePort } from '../../shared/ports/queue.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { UnauthorizedDomainError } from '../../shared/domain/domain-error.js';
-import { CredentialVerifier, resolveCredentialVerifier } from '../../security/domain/credential-verifier.js';
+import {
+  CredentialVerifier,
+  resolveCredentialVerifier,
+} from '../../security/domain/credential-verifier.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -145,7 +148,10 @@ export class LoginUseCase {
       }
 
       if (!user || !user.passwordHash) {
-        await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, null);
+        await resolveCredentialVerifier(this.verifier, this.hasher).verify(
+          password,
+          null,
+        );
         if (this.lockoutStore) {
           await this.lockoutStore.recordFailure(lockoutKey);
         }
@@ -155,7 +161,10 @@ export class LoginUseCase {
           type: 'invalidCredentials',
         };
       }
-      const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, user.passwordHash);
+      const valid = await resolveCredentialVerifier(
+        this.verifier,
+        this.hasher,
+      ).verify(password, user.passwordHash);
       if (!valid) {
         if (this.lockoutStore) {
           await this.lockoutStore.recordFailure(lockoutKey);

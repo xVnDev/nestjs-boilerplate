@@ -24,7 +24,11 @@ export abstract class PasswordPolicyProtectedUseCase {
     }
     if (typeof p.check === 'function') {
       const res = await p.check(password);
-      if (!res || !res.ok || (Array.isArray(res.reasons) && res.reasons.length > 0)) {
+      if (
+        !res ||
+        !res.ok ||
+        (Array.isArray(res.reasons) && res.reasons.length > 0)
+      ) {
         throw new ValidationDomainError(
           `Password policy violation: ${(res?.reasons ?? []).join(', ')}`,
         );

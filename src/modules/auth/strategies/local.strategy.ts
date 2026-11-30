@@ -28,8 +28,11 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
 
   public constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
-    @Inject(PASSWORD_HASHER) hasherOrVerifier?: PasswordHasher | CredentialVerifier,
-    @Optional() @Inject(LOCKOUT_STORE) private readonly store?: LockoutStorePort,
+    @Inject(PASSWORD_HASHER)
+    hasherOrVerifier?: PasswordHasher | CredentialVerifier,
+    @Optional()
+    @Inject(LOCKOUT_STORE)
+    private readonly store?: LockoutStorePort,
   ) {
     super({ usernameField: 'email', passwordField: 'password' });
     if (hasherOrVerifier instanceof CredentialVerifier) {
@@ -39,7 +42,9 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
       typeof (hasherOrVerifier as PasswordHasher).verify === 'function' &&
       typeof (hasherOrVerifier as PasswordHasher).hash === 'function'
     ) {
-      this.verifier = new CredentialVerifier(hasherOrVerifier as PasswordHasher);
+      this.verifier = new CredentialVerifier(
+        hasherOrVerifier as PasswordHasher,
+      );
     } else if (hasherOrVerifier) {
       this.verifier = hasherOrVerifier as unknown as CredentialVerifier;
     } else {

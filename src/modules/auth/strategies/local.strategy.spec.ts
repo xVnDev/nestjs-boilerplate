@@ -192,7 +192,10 @@ describe('LocalStrategy', () => {
 describe('LocalStrategy extra coverage', () => {
   it('accepts a CredentialVerifier instance', () => {
     const users = { findByEmail: vi.fn() } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
     const verifier = new CredentialVerifier(hasher);
     const strategy = new LocalStrategy(users, verifier);
     expect(strategy).toBeDefined();
@@ -200,7 +203,10 @@ describe('LocalStrategy extra coverage', () => {
 
   it('wraps a full hasher', () => {
     const users = { findByEmail: vi.fn() } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
     const strategy = new LocalStrategy(users, hasher);
     expect(strategy).toBeDefined();
   });
@@ -216,6 +222,8 @@ describe('LocalStrategy extra coverage', () => {
     } as any;
     const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
     const strategy = new LocalStrategy(users);
-    await expect(strategy.validate(user.email, 'pw')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(strategy.validate(user.email, 'pw')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });

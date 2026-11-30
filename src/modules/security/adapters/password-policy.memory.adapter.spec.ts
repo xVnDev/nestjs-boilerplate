@@ -24,8 +24,10 @@ describe('PasswordPolicyMemoryAdapter extra', () => {
 });
 describe('PasswordPolicyMemoryAdapter extra2', () => {
   it('marks a breached sample', async () => {
-    const { BREACHED_PASSWORD_SAMPLES } = await import('../../../common/fixtures/breached-password.fixtures.js');
-    const { PasswordPolicyMemoryAdapter } = await import('./password-policy.memory.adapter.js');
+    const { BREACHED_PASSWORD_SAMPLES } =
+      await import('../../../common/fixtures/breached-password.fixtures.js');
+    const { PasswordPolicyMemoryAdapter } =
+      await import('./password-policy.memory.adapter.js');
     const adapter = new PasswordPolicyMemoryAdapter();
     const res = await adapter.check(BREACHED_PASSWORD_SAMPLES[0]);
     expect(res.reasons).toContain('breached');

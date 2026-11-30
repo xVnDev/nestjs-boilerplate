@@ -5,7 +5,10 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { ValidationDomainError } from '../../../shared/domain/domain-error.js';
 import { PASSWORD_POLICY } from '../../domain/ports/password-policy.port.js';
-import type { PasswordPolicyPort, PasswordPolicyResult } from '../../domain/ports/password-policy.port.js';
+import type {
+  PasswordPolicyPort,
+  PasswordPolicyResult,
+} from '../../domain/ports/password-policy.port.js';
 
 function isPolicy(v: unknown): v is PasswordPolicyPort {
   return !!v && typeof (v as any).check === 'function';
@@ -15,7 +18,9 @@ function isPolicy(v: unknown): v is PasswordPolicyPort {
 export class PasswordPolicyEnforcer {
   private readonly policy: PasswordPolicyPort;
 
-  public constructor(@Inject(PASSWORD_POLICY) policyOrArg?: PasswordPolicyPort | any) {
+  public constructor(
+    @Inject(PASSWORD_POLICY) policyOrArg?: PasswordPolicyPort | any,
+  ) {
     if (isPolicy(policyOrArg)) {
       this.policy = policyOrArg;
     } else if (policyOrArg && isPolicy(policyOrArg.policy)) {
@@ -30,7 +35,11 @@ export class PasswordPolicyEnforcer {
     const obj = input as any;
     if (typeof input === 'string') return input;
     return String(
-      obj?.password ?? obj?.newPassword ?? obj?.dto?.password ?? obj?.dto?.newPassword ?? '',
+      obj?.password ??
+        obj?.newPassword ??
+        obj?.dto?.password ??
+        obj?.dto?.newPassword ??
+        '',
     );
   }
 
@@ -54,7 +63,11 @@ export class PasswordPolicyEnforcer {
     }
     if (typeof p.check === 'function') {
       const result = await p.check(password);
-      if (!result || !result.ok || (Array.isArray(result.reasons) && result.reasons.length > 0)) {
+      if (
+        !result ||
+        !result.ok ||
+        (Array.isArray(result.reasons) && result.reasons.length > 0)
+      ) {
         throw new ValidationDomainError(
           `Password policy violation: ${(result?.reasons ?? []).join(', ')}`,
         );

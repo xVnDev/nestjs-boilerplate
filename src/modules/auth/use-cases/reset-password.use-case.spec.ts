@@ -346,14 +346,21 @@ describe('ResetPasswordUseCase coverage extras', () => {
 });
 describe('ResetPasswordUseCase policy', () => {
   function makeMocks(policy?: any) {
-    const user = { id: 'user-1', passwordHash: 'old-hash', setPasswordHash: vi.fn() };
+    const user = {
+      id: 'user-1',
+      passwordHash: 'old-hash',
+      setPasswordHash: vi.fn(),
+    };
     const users = {
       findByEmail: vi.fn(),
       findById: vi.fn().mockResolvedValue(user),
       save: vi.fn().mockResolvedValue(user),
     } as any;
     const hasher = { hash: vi.fn().mockResolvedValue('hashed') } as any;
-    const resetTokens = { consume: vi.fn().mockResolvedValue('user-1'), issue: vi.fn() } as any;
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-1'),
+      issue: vi.fn(),
+    } as any;
     const args: any[] = [users, hasher, resetTokens];
     if (policy) args.push(policy);
     const useCase = new ResetPasswordUseCase(...args);
@@ -382,8 +389,12 @@ describe('ResetPasswordUseCase policy', () => {
   });
 
   it('throws on check branch failure', async () => {
-    const check = vi.fn().mockResolvedValue({ ok: false, reasons: ['too-short'] });
+    const check = vi
+      .fn()
+      .mockResolvedValue({ ok: false, reasons: ['too-short'] });
     const { useCase } = makeMocks({ check });
-    await expect(useCase.execute({ token: 't', newPassword: 'new' })).rejects.toThrow('Password policy violation');
+    await expect(
+      useCase.execute({ token: 't', newPassword: 'new' }),
+    ).rejects.toThrow('Password policy violation');
   });
 });

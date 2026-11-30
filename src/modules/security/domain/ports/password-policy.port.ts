@@ -3,10 +3,7 @@
  */
 
 export type PasswordPolicyReason =
-  | 'too-short'
-  | 'breached'
-  | 'common'
-  | 'unavailable';
+  'too-short' | 'breached' | 'common' | 'unavailable';
 
 export interface PasswordPolicyResult {
   ok: boolean;

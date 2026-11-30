@@ -297,22 +297,42 @@ describe('LoginUseCase resolveVerifier coverage', () => {
       roles: ['user'],
       isActive: true,
     };
-    const users = { findByEmail: vi.fn().mockResolvedValue(user), findById: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
-    const issuer = { issueAccessToken: vi.fn().mockResolvedValue('a'), issueRefreshToken: vi.fn().mockResolvedValue('r'), verify: vi.fn() } as any;
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
+      findById: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
+    const issuer = {
+      issueAccessToken: vi.fn().mockResolvedValue('a'),
+      issueRefreshToken: vi.fn().mockResolvedValue('r'),
+      verify: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
     const cv = new CredentialVerifier(hasher);
     const useCase = new LoginUseCase(users, cv, issuer, queue);
-    const result: any = await useCase.execute({ email, password: 'password123' });
+    const result: any = await useCase.execute({
+      email,
+      password: 'password123',
+    });
     expect(result.kind ?? result.status).toBe('tokens');
   });
 
   it('falls back when no hasher/verifier', async () => {
     const users = { findByEmail: vi.fn().mockResolvedValue(null) } as any;
-    const issuer = { issueAccessToken: vi.fn(), issueRefreshToken: vi.fn(), verify: vi.fn() } as any;
+    const issuer = {
+      issueAccessToken: vi.fn(),
+      issueRefreshToken: vi.fn(),
+      verify: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn(), produce: vi.fn() } as any;
     const useCase = new LoginUseCase(users, issuer, queue);
-    const result: any = await useCase.execute({ email: 'a@b.com', password: 'password123' });
+    const result: any = await useCase.execute({
+      email: 'a@b.com',
+      password: 'password123',
+    });
     expect(result.kind ?? result.status).toBe('invalidCredentials');
   });
 });

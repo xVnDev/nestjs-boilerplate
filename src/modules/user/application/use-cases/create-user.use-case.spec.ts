@@ -127,7 +127,9 @@ describe('CreateUserUseCase policy', () => {
   });
 
   it('throws on check branch failure', async () => {
-    const check = vi.fn().mockResolvedValue({ ok: false, reasons: ['too-short'] });
+    const check = vi
+      .fn()
+      .mockResolvedValue({ ok: false, reasons: ['too-short'] });
     const { useCase } = makeMocks({ check });
     await expect(
       useCase.execute({ email: 'a@b.com', password: 'password123' } as any),

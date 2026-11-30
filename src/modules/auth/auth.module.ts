@@ -150,7 +150,12 @@ import {
       provide: RegisterUserUseCase,
       useFactory: (users: any, hasher: any, idGen: any, enforcer: any) =>
         new RegisterUserUseCase(users, hasher, idGen, enforcer),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, ID_GENERATOR, PasswordPolicyEnforcer],
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        ID_GENERATOR,
+        PasswordPolicyEnforcer,
+      ],
     },
     {
       provide: PASSWORD_RESET_TOKEN,

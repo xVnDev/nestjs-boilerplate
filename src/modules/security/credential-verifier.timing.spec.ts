@@ -12,8 +12,13 @@ import { securityConfig } from '../../common/config/security.config.js';
 describe('credential-verifier timing', () => {
   it('keeps known and unknown verification medians within tolerance', async () => {
     const cfg = securityConfig() as any;
-    const samples = Math.max(3, Number(cfg.timingSampleSize ?? cfg.timingSamples ?? 5));
-    const tolerance = Number(cfg.timingToleranceMs ?? cfg.timingTolerance ?? 100);
+    const samples = Math.max(
+      3,
+      Number(cfg.timingSampleSize ?? cfg.timingSamples ?? 5),
+    );
+    const tolerance = Number(
+      cfg.timingToleranceMs ?? cfg.timingTolerance ?? 100,
+    );
     const hasher = new Argon2PasswordHasherAdapter();
     const dummy = (cfg.dummyHash as string) || undefined;
     const verifier = new CredentialVerifier(hasher, dummy);

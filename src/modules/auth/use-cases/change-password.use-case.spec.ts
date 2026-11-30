@@ -470,22 +470,49 @@ describe('ChangePasswordUseCase string extraction', () => {
 
 describe('ChangePasswordUseCase resolveVerifier coverage', () => {
   it('uses provided verifier instance', async () => {
-    const user = { id: 'user-1', passwordHash: 'old-hash', setPasswordHash: vi.fn() };
-    const users = { findByEmail: vi.fn(), findById: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn().mockResolvedValue('hashed'), verify: vi.fn() } as any;
+    const user = {
+      id: 'user-1',
+      passwordHash: 'old-hash',
+      setPasswordHash: vi.fn(),
+    };
+    const users = {
+      findByEmail: vi.fn(),
+      findById: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = {
+      hash: vi.fn().mockResolvedValue('hashed'),
+      verify: vi.fn(),
+    } as any;
     const cv = new CredentialVerifier(hasher);
     // make verify return true
     (cv as any).verify = vi.fn().mockResolvedValue(true);
     const useCase = new ChangePasswordUseCase(users, hasher, cv as any);
-    const result = await useCase.execute({ userId: 'user-1', currentPassword: 'cur', newPassword: 'new' });
+    const result = await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'cur',
+      newPassword: 'new',
+    });
     expect(result).toMatchObject({ kind: 'changed' });
   });
 
   it('falls back when no hasher/verifier', async () => {
-    const user = { id: 'user-1', passwordHash: 'old-hash', setPasswordHash: vi.fn() };
-    const users = { findByEmail: vi.fn(), findById: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
+    const user = {
+      id: 'user-1',
+      passwordHash: 'old-hash',
+      setPasswordHash: vi.fn(),
+    };
+    const users = {
+      findByEmail: vi.fn(),
+      findById: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
     const useCase = new ChangePasswordUseCase(users);
-    const result = await useCase.execute({ userId: 'user-1', currentPassword: 'cur', newPassword: 'new' });
+    const result = await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'cur',
+      newPassword: 'new',
+    });
     expect(result).toBeDefined();
   });
 });
@@ -514,29 +541,47 @@ describe('ChangePasswordUseCase policy', () => {
   it('uses enforce branch', async () => {
     const enforce = vi.fn().mockResolvedValue(undefined);
     const { useCase } = makeMocks({ enforce });
-    await useCase.execute({ userId: 'user-1', currentPassword: 'p', newPassword: 'np' });
+    await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'p',
+      newPassword: 'np',
+    });
     expect(enforce).toHaveBeenCalledWith('np');
   });
 
   it('uses validate branch', async () => {
     const validate = vi.fn().mockResolvedValue(undefined);
     const { useCase } = makeMocks({ validate, check: vi.fn() });
-    await useCase.execute({ userId: 'user-1', currentPassword: 'p', newPassword: 'np' });
+    await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'p',
+      newPassword: 'np',
+    });
     expect(validate).toHaveBeenCalledWith('np');
   });
 
   it('uses check branch success', async () => {
     const check = vi.fn().mockResolvedValue({ ok: true, reasons: [] });
     const { useCase } = makeMocks({ check });
-    await useCase.execute({ userId: 'user-1', currentPassword: 'p', newPassword: 'np' });
+    await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'p',
+      newPassword: 'np',
+    });
     expect(check).toHaveBeenCalledWith('np');
   });
 
   it('throws on check branch failure', async () => {
-    const check = vi.fn().mockResolvedValue({ ok: false, reasons: ['too-short'] });
+    const check = vi
+      .fn()
+      .mockResolvedValue({ ok: false, reasons: ['too-short'] });
     const { useCase } = makeMocks({ check });
     await expect(
-      useCase.execute({ userId: 'user-1', currentPassword: 'p', newPassword: 'np' }),
+      useCase.execute({
+        userId: 'user-1',
+        currentPassword: 'p',
+        newPassword: 'np',
+      }),
     ).rejects.toThrow('Password policy violation');
   });
 });

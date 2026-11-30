@@ -22,7 +22,6 @@ import {
   isResetTokens,
 } from './auth-use-case-guards.js';
 
-
 @Injectable()
 export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
   private users?: UserRepository;

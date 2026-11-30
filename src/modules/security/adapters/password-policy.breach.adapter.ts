@@ -3,7 +3,11 @@
  */
 
 import { createHash } from 'node:crypto';
-import type { PasswordPolicyPort, PasswordPolicyResult, PasswordPolicyReason } from '../domain/ports/password-policy.port.js';
+import type {
+  PasswordPolicyPort,
+  PasswordPolicyResult,
+  PasswordPolicyReason,
+} from '../domain/ports/password-policy.port.js';
 import type { HttpClientPort } from '../../shared/ports/http-client.port.js';
 import type { SecurityConfig } from '../../../common/config/security.config.js';
 
@@ -25,7 +29,11 @@ function sha1Hex(input: string): string {
 }
 
 function isHttpClient(v: unknown): v is HttpClientPort {
-  return !!v && (typeof (v as any).get === 'function' || typeof (v as any).request === 'function');
+  return (
+    !!v &&
+    (typeof (v as any).get === 'function' ||
+      typeof (v as any).request === 'function')
+  );
 }
 
 export class PasswordPolicyBreachAdapter implements PasswordPolicyPort {
@@ -47,7 +55,8 @@ export class PasswordPolicyBreachAdapter implements PasswordPolicyPort {
       this.client = client;
     } else {
       const cfg = (configOrClient ?? {}) as Partial<SecurityConfig>;
-      this.baseUrl = cfg.breachApiBaseUrl || 'https://api.pwnedpasswords.com/range';
+      this.baseUrl =
+        cfg.breachApiBaseUrl || 'https://api.pwnedpasswords.com/range';
       this.token = cfg.breachApiToken || '';
       this.client = client;
     }
@@ -64,7 +73,11 @@ export class PasswordPolicyBreachAdapter implements PasswordPolicyPort {
         return typeof res === 'string' ? res : (res?.data ?? res?.body ?? '');
       }
       if (typeof this.client.request === 'function') {
-        const res: any = await this.client.request({ method: 'GET', url, headers });
+        const res: any = await this.client.request({
+          method: 'GET',
+          url,
+          headers,
+        });
         return typeof res === 'string' ? res : (res?.data ?? res?.body ?? '');
       }
     }

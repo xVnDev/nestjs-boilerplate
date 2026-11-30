@@ -5,7 +5,10 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
 import type { PasswordHasher } from '../../shared/ports/password-hasher.port.js';
-import { CredentialVerifier, resolveCredentialVerifier } from '../../security/domain/credential-verifier.js';
+import {
+  CredentialVerifier,
+  resolveCredentialVerifier,
+} from '../../security/domain/credential-verifier.js';
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-token-family-repository.port.js';
 import { type ChangePasswordResult } from './change-password.result.js';
@@ -102,14 +105,17 @@ export class ChangePasswordUseCase extends PasswordPolicyProtectedUseCase {
 
     const user = await this.users!.findById(userId);
     if (!user) {
-      await resolveCredentialVerifier(this.verifier, this.hasher).verify(currentPassword, null);
+      await resolveCredentialVerifier(this.verifier, this.hasher).verify(
+        currentPassword,
+        null,
+      );
       return INVALID_CURRENT_PASSWORD_RESULT;
     }
 
-    const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(
-      currentPassword,
-      (user as any).passwordHash ?? null,
-    );
+    const valid = await resolveCredentialVerifier(
+      this.verifier,
+      this.hasher,
+    ).verify(currentPassword, (user as any).passwordHash ?? null);
     if (!valid) {
       return INVALID_CURRENT_PASSWORD_RESULT;
     }

@@ -35,7 +35,7 @@ export interface SecurityConfig {
   breachApiBaseUrl: string;
   /** Optional token for the breach API. */
   breachApiToken: string;
-  
+
   /** Account lockout settings. */
   lockout: LockoutConfig;
 }
@@ -54,7 +54,7 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
   const env = process.env as unknown as Env & Record<string, unknown>;
   const parsedTolerance = Number(env.SECURITY_TIMING_TOLERANCE_MS);
   const parsedSamples = Number(env.SECURITY_TIMING_SAMPLES);
-  
+
   const maxFailedAttempts = readNumber(
     env.LOCKOUT_MAX_FAILED_ATTEMPTS ?? env.SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS,
     5,
@@ -69,9 +69,9 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
   );
   return {
     dummyHash:
-      (env.SECURITY_DUMMY_HASH && env.SECURITY_DUMMY_HASH.trim().length > 0
+      env.SECURITY_DUMMY_HASH && env.SECURITY_DUMMY_HASH.trim().length > 0
         ? env.SECURITY_DUMMY_HASH
-        : SECURITY_DUMMY_HASH_DEFAULT),
+        : SECURITY_DUMMY_HASH_DEFAULT,
     timingToleranceMs:
       Number.isFinite(parsedTolerance) && parsedTolerance > 0
         ? parsedTolerance
@@ -84,7 +84,8 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
       Number.isFinite(parsedSamples) && parsedSamples > 0 ? parsedSamples : 20,
     timingSamples:
       Number.isFinite(parsedSamples) && parsedSamples > 0 ? parsedSamples : 20,
-    breachApiBaseUrl: env.BREACH_API_BASE_URL || 'https://api.pwnedpasswords.com/range',
+    breachApiBaseUrl:
+      env.BREACH_API_BASE_URL || 'https://api.pwnedpasswords.com/range',
     breachApiToken: env.BREACH_API_TOKEN || '',
     lockout: {
       maxFailedAttempts,

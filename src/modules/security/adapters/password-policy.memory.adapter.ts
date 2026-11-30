@@ -2,7 +2,11 @@
  * @file In-memory password policy adapter.
  */
 
-import type { PasswordPolicyPort, PasswordPolicyResult, PasswordPolicyReason } from '../domain/ports/password-policy.port.js';
+import type {
+  PasswordPolicyPort,
+  PasswordPolicyResult,
+  PasswordPolicyReason,
+} from '../domain/ports/password-policy.port.js';
 import { BREACHED_PASSWORD_SAMPLES } from '../../../common/fixtures/breached-password.fixtures.js';
 
 const COMMON_PASSWORDS = new Set([
