@@ -3,7 +3,7 @@
  */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 import { createSeededFaker } from '../../../../common/fixtures/seeded-faker.js';
 
 export class UnlockDto {
