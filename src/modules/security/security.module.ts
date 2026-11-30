@@ -8,6 +8,8 @@ import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.a
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
 import { LOCKOUT_STORE } from './domain/ports/lockout-store.port.js';
 import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.adapter.js';
+import { TOTP } from './domain/ports/totp.port.js';
+import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 
 @Module({
   providers: [
@@ -20,7 +22,11 @@ import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.ada
       provide: LOCKOUT_STORE,
       useFactory: () => new InMemoryLockoutStoreAdapter(),
     },
+    {
+      provide: TOTP,
+      useFactory: () => new TotpOtplibAdapter(1),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP],
 })
 export class SecurityModule {}
