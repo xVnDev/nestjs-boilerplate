@@ -2,7 +2,7 @@
  * Composition root for the `security` bounded context.
  */
 
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { PASSWORD_POLICY } from './domain/ports/password-policy.port.js';
 import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.adapter.js';
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
@@ -13,11 +13,17 @@ import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
 import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
+import { UserModule } from '../user/user.module.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { USER_REPOSITORY, TOKEN_ISSUER } from '../shared/ports/tokens.js';
 import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
 import { TotpController } from './interfaces/controllers/totp.controller.js';
+import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
+import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
 
 @Module({
-  controllers: [TotpController],
+  imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
+  controllers: [TotpController, MfaChallengeController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -46,7 +52,11 @@ import { TotpController } from './interfaces/controllers/totp.controller.js';
       useFactory: (totp: any, store: any) => new ToggleTotpUseCase(totp, store),
       inject: [TOTP, TOTP_SECRET_STORE],
     },
+    {
+      provide: MfaChallengeService,
+      useFactory: () => new MfaChallengeService(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, EnrollTotpUseCase, ToggleTotpUseCase],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
 })
 export class SecurityModule {}
