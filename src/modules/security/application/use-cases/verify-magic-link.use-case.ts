@@ -4,7 +4,6 @@
 
 import { Injectable } from '@nestjs/common';
 import type { MagicLinkTokenPort } from '../../domain/ports/magic-link-token.port.js';
-import { MagicLinkToken } from '../../domain/value-objects/magic-link-token.vo.js';
 
 function isPort(v: unknown): v is MagicLinkTokenPort {
   return !!v && typeof (v as { consume?: unknown }).consume === 'function';
