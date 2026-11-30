@@ -27,6 +27,7 @@ import { RegisterUserUseCase } from './use-cases/register-user.use-case.js';
 import { ForgotPasswordUseCase } from './use-cases/forgot-password.use-case.js';
 import { ResetPasswordUseCase } from './use-cases/reset-password.use-case.js';
 import { ChangePasswordUseCase } from './use-cases/change-password.use-case.js';
+import { SelfUnlockUseCase } from './use-cases/self-unlock.use-case.js';
 import { RotateRefreshTokenUseCase } from './use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from './use-cases/revoke-tokens.use-case.js';
 import { LinkOrCreateUserUseCase } from './use-cases/link-or-create-user.use-case.js';
@@ -41,6 +42,7 @@ import { AuthLoginController } from './interfaces/controllers/auth-login.control
 import { ForgotPasswordController } from './interfaces/controllers/forgot-password.controller.js';
 import { ResetPasswordController } from './interfaces/controllers/reset-password.controller.js';
 import { ChangePasswordController } from './interfaces/controllers/change-password.controller.js';
+import { UnlockController } from './interfaces/controllers/unlock.controller.js';
 import { OAuth2CallbackController } from './interfaces/oauth2-callback.controller.js';
 import { RolesGuard } from './interfaces/guards/roles.guard.js';
 import { OAuth2AuthGuard } from './interfaces/guards/oauth2-auth.guard.js';
@@ -77,6 +79,7 @@ import {
     ForgotPasswordController,
     ResetPasswordController,
     ChangePasswordController,
+    UnlockController,
   ],
   providers: [
     LocalStrategy,
@@ -271,6 +274,15 @@ import {
           usePkce: cfg.x.usePkce,
         }),
       inject: [OAUTH2_CONFIG],
+    },
+  {
+      provide: SelfUnlockUseCase,
+      useFactory: (resetTokens: any, lockoutStore?: any) =>
+        new SelfUnlockUseCase(resetTokens, lockoutStore),
+      inject: [
+        PASSWORD_RESET_TOKEN,
+        { token: LOCKOUT_STORE, optional: true },
+      ],
     },
   ],
   exports: [
