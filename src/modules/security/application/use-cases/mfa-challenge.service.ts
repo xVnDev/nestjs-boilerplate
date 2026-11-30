@@ -8,7 +8,6 @@ import { randomUUID } from 'node:crypto';
 interface Challenge {
   userId: string;
   expiresAt: number;
-  consumed: boolean;
 }
 
 @Injectable()
@@ -25,7 +24,6 @@ export class MfaChallengeService {
     this.challenges.set(token, {
       userId,
       expiresAt: Date.now() + this.ttlMs,
-      consumed: false,
     });
     return token;
   }
@@ -33,7 +31,6 @@ export class MfaChallengeService {
   public peek(token: string): { userId: string } | null {
     const c = this.challenges.get(token);
     if (!c) return null;
-    if (c.consumed) return null;
     if (Date.now() > c.expiresAt) {
       this.challenges.delete(token);
       return null;
@@ -44,12 +41,10 @@ export class MfaChallengeService {
   public consume(token: string): string | null {
     const c = this.challenges.get(token);
     if (!c) return null;
-    if (c.consumed) return null;
     if (Date.now() > c.expiresAt) {
       this.challenges.delete(token);
       return null;
     }
-    c.consumed = true;
     this.challenges.delete(token);
     return c.userId;
   }

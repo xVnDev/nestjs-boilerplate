@@ -71,7 +71,7 @@ import {
     ConfigModule.forFeature(oauthConfig),
     forwardRef(() => UserModule),
     QueueModule,
-    SecurityModule,
+    forwardRef(() => SecurityModule),
   ],
   controllers: [
     AuthController,
