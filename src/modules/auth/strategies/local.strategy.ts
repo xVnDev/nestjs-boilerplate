@@ -86,7 +86,9 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
     const valid = await this.verifier.verify(password, user.passwordHash);
     if (!valid) {
       if (this.store) {
-        await this.store.recordFailure(String((user as any).id ?? normalizedEmail));
+        await this.store.recordFailure(
+          String((user as any).id ?? normalizedEmail),
+        );
       }
       throw new UnauthorizedException();
     }

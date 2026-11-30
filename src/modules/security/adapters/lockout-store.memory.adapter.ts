@@ -67,7 +67,8 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
       } else if (isOptions(arg)) {
         const o = arg as MemoryOptions;
         if (o.clock) opts.clock = o.clock;
-        if (o.maxFailedAttempts !== undefined) opts.maxFailedAttempts = o.maxFailedAttempts;
+        if (o.maxFailedAttempts !== undefined)
+          opts.maxFailedAttempts = o.maxFailedAttempts;
         if (o.maxAttempts !== undefined) opts.maxAttempts = o.maxAttempts;
         if (o.windowSeconds !== undefined) opts.windowSeconds = o.windowSeconds;
         if (o.window !== undefined) opts.window = o.window;
@@ -113,7 +114,10 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
     let failures = 1;
     let first = current;
     if (existing) {
-      if (current - existing.firstFailureAt <= this.policy.windowSeconds * 1000) {
+      if (
+        current - existing.firstFailureAt <=
+        this.policy.windowSeconds * 1000
+      ) {
         failures = existing.failures + 1;
         first = existing.firstFailureAt;
       }

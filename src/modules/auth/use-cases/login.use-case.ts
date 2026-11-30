@@ -68,7 +68,8 @@ export class LoginUseCase {
         this.families = arg as RefreshTokenFamilyRepository;
       } else if (
         arg &&
-        typeof (arg as { recordFailure?: unknown }).recordFailure === 'function' &&
+        typeof (arg as { recordFailure?: unknown }).recordFailure ===
+          'function' &&
         typeof (arg as { isLocked?: unknown }).isLocked === 'function' &&
         typeof (arg as { reset?: unknown }).reset === 'function'
       ) {

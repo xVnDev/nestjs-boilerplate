@@ -96,7 +96,8 @@ import {
         queue: any,
         families?: any,
         lockoutStore?: any,
-      ) => new LoginUseCase(users, hasher, issuer, queue, families, lockoutStore),
+      ) =>
+        new LoginUseCase(users, hasher, issuer, queue, families, lockoutStore),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,
@@ -275,14 +276,11 @@ import {
         }),
       inject: [OAUTH2_CONFIG],
     },
-  {
+    {
       provide: SelfUnlockUseCase,
       useFactory: (resetTokens: any, lockoutStore?: any) =>
         new SelfUnlockUseCase(resetTokens, lockoutStore),
-      inject: [
-        PASSWORD_RESET_TOKEN,
-        { token: LOCKOUT_STORE, optional: true },
-      ],
+      inject: [PASSWORD_RESET_TOKEN, { token: LOCKOUT_STORE, optional: true }],
     },
   ],
   exports: [

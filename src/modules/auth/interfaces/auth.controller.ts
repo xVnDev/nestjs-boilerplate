@@ -14,17 +14,13 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
-import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { LoginUseCase } from '../use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from '../use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from '../use-cases/revoke-tokens.use-case.js';
-import { LoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { LogoutDto } from './dto/logout.dto.js';
-import { toAuthResponse } from './mappers/auth-response.mapper.js';
 import { RevocationCommand } from '../domain/value-objects/revocation-command.vo.js';
-import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 
 @ApiTags('auth')
 @Controller('auth')

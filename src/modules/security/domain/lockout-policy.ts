@@ -46,30 +46,24 @@ export class LockoutPolicy {
     let lockSeconds = 1800;
 
     const applyConfig = (cfg: Record<string, unknown> | undefined): void => {
-      if (!cfg) return;
+      const c = cfg ?? {};
       maxFailedAttempts = readPositive(
-        cfg.maxFailedAttempts ??
-          cfg.maxAttempts ??
-          cfg.threshold ??
-          cfg.maxFailed,
+        c.maxFailedAttempts ?? c.maxAttempts ?? c.threshold ?? c.maxFailed,
         maxFailedAttempts,
       );
-      if (cfg.windowMs !== undefined) {
-        windowSeconds = readPositive(Number(cfg.windowMs) / 1000, windowSeconds);
+      if (c.windowMs !== undefined) {
+        windowSeconds = readPositive(Number(c.windowMs) / 1000, windowSeconds);
       } else {
         windowSeconds = readPositive(
-          cfg.windowSeconds ?? cfg.window ?? cfg.windowDurationSeconds,
+          c.windowSeconds ?? c.window ?? c.windowDurationSeconds,
           windowSeconds,
         );
       }
-      if (cfg.lockMs !== undefined) {
-        lockSeconds = readPositive(Number(cfg.lockMs) / 1000, lockSeconds);
+      if (c.lockMs !== undefined) {
+        lockSeconds = readPositive(Number(c.lockMs) / 1000, lockSeconds);
       } else {
         lockSeconds = readPositive(
-          cfg.lockSeconds ??
-            cfg.lock ??
-            cfg.lockDurationSeconds ??
-            cfg.lockDuration,
+          c.lockSeconds ?? c.lock ?? c.lockDurationSeconds ?? c.lockDuration,
           lockSeconds,
         );
       }
@@ -84,20 +78,15 @@ export class LockoutPolicy {
       !Array.isArray(args[0])
     ) {
       applyConfig(args[0] as Record<string, unknown>);
-    } else if (
-      typeof args[0] === 'number' ||
-      typeof args[0] === 'string'
-    ) {
+    } else if (typeof args[0] === 'number' || typeof args[0] === 'string') {
       // positional: maxFailedAttempts, windowSeconds, lockSeconds
       maxFailedAttempts = readPositive(args[0], maxFailedAttempts);
-      if (args[1] !== undefined) windowSeconds = readPositive(args[1], windowSeconds);
-      if (args[2] !== undefined) lockSeconds = readPositive(args[2], lockSeconds);
+      if (args[1] !== undefined)
+        windowSeconds = readPositive(args[1], windowSeconds);
+      if (args[2] !== undefined)
+        lockSeconds = readPositive(args[2], lockSeconds);
       // optional trailing config object
-      if (
-        args[3] &&
-        typeof args[3] === 'object' &&
-        !Array.isArray(args[3])
-      ) {
+      if (args[3] && typeof args[3] === 'object' && !Array.isArray(args[3])) {
         applyConfig(args[3] as Record<string, unknown>);
       }
     } else {
@@ -120,7 +109,8 @@ export class LockoutPolicy {
    * lock threshold (and the lock has not yet expired).
    */
   public isLocked(
-    failedAttempts: number | { count?: number; failures?: number; attempts?: number },
+    failedAttempts:
+      number | { count?: number; failures?: number; attempts?: number },
     timestamp?: number | Date | string,
     now?: number | Date | string,
   ): boolean {

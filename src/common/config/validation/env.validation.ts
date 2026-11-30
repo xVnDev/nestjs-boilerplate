@@ -127,7 +127,10 @@ export const envSchema = Joi.object({
   LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number().integer().min(1).optional(),
   LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
-  SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number().integer().min(1).optional(),
+  SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number()
+    .integer()
+    .min(1)
+    .optional(),
   SECURITY_LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   SECURITY_LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
 });

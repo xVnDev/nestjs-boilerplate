@@ -77,7 +77,8 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
         const o = arg as RedisOptions;
         if (o.keyv) keyv = o.keyv;
         if (o.namespace) opts.namespace = o.namespace;
-        if (o.maxFailedAttempts !== undefined) opts.maxFailedAttempts = o.maxFailedAttempts;
+        if (o.maxFailedAttempts !== undefined)
+          opts.maxFailedAttempts = o.maxFailedAttempts;
         if (o.maxAttempts !== undefined) opts.maxAttempts = o.maxAttempts;
         if (o.windowSeconds !== undefined) opts.windowSeconds = o.windowSeconds;
         if (o.window !== undefined) opts.window = o.window;
@@ -101,7 +102,7 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
       }
     }
 
-    this.keyv = keyv ?? new Keyv() as unknown as KeyvLike;
+    this.keyv = keyv ?? (new Keyv() as unknown as KeyvLike);
     this.namespace = opts.namespace ?? 'nestjs-ddd:lockout';
     this.policy = new LockoutPolicy({
       maxFailedAttempts: opts.maxFailedAttempts ?? opts.maxAttempts,
@@ -134,7 +135,10 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     let failures = 1;
     let first = current;
     if (existing) {
-      if (current - existing.firstFailureAt <= this.policy.windowSeconds * 1000) {
+      if (
+        current - existing.firstFailureAt <=
+        this.policy.windowSeconds * 1000
+      ) {
         failures = existing.failures + 1;
         first = existing.firstFailureAt;
       }
@@ -162,7 +166,11 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
       existing = null;
     }
     if (!existing) return false;
-    return this.policy.isLocked(existing.failures, existing.firstFailureAt, current);
+    return this.policy.isLocked(
+      existing.failures,
+      existing.firstFailureAt,
+      current,
+    );
   }
 
   public async reset(identifier: string): Promise<void> {

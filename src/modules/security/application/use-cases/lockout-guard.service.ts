@@ -8,7 +8,8 @@ import type { LockoutStorePort } from '../../domain/ports/lockout-store.port.js'
 function isStore(value: unknown): value is LockoutStorePort {
   return (
     !!value &&
-    typeof (value as { recordFailure?: unknown }).recordFailure === 'function' &&
+    typeof (value as { recordFailure?: unknown }).recordFailure ===
+      'function' &&
     typeof (value as { isLocked?: unknown }).isLocked === 'function' &&
     typeof (value as { reset?: unknown }).reset === 'function'
   );

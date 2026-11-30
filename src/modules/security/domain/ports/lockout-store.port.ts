@@ -22,7 +22,7 @@ export interface LockoutStorePort {
 export type LockoutStore = LockoutStorePort;
 
 /** DI token for the lockout store port. */
-export const LOCKOUT_STORE: (symbol & { readonly __port: LockoutStorePort }) =
+export const LOCKOUT_STORE: symbol & { readonly __port: LockoutStorePort } =
   Symbol.for('LOCKOUT_STORE') as symbol & { readonly __port: LockoutStorePort };
 
 /** Helper to hash a raw identifier into a storage key. */

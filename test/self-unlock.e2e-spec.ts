@@ -103,6 +103,9 @@ describe('Self unlock (e2e)', () => {
       .expect(400);
 
     // Direct unlock without token
-    await request(app.getHttpServer()).post('/auth/unlock').send({}).expect(401);
+    await request(app.getHttpServer())
+      .post('/auth/unlock')
+      .send({})
+      .expect(401);
   });
 });
