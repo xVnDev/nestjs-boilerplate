@@ -161,7 +161,7 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P07-06` | P07 · End-user Auth APIs | 3 | `chore(test): add E2E coverage for all self-service auth flows` | ✅ Done |
 | `P08-01` | P08 · Advanced Security | 1 | `feat(sec): add timing-attack defense with dummy hash` | ⬜ Planned |
 | `P08-02` | P08 · Advanced Security | 1 | `feat(sec): add breach-list password policy port and adapter` | ⬜ Planned |
-| `P08-03` | P08 · Advanced Security | 1 | `feat(auth): add account lockout and identity-verified self-unlock` | ⬜ Planned |
+| `P08-03` | P08 · Advanced Security | 1 | `feat(auth): add account lockout and identity-verified self-unlock` | ✅ Done |
 | `P08-04` | P08 · Advanced Security | 2 | `feat(sec): add TOTP enrollment, toggle and login verify challenge` | ⬜ Planned |
 | `P08-05` | P08 · Advanced Security | 2 | `feat(sec): encrypt TOTP secrets and issue recovery codes` | ⬜ Planned |
 | `P08-06` | P08 · Advanced Security | 2 | `feat(sec): add OTP port, adapter and request/verify endpoints` | ⬜ Planned |
