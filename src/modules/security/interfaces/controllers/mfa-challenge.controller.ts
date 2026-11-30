@@ -18,6 +18,7 @@ import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
 import { TOKEN_ISSUER } from '../../../shared/ports/tokens.js';
 import { buildIssuedTokens } from '../../../auth/use-cases/token-utils.js';
 import { VerifyTotpDto } from '../dto/verify-totp.dto.js';
+import { randomUUID } from 'node:crypto';
 
 @ApiTags('mfa')
 @Controller('mfa')
@@ -55,8 +56,8 @@ export class MfaChallengeController {
     }
 
     const user: any = await (this.users as any).findById?.(userId);
-    const session = (globalThis as any).crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
-    const tokenId = Math.random().toString(36).slice(2);
+    const session = randomUUID();
+    const tokenId = randomUUID();
     const payload = {
       sub: user?.sub?.toString?.() ?? String(userId),
       userId,

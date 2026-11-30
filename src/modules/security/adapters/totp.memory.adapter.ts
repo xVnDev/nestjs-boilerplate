@@ -2,7 +2,7 @@
  * @file Deterministic in-memory TOTP fallback adapter.
  */
 
-import { generateURI, verify as otplibVerify } from 'otplib';
+import { generateSecret as otplibGenerateSecret, generateURI, verify as otplibVerify } from 'otplib';
 import type { TotpPort } from '../domain/ports/totp.port.js';
 
 interface MemClock {
@@ -28,7 +28,7 @@ export class TotpMemoryAdapter implements TotpPort {
   public constructor(...args: unknown[]) {
     let window = 1;
     let clock: MemClock | undefined;
-    let secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+    let secret = otplibGenerateSecret();
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (typeof arg === 'number') {

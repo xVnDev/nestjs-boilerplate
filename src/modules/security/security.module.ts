@@ -15,7 +15,6 @@ import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memor
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthModule } from '../auth/auth.module.js';
-import { USER_REPOSITORY, TOKEN_ISSUER } from '../shared/ports/tokens.js';
 import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
 import { TotpController } from './interfaces/controllers/totp.controller.js';
 import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';

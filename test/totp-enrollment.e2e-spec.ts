@@ -3,13 +3,18 @@ import { ValidationPipe } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { SecurityModule } from '../src/modules/security/security.module.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('TOTP enrollment (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [SecurityModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        SecurityModule
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();
