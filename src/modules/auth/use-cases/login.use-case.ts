@@ -17,6 +17,8 @@ import {
   CredentialVerifier,
   resolveCredentialVerifier,
 } from '../../security/domain/credential-verifier.js';
+import type { TotpSecretStorePort } from '../../security/domain/ports/totp-secret-store.port.js';
+import type { MfaChallengeService } from '../../security/application/use-cases/mfa-challenge.service.js';
 import type { AuthenticatedPrincipal } from '../domain/types/auth.types.js';
 import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -52,6 +54,8 @@ export class LoginUseCase {
   private queue?: QueuePort;
   private families?: RefreshTokenFamilyRepository;
   private lockoutStore?: any;
+  private totpStore?: TotpSecretStorePort;
+  private mfaChallenge?: MfaChallengeService;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
@@ -77,6 +81,19 @@ export class LoginUseCase {
         typeof (arg as { reset?: unknown }).reset === 'function'
       ) {
         this.lockoutStore = arg as any;
+      } else if (
+        arg &&
+        typeof (arg as { findByUser?: unknown }).findByUser === 'function' &&
+        typeof (arg as { save?: unknown }).save === 'function' &&
+        typeof (arg as { delete?: unknown }).delete === 'function'
+      ) {
+        this.totpStore = arg as TotpSecretStorePort;
+      } else if (
+        arg &&
+        typeof (arg as { issue?: unknown }).issue === 'function' &&
+        typeof (arg as { consume?: unknown }).consume === 'function'
+      ) {
+        this.mfaChallenge = arg as MfaChallengeService;
       }
     }
   }
@@ -181,6 +198,40 @@ export class LoginUseCase {
         await this.lockoutStore.reset(lockoutKey);
       }
 
+      const verified = Boolean(
+        (user as any).emailVerified ??
+        (user as any).verified ??
+        (user as any).isEmailVerified ??
+        (user as any).email_verified ??
+        true,
+      );
+
+      // MFA challenge: if TOTP enabled, issue challenge instead of tokens.
+      if (this.totpStore) {
+        const enrollment: any = await this.totpStore.findByUser(user.id);
+        if (enrollment?.enabled) {
+          const challengeToken = this.mfaChallenge
+            ? this.mfaChallenge.issue(user.id)
+            : randomUUID();
+          return {
+            kind: 'mfaChallenge',
+            status: 'mfaChallenge',
+            type: 'mfaChallenge',
+            challenge: challengeToken,
+            challengeToken,
+            mfaToken: challengeToken,
+            user,
+            principal: {
+              userId: user.id,
+              sub: user.sub instanceof Sub ? user.sub : new Sub(String(user.sub)),
+              email: user.email,
+              emailVerified: verified,
+              verified,
+            },
+          };
+        }
+      }
+
       const session = randomUUID();
       const tokenId = randomUUID();
       const payload = this.buildPayload(user, session, tokenId);
@@ -201,14 +252,6 @@ export class LoginUseCase {
         await this.families.save(family);
         /* v8 ignore stop */
       }
-
-      const verified = Boolean(
-        (user as any).emailVerified ??
-        (user as any).verified ??
-        (user as any).isEmailVerified ??
-        (user as any).email_verified ??
-        true,
-      );
 
       const resultBase = {
         tokens,

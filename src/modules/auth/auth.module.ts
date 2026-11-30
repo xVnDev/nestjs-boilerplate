@@ -20,6 +20,8 @@ import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { LOCKOUT_STORE } from '../security/domain/ports/lockout-store.port.js';
+import { TOTP_SECRET_STORE } from '../security/domain/ports/totp-secret-store.port.js';
+import { MfaChallengeService } from '../security/application/use-cases/mfa-challenge.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
@@ -69,7 +71,7 @@ import {
     ConfigModule.forFeature(oauthConfig),
     forwardRef(() => UserModule),
     QueueModule,
-    SecurityModule,
+    forwardRef(() => SecurityModule),
   ],
   controllers: [
     AuthController,
@@ -96,8 +98,19 @@ import {
         queue: any,
         families?: any,
         lockoutStore?: any,
+        totpStore?: any,
+        mfaChallenge?: any,
       ) =>
-        new LoginUseCase(users, hasher, issuer, queue, families, lockoutStore),
+        new LoginUseCase(
+          users,
+          hasher,
+          issuer,
+          queue,
+          families,
+          lockoutStore,
+          totpStore,
+          mfaChallenge,
+        ),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,
@@ -105,6 +118,8 @@ import {
         QUEUE,
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         { token: LOCKOUT_STORE, optional: true },
+        { token: TOTP_SECRET_STORE, optional: true },
+        { token: MfaChallengeService, optional: true },
       ],
     },
     RotateRefreshTokenUseCase,
