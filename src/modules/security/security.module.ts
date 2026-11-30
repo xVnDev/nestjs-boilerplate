@@ -12,8 +12,12 @@ import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
 import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
+import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
+import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
+import { TotpController } from './interfaces/controllers/totp.controller.js';
 
 @Module({
+  controllers: [TotpController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -32,7 +36,17 @@ import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memor
       provide: TOTP_SECRET_STORE,
       useFactory: () => new TotpSecretStoreMemoryAdapter(),
     },
+    {
+      provide: EnrollTotpUseCase,
+      useFactory: (totp: any, store: any) => new EnrollTotpUseCase(totp, store),
+      inject: [TOTP, TOTP_SECRET_STORE],
+    },
+    {
+      provide: ToggleTotpUseCase,
+      useFactory: (totp: any, store: any) => new ToggleTotpUseCase(totp, store),
+      inject: [TOTP, TOTP_SECRET_STORE],
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, EnrollTotpUseCase, ToggleTotpUseCase],
 })
 export class SecurityModule {}
