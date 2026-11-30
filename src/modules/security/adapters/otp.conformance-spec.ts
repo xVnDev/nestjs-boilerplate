@@ -6,6 +6,7 @@ import { expect, it } from 'vitest';
 import { definePortConformance } from '../../shared/testing/conformance.js';
 import type { PortAdapterEntry } from '../../shared/testing/conformance.js';
 import type { OtpPort } from '../domain/ports/otp.port.js';
+import { OtpMemoryAdapter } from './otp.memory.adapter.js';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
 
 export function defineOtpConformance(
@@ -49,7 +50,9 @@ export function defineOtpConformance(
 export const defineOtpPortConformance = defineOtpConformance;
 export const runOtpConformance = defineOtpConformance;
 
-// Adapters registered in P08-06b/c.
-defineOtpConformance([]);
-EOF
-echo done
+defineOtpConformance([
+  {
+    name: 'Memory',
+    create: () => new OtpMemoryAdapter(),
+  },
+]);
