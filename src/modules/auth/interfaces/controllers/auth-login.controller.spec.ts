@@ -55,4 +55,15 @@ describe('AuthLoginController', () => {
     expect(res.status).toHaveBeenCalledWith(202);
     expect(out).toMatchObject({ accessToken: 'a', refreshToken: 'r' });
   });
+
+  it('throws on locked account', async () => {
+    const useCase = {
+      execute: vi.fn().mockResolvedValue({ kind: 'locked' }),
+    } as any;
+    const controller = new AuthLoginController(useCase);
+    const res = { status: vi.fn().mockReturnThis() } as any;
+    await expect(
+      controller.login({ email: 'a@b.com', password: 'p' } as any, res),
+    ).rejects.toThrow();
+  });
 });

@@ -31,6 +31,9 @@ export class AuthLoginController {
     if (kind === 'invalidCredentials') {
       throw new UnauthorizedException();
     }
+    if (kind === 'locked') {
+      throw new UnauthorizedException('account temporarily locked');
+    }
     if (kind === 'unverified') {
       /* v8 ignore next */
       res.status(202);

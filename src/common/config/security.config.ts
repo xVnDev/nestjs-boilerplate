@@ -9,6 +9,16 @@ import type { Env } from './env.interface.js';
 export const SECURITY_DUMMY_HASH_DEFAULT =
   '$argon2id$v=19$m=65536,t=3,p=4$18d+6G/MKcCsTCgUue0CuA$QwbXOqm/JZf5QtGjBIcM7vHAhyG8FryoqNXuno79ul4';
 
+/** Typed shape of the lockout configuration slice. */
+export interface LockoutConfig {
+  /** Number of failed attempts before an account is locked. */
+  maxFailedAttempts: number;
+  /** Window in seconds during which failed attempts are counted. */
+  windowSeconds: number;
+  /** Duration in seconds an account stays locked. */
+  lockSeconds: number;
+}
+
 /** Typed shape of the security configuration slice. */
 export interface SecurityConfig {
   /** Dummy Argon2id hash used when the account is unknown. */
@@ -25,6 +35,14 @@ export interface SecurityConfig {
   breachApiBaseUrl: string;
   /** Optional token for the breach API. */
   breachApiToken: string;
+  
+  /** Account lockout settings. */
+  lockout: LockoutConfig;
+}
+
+function readNumber(envValue: unknown, fallback: number): number {
+  const parsed = Number(envValue);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 /**
@@ -33,9 +51,22 @@ export interface SecurityConfig {
  * @returns The security config values derived from the environment.
  */
 export const securityConfig = registerAs<SecurityConfig>('security', () => {
-  const env = process.env as unknown as Env;
+  const env = process.env as unknown as Env & Record<string, unknown>;
   const parsedTolerance = Number(env.SECURITY_TIMING_TOLERANCE_MS);
   const parsedSamples = Number(env.SECURITY_TIMING_SAMPLES);
+  
+  const maxFailedAttempts = readNumber(
+    env.LOCKOUT_MAX_FAILED_ATTEMPTS ?? env.SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS,
+    5,
+  );
+  const windowSeconds = readNumber(
+    env.LOCKOUT_WINDOW_SECONDS ?? env.SECURITY_LOCKOUT_WINDOW_SECONDS,
+    900,
+  );
+  const lockSeconds = readNumber(
+    env.LOCKOUT_LOCK_SECONDS ?? env.SECURITY_LOCKOUT_LOCK_SECONDS,
+    1800,
+  );
   return {
     dummyHash:
       (env.SECURITY_DUMMY_HASH && env.SECURITY_DUMMY_HASH.trim().length > 0
@@ -55,6 +86,11 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
       Number.isFinite(parsedSamples) && parsedSamples > 0 ? parsedSamples : 20,
     breachApiBaseUrl: env.BREACH_API_BASE_URL || 'https://api.pwnedpasswords.com/range',
     breachApiToken: env.BREACH_API_TOKEN || '',
+    lockout: {
+      maxFailedAttempts,
+      windowSeconds,
+      lockSeconds,
+    },
   };
 });
 
