@@ -16,6 +16,8 @@ import { RECOVERY_CODE } from './domain/ports/recovery-code.port.js';
 import { RecoveryCodeMemoryAdapter } from './adapters/recovery-code.memory.adapter.js';
 import { OTP } from './domain/ports/otp.port.js';
 import { OtpMemoryAdapter } from './adapters/otp.memory.adapter.js';
+import { OTP_NOTIFIER } from './domain/ports/otp-notifier.port.js';
+import { OtpNotifierMemoryAdapter } from './adapters/otp-notifier.memory.adapter.js';
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthModule } from '../auth/auth.module.js';
@@ -75,7 +77,11 @@ import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recove
       provide: OTP,
       useFactory: () => new OtpMemoryAdapter(),
     },
+    {
+      provide: OTP_NOTIFIER,
+      useFactory: () => new OtpNotifierMemoryAdapter(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, OTP, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, OTP, OTP_NOTIFIER, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
 })
 export class SecurityModule {}
