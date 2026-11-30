@@ -19,6 +19,7 @@ import {
 import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth.config.js';
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
+import { LOCKOUT_STORE } from '../security/domain/ports/lockout-store.port.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtAuthGuard } from './interfaces/guards/jwt-auth.guard.js';
 import { LoginUseCase } from './use-cases/login.use-case.js';
@@ -91,13 +92,15 @@ import {
         issuer: any,
         queue: any,
         families?: any,
-      ) => new LoginUseCase(users, hasher, issuer, queue, families),
+        lockoutStore?: any,
+      ) => new LoginUseCase(users, hasher, issuer, queue, families, lockoutStore),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,
         TOKEN_ISSUER,
         QUEUE,
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
+        { token: LOCKOUT_STORE, optional: true },
       ],
     },
     RotateRefreshTokenUseCase,

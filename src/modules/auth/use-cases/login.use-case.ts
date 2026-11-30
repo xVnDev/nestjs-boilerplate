@@ -48,6 +48,7 @@ export class LoginUseCase {
   private tokenIssuer?: TokenIssuer;
   private queue?: QueuePort;
   private families?: RefreshTokenFamilyRepository;
+  private lockoutStore?: any;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
@@ -65,6 +66,13 @@ export class LoginUseCase {
           'function'
       ) {
         this.families = arg as RefreshTokenFamilyRepository;
+      } else if (
+        arg &&
+        typeof (arg as { recordFailure?: unknown }).recordFailure === 'function' &&
+        typeof (arg as { isLocked?: unknown }).isLocked === 'function' &&
+        typeof (arg as { reset?: unknown }).reset === 'function'
+      ) {
+        this.lockoutStore = arg as any;
       }
     }
   }
@@ -120,11 +128,26 @@ export class LoginUseCase {
       !input?.sub;
 
     if (hasCredentials) {
-      const user = await this.users!.findByEmail(
-        String(email).trim().toLowerCase(),
-      );
+      const normalizedEmail = String(email).trim().toLowerCase();
+      const user = await this.users!.findByEmail(normalizedEmail);
+      const lockoutKey = String((user as any)?.id ?? normalizedEmail);
+
+      if (this.lockoutStore) {
+        const locked = await this.lockoutStore.isLocked(lockoutKey);
+        if (locked) {
+          return {
+            kind: 'locked',
+            status: 'locked',
+            type: 'locked',
+          };
+        }
+      }
+
       if (!user || !user.passwordHash) {
         await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, null);
+        if (this.lockoutStore) {
+          await this.lockoutStore.recordFailure(lockoutKey);
+        }
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
@@ -133,12 +156,19 @@ export class LoginUseCase {
       }
       const valid = await resolveCredentialVerifier(this.verifier, this.hasher).verify(password, user.passwordHash);
       if (!valid) {
+        if (this.lockoutStore) {
+          await this.lockoutStore.recordFailure(lockoutKey);
+        }
         /* v8 ignore next */
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
           type: 'invalidCredentials',
         };
+      }
+
+      if (this.lockoutStore) {
+        await this.lockoutStore.reset(lockoutKey);
       }
 
       const session = randomUUID();
