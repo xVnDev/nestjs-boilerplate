@@ -5,7 +5,10 @@
 import Keyv from 'keyv';
 import { randomBytes } from 'node:crypto';
 import type { MagicLinkTokenPort } from '../domain/ports/magic-link-token.port.js';
-import { MagicLinkToken, MagicLinkPurpose } from '../domain/value-objects/magic-link-token.vo.js';
+import {
+  MagicLinkToken,
+  MagicLinkPurpose,
+} from '../domain/value-objects/magic-link-token.vo.js';
 
 type KeyvLike = {
   get(key: string): Promise<unknown> | unknown;
@@ -88,7 +91,10 @@ export class MagicLinkTokenRedisAdapter implements MagicLinkTokenPort {
     return `${this.namespace}:${token}`;
   }
 
-  public async issue(subject: string, purpose: MagicLinkPurpose): Promise<string> {
+  public async issue(
+    subject: string,
+    purpose: MagicLinkPurpose,
+  ): Promise<string> {
     const token = randomBytes(32).toString('hex');
     const entry: Stored = {
       subject,
@@ -115,7 +121,13 @@ export class MagicLinkTokenRedisAdapter implements MagicLinkTokenPort {
     if (!entry) return null;
     if (Date.now() > entry.expiresAt) return null;
     if (entry.consumed) return null;
-    return new MagicLinkToken(token, entry.subject, entry.purpose, entry.expiresAt, entry.consumed);
+    return new MagicLinkToken(
+      token,
+      entry.subject,
+      entry.purpose,
+      entry.expiresAt,
+      entry.consumed,
+    );
   }
 
   public async consume(token: string): Promise<MagicLinkToken | null> {
@@ -135,7 +147,13 @@ export class MagicLinkTokenRedisAdapter implements MagicLinkTokenPort {
     } catch {
       // ignore
     }
-    return new MagicLinkToken(token, entry.subject, entry.purpose, entry.expiresAt, true);
+    return new MagicLinkToken(
+      token,
+      entry.subject,
+      entry.purpose,
+      entry.expiresAt,
+      true,
+    );
   }
 }
 

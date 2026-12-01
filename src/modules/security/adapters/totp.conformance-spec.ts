@@ -38,7 +38,10 @@ export function defineTotpConformance(
     it('verifies a valid current code', async () => {
       const adapter = getAdapter();
       const secret = adapter.generateSecret();
-      const code = generateSync({ secret, epoch: Math.floor(Date.now() / 1000) });
+      const code = generateSync({
+        secret,
+        epoch: Math.floor(Date.now() / 1000),
+      });
       expect(await adapter.verify(code, secret)).toBe(true);
     });
 

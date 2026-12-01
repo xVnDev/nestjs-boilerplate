@@ -35,7 +35,10 @@ describe('MagicLinkTokenMemoryAdapter', () => {
 
   it('issues and finds token', async () => {
     const adapter = new MagicLinkTokenMemoryAdapter();
-    const token = await adapter.issue('user@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'user@example.test',
+      MagicLinkPurpose.Login,
+    );
     expect(typeof token).toBe('string');
     const found = await adapter.find(token);
     expect(found).not.toBeNull();
@@ -44,7 +47,10 @@ describe('MagicLinkTokenMemoryAdapter', () => {
 
   it('consumes single-use and rejects replay', async () => {
     const adapter = new MagicLinkTokenMemoryAdapter();
-    const token = await adapter.issue('u2@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'u2@example.test',
+      MagicLinkPurpose.Login,
+    );
     const first = await adapter.consume(token);
     expect(first).not.toBeNull();
     expect(first?.consumed).toBe(true);
@@ -63,7 +69,10 @@ describe('MagicLinkTokenMemoryAdapter', () => {
     let now = 0;
     const clock = { now: () => now };
     const adapter = new MagicLinkTokenMemoryAdapter({ ttlMs: 10, clock });
-    const token = await adapter.issue('exp@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'exp@example.test',
+      MagicLinkPurpose.Login,
+    );
     now = 20;
     expect(await adapter.find(token)).toBeNull();
     expect(await adapter.consume(token)).toBeNull();
@@ -77,7 +86,10 @@ describe('MagicLinkTokenMemoryAdapter', () => {
 
   it('supports VerifyEmail purpose', async () => {
     const adapter = new MagicLinkTokenMemoryAdapter();
-    const token = await adapter.issue('ve@example.test', MagicLinkPurpose.VerifyEmail);
+    const token = await adapter.issue(
+      've@example.test',
+      MagicLinkPurpose.VerifyEmail,
+    );
     const found = await adapter.find(token);
     expect(found?.purpose).toBe(MagicLinkPurpose.VerifyEmail);
   });

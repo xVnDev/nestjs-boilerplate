@@ -20,18 +20,16 @@ describe('RecoveryCodeController', () => {
     const hasUser = Object.prototype.hasOwnProperty.call(o, 'user');
 
     const verifyUseCase = {
-      execute: vi
-        .fn()
-        .mockResolvedValue(
-          hasResult
-            ? o.result
-            : {
-                kind: 'consumed',
-                status: 'consumed',
-                type: 'consumed',
-                userId: 'u1',
-              },
-        ),
+      execute: vi.fn().mockResolvedValue(
+        hasResult
+          ? o.result
+          : {
+              kind: 'consumed',
+              status: 'consumed',
+              type: 'consumed',
+              userId: 'u1',
+            },
+      ),
     } as any;
 
     const recovery = {

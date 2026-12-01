@@ -24,10 +24,10 @@ export class KeyvTokenBlacklistAdapter implements TokenBlacklist {
         } = {} as never,
     namespace?: string,
   ) {
-    const resolved = resolveKeyvArgs([keyvOrOptions, namespace], [
-      'namespace',
-      'redisUrl',
-    ]);
+    const resolved = resolveKeyvArgs(
+      [keyvOrOptions, namespace],
+      ['namespace', 'redisUrl'],
+    );
     this.keyv = resolved.keyv;
     this.namespace = resolved.namespace ?? namespace ?? 'nestjs-ddd:blacklist';
   }

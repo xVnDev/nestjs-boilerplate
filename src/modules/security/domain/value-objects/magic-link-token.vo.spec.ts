@@ -23,7 +23,13 @@ describe('MagicLinkToken', () => {
   });
 
   it('constructs with consumed true', () => {
-    const t = new MagicLinkToken('tok', 'subj', MagicLinkPurpose.VerifyEmail, 1000, true);
+    const t = new MagicLinkToken(
+      'tok',
+      'subj',
+      MagicLinkPurpose.VerifyEmail,
+      1000,
+      true,
+    );
     expect(t.consumed).toBe(true);
   });
 

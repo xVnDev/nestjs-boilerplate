@@ -162,10 +162,10 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P08-01` | P08 · Advanced Security | 1 | `feat(sec): add timing-attack defense with dummy hash` | ✅ Done |
 | `P08-02` | P08 · Advanced Security | 1 | `feat(sec): add breach-list password policy port and adapter` | ✅ Done |
 | `P08-03` | P08 · Advanced Security | 1 | `feat(auth): add account lockout and identity-verified self-unlock` | ✅ Done |
-| `P08-04` | P08 · Advanced Security | 2 | `feat(sec): add TOTP enrollment, toggle and login verify challenge` | ⬜ Planned |
-| `P08-05` | P08 · Advanced Security | 2 | `feat(sec): encrypt TOTP secrets and issue recovery codes` | ⬜ Planned |
-| `P08-06` | P08 · Advanced Security | 2 | `feat(sec): add OTP port, adapter and request/verify endpoints` | ⬜ Planned |
-| `P08-07` | P08 · Advanced Security | 2 | `feat(sec): add magic-link request and verify flows` | ⬜ Planned |
+| `P08-04` | P08 · Advanced Security | 2 | `feat(sec): add TOTP enrollment, toggle and login verify challenge` | ✅ Done |
+| `P08-05` | P08 · Advanced Security | 2 | `feat(sec): encrypt TOTP secrets and issue recovery codes` | ✅ Done |
+| `P08-06` | P08 · Advanced Security | 2 | `feat(sec): add OTP port, adapter and request/verify endpoints` | ✅ Done |
+| `P08-07` | P08 · Advanced Security | 2 | `feat(sec): add magic-link request and verify flows` | ✅ Done |
 | `P08-08` | P08 · Advanced Security | 3 | `feat(sec): add device-token port, adapter and validation` | ⬜ Planned |
 | `P08-09` | P08 · Advanced Security | 3 | `feat(sec): add dual rate limiting (per IP and per account)` | ⬜ Planned |
 | `P08-10` | P08 · Advanced Security | 4 | `feat(sec): add security audit log port and sensitive-event instrumentation` | ⬜ Planned |

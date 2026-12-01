@@ -7,8 +7,14 @@ describe('RequestOtpUseCase', () => {
     expect(new RequestOtpUseCase(undefined, null as any)).toBeDefined();
   });
   function make(overrides?: { issue?: any; send?: any }) {
-    const otp = { issue: vi.fn(overrides?.issue ?? (async () => '123456')), verify: vi.fn(async () => true), invalidate: vi.fn(async () => undefined) } as any;
-    const notifier = { send: vi.fn(overrides?.send ?? (async () => undefined)) } as any;
+    const otp = {
+      issue: vi.fn(overrides?.issue ?? (async () => '123456')),
+      verify: vi.fn(async () => true),
+      invalidate: vi.fn(async () => undefined),
+    } as any;
+    const notifier = {
+      send: vi.fn(overrides?.send ?? (async () => undefined)),
+    } as any;
     return { otp, notifier, uc: new RequestOtpUseCase(otp, notifier) };
   }
 
@@ -18,8 +24,15 @@ describe('RequestOtpUseCase', () => {
     expect(res.kind).toBe('requested');
     expect(res.status).toBe('requested');
     expect(res.type).toBe('requested');
-    expect(otp.issue).toHaveBeenCalledWith('user@example.test', OtpPurpose.Login);
-    expect(notifier.send).toHaveBeenCalledWith('user@example.test', '123456', OtpPurpose.Login);
+    expect(otp.issue).toHaveBeenCalledWith(
+      'user@example.test',
+      OtpPurpose.Login,
+    );
+    expect(notifier.send).toHaveBeenCalledWith(
+      'user@example.test',
+      '123456',
+      OtpPurpose.Login,
+    );
   });
 
   it('uses dto wrapper', async () => {
@@ -63,7 +76,13 @@ describe('RequestOtpUseCase', () => {
   });
 
   it('swallows issue errors', async () => {
-    const otp = { issue: vi.fn(async () => { throw new Error('boom'); }), verify: vi.fn(), invalidate: vi.fn() } as any;
+    const otp = {
+      issue: vi.fn(async () => {
+        throw new Error('boom');
+      }),
+      verify: vi.fn(),
+      invalidate: vi.fn(),
+    } as any;
     const notifier = { send: vi.fn() } as any;
     const uc = new RequestOtpUseCase(otp, notifier);
     const res: any = await uc.execute({ subject: 's' });
@@ -72,15 +91,27 @@ describe('RequestOtpUseCase', () => {
   });
 
   it('swallows notifier errors', async () => {
-    const otp = { issue: vi.fn(async () => 'code'), verify: vi.fn(), invalidate: vi.fn() } as any;
-    const notifier = { send: vi.fn(async () => { throw new Error('mail'); }) } as any;
+    const otp = {
+      issue: vi.fn(async () => 'code'),
+      verify: vi.fn(),
+      invalidate: vi.fn(),
+    } as any;
+    const notifier = {
+      send: vi.fn(async () => {
+        throw new Error('mail');
+      }),
+    } as any;
     const uc = new RequestOtpUseCase(otp, notifier);
     const res: any = await uc.execute({ subject: 's' });
     expect(res.kind).toBe('requested');
   });
 
   it('works without notifier', async () => {
-    const otp = { issue: vi.fn(async () => 'code'), verify: vi.fn(), invalidate: vi.fn() } as any;
+    const otp = {
+      issue: vi.fn(async () => 'code'),
+      verify: vi.fn(),
+      invalidate: vi.fn(),
+    } as any;
     const uc = new RequestOtpUseCase(otp);
     const res: any = await uc.execute({ subject: 's' });
     expect(res.kind).toBe('requested');

@@ -18,53 +18,80 @@ describe('MfaChallengeController', () => {
     const hasEnrollment = Object.prototype.hasOwnProperty.call(o, 'enrollment');
     const hasUser = Object.prototype.hasOwnProperty.call(o, 'user');
     const challengeService = {
-      consume: vi.fn().mockImplementation((t: string) =>
-        Object.prototype.hasOwnProperty.call(o, 'userId')
-          ? o.userId
-          : t
-          ? 'u1'
-          : 'u1',
-      ),
+      consume: vi
+        .fn()
+        .mockImplementation((t: string) =>
+          Object.prototype.hasOwnProperty.call(o, 'userId')
+            ? o.userId
+            : t
+              ? 'u1'
+              : 'u1',
+        ),
     } as any;
     const totp = {
       verify: vi.fn().mockResolvedValue(o.valid ?? true),
     } as any;
     const store = {
-      findByUser: vi.fn().mockResolvedValue(
-        hasEnrollment ? o.enrollment : { enabled: true, secret: 'S' },
-      ),
+      findByUser: vi
+        .fn()
+        .mockResolvedValue(
+          hasEnrollment ? o.enrollment : { enabled: true, secret: 'S' },
+        ),
     } as any;
     const users = {
-      findById: vi.fn().mockResolvedValue(hasUser ? o.user : {
-        sub: { toString: () => 'sub-1' },
-        email: 'a@b.com',
-        roles: ['user'],
-      }),
+      findById: vi.fn().mockResolvedValue(
+        hasUser
+          ? o.user
+          : {
+              sub: { toString: () => 'sub-1' },
+              email: 'a@b.com',
+              roles: ['user'],
+            },
+      ),
     } as any;
     const issuer = {
       issueAccessToken: vi.fn().mockResolvedValue(o.accessToken ?? 'access'),
       issueRefreshToken: vi.fn().mockResolvedValue(o.refreshToken ?? 'refresh'),
     } as any;
-    return new MfaChallengeController(challengeService, totp, store, users, issuer);
+    return new MfaChallengeController(
+      challengeService,
+      totp,
+      store,
+      users,
+      issuer,
+    );
   }
 
   it('returns tokens on valid challenge', async () => {
     const controller = makeController();
-    const out = await controller.verify({ challengeToken: 'tok', token: '123456' } as any);
+    const out = await controller.verify({
+      challengeToken: 'tok',
+      token: '123456',
+    } as any);
     expect(out.accessToken).toBe('access');
     expect(out.refreshToken).toBe('refresh');
   });
 
   it('returns tokens when user missing (fallbacks)', async () => {
     const controller = makeController({ user: undefined });
-    (controller as any).users = { findById: vi.fn().mockResolvedValue(undefined) };
-    const out = await controller.verify({ challengeToken: 'tok', token: '123456' } as any);
+    (controller as any).users = {
+      findById: vi.fn().mockResolvedValue(undefined),
+    };
+    const out = await controller.verify({
+      challengeToken: 'tok',
+      token: '123456',
+    } as any);
     expect(out.accessToken).toBe('access');
   });
 
   it('returns tokens with non-array roles', async () => {
-    const controller = makeController({ user: { sub: 'raw-sub', email: 'x@y.com', roles: 'admin' } });
-    const out = await controller.verify({ challengeToken: 'tok', token: '123456' } as any);
+    const controller = makeController({
+      user: { sub: 'raw-sub', email: 'x@y.com', roles: 'admin' },
+    });
+    const out = await controller.verify({
+      challengeToken: 'tok',
+      token: '123456',
+    } as any);
     expect(out.accessToken).toBe('access');
   });
 
@@ -99,7 +126,9 @@ describe('MfaChallengeController', () => {
 
   it('handles empty challenge token with consume returning userId', async () => {
     const controller = makeController();
-    (controller as any).challengeService = { consume: vi.fn().mockReturnValue('u1') };
+    (controller as any).challengeService = {
+      consume: vi.fn().mockReturnValue('u1'),
+    };
     const out = await controller.verify({ token: '123456' } as any);
     expect(out.accessToken).toBe('access');
   });

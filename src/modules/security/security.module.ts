@@ -38,7 +38,13 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
-  controllers: [TotpController, MfaChallengeController, RecoveryCodeController, OtpController, MagicLinkController],
+  controllers: [
+    TotpController,
+    MfaChallengeController,
+    RecoveryCodeController,
+    OtpController,
+    MagicLinkController,
+  ],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -61,7 +67,11 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
       provide: EnrollTotpUseCase,
       useFactory: (totp: any, store: any, recovery: any) =>
         new EnrollTotpUseCase(totp, store, recovery),
-      inject: [TOTP, TOTP_SECRET_STORE, { token: RECOVERY_CODE, optional: true }],
+      inject: [
+        TOTP,
+        TOTP_SECRET_STORE,
+        { token: RECOVERY_CODE, optional: true },
+      ],
     },
     {
       provide: ToggleTotpUseCase,
@@ -79,7 +89,8 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     },
     {
       provide: RequestOtpUseCase,
-      useFactory: (otp: any, notifier: any) => new RequestOtpUseCase(otp, notifier),
+      useFactory: (otp: any, notifier: any) =>
+        new RequestOtpUseCase(otp, notifier),
       inject: [OTP, OTP_NOTIFIER],
     },
     {
@@ -93,7 +104,8 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     },
     {
       provide: RequestMagicLinkUseCase,
-      useFactory: (tokenPort: any, notifier: any) => new RequestMagicLinkUseCase(tokenPort, notifier),
+      useFactory: (tokenPort: any, notifier: any) =>
+        new RequestMagicLinkUseCase(tokenPort, notifier),
       inject: [MAGIC_LINK_TOKEN, OTP_NOTIFIER],
     },
     {
@@ -114,6 +126,19 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
       useFactory: () => new OtpNotifierMemoryAdapter(),
     },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, OTP, OTP_NOTIFIER, MAGIC_LINK_TOKEN, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
+  exports: [
+    PASSWORD_POLICY,
+    PasswordPolicyEnforcer,
+    LOCKOUT_STORE,
+    TOTP,
+    TOTP_SECRET_STORE,
+    RECOVERY_CODE,
+    OTP,
+    OTP_NOTIFIER,
+    MAGIC_LINK_TOKEN,
+    EnrollTotpUseCase,
+    ToggleTotpUseCase,
+    MfaChallengeService,
+  ],
 })
 export class SecurityModule {}

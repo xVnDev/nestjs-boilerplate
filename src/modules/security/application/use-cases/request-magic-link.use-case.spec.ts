@@ -7,9 +7,19 @@ describe('RequestMagicLinkUseCase', () => {
     expect(new RequestMagicLinkUseCase(undefined, null as any)).toBeDefined();
   });
   function make(overrides?: { issue?: any; send?: any }) {
-    const tokenPort = { issue: vi.fn(overrides?.issue ?? (async () => 'token123')), find: vi.fn(), consume: vi.fn() } as any;
-    const notifier = { send: vi.fn(overrides?.send ?? (async () => undefined)) } as any;
-    return { tokenPort, notifier, uc: new RequestMagicLinkUseCase(tokenPort, notifier) };
+    const tokenPort = {
+      issue: vi.fn(overrides?.issue ?? (async () => 'token123')),
+      find: vi.fn(),
+      consume: vi.fn(),
+    } as any;
+    const notifier = {
+      send: vi.fn(overrides?.send ?? (async () => undefined)),
+    } as any;
+    return {
+      tokenPort,
+      notifier,
+      uc: new RequestMagicLinkUseCase(tokenPort, notifier),
+    };
   }
 
   it('issues and notifies', async () => {
@@ -18,7 +28,10 @@ describe('RequestMagicLinkUseCase', () => {
     expect(res.kind).toBe('requested');
     expect(res.status).toBe('requested');
     expect(res.type).toBe('requested');
-    expect(tokenPort.issue).toHaveBeenCalledWith('user@example.test', MagicLinkPurpose.Login);
+    expect(tokenPort.issue).toHaveBeenCalledWith(
+      'user@example.test',
+      MagicLinkPurpose.Login,
+    );
     expect(notifier.send).toHaveBeenCalled();
     const [dest, url, purpose] = notifier.send.mock.calls[0];
     expect(dest).toBe('user@example.test');
@@ -29,13 +42,19 @@ describe('RequestMagicLinkUseCase', () => {
   it('uses dto wrapper', async () => {
     const { tokenPort, uc } = make();
     await uc.execute({ dto: { email: 'a@b.com', purpose: 'verify-email' } });
-    expect(tokenPort.issue).toHaveBeenCalledWith('a@b.com', MagicLinkPurpose.VerifyEmail);
+    expect(tokenPort.issue).toHaveBeenCalledWith(
+      'a@b.com',
+      MagicLinkPurpose.VerifyEmail,
+    );
   });
 
   it('accepts destination field', async () => {
     const { tokenPort, uc } = make();
     await uc.execute({ destination: 'dest@x.com' });
-    expect(tokenPort.issue).toHaveBeenCalledWith('dest@x.com', MagicLinkPurpose.Login);
+    expect(tokenPort.issue).toHaveBeenCalledWith(
+      'dest@x.com',
+      MagicLinkPurpose.Login,
+    );
   });
 
   it('defaults purpose to Login for unknown', async () => {
@@ -67,7 +86,13 @@ describe('RequestMagicLinkUseCase', () => {
   });
 
   it('swallows issue errors', async () => {
-    const tokenPort = { issue: vi.fn(async () => { throw new Error('boom'); }), find: vi.fn(), consume: vi.fn() } as any;
+    const tokenPort = {
+      issue: vi.fn(async () => {
+        throw new Error('boom');
+      }),
+      find: vi.fn(),
+      consume: vi.fn(),
+    } as any;
     const notifier = { send: vi.fn() } as any;
     const uc = new RequestMagicLinkUseCase(tokenPort, notifier);
     const res: any = await uc.execute({ subject: 's' });
@@ -76,15 +101,27 @@ describe('RequestMagicLinkUseCase', () => {
   });
 
   it('swallows notifier errors', async () => {
-    const tokenPort = { issue: vi.fn(async () => 'tok'), find: vi.fn(), consume: vi.fn() } as any;
-    const notifier = { send: vi.fn(async () => { throw new Error('mail'); }) } as any;
+    const tokenPort = {
+      issue: vi.fn(async () => 'tok'),
+      find: vi.fn(),
+      consume: vi.fn(),
+    } as any;
+    const notifier = {
+      send: vi.fn(async () => {
+        throw new Error('mail');
+      }),
+    } as any;
     const uc = new RequestMagicLinkUseCase(tokenPort, notifier);
     const res: any = await uc.execute({ subject: 's' });
     expect(res.kind).toBe('requested');
   });
 
   it('works without notifier', async () => {
-    const tokenPort = { issue: vi.fn(async () => 'tok'), find: vi.fn(), consume: vi.fn() } as any;
+    const tokenPort = {
+      issue: vi.fn(async () => 'tok'),
+      find: vi.fn(),
+      consume: vi.fn(),
+    } as any;
     const uc = new RequestMagicLinkUseCase(tokenPort);
     const res: any = await uc.execute({ subject: 's' });
     expect(res.kind).toBe('requested');
@@ -92,7 +129,11 @@ describe('RequestMagicLinkUseCase', () => {
   });
 
   it('resolves tokenPort/notifier by duck-typing order', async () => {
-    const tokenPort = { issue: vi.fn(async () => 'tok'), find: vi.fn(), consume: vi.fn() } as any;
+    const tokenPort = {
+      issue: vi.fn(async () => 'tok'),
+      find: vi.fn(),
+      consume: vi.fn(),
+    } as any;
     const notifier = { send: vi.fn(async () => undefined) } as any;
     const uc = new RequestMagicLinkUseCase(notifier, tokenPort);
     await uc.execute({ subject: 's' });
@@ -104,6 +145,8 @@ describe('RequestMagicLinkUseCase', () => {
     const { notifier, uc } = make();
     await uc.execute({ subject: 's' });
     const url = notifier.send.mock.calls[0][1];
-    expect(url).toBe('http://localhost:3000/auth/magic-link/verify?token=token123');
+    expect(url).toBe(
+      'http://localhost:3000/auth/magic-link/verify?token=token123',
+    );
   });
 });

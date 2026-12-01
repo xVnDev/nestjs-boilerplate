@@ -31,7 +31,8 @@ export class TotpSecretStoreEncryptedAdapter implements TotpSecretStorePort {
     let encryption: EncryptionService | undefined;
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
-      if (isStore(arg) && !isEncryption(arg)) store = arg as TotpSecretStorePort;
+      if (isStore(arg) && !isEncryption(arg))
+        store = arg as TotpSecretStorePort;
       else if (isEncryption(arg)) encryption = arg as EncryptionService;
     }
     if (!store) throw new Error('inner store required');

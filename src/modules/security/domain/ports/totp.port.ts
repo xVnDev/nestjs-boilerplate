@@ -13,13 +13,13 @@ export interface TotpPort {
   /** Generates a new Base32-encoded shared secret. */
   generateSecret(): string;
   /** Builds an otpauth:// URI for QR-code enrollment. */
-  buildUri(params: {
-    issuer: string;
-    label: string;
-    secret: string;
-  }): string;
+  buildUri(params: { issuer: string; label: string; secret: string }): string;
   /** Verifies a TOTP code against a secret. */
-  verify(token: string, secret: string, options?: TotpVerifyOptions): Promise<boolean>;
+  verify(
+    token: string,
+    secret: string,
+    options?: TotpVerifyOptions,
+  ): Promise<boolean>;
   /** Configurable tolerance window (in 30-second steps). */
   readonly window: number;
 }

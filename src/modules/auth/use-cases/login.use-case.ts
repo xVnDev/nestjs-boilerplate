@@ -223,7 +223,8 @@ export class LoginUseCase {
             user,
             principal: {
               userId: user.id,
-              sub: user.sub instanceof Sub ? user.sub : new Sub(String(user.sub)),
+              sub:
+                user.sub instanceof Sub ? user.sub : new Sub(String(user.sub)),
               email: user.email,
               emailVerified: verified,
               verified,

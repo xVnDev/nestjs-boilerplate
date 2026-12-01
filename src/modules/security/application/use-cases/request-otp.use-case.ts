@@ -30,17 +30,18 @@ export class RequestOtpUseCase {
   private resolve(input: unknown): { subject: string; purpose: OtpPurpose } {
     const body = (input as any)?.dto ?? input;
     const purposeRaw = body?.purpose ?? (input as any)?.purpose;
-    const purpose =
-      Object.values(OtpPurpose).includes(purposeRaw)
-        ? (purposeRaw as OtpPurpose)
-        : OtpPurpose.Login;
+    const purpose = Object.values(OtpPurpose).includes(purposeRaw)
+      ? (purposeRaw as OtpPurpose)
+      : OtpPurpose.Login;
     return {
       subject: String(body?.subject ?? body?.email ?? body?.destination ?? ''),
       purpose,
     };
   }
 
-  public async execute(input: unknown): Promise<{ kind: 'requested'; status: 'requested'; type: 'requested' }> {
+  public async execute(
+    input: unknown,
+  ): Promise<{ kind: 'requested'; status: 'requested'; type: 'requested' }> {
     const { subject, purpose } = this.resolve(input);
     if (subject) {
       try {

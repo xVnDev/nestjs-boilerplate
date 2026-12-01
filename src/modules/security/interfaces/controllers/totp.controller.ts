@@ -29,19 +29,12 @@ export class TotpController {
   ): Promise<any> {
     let request = req;
     let body = dto;
-    if (
-      body === undefined &&
-      request &&
-      request.userId !== undefined
-    ) {
+    if (body === undefined && request && request.userId !== undefined) {
       body = request;
       request = undefined;
     }
     const userId =
-      request?.user?.userId ??
-      request?.user?.id ??
-      (body as any)?.userId ??
-      '';
+      request?.user?.userId ?? request?.user?.id ?? (body as any)?.userId ?? '';
     const result = await this.enrollUseCase.execute({ userId });
     return {
       secret: result.secret,
@@ -69,10 +62,7 @@ export class TotpController {
       request = undefined;
     }
     const userId =
-      request?.user?.userId ??
-      request?.user?.id ??
-      (body as any)?.userId ??
-      '';
+      request?.user?.userId ?? request?.user?.id ?? (body as any)?.userId ?? '';
     const token = (body as any)?.token ?? (body as any)?.code ?? '';
     const result: any = await this.toggleUseCase.execute({ userId, token });
     const kind = result?.kind ?? result?.status ?? result?.type;

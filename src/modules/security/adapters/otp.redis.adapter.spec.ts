@@ -51,7 +51,9 @@ describe('OtpRedisAdapter', () => {
   });
 
   it('creates a Keyv when redisUrl provided without keyv', () => {
-    const adapter = new OtpRedisAdapter({ redisUrl: 'redis://localhost' } as any);
+    const adapter = new OtpRedisAdapter({
+      redisUrl: 'redis://localhost',
+    } as any);
     expect(adapter).toBeDefined();
   });
 
@@ -107,8 +109,12 @@ describe('OtpRedisAdapter', () => {
   it('single-use deletes on success', async () => {
     const adapter = new OtpRedisAdapter(new FakeKeyv() as any);
     const code = await adapter.issue('su@example.test', OtpPurpose.Login);
-    expect(await adapter.verify(code, 'su@example.test', OtpPurpose.Login)).toBe(true);
-    expect(await adapter.verify(code, 'su@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'su@example.test', OtpPurpose.Login),
+    ).toBe(true);
+    expect(
+      await adapter.verify(code, 'su@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('expires entries', async () => {
@@ -116,7 +122,9 @@ describe('OtpRedisAdapter', () => {
     const adapter = new OtpRedisAdapter(new FakeKeyv() as any, { ttlMs: 10 });
     const code = await adapter.issue('exp@example.test', OtpPurpose.Login);
     vi.advanceTimersByTime(20);
-    expect(await adapter.verify(code, 'exp@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'exp@example.test', OtpPurpose.Login),
+    ).toBe(false);
     vi.useRealTimers();
   });
 
@@ -128,14 +136,18 @@ describe('OtpRedisAdapter', () => {
     await adapter.issue('ma@example.test', OtpPurpose.Login);
     await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login);
     await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login);
-    expect(await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('invalidate removes an entry', async () => {
     const adapter = new OtpRedisAdapter(new FakeKeyv() as any);
     const code = await adapter.issue('inv@example.test', OtpPurpose.Login);
     await adapter.invalidate('inv@example.test', OtpPurpose.Login);
-    expect(await adapter.verify(code, 'inv@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'inv@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('issue ignores delete and set errors', async () => {
@@ -163,7 +175,9 @@ describe('OtpRedisAdapter', () => {
     const code = await adapter.issue('exp2@example.test', OtpPurpose.Login);
     keyv.throwOn.add('delete');
     vi.advanceTimersByTime(20);
-    expect(await adapter.verify(code, 'exp2@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'exp2@example.test', OtpPurpose.Login),
+    ).toBe(false);
     vi.useRealTimers();
   });
 
@@ -182,7 +196,9 @@ describe('OtpRedisAdapter', () => {
     const adapter = new OtpRedisAdapter(keyv as any);
     const code = await adapter.issue('succ@example.test', OtpPurpose.Login);
     keyv.throwOn.add('delete');
-    expect(await adapter.verify(code, 'succ@example.test', OtpPurpose.Login)).toBe(true);
+    expect(
+      await adapter.verify(code, 'succ@example.test', OtpPurpose.Login),
+    ).toBe(true);
   });
 
   it('invalidate ignores delete errors', async () => {

@@ -49,7 +49,10 @@ describe('TotpMemoryAdapter', () => {
     const adapter = new TotpMemoryAdapter({ clock: { now: () => d } });
     const secret = adapter.generateSecret();
     const { generateSync } = await import('otplib');
-    const code = generateSync({ secret, epoch: Math.floor(d.getTime() / 1000) });
+    const code = generateSync({
+      secret,
+      epoch: Math.floor(d.getTime() / 1000),
+    });
     expect(await adapter.verify(code, secret)).toBe(true);
   });
 

@@ -4,7 +4,10 @@
 
 import { randomBytes } from 'node:crypto';
 import type { MagicLinkTokenPort } from '../domain/ports/magic-link-token.port.js';
-import { MagicLinkToken, MagicLinkPurpose } from '../domain/value-objects/magic-link-token.vo.js';
+import {
+  MagicLinkToken,
+  MagicLinkPurpose,
+} from '../domain/value-objects/magic-link-token.vo.js';
 
 interface Stored {
   subject: string;
@@ -48,7 +51,10 @@ export class MagicLinkTokenMemoryAdapter implements MagicLinkTokenPort {
     this.clock = clock ?? { now: () => Date.now() };
   }
 
-  public async issue(subject: string, purpose: MagicLinkPurpose): Promise<string> {
+  public async issue(
+    subject: string,
+    purpose: MagicLinkPurpose,
+  ): Promise<string> {
     const token = randomBytes(32).toString('hex');
     this.store.set(token, {
       subject,
@@ -64,7 +70,13 @@ export class MagicLinkTokenMemoryAdapter implements MagicLinkTokenPort {
     if (!entry) return null;
     if (toMs(this.clock.now()) > entry.expiresAt) return null;
     /* v8 ignore next */ if (entry.consumed) return null;
-    return new MagicLinkToken(token, entry.subject, entry.purpose, entry.expiresAt, entry.consumed);
+    return new MagicLinkToken(
+      token,
+      entry.subject,
+      entry.purpose,
+      entry.expiresAt,
+      entry.consumed,
+    );
   }
 
   public async consume(token: string): Promise<MagicLinkToken | null> {
@@ -74,7 +86,13 @@ export class MagicLinkTokenMemoryAdapter implements MagicLinkTokenPort {
     if (toMs(this.clock.now()) > entry.expiresAt) return null;
     entry.consumed = true;
     this.store.delete(token);
-    return new MagicLinkToken(token, entry.subject, entry.purpose, entry.expiresAt, true);
+    return new MagicLinkToken(
+      token,
+      entry.subject,
+      entry.purpose,
+      entry.expiresAt,
+      true,
+    );
   }
 }
 

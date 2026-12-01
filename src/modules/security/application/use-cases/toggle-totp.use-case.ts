@@ -7,15 +7,11 @@ import type { TotpPort } from '../../domain/ports/totp.port.js';
 import type { TotpSecretStorePort } from '../../domain/ports/totp-secret-store.port.js';
 
 function isTotp(v: unknown): v is TotpPort {
-  return (
-    !!v &&
-    typeof (v as { verify?: unknown }).verify === 'function'
-  );
+  return !!v && typeof (v as { verify?: unknown }).verify === 'function';
 }
 function isStore(v: unknown): v is TotpSecretStorePort {
   return (
-    !!v &&
-    typeof (v as { findByUser?: unknown }).findByUser === 'function'
+    !!v && typeof (v as { findByUser?: unknown }).findByUser === 'function'
   );
 }
 
@@ -36,14 +32,9 @@ export class ToggleTotpUseCase {
     const body = (input as any)?.dto ?? input;
     return {
       userId: String(
-        (input as any)?.userId ??
-          body?.userId ??
-          (input as any)?.id ??
-          '',
+        (input as any)?.userId ?? body?.userId ?? (input as any)?.id ?? '',
       ),
-      token: String(
-        body?.token ?? body?.code ?? (input as any)?.token ?? '',
-      ),
+      token: String(body?.token ?? body?.code ?? (input as any)?.token ?? ''),
     };
   }
 
@@ -56,11 +47,19 @@ export class ToggleTotpUseCase {
     const { userId, token } = this.resolve(input);
     const enrollment = await this.store!.findByUser(userId);
     if (!enrollment) {
-      return { kind: 'notEnrolled', status: 'notEnrolled', type: 'notEnrolled' };
+      return {
+        kind: 'notEnrolled',
+        status: 'notEnrolled',
+        type: 'notEnrolled',
+      };
     }
     const valid = await this.totp!.verify(token, enrollment.secret);
     if (!valid) {
-      return { kind: 'invalidCode', status: 'invalidCode', type: 'invalidCode' };
+      return {
+        kind: 'invalidCode',
+        status: 'invalidCode',
+        type: 'invalidCode',
+      };
     }
     if (enrollment.enabled) enrollment.disable();
     else enrollment.enable();

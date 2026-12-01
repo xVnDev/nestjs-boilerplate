@@ -65,12 +65,9 @@ defineTotpSecretStoreConformance([
   {
     name: 'Encrypted',
     create: () =>
-      new TotpSecretStoreEncryptedAdapter(
-        new TotpSecretStoreMemoryAdapter(),
-        {
-          encrypt: async (v: string) => `enc:${v}`,
-          decrypt: async (v: string) => v.replace(/^enc:/, ''),
-        },
-      ),
+      new TotpSecretStoreEncryptedAdapter(new TotpSecretStoreMemoryAdapter(), {
+        encrypt: async (v: string) => `enc:${v}`,
+        decrypt: async (v: string) => v.replace(/^enc:/, ''),
+      }),
   },
 ]);

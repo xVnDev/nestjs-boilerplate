@@ -115,12 +115,20 @@ describe('OtpMemoryAdapter', () => {
 
   it('expires entries based on clock', async () => {
     let now = 1000;
-    const adapter = new OtpMemoryAdapter({ ttlMs: 10, maxAttempts: 5, clock: { now: () => now } });
+    const adapter = new OtpMemoryAdapter({
+      ttlMs: 10,
+      maxAttempts: 5,
+      clock: { now: () => now },
+    });
     const code = await adapter.issue('exp@example.test', OtpPurpose.Login);
     now = 1000 + 20;
-    expect(await adapter.verify(code, 'exp@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'exp@example.test', OtpPurpose.Login),
+    ).toBe(false);
     // expired entry removed
-    expect(await adapter.verify(code, 'exp@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'exp@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('enforces maxAttempts', async () => {
@@ -129,26 +137,36 @@ describe('OtpMemoryAdapter', () => {
     await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login);
     await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login);
     // third attempt blocked
-    expect(await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify('000000', 'ma@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('single-use deletes on success', async () => {
     const adapter = new OtpMemoryAdapter();
     const code = await adapter.issue('su@example.test', OtpPurpose.Login);
-    expect(await adapter.verify(code, 'su@example.test', OtpPurpose.Login)).toBe(true);
-    expect(await adapter.verify(code, 'su@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'su@example.test', OtpPurpose.Login),
+    ).toBe(true);
+    expect(
+      await adapter.verify(code, 'su@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('invalidate removes an entry', async () => {
     const adapter = new OtpMemoryAdapter();
     const code = await adapter.issue('inv@example.test', OtpPurpose.Login);
     await adapter.invalidate('inv@example.test', OtpPurpose.Login);
-    expect(await adapter.verify(code, 'inv@example.test', OtpPurpose.Login)).toBe(false);
+    expect(
+      await adapter.verify(code, 'inv@example.test', OtpPurpose.Login),
+    ).toBe(false);
   });
 
   it('handles subject hashing case/whitespace', async () => {
     const adapter = new OtpMemoryAdapter();
     const code = await adapter.issue('  User@Example.Test  ', OtpPurpose.Login);
-    expect(await adapter.verify(code, 'user@example.test', OtpPurpose.Login)).toBe(true);
+    expect(
+      await adapter.verify(code, 'user@example.test', OtpPurpose.Login),
+    ).toBe(true);
   });
 });

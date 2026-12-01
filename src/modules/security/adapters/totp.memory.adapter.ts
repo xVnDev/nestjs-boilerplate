@@ -2,7 +2,11 @@
  * @file Deterministic in-memory TOTP fallback adapter.
  */
 
-import { generateSecret as otplibGenerateSecret, generateURI, verify as otplibVerify } from 'otplib';
+import {
+  generateSecret as otplibGenerateSecret,
+  generateURI,
+  verify as otplibVerify,
+} from 'otplib';
 import type { TotpPort } from '../domain/ports/totp.port.js';
 
 interface MemClock {
@@ -40,8 +44,7 @@ export class TotpMemoryAdapter implements TotpPort {
         if (typeof o.window === 'number') window = o.window;
         if (typeof o.secret === 'string') secret = o.secret;
         if (o.clock && typeof o.clock.now === 'function') clock = o.clock;
-        else if (typeof (o as any).now === 'function')
-          clock = o as MemClock;
+        else if (typeof (o as any).now === 'function') clock = o as MemClock;
       }
     }
     this.window = window;
@@ -72,8 +75,7 @@ export class TotpMemoryAdapter implements TotpPort {
   ): Promise<boolean> {
     try {
       const window = options?.window ?? this.window;
-      const epoch =
-        options?.epoch ?? toSeconds(this.clock.now());
+      const epoch = options?.epoch ?? toSeconds(this.clock.now());
       const result = await otplibVerify({
         token: String(token ?? ''),
         secret,

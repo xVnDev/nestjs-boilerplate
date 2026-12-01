@@ -4,11 +4,7 @@
 
 import type { OtpPort } from '../domain/ports/otp.port.js';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
-import {
-  generateOtpCode,
-  hashOtpCode,
-  hashOtpSubject,
-} from './otp-utils.js';
+import { generateOtpCode, hashOtpCode, hashOtpSubject } from './otp-utils.js';
 import {
   resolveKeyvArgs,
   type KeyvLike as KeyvLikeType,
@@ -22,7 +18,6 @@ interface StoredEntry {
   attempts: number;
   maxAttempts: number;
 }
-
 
 export class OtpRedisAdapter implements OtpPort {
   private readonly keyv: KeyvLike;
@@ -44,8 +39,9 @@ export class OtpRedisAdapter implements OtpPort {
       (typeof opts.ttlMs === 'number' ? opts.ttlMs : resolved.numbers[0]) ??
       5 * 60 * 1000;
     this.maxAttempts =
-      (typeof opts.maxAttempts === 'number' ? opts.maxAttempts : resolved.numbers[1]) ??
-      5;
+      (typeof opts.maxAttempts === 'number'
+        ? opts.maxAttempts
+        : resolved.numbers[1]) ?? 5;
   }
 
   private keyOf(subject: string, purpose: OtpPurpose): string {
@@ -108,7 +104,11 @@ export class OtpRedisAdapter implements OtpPort {
       }
     } else {
       try {
-        await this.keyv.set(key, entry, Math.max(1, entry.expiresAt - Date.now()));
+        await this.keyv.set(
+          key,
+          entry,
+          Math.max(1, entry.expiresAt - Date.now()),
+        );
       } catch {
         // ignore
       }

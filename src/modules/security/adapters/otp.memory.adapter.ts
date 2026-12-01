@@ -4,11 +4,7 @@
 
 import type { OtpPort } from '../domain/ports/otp.port.js';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
-import {
-  generateOtpCode,
-  hashOtpCode,
-  hashOtpSubject,
-} from './otp-utils.js';
+import { generateOtpCode, hashOtpCode, hashOtpSubject } from './otp-utils.js';
 
 interface MemClock {
   now(): Date | number;
@@ -28,7 +24,12 @@ function toMs(now: Date | number): number {
 export class OtpMemoryAdapter implements OtpPort {
   private readonly store = new Map<
     string,
-    { codeHash: string; expiresAt: number; attempts: number; maxAttempts: number }
+    {
+      codeHash: string;
+      expiresAt: number;
+      attempts: number;
+      maxAttempts: number;
+    }
   >();
   private readonly ttlMs: number;
   private readonly maxAttempts: number;

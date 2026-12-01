@@ -17,10 +17,19 @@ describe('MagicLinkController', () => {
     const hasResult = Object.prototype.hasOwnProperty.call(o, 'result');
     const hasUser = Object.prototype.hasOwnProperty.call(o, 'user');
 
-    const requestUseCase = { execute: vi.fn().mockResolvedValue({ kind: 'requested' }) } as any;
+    const requestUseCase = {
+      execute: vi.fn().mockResolvedValue({ kind: 'requested' }),
+    } as any;
     const verifyUseCase = {
       execute: vi.fn().mockResolvedValue(
-        hasResult ? o.result : { kind: 'valid', status: 'valid', type: 'valid', subject: 'a@b.com' },
+        hasResult
+          ? o.result
+          : {
+              kind: 'valid',
+              status: 'valid',
+              type: 'valid',
+              subject: 'a@b.com',
+            },
       ),
     } as any;
     const users = {
@@ -40,7 +49,12 @@ describe('MagicLinkController', () => {
       issueRefreshToken: vi.fn().mockResolvedValue(o.refreshToken ?? 'refresh'),
     } as any;
 
-    const controller = new MagicLinkController(requestUseCase, verifyUseCase, users, issuer);
+    const controller = new MagicLinkController(
+      requestUseCase,
+      verifyUseCase,
+      users,
+      issuer,
+    );
     return { controller, requestUseCase, verifyUseCase, users, issuer };
   }
 
@@ -48,7 +62,9 @@ describe('MagicLinkController', () => {
     const { controller, requestUseCase } = make();
     const out = await controller.request({ subject: 'a@b.com' } as any);
     expect(out).toEqual({ success: true });
-    expect(requestUseCase.execute).toHaveBeenCalledWith({ dto: { subject: 'a@b.com' } });
+    expect(requestUseCase.execute).toHaveBeenCalledWith({
+      dto: { subject: 'a@b.com' },
+    });
   });
 
   it('request handles missing dto', async () => {
@@ -78,8 +94,12 @@ describe('MagicLinkController', () => {
 
   it('verify throws when user not found', async () => {
     const { controller } = make({ user: null });
-    (controller as any).users = { findByEmail: vi.fn().mockResolvedValue(null) };
-    await expect(controller.verify('token123')).rejects.toThrow(BadRequestException);
+    (controller as any).users = {
+      findByEmail: vi.fn().mockResolvedValue(null),
+    };
+    await expect(controller.verify('token123')).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('verify handles missing token', async () => {
@@ -88,20 +108,26 @@ describe('MagicLinkController', () => {
   });
 
   it('verify handles user with non-array roles', async () => {
-    const { controller } = make({ user: { id: 'u2', sub: 'raw-sub', email: 'x@y.com', roles: 'admin' } });
+    const { controller } = make({
+      user: { id: 'u2', sub: 'raw-sub', email: 'x@y.com', roles: 'admin' },
+    });
     // result subject default 'a@b.com'; override findByEmail already returns user for any? mock returns user
     const out: any = await controller.verify('token123');
     expect(out.accessToken).toBe('access');
   });
 
   it('verify handles user with raw sub string', async () => {
-    const { controller } = make({ user: { id: 'u3', sub: 'raw-sub', email: 'x@y.com', roles: ['admin'] } });
+    const { controller } = make({
+      user: { id: 'u3', sub: 'raw-sub', email: 'x@y.com', roles: ['admin'] },
+    });
     const out: any = await controller.verify('token123');
     expect(out.accessToken).toBe('access');
   });
 
   it('verify handles user missing sub toString', async () => {
-    const { controller } = make({ user: { id: 'u4', email: 'x@y.com', roles: ['user'] } });
+    const { controller } = make({
+      user: { id: 'u4', email: 'x@y.com', roles: ['user'] },
+    });
     const out: any = await controller.verify('token123');
     expect(out.accessToken).toBe('access');
   });
@@ -114,7 +140,14 @@ describe('MagicLinkController', () => {
   });
 
   it('verify uses result.subject for lookup', async () => {
-    const { controller, users } = make({ result: { kind: 'valid', status: 'valid', type: 'valid', subject: 'X@Y.COM' } });
+    const { controller, users } = make({
+      result: {
+        kind: 'valid',
+        status: 'valid',
+        type: 'valid',
+        subject: 'X@Y.COM',
+      },
+    });
     await controller.verify('t');
     expect(users.findByEmail).toHaveBeenCalledWith('x@y.com');
   });

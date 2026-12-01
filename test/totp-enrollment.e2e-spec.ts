@@ -13,12 +13,14 @@ describe('TOTP enrollment (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
-        SecurityModule
+        SecurityModule,
       ],
     }).compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 

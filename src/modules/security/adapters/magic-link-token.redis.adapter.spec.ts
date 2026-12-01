@@ -11,7 +11,11 @@ class FakeKeyv {
     return this.store.get(key);
   }
 
-  public async set(key: string, value: unknown, _ttl?: number): Promise<boolean> {
+  public async set(
+    key: string,
+    value: unknown,
+    _ttl?: number,
+  ): Promise<boolean> {
     if (this.throwOn.has('set')) throw new Error('set');
     this.store.set(key, value);
     return true;
@@ -49,17 +53,25 @@ describe('MagicLinkTokenRedisAdapter', () => {
   });
 
   it('creates a Keyv when redisUrl provided without keyv', () => {
-    const adapter = new MagicLinkTokenRedisAdapter({ redisUrl: 'redis://localhost' } as any);
+    const adapter = new MagicLinkTokenRedisAdapter({
+      redisUrl: 'redis://localhost',
+    } as any);
     expect(adapter).toBeDefined();
   });
 
   it('accepts positional ttl', () => {
-    const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any, 4321) as any;
+    const adapter = new MagicLinkTokenRedisAdapter(
+      new FakeKeyv() as any,
+      4321,
+    ) as any;
     expect(adapter.ttlMs).toBe(4321);
   });
 
   it('accepts a namespace string', () => {
-    const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any, 'myns') as any;
+    const adapter = new MagicLinkTokenRedisAdapter(
+      new FakeKeyv() as any,
+      'myns',
+    ) as any;
     expect(adapter.namespace).toBe('myns');
   });
 
@@ -70,14 +82,20 @@ describe('MagicLinkTokenRedisAdapter', () => {
 
   it('issues an opaque token', async () => {
     const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any);
-    const token = await adapter.issue('user@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'user@example.test',
+      MagicLinkPurpose.Login,
+    );
     expect(typeof token).toBe('string');
     expect(token.length).toBeGreaterThan(16);
   });
 
   it('finds issued token', async () => {
     const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any);
-    const token = await adapter.issue('user@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'user@example.test',
+      MagicLinkPurpose.Login,
+    );
     const found = await adapter.find(token);
     expect(found).not.toBeNull();
     expect(found?.subject).toBe('user@example.test');
@@ -87,7 +105,10 @@ describe('MagicLinkTokenRedisAdapter', () => {
 
   it('consumes single-use and rejects replay', async () => {
     const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any);
-    const token = await adapter.issue('user2@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'user2@example.test',
+      MagicLinkPurpose.Login,
+    );
     const first = await adapter.consume(token);
     expect(first).not.toBeNull();
     expect(first?.consumed).toBe(true);
@@ -104,8 +125,13 @@ describe('MagicLinkTokenRedisAdapter', () => {
 
   it('expires entries', async () => {
     vi.useFakeTimers();
-    const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any, { ttlMs: 10 });
-    const token = await adapter.issue('exp@example.test', MagicLinkPurpose.Login);
+    const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any, {
+      ttlMs: 10,
+    });
+    const token = await adapter.issue(
+      'exp@example.test',
+      MagicLinkPurpose.Login,
+    );
     vi.advanceTimersByTime(20);
     expect(await adapter.find(token)).toBeNull();
     expect(await adapter.consume(token)).toBeNull();
@@ -133,7 +159,10 @@ describe('MagicLinkTokenRedisAdapter', () => {
     const keyv = new FakeKeyv();
     keyv.throwOn.add('set');
     const adapter = new MagicLinkTokenRedisAdapter(keyv as any);
-    const token = await adapter.issue('err@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'err@example.test',
+      MagicLinkPurpose.Login,
+    );
     expect(typeof token).toBe('string');
   });
 
@@ -154,7 +183,10 @@ describe('MagicLinkTokenRedisAdapter', () => {
   it('consume ignores delete errors', async () => {
     const keyv = new FakeKeyv();
     const adapter = new MagicLinkTokenRedisAdapter(keyv as any);
-    const token = await adapter.issue('del@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'del@example.test',
+      MagicLinkPurpose.Login,
+    );
     keyv.throwOn.add('delete');
     const res = await adapter.consume(token);
     expect(res).not.toBeNull();
@@ -164,7 +196,10 @@ describe('MagicLinkTokenRedisAdapter', () => {
     vi.useFakeTimers();
     const keyv = new FakeKeyv();
     const adapter = new MagicLinkTokenRedisAdapter(keyv as any, { ttlMs: 10 });
-    const token = await adapter.issue('exp2@example.test', MagicLinkPurpose.Login);
+    const token = await adapter.issue(
+      'exp2@example.test',
+      MagicLinkPurpose.Login,
+    );
     vi.advanceTimersByTime(20);
     expect(await adapter.find(token)).toBeNull();
     vi.useRealTimers();
@@ -172,7 +207,10 @@ describe('MagicLinkTokenRedisAdapter', () => {
 
   it('supports VerifyEmail purpose', async () => {
     const adapter = new MagicLinkTokenRedisAdapter(new FakeKeyv() as any);
-    const token = await adapter.issue('ve@example.test', MagicLinkPurpose.VerifyEmail);
+    const token = await adapter.issue(
+      've@example.test',
+      MagicLinkPurpose.VerifyEmail,
+    );
     const found = await adapter.find(token);
     expect(found?.purpose).toBe(MagicLinkPurpose.VerifyEmail);
   });

@@ -13,13 +13,17 @@ import { OtpNotifierMailAdapter } from './otp-notifier.mail.adapter.js';
 export function defineOtpNotifierConformance(
   adapters: ReadonlyArray<PortAdapterEntry<OtpNotifierPort>>,
 ): void {
-  definePortConformance<OtpNotifierPort>('OtpNotifier', adapters, (getAdapter) => {
-    it('sends a notification', async () => {
-      const adapter = getAdapter();
-      await adapter.send('user@example.test', '123456', OtpPurpose.Login);
-      // no throw
-    });
-  });
+  definePortConformance<OtpNotifierPort>(
+    'OtpNotifier',
+    adapters,
+    (getAdapter) => {
+      it('sends a notification', async () => {
+        const adapter = getAdapter();
+        await adapter.send('user@example.test', '123456', OtpPurpose.Login);
+        // no throw
+      });
+    },
+  );
 }
 
 export const defineOtpNotifierPortConformance = defineOtpNotifierConformance;

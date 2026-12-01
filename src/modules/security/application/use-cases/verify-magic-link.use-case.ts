@@ -26,11 +26,18 @@ export class VerifyMagicLinkUseCase {
     type: 'valid' | 'invalid';
     subject?: string;
   }> {
-    const token = String((input as any)?.token ?? (input as any)?.dto?.token ?? '');
+    const token = String(
+      (input as any)?.token ?? (input as any)?.dto?.token ?? '',
+    );
     const consumed = await this.port!.consume(token);
     if (!consumed) {
       return { kind: 'invalid', status: 'invalid', type: 'invalid' };
     }
-    return { kind: 'valid', status: 'valid', type: 'valid', subject: consumed.subject };
+    return {
+      kind: 'valid',
+      status: 'valid',
+      type: 'valid',
+      subject: consumed.subject,
+    };
   }
 }

@@ -21,13 +21,16 @@ export class VerifyOtpUseCase {
     }
   }
 
-  private resolve(input: unknown): { code: string; subject: string; purpose: OtpPurpose } {
+  private resolve(input: unknown): {
+    code: string;
+    subject: string;
+    purpose: OtpPurpose;
+  } {
     const body = (input as any)?.dto ?? input;
     const purposeRaw = body?.purpose ?? (input as any)?.purpose;
-    const purpose =
-      Object.values(OtpPurpose).includes(purposeRaw)
-        ? (purposeRaw as OtpPurpose)
-        : OtpPurpose.Login;
+    const purpose = Object.values(OtpPurpose).includes(purposeRaw)
+      ? (purposeRaw as OtpPurpose)
+      : OtpPurpose.Login;
     return {
       code: String(body?.code ?? body?.token ?? ''),
       subject: String(body?.subject ?? body?.email ?? body?.destination ?? ''),

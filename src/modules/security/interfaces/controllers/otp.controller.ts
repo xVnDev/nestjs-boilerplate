@@ -29,7 +29,9 @@ export class OtpController {
 
   @Post('request')
   @HttpCode(202)
-  public async request(@Body() dto?: RequestOtpDto): Promise<{ success: boolean }> {
+  public async request(
+    @Body() dto?: RequestOtpDto,
+  ): Promise<{ success: boolean }> {
     await this.requestUseCase.execute({ dto });
     return { success: true };
   }
@@ -41,8 +43,14 @@ export class OtpController {
     if (result.kind !== 'valid') {
       throw new BadRequestException();
     }
-    const subject = (dto as any)?.subject ?? (dto as any)?.email ?? (dto as any)?.destination ?? '';
-    const user: any = await (this.users as any).findByEmail?.(String(subject).trim().toLowerCase());
+    const subject =
+      (dto as any)?.subject ??
+      (dto as any)?.email ??
+      (dto as any)?.destination ??
+      '';
+    const user: any = await (this.users as any).findByEmail?.(
+      String(subject).trim().toLowerCase(),
+    );
     if (!user) {
       throw new BadRequestException();
     }

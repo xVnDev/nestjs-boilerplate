@@ -9,11 +9,14 @@ export class TotpSecretStoreMemoryAdapter implements TotpSecretStorePort {
   private readonly store = new Map<string, TotpEnrollment>();
 
   public async save(enrollment: TotpEnrollment): Promise<void> {
-    this.store.set(enrollment.userId, new TotpEnrollment(
+    this.store.set(
       enrollment.userId,
-      enrollment.secret,
-      enrollment.enabled,
-    ));
+      new TotpEnrollment(
+        enrollment.userId,
+        enrollment.secret,
+        enrollment.enabled,
+      ),
+    );
   }
 
   public async findByUser(userId: string): Promise<TotpEnrollment | null> {

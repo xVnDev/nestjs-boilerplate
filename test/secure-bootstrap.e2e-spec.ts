@@ -3,8 +3,8 @@ import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../src/app.module.js';
-import { isDatabaseConfigured } from "../src/common/config/database.config.js";
-import { PersistenceModule } from "../src/modules/shared/infrastructure/persistence/persistence.module.js";
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('Secure bootstrap (e2e)', () => {
   let app: INestApplication;
@@ -13,7 +13,7 @@ describe('Secure bootstrap (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
-        AppModule
+        AppModule,
       ],
     }).compile();
     app = moduleRef.createNestApplication();

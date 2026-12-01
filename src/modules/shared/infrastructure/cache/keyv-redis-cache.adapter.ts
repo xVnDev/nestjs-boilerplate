@@ -46,7 +46,9 @@ export class KeyvRedisCacheAdapter implements CachePort {
       !(keyvOrOptions as any)?.get &&
       !(keyvOrOptions as any)?.keyv
     ) {
-      this.keyv = new Keyv(new KeyvRedis(opts.redisUrl as string)) as unknown as KeyvLike;
+      this.keyv = new Keyv(
+        new KeyvRedis(opts.redisUrl as string),
+      ) as unknown as KeyvLike;
     }
     this.defaultTtlSeconds =
       (typeof opts.defaultTtlSeconds === 'number'

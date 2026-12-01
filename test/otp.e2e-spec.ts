@@ -11,8 +11,8 @@ import { User } from '../src/modules/user/domain/entities/user.entity.js';
 import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 import { OTP } from '../src/modules/security/domain/ports/otp.port.js';
-import { isDatabaseConfigured } from "../src/common/config/database.config.js";
-import { PersistenceModule } from "../src/modules/shared/infrastructure/persistence/persistence.module.js";
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('OTP (e2e)', () => {
   let app: INestApplication;
@@ -22,11 +22,13 @@ describe('OTP (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
-        AuthModule
+        AuthModule,
       ],
     }).compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 

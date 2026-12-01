@@ -22,11 +22,13 @@ describe('MFA challenge (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
-        AuthModule
+        AuthModule,
       ],
     }).compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 
@@ -63,7 +65,10 @@ describe('MFA challenge (e2e)', () => {
     const secret = enrollRes.body.secret;
 
     // toggle enable with valid code
-    const code0 = generateSync({ secret, epoch: Math.floor(Date.now() / 1000) });
+    const code0 = generateSync({
+      secret,
+      epoch: Math.floor(Date.now() / 1000),
+    });
     await request(app.getHttpServer())
       .post('/mfa/totp/toggle')
       .send({ userId: user.id, token: code0 })
@@ -75,16 +80,23 @@ describe('MFA challenge (e2e)', () => {
       .send({ email, password })
       .expect(200);
     const challenge =
-      loginRes.body.challengeToken ?? loginRes.body.challenge ?? loginRes.body.mfaToken;
+      loginRes.body.challengeToken ??
+      loginRes.body.challenge ??
+      loginRes.body.mfaToken;
     expect(challenge).toBeTruthy();
 
     // verify with TOTP
-    const code1 = generateSync({ secret, epoch: Math.floor(Date.now() / 1000) });
+    const code1 = generateSync({
+      secret,
+      epoch: Math.floor(Date.now() / 1000),
+    });
     const verifyRes = await request(app.getHttpServer())
       .post('/mfa/totp/verify')
       .send({ challengeToken: challenge, token: code1 })
       .expect(200);
-    expect(verifyRes.body.accessToken ?? verifyRes.body.tokens?.accessToken).toBeTruthy();
+    expect(
+      verifyRes.body.accessToken ?? verifyRes.body.tokens?.accessToken,
+    ).toBeTruthy();
 
     // replay challenge rejected
     await request(app.getHttpServer())

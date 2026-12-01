@@ -43,13 +43,22 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     this.namespace = resolved.namespace ?? 'nestjs-ddd:lockout';
     const opts = resolved.options;
     const policyOpts: Record<string, unknown> = { ...opts };
-    if (resolved.numbers[0] !== undefined && policyOpts.maxFailedAttempts === undefined) {
+    if (
+      resolved.numbers[0] !== undefined &&
+      policyOpts.maxFailedAttempts === undefined
+    ) {
       policyOpts.maxFailedAttempts = resolved.numbers[0];
     }
-    if (resolved.numbers[1] !== undefined && policyOpts.windowSeconds === undefined) {
+    if (
+      resolved.numbers[1] !== undefined &&
+      policyOpts.windowSeconds === undefined
+    ) {
       policyOpts.windowSeconds = resolved.numbers[1];
     }
-    if (resolved.numbers[2] !== undefined && policyOpts.lockSeconds === undefined) {
+    if (
+      resolved.numbers[2] !== undefined &&
+      policyOpts.lockSeconds === undefined
+    ) {
       policyOpts.lockSeconds = resolved.numbers[2];
     }
     this.policy = new LockoutPolicy(policyOpts);

@@ -32,7 +32,12 @@ describe('EnrollTotpUseCase', () => {
   it('skips null/undefined args', async () => {
     const totp = makeTotp();
     const store = makeStore();
-    const uc = new EnrollTotpUseCase(null as any, undefined as any, totp, store);
+    const uc = new EnrollTotpUseCase(
+      null as any,
+      undefined as any,
+      totp,
+      store,
+    );
     const result: any = await uc.execute({ userId: 'u1' });
     expect(result.kind).toBe('enrolled');
   });

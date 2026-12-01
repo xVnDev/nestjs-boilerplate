@@ -6,14 +6,27 @@ describe('VerifyOtpUseCase', () => {
   it('skips undefined/null constructor args', () => {
     expect(new VerifyOtpUseCase(undefined, null as any)).toBeDefined();
   });
-  function make(verifyImpl: (code: string, subject: string, purpose: any) => Promise<boolean>) {
-    const otp = { issue: vi.fn(), verify: vi.fn(verifyImpl), invalidate: vi.fn() } as any;
+  function make(
+    verifyImpl: (
+      code: string,
+      subject: string,
+      purpose: any,
+    ) => Promise<boolean>,
+  ) {
+    const otp = {
+      issue: vi.fn(),
+      verify: vi.fn(verifyImpl),
+      invalidate: vi.fn(),
+    } as any;
     return { otp, uc: new VerifyOtpUseCase(otp) };
   }
 
   it('returns valid', async () => {
     const { uc } = make(async () => true);
-    const res: any = await uc.execute({ code: '123456', subject: 'user@example.test' });
+    const res: any = await uc.execute({
+      code: '123456',
+      subject: 'user@example.test',
+    });
     expect(res.kind).toBe('valid');
     expect(res.status).toBe('valid');
     expect(res.type).toBe('valid');
@@ -21,13 +34,18 @@ describe('VerifyOtpUseCase', () => {
 
   it('returns invalid', async () => {
     const { uc } = make(async () => false);
-    const res: any = await uc.execute({ code: '000000', subject: 'user@example.test' });
+    const res: any = await uc.execute({
+      code: '000000',
+      subject: 'user@example.test',
+    });
     expect(res.kind).toBe('invalid');
   });
 
   it('uses dto wrapper', async () => {
     const { otp, uc } = make(async () => true);
-    await uc.execute({ dto: { token: 'tok', email: 'a@b.com', purpose: 'registration' } });
+    await uc.execute({
+      dto: { token: 'tok', email: 'a@b.com', purpose: 'registration' },
+    });
     expect(otp.verify).toHaveBeenCalledWith('tok', 'a@b.com', 'registration');
   });
 

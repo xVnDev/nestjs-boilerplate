@@ -18,7 +18,12 @@ describe('ToggleTotpUseCase', () => {
 
   it('rejects invalid code', async () => {
     const enrollment = makeEnrollment(false);
-    const totp = { verify: vi.fn(async () => false), window: 1, generateSecret: () => 'S', buildUri: () => 'u' };
+    const totp = {
+      verify: vi.fn(async () => false),
+      window: 1,
+      generateSecret: () => 'S',
+      buildUri: () => 'u',
+    };
     const store = {
       save: vi.fn(async () => undefined),
       findByUser: vi.fn(async () => enrollment),
@@ -44,7 +49,12 @@ describe('ToggleTotpUseCase', () => {
 
   it('enables on valid code', async () => {
     const enrollment = makeEnrollment(false);
-    const totp = { verify: vi.fn(async () => true), window: 1, generateSecret: () => 'S', buildUri: () => 'u' };
+    const totp = {
+      verify: vi.fn(async () => true),
+      window: 1,
+      generateSecret: () => 'S',
+      buildUri: () => 'u',
+    };
     const store = {
       save: vi.fn(async () => undefined),
       findByUser: vi.fn(async () => enrollment),
@@ -59,7 +69,12 @@ describe('ToggleTotpUseCase', () => {
 
   it('disables when already enabled', async () => {
     const enrollment = makeEnrollment(true);
-    const totp = { verify: vi.fn(async () => true), window: 1, generateSecret: () => 'S', buildUri: () => 'u' };
+    const totp = {
+      verify: vi.fn(async () => true),
+      window: 1,
+      generateSecret: () => 'S',
+      buildUri: () => 'u',
+    };
     const store = {
       save: vi.fn(async () => undefined),
       findByUser: vi.fn(async () => enrollment),
@@ -73,7 +88,12 @@ describe('ToggleTotpUseCase', () => {
 
   it('skips null and undefined constructor args', async () => {
     const enrollment = makeEnrollment(false);
-    const totp = { verify: vi.fn(async () => true), window: 1, generateSecret: () => 'S', buildUri: () => 'u' };
+    const totp = {
+      verify: vi.fn(async () => true),
+      window: 1,
+      generateSecret: () => 'S',
+      buildUri: () => 'u',
+    };
     const store = {
       save: vi.fn(async () => undefined),
       findByUser: vi.fn(async () => enrollment),
@@ -93,7 +113,9 @@ describe('ToggleTotpUseCase', () => {
       delete: vi.fn(async () => undefined),
     };
     const uc = new ToggleTotpUseCase(totp, store);
-    const result: any = await uc.execute({ dto: { userId: 'u1', code: '999' } });
+    const result: any = await uc.execute({
+      dto: { userId: 'u1', code: '999' },
+    });
     expect(result.kind).toBe('toggled');
     expect(totp.verify).toHaveBeenCalledWith('999', 'S');
   });

@@ -11,8 +11,8 @@ import {
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
 import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
-import { isDatabaseConfigured } from "../src/common/config/database.config.js";
-import { PersistenceModule } from "../src/modules/shared/infrastructure/persistence/persistence.module.js";
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('Recovery code (e2e)', () => {
   let app: INestApplication;
@@ -22,11 +22,13 @@ describe('Recovery code (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
-        AuthModule
+        AuthModule,
       ],
     }).compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 
@@ -65,7 +67,10 @@ describe('Recovery code (e2e)', () => {
 
     // enable totp
     const secret = enrollRes.body.secret;
-    const code0 = generateSync({ secret, epoch: Math.floor(Date.now() / 1000) });
+    const code0 = generateSync({
+      secret,
+      epoch: Math.floor(Date.now() / 1000),
+    });
     await request(app.getHttpServer())
       .post('/mfa/totp/toggle')
       .send({ userId: user.id, token: code0 })
