@@ -12,17 +12,21 @@ import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
 import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
+import { RECOVERY_CODE } from './domain/ports/recovery-code.port.js';
+import { RecoveryCodeMemoryAdapter } from './adapters/recovery-code.memory.adapter.js';
 import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
 import { TotpController } from './interfaces/controllers/totp.controller.js';
 import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
+import { RecoveryCodeController } from './interfaces/controllers/recovery-code.controller.js';
 import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
+import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recovery-code.use-case.js';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
-  controllers: [TotpController, MfaChallengeController],
+  controllers: [TotpController, MfaChallengeController, RecoveryCodeController],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -43,8 +47,9 @@ import { MfaChallengeService } from './application/use-cases/mfa-challenge.servi
     },
     {
       provide: EnrollTotpUseCase,
-      useFactory: (totp: any, store: any) => new EnrollTotpUseCase(totp, store),
-      inject: [TOTP, TOTP_SECRET_STORE],
+      useFactory: (totp: any, store: any, recovery: any) =>
+        new EnrollTotpUseCase(totp, store, recovery),
+      inject: [TOTP, TOTP_SECRET_STORE, { token: RECOVERY_CODE, optional: true }],
     },
     {
       provide: ToggleTotpUseCase,
@@ -55,7 +60,16 @@ import { MfaChallengeService } from './application/use-cases/mfa-challenge.servi
       provide: MfaChallengeService,
       useFactory: () => new MfaChallengeService(),
     },
+    {
+      provide: VerifyRecoveryCodeUseCase,
+      useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
+      inject: [{ token: RECOVERY_CODE, optional: true }],
+    },
+    {
+      provide: RECOVERY_CODE,
+      useFactory: () => new RecoveryCodeMemoryAdapter(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
+  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE, TOTP, TOTP_SECRET_STORE, RECOVERY_CODE, EnrollTotpUseCase, ToggleTotpUseCase, MfaChallengeService],
 })
 export class SecurityModule {}

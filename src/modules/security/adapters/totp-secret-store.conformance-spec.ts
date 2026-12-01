@@ -8,6 +8,7 @@ import type { PortAdapterEntry } from '../../shared/testing/conformance.js';
 import type { TotpSecretStorePort } from '../domain/ports/totp-secret-store.port.js';
 import { TotpEnrollment } from '../domain/entities/totp-enrollment.entity.js';
 import { TotpSecretStoreMemoryAdapter } from './totp-secret-store.memory.adapter.js';
+import { TotpSecretStoreEncryptedAdapter } from './totp-secret-store.encrypted.adapter.js';
 
 export function defineTotpSecretStoreConformance(
   adapters: ReadonlyArray<PortAdapterEntry<TotpSecretStorePort>>,
@@ -60,5 +61,16 @@ defineTotpSecretStoreConformance([
   {
     name: 'Memory',
     create: () => new TotpSecretStoreMemoryAdapter(),
+  },
+  {
+    name: 'Encrypted',
+    create: () =>
+      new TotpSecretStoreEncryptedAdapter(
+        new TotpSecretStoreMemoryAdapter(),
+        {
+          encrypt: async (v: string) => `enc:${v}`,
+          decrypt: async (v: string) => v.replace(/^enc:/, ''),
+        },
+      ),
   },
 ]);
