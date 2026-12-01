@@ -2,7 +2,7 @@
  * @file OTP notifier port conformance spec.
  */
 
-import { expect, it } from 'vitest';
+import { it } from 'vitest';
 import { definePortConformance } from '../../shared/testing/conformance.js';
 import type { PortAdapterEntry } from '../../shared/testing/conformance.js';
 import type { OtpNotifierPort } from '../domain/ports/otp-notifier.port.js';
