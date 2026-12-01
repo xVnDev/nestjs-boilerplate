@@ -15,7 +15,7 @@ import type { TokenIssuer } from '../src/modules/shared/ports/token-issuer.port.
 describe('Admin users negative (e2e)', () => {
   let app: INestApplication;
   let adminToken: string;
-  const faker = createSeededFaker(7);
+  const faker = createSeededFaker(700);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

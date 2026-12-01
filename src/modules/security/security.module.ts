@@ -2,14 +2,49 @@
  * Composition root for the `security` bounded context.
  */
 
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { PASSWORD_POLICY } from './domain/ports/password-policy.port.js';
 import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.adapter.js';
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
 import { LOCKOUT_STORE } from './domain/ports/lockout-store.port.js';
 import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.adapter.js';
+import { TOTP } from './domain/ports/totp.port.js';
+import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
+import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
+import { TotpSecretStoreMemoryAdapter } from './adapters/totp-secret-store.memory.adapter.js';
+import { RECOVERY_CODE } from './domain/ports/recovery-code.port.js';
+import { RecoveryCodeMemoryAdapter } from './adapters/recovery-code.memory.adapter.js';
+import { OTP } from './domain/ports/otp.port.js';
+import { OtpMemoryAdapter } from './adapters/otp.memory.adapter.js';
+import { OTP_NOTIFIER } from './domain/ports/otp-notifier.port.js';
+import { OtpNotifierMemoryAdapter } from './adapters/otp-notifier.memory.adapter.js';
+import { MAGIC_LINK_TOKEN } from './domain/ports/magic-link-token.port.js';
+import { MagicLinkTokenMemoryAdapter } from './adapters/magic-link-token.memory.adapter.js';
+import { EnrollTotpUseCase } from './application/use-cases/enroll-totp.use-case.js';
+import { UserModule } from '../user/user.module.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { ToggleTotpUseCase } from './application/use-cases/toggle-totp.use-case.js';
+import { TotpController } from './interfaces/controllers/totp.controller.js';
+import { MfaChallengeController } from './interfaces/controllers/mfa-challenge.controller.js';
+import { RecoveryCodeController } from './interfaces/controllers/recovery-code.controller.js';
+import { OtpController } from './interfaces/controllers/otp.controller.js';
+import { MagicLinkController } from './interfaces/controllers/magic-link.controller.js';
+import { MfaChallengeService } from './application/use-cases/mfa-challenge.service.js';
+import { VerifyRecoveryCodeUseCase } from './application/use-cases/verify-recovery-code.use-case.js';
+import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.js';
+import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
+import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-link.use-case.js';
+import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
 
 @Module({
+  imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
+  controllers: [
+    TotpController,
+    MfaChallengeController,
+    RecoveryCodeController,
+    OtpController,
+    MagicLinkController,
+  ],
   providers: [
     {
       provide: PASSWORD_POLICY,
@@ -20,7 +55,90 @@ import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.ada
       provide: LOCKOUT_STORE,
       useFactory: () => new InMemoryLockoutStoreAdapter(),
     },
+    {
+      provide: TOTP,
+      useFactory: () => new TotpOtplibAdapter(1),
+    },
+    {
+      provide: TOTP_SECRET_STORE,
+      useFactory: () => new TotpSecretStoreMemoryAdapter(),
+    },
+    {
+      provide: EnrollTotpUseCase,
+      useFactory: (totp: any, store: any, recovery: any) =>
+        new EnrollTotpUseCase(totp, store, recovery),
+      inject: [
+        TOTP,
+        TOTP_SECRET_STORE,
+        { token: RECOVERY_CODE, optional: true },
+      ],
+    },
+    {
+      provide: ToggleTotpUseCase,
+      useFactory: (totp: any, store: any) => new ToggleTotpUseCase(totp, store),
+      inject: [TOTP, TOTP_SECRET_STORE],
+    },
+    {
+      provide: MfaChallengeService,
+      useFactory: () => new MfaChallengeService(),
+    },
+    {
+      provide: VerifyRecoveryCodeUseCase,
+      useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
+      inject: [{ token: RECOVERY_CODE, optional: true }],
+    },
+    {
+      provide: RequestOtpUseCase,
+      useFactory: (otp: any, notifier: any) =>
+        new RequestOtpUseCase(otp, notifier),
+      inject: [OTP, OTP_NOTIFIER],
+    },
+    {
+      provide: VerifyOtpUseCase,
+      useFactory: (otp: any) => new VerifyOtpUseCase(otp),
+      inject: [OTP],
+    },
+    {
+      provide: MAGIC_LINK_TOKEN,
+      useFactory: () => new MagicLinkTokenMemoryAdapter(),
+    },
+    {
+      provide: RequestMagicLinkUseCase,
+      useFactory: (tokenPort: any, notifier: any) =>
+        new RequestMagicLinkUseCase(tokenPort, notifier),
+      inject: [MAGIC_LINK_TOKEN, OTP_NOTIFIER],
+    },
+    {
+      provide: VerifyMagicLinkUseCase,
+      useFactory: (tokenPort: any) => new VerifyMagicLinkUseCase(tokenPort),
+      inject: [MAGIC_LINK_TOKEN],
+    },
+    {
+      provide: RECOVERY_CODE,
+      useFactory: () => new RecoveryCodeMemoryAdapter(),
+    },
+    {
+      provide: OTP,
+      useFactory: () => new OtpMemoryAdapter(),
+    },
+    {
+      provide: OTP_NOTIFIER,
+      useFactory: () => new OtpNotifierMemoryAdapter(),
+    },
   ],
-  exports: [PASSWORD_POLICY, PasswordPolicyEnforcer, LOCKOUT_STORE],
+  exports: [
+    PASSWORD_POLICY,
+    PasswordPolicyEnforcer,
+    LOCKOUT_STORE,
+    TOTP,
+    TOTP_SECRET_STORE,
+    RECOVERY_CODE,
+    OTP,
+    OTP_NOTIFIER,
+    MAGIC_LINK_TOKEN,
+    EnrollTotpUseCase,
+    ToggleTotpUseCase,
+    MfaChallengeService,
+  ],
 })
 export class SecurityModule {}

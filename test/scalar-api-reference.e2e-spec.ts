@@ -4,13 +4,18 @@ import { ConfigService } from '@nestjs/config';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../src/app.module.js';
 import { setupOpenApi } from '../src/common/config/openapi/setup-openapi.js';
+import { isDatabaseConfigured } from '../src/common/config/database.config.js';
+import { PersistenceModule } from '../src/modules/shared/infrastructure/persistence/persistence.module.js';
 
 describe('Scalar API Reference (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AppModule,
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
     const configService = app.get(ConfigService);

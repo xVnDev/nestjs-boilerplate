@@ -34,6 +34,13 @@ export class AuthLoginController {
     if (kind === 'locked') {
       throw new UnauthorizedException('account temporarily locked');
     }
+    if (kind === 'mfaChallenge' || kind === 'challenge') {
+      return {
+        challengeToken:
+          result?.challengeToken ?? result?.challenge ?? result?.mfaToken,
+        mfaRequired: true,
+      };
+    }
     if (kind === 'unverified') {
       /* v8 ignore next */
       res.status(202);

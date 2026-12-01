@@ -1,6 +1,6 @@
 # P08 · Step 2 — MFA, OTP & Magic Link
 
-**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P08-04`, `P08-05`, `P08-06`, `P08-07` stay in the roadmap; this file lists the final atomic split (`P08-04a` … `P08-07d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -238,11 +238,11 @@ Add three swappable second-factor channels in the `security` bounded context. TO
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for TOTP enrollment/toggle/challenge, recovery-code single-use, OTP request/verify and magic-link request/verify, including negative and replay paths.
-- [ ] Conformance specs pass for the TOTP, TotpSecretStore, RecoveryCode, OTP, OtpNotifier and MagicLinkToken ports across all adapters, including in-memory fallbacks; TOTP secrets encrypted at rest; no real secrets, codes, tokens or PII committed.
-- [ ] Security audit & version sync pass; lint/format/typecheck clean.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for TOTP enrollment/toggle/challenge, recovery-code single-use, OTP request/verify and magic-link request/verify, including negative and replay paths.
+- [x] Conformance specs pass for the TOTP, TotpSecretStore, RecoveryCode, OTP, OtpNotifier and MagicLinkToken ports across all adapters, including in-memory fallbacks; TOTP secrets encrypted at rest; no real secrets, codes, tokens or PII committed.
+- [x] Security audit & version sync pass; lint/format/typecheck clean.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P08-04a` → `P08-04b` → `P08-04c` → `P08-04d` → `P08-04e` → `P08-05a` → `P08-05b` → `P08-05c` → `P08-05d` → `P08-06a` → `P08-06b` → `P08-06c` → `P08-06d` → `P08-06e` → `P08-07a` → `P08-07b` → `P08-07c` → `P08-07d`.
-- [ ] Status for umbrella IDs `P08-04`, `P08-05`, `P08-06`, `P08-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P08-04`, `P08-05`, `P08-06`, `P08-07` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

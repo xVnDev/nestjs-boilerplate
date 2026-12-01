@@ -1,0 +1,82 @@
+import { describe, expect, it, vi } from 'vitest';
+import { TotpSecretStoreEncryptedAdapter } from './totp-secret-store.encrypted.adapter.js';
+import { TotpSecretStoreMemoryAdapter } from './totp-secret-store.memory.adapter.js';
+import { TotpEnrollment } from '../domain/entities/totp-enrollment.entity.js';
+
+describe('TotpSecretStoreEncryptedAdapter', () => {
+  function makeEncryption() {
+    return {
+      encrypt: vi.fn(async (v: string) => `enc:${v}`),
+      decrypt: vi.fn(async (v: string) => {
+        if (!v.startsWith('enc:')) throw new Error('bad');
+        return v.slice(4);
+      }),
+    };
+  }
+
+  it('instantiates', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    expect(new TotpSecretStoreEncryptedAdapter(inner, enc)).toBeDefined();
+  });
+
+  it('stores ciphertext not plaintext', async () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    const adapter = new TotpSecretStoreEncryptedAdapter(inner, enc);
+    await adapter.save(TotpEnrollment.create('u1', 'PLAINSECRET'));
+    const raw = await inner.findByUser('u1');
+    expect(raw?.secret).not.toBe('PLAINSECRET');
+    expect(raw?.secret).toBe('enc:PLAINSECRET');
+  });
+
+  it('round-trips plaintext', async () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    const adapter = new TotpSecretStoreEncryptedAdapter(inner, enc);
+    await adapter.save(TotpEnrollment.create('u2', 'PLAINSECRET2'));
+    const found = await adapter.findByUser('u2');
+    expect(found?.secret).toBe('PLAINSECRET2');
+  });
+
+  it('rejects tampered ciphertext', async () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = {
+      encrypt: async (v: string) => `enc:${v}`,
+      decrypt: async (v: string) => {
+        if (v.includes('tampered')) throw new Error('tag mismatch');
+        return v.slice(4);
+      },
+    };
+    const adapter = new TotpSecretStoreEncryptedAdapter(inner, enc);
+    await adapter.save(TotpEnrollment.create('u3', 'S3'));
+    const raw = await inner.findByUser('u3');
+    if (raw) raw.secret = 'enc:tampered';
+    await inner.save(raw!);
+    await expect(adapter.findByUser('u3')).rejects.toThrow();
+  });
+
+  it('throws when missing encryption service', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    expect(() => new TotpSecretStoreEncryptedAdapter(inner)).toThrow();
+  });
+
+  it('skips null and undefined constructor args', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    expect(
+      () => new TotpSecretStoreEncryptedAdapter(null, undefined, inner, enc),
+    ).not.toThrow();
+  });
+
+  it('detects args regardless of order', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    expect(new TotpSecretStoreEncryptedAdapter(enc, inner)).toBeDefined();
+  });
+
+  it('throws when missing inner store', () => {
+    const enc = makeEncryption();
+    expect(() => new TotpSecretStoreEncryptedAdapter(enc)).toThrow();
+  });
+});

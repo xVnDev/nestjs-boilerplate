@@ -63,6 +63,7 @@
     "keyv": "^6.1.0",
     "nestjs-i18n": "^10.8.5",
     "nodemailer": "^10.6.1",
+    "otplib": "^13.6.0",
     "passport": "^0.7.0",
     "passport-apple": "^2.0.2",
     "passport-github2": "^0.1.12",

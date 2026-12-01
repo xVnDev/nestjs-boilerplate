@@ -33,7 +33,7 @@ const dbConfigured = isDatabaseConfigured();
   imports: [
     ConfigModule.forFeature(authConfig),
     forwardRef(() => AuthModule),
-    SecurityModule,
+    forwardRef(() => SecurityModule),
     ...(dbConfigured ? [TypeOrmModule.forFeature([UserOrmEntity])] : []),
   ],
   controllers: [AdminUserController],

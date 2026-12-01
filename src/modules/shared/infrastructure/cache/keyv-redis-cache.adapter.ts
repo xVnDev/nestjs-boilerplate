@@ -5,13 +5,12 @@
 import Keyv from 'keyv';
 import KeyvRedis from '@keyv/redis';
 import type { CachePort } from '../../ports/cache.port.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike as KeyvLikeType,
+} from '../../../../common/keyv/keyv-adapter.utils.js';
 
-type KeyvLike = {
-  get(key: string): Promise<unknown>;
-  set(key: string, value: unknown, ttl?: number): Promise<unknown>;
-  delete(key: string): Promise<boolean>;
-  has?(key: string): Promise<boolean>;
-};
+type KeyvLike = KeyvLikeType;
 
 /**
  * Keyv-backed Redis cache adapter.
@@ -36,34 +35,28 @@ export class KeyvRedisCacheAdapter implements CachePort {
     defaultTtlSeconds?: number,
     namespace?: string,
   ) {
+    const resolved = resolveKeyvArgs(
+      [keyvOrOptions, defaultTtlSeconds],
+      ['defaultTtlSeconds', 'namespace', 'redisUrl'],
+    );
+    const opts = resolved.options;
+    this.keyv = resolved.keyv;
     if (
-      keyvOrOptions &&
-      typeof keyvOrOptions === 'object' &&
-      ('get' in keyvOrOptions || 'set' in keyvOrOptions)
+      typeof opts.redisUrl === 'string' &&
+      !(keyvOrOptions as any)?.get &&
+      !(keyvOrOptions as any)?.keyv
     ) {
-      this.keyv = keyvOrOptions as KeyvLike;
-      this.defaultTtlSeconds = defaultTtlSeconds ?? 300;
-      this.namespace = namespace ?? 'nestjs-ddd';
-    } else {
-      const opts = (keyvOrOptions ?? {}) as {
-        keyv?: KeyvLike;
-        defaultTtlSeconds?: number;
-        namespace?: string;
-        redisUrl?: string;
-      };
-      if (opts.keyv) {
-        this.keyv = opts.keyv;
-      } else if (opts.redisUrl) {
-        this.keyv = new Keyv(
-          new KeyvRedis(opts.redisUrl),
-        ) as unknown as KeyvLike;
-      } else {
-        this.keyv = new Keyv() as unknown as KeyvLike;
-      }
-      this.defaultTtlSeconds =
-        opts.defaultTtlSeconds ?? defaultTtlSeconds ?? 300;
-      this.namespace = opts.namespace ?? namespace ?? 'nestjs-ddd';
+      this.keyv = new Keyv(
+        new KeyvRedis(opts.redisUrl as string),
+      ) as unknown as KeyvLike;
     }
+    this.defaultTtlSeconds =
+      (typeof opts.defaultTtlSeconds === 'number'
+        ? opts.defaultTtlSeconds
+        : resolved.numbers[0]) ??
+      defaultTtlSeconds ??
+      300;
+    this.namespace = resolved.namespace ?? namespace ?? 'nestjs-ddd';
   }
 
   /** {@inheritDoc CachePort.get} */
