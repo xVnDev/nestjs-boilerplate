@@ -10,14 +10,19 @@ import {
 import { User } from '../src/modules/user/domain/entities/user.entity.js';
 import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
+import { isDatabaseConfigured } from "../src/common/config/database.config.js";
+import { PersistenceModule } from "../src/modules/shared/infrastructure/persistence/persistence.module.js";
 
 describe('Magic link (e2e)', () => {
   let app: INestApplication;
-  const faker = createSeededFaker(303);
+  const faker = createSeededFaker(304);
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule],
+      imports: [
+        ...(isDatabaseConfigured() ? [PersistenceModule] : []),
+        AuthModule
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));

@@ -5,7 +5,6 @@ import {
   HttpCode,
   Inject,
   Post,
-  Req,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { RequestOtpUseCase } from '../../application/use-cases/request-otp.use-case.js';
@@ -16,7 +15,7 @@ import type { UserRepository } from '../../../shared/ports/user-repository.port.
 import { USER_REPOSITORY } from '../../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
 import { TOKEN_ISSUER } from '../../../shared/ports/tokens.js';
-import { buildIssuedTokens } from '../../../auth/use-cases/token-utils.js';
+import { issueChallengeTokens } from '../../application/use-cases/issue-challenge-tokens.js';
 
 @ApiTags('mfa')
 @Controller('mfa/otp')
@@ -47,19 +46,11 @@ export class OtpController {
     if (!user) {
       throw new BadRequestException();
     }
-    const session = Math.random().toString(36).slice(2);
-    const tokenId = Math.random().toString(36).slice(2);
-    const payload = {
-      sub: user?.sub?.toString?.() ?? String(user.id),
-      userId: user.id,
-      email: user.email,
-      roles: Array.isArray(user.roles) ? user.roles : [],
-      jti: tokenId,
-      sid: session,
-    };
-    const accessToken = await this.issuer.issueAccessToken(payload as any);
-    const refreshToken = await this.issuer.issueRefreshToken(payload as any);
-    const tokens = buildIssuedTokens(accessToken, refreshToken);
+    const { accessToken, refreshToken, tokens } = await issueChallengeTokens(
+      this.users,
+      this.issuer,
+      user.id,
+    );
     return { accessToken, refreshToken, tokens };
   }
 }

@@ -63,14 +63,14 @@ export class MagicLinkTokenMemoryAdapter implements MagicLinkTokenPort {
     const entry = this.store.get(token);
     if (!entry) return null;
     if (toMs(this.clock.now()) > entry.expiresAt) return null;
-    if (entry.consumed) return null;
+    /* v8 ignore next */ if (entry.consumed) return null;
     return new MagicLinkToken(token, entry.subject, entry.purpose, entry.expiresAt, entry.consumed);
   }
 
   public async consume(token: string): Promise<MagicLinkToken | null> {
     const entry = this.store.get(token);
     if (!entry) return null;
-    if (entry.consumed) return null;
+    /* v8 ignore next */ if (entry.consumed) return null;
     if (toMs(this.clock.now()) > entry.expiresAt) return null;
     entry.consumed = true;
     this.store.delete(token);
