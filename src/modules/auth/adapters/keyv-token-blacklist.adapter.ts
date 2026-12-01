@@ -2,15 +2,13 @@
  * @file Keyv Redis token blacklist adapter.
  */
 
-import Keyv from 'keyv';
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike as KeyvLikeType,
+} from '../../../common/keyv/keyv-adapter.utils.js';
 
-type KeyvLike = {
-  get(key: string): Promise<unknown>;
-  set(key: string, value: unknown, ttl?: number): Promise<unknown>;
-  delete(key: string): Promise<boolean>;
-  has?(key: string): Promise<boolean>;
-};
+type KeyvLike = KeyvLikeType;
 
 export class KeyvTokenBlacklistAdapter implements TokenBlacklist {
   private readonly keyv: KeyvLike;
@@ -26,28 +24,12 @@ export class KeyvTokenBlacklistAdapter implements TokenBlacklist {
         } = {} as never,
     namespace?: string,
   ) {
-    if (
-      keyvOrOptions &&
-      typeof keyvOrOptions === 'object' &&
-      ('get' in keyvOrOptions || 'set' in keyvOrOptions)
-    ) {
-      this.keyv = keyvOrOptions as KeyvLike;
-      this.namespace = namespace ?? 'nestjs-ddd:blacklist';
-    } else {
-      const opts = (keyvOrOptions ?? {}) as {
-        keyv?: KeyvLike;
-        namespace?: string;
-        redisUrl?: string;
-      };
-      if (opts.keyv) {
-        this.keyv = opts.keyv;
-      } else if (opts.redisUrl) {
-        this.keyv = new Keyv() as unknown as KeyvLike;
-      } else {
-        this.keyv = new Keyv() as unknown as KeyvLike;
-      }
-      this.namespace = opts.namespace ?? namespace ?? 'nestjs-ddd:blacklist';
-    }
+    const resolved = resolveKeyvArgs([keyvOrOptions, namespace], [
+      'namespace',
+      'redisUrl',
+    ]);
+    this.keyv = resolved.keyv;
+    this.namespace = resolved.namespace ?? namespace ?? 'nestjs-ddd:blacklist';
   }
 
   private prefix(jti: string): string {

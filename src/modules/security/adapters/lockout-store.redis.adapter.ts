@@ -2,33 +2,19 @@
  * @file Redis/Keyv-backed lockout store adapter.
  */
 
-import Keyv from 'keyv';
 import { hashLockoutKey } from '../domain/ports/lockout-store.port.js';
 import type { LockoutStorePort } from '../domain/ports/lockout-store.port.js';
 import { LockoutPolicy } from '../domain/lockout-policy.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike as KeyvLikeType,
+} from '../../../common/keyv/keyv-adapter.utils.js';
 
-type KeyvLike = {
-  get(key: string): Promise<unknown> | unknown;
-  set(key: string, value: unknown, ttl?: number): Promise<unknown> | unknown;
-  delete(key: string): Promise<boolean> | boolean;
-  has?(key: string): Promise<boolean> | boolean;
-};
+type KeyvLike = KeyvLikeType;
 
 interface StoredEntry {
   failures: number;
   firstFailureAt: number;
-}
-
-interface RedisOptions {
-  keyv?: KeyvLike;
-  namespace?: string;
-  maxFailedAttempts?: number;
-  windowSeconds?: number;
-  lockSeconds?: number;
-  maxAttempts?: number;
-  window?: number;
-  lock?: number;
-  redisUrl?: string;
 }
 
 function toMillis(value: unknown): number {
@@ -37,78 +23,36 @@ function toMillis(value: unknown): number {
   return Number(value);
 }
 
-function isKeyvLike(value: unknown): value is KeyvLike {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    ('get' in (value as Record<string, unknown>) ||
-      'set' in (value as Record<string, unknown>))
-  );
-}
-
-function isOptions(value: unknown): value is RedisOptions {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    !isKeyvLike(value) &&
-    ('keyv' in (value as Record<string, unknown>) ||
-      'namespace' in (value as Record<string, unknown>) ||
-      'maxFailedAttempts' in (value as Record<string, unknown>) ||
-      'windowSeconds' in (value as Record<string, unknown>) ||
-      'lockSeconds' in (value as Record<string, unknown>) ||
-      'redisUrl' in (value as Record<string, unknown>))
-  );
-}
-
 export class RedisLockoutStoreAdapter implements LockoutStorePort {
   private readonly keyv: KeyvLike;
   private readonly namespace: string;
   private readonly policy: LockoutPolicy;
 
   public constructor(...args: unknown[]) {
-    const opts: RedisOptions = {};
-    let keyv: KeyvLike | undefined;
-
-    for (const arg of args) {
-      if (arg === undefined) continue;
-      if (isKeyvLike(arg) && !isOptions(arg)) {
-        keyv = arg as KeyvLike;
-      } else if (isOptions(arg)) {
-        const o = arg as RedisOptions;
-        if (o.keyv) keyv = o.keyv;
-        if (o.namespace) opts.namespace = o.namespace;
-        if (o.maxFailedAttempts !== undefined)
-          opts.maxFailedAttempts = o.maxFailedAttempts;
-        if (o.maxAttempts !== undefined) opts.maxAttempts = o.maxAttempts;
-        if (o.windowSeconds !== undefined) opts.windowSeconds = o.windowSeconds;
-        if (o.window !== undefined) opts.window = o.window;
-        if (o.lockSeconds !== undefined) opts.lockSeconds = o.lockSeconds;
-        if (o.lock !== undefined) opts.lock = o.lock;
-        if (o.redisUrl && !keyv) {
-          keyv = new Keyv() as unknown as KeyvLike;
-        }
-      } else if (typeof arg === 'number') {
-        if (opts.maxFailedAttempts === undefined) opts.maxFailedAttempts = arg;
-        else if (opts.windowSeconds === undefined) opts.windowSeconds = arg;
-        else if (opts.lockSeconds === undefined) opts.lockSeconds = arg;
-      } else if (typeof arg === 'string') {
-        // could be namespace or redis url
-        if (arg.startsWith('redis://') || arg.startsWith('rediss://')) {
-          opts.redisUrl = arg;
-          if (!keyv) keyv = new Keyv() as unknown as KeyvLike;
-        } else {
-          opts.namespace = arg;
-        }
-      }
+    const resolved = resolveKeyvArgs(args, [
+      'namespace',
+      'maxFailedAttempts',
+      'maxAttempts',
+      'windowSeconds',
+      'window',
+      'lockSeconds',
+      'lock',
+      'redisUrl',
+    ]);
+    this.keyv = resolved.keyv;
+    this.namespace = resolved.namespace ?? 'nestjs-ddd:lockout';
+    const opts = resolved.options;
+    const policyOpts: Record<string, unknown> = { ...opts };
+    if (resolved.numbers[0] !== undefined && policyOpts.maxFailedAttempts === undefined) {
+      policyOpts.maxFailedAttempts = resolved.numbers[0];
     }
-
-    this.keyv = keyv ?? (new Keyv() as unknown as KeyvLike);
-    this.namespace = opts.namespace ?? 'nestjs-ddd:lockout';
-    this.policy = new LockoutPolicy({
-      maxFailedAttempts: opts.maxFailedAttempts ?? opts.maxAttempts,
-      windowSeconds: opts.windowSeconds ?? opts.window,
-      lockSeconds: opts.lockSeconds ?? opts.lock,
-    });
+    if (resolved.numbers[1] !== undefined && policyOpts.windowSeconds === undefined) {
+      policyOpts.windowSeconds = resolved.numbers[1];
+    }
+    if (resolved.numbers[2] !== undefined && policyOpts.lockSeconds === undefined) {
+      policyOpts.lockSeconds = resolved.numbers[2];
+    }
+    this.policy = new LockoutPolicy(policyOpts);
   }
 
   private keyOf(identifier: string): string {
