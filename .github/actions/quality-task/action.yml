@@ -8,8 +8,10 @@ runs:
   using: composite
   steps:
     - name: Run task
+      env:
+        TASK: ${{ inputs.task }}
       run: |
-        case "${{ inputs.task }}" in
+        case "$TASK" in
           lint) npm run lint ;;
           typecheck) npm run typecheck ;;
           unit) npm run test:unit ;;
