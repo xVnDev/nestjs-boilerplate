@@ -60,4 +60,23 @@ describe('TotpSecretStoreEncryptedAdapter', () => {
     const inner = new TotpSecretStoreMemoryAdapter();
     expect(() => new TotpSecretStoreEncryptedAdapter(inner)).toThrow();
   });
+
+  it('skips null and undefined constructor args', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    expect(
+      () => new TotpSecretStoreEncryptedAdapter(null, undefined, inner, enc),
+    ).not.toThrow();
+  });
+
+  it('detects args regardless of order', () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    expect(new TotpSecretStoreEncryptedAdapter(enc, inner)).toBeDefined();
+  });
+
+  it('throws when missing inner store', () => {
+    const enc = makeEncryption();
+    expect(() => new TotpSecretStoreEncryptedAdapter(enc)).toThrow();
+  });
 });

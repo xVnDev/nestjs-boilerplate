@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { MfaChallengeService } from '../../application/use-cases/mfa-challenge.service.js';
+import { issueChallengeTokens } from '../../application/use-cases/issue-challenge-tokens.js';
 import type { TotpPort } from '../../domain/ports/totp.port.js';
 import type { TotpSecretStorePort } from '../../domain/ports/totp-secret-store.port.js';
 import { TOTP } from '../../domain/ports/totp.port.js';
@@ -16,9 +17,7 @@ import type { UserRepository } from '../../../shared/ports/user-repository.port.
 import { USER_REPOSITORY } from '../../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
 import { TOKEN_ISSUER } from '../../../shared/ports/tokens.js';
-import { buildIssuedTokens } from '../../../auth/use-cases/token-utils.js';
 import { VerifyTotpDto } from '../dto/verify-totp.dto.js';
-import { randomUUID } from 'node:crypto';
 
 @ApiTags('mfa')
 @Controller('mfa')
@@ -33,9 +32,7 @@ export class MfaChallengeController {
 
   @Post('totp/verify')
   @HttpCode(200)
-  public async verify(
-    @Body() dto?: VerifyTotpDto,
-  ): Promise<any> {
+  public async verify(@Body() dto?: VerifyTotpDto): Promise<any> {
     const body = dto ?? {};
     const challengeToken =
       body.challenge ?? body.challengeToken ?? body.mfaToken ?? '';
@@ -55,20 +52,11 @@ export class MfaChallengeController {
       throw new BadRequestException();
     }
 
-    const user: any = await (this.users as any).findById?.(userId);
-    const session = randomUUID();
-    const tokenId = randomUUID();
-    const payload = {
-      sub: user?.sub?.toString?.() ?? String(userId),
+    const { accessToken, refreshToken, tokens } = await issueChallengeTokens(
+      this.users,
+      this.issuer,
       userId,
-      email: user?.email,
-      roles: Array.isArray(user?.roles) ? user.roles : [],
-      jti: tokenId,
-      sid: session,
-    };
-    const accessToken = await this.issuer.issueAccessToken(payload as any);
-    const refreshToken = await this.issuer.issueRefreshToken(payload as any);
-    const tokens = buildIssuedTokens(accessToken, refreshToken);
+    );
     return { accessToken, refreshToken, tokens, challengeToken: null };
   }
 }

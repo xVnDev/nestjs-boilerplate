@@ -15,7 +15,7 @@ import { USER_REPOSITORY } from '../../../shared/ports/tokens.js';
 import type { TokenIssuer } from '../../../shared/ports/token-issuer.port.js';
 import { TOKEN_ISSUER } from '../../../shared/ports/tokens.js';
 import { MfaChallengeService } from '../../application/use-cases/mfa-challenge.service.js';
-import { buildIssuedTokens } from '../../../auth/use-cases/token-utils.js';
+import { issueChallengeTokens } from '../../application/use-cases/issue-challenge-tokens.js';
 import { VerifyRecoveryCodeUseCase } from '../../application/use-cases/verify-recovery-code.use-case.js';
 
 @ApiTags('mfa')
@@ -47,20 +47,11 @@ export class RecoveryCodeController {
       throw new BadRequestException();
     }
 
-    const user: any = await (this.users as any).findById?.(userId);
-    const session = Math.random().toString(36).slice(2);
-    const tokenId = Math.random().toString(36).slice(2);
-    const payload = {
-      sub: user?.sub?.toString?.() ?? String(userId),
+    const { accessToken, refreshToken, tokens } = await issueChallengeTokens(
+      this.users,
+      this.issuer,
       userId,
-      email: user?.email,
-      roles: Array.isArray(user?.roles) ? user.roles : [],
-      jti: tokenId,
-      sid: session,
-    };
-    const accessToken = await this.issuer.issueAccessToken(payload as any);
-    const refreshToken = await this.issuer.issueRefreshToken(payload as any);
-    const tokens = buildIssuedTokens(accessToken, refreshToken);
+    );
     return { accessToken, refreshToken, tokens };
   }
 
