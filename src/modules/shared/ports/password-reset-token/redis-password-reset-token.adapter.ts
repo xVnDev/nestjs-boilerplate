@@ -2,16 +2,14 @@
  * @file Redis password reset token adapter (Keyv-backed).
  */
 
-import Keyv from 'keyv';
 import { randomBytes } from 'node:crypto';
 import type { PasswordResetTokenPort } from './password-reset-token.port.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike as KeyvLikeType,
+} from '../../../../common/keyv/keyv-adapter.utils.js';
 
-type KeyvLike = {
-  get(key: string): Promise<unknown>;
-  set(key: string, value: unknown, ttl?: number): Promise<unknown>;
-  delete(key: string): Promise<boolean>;
-  has?(key: string): Promise<boolean>;
-};
+type KeyvLike = KeyvLikeType;
 
 interface RedisPasswordResetTokenOptions {
   keyv?: KeyvLike;
@@ -27,25 +25,13 @@ export class RedisPasswordResetTokenAdapter implements PasswordResetTokenPort {
     keyvOrOptions: KeyvLike | RedisPasswordResetTokenOptions = {} as never,
     namespace?: string,
   ) {
-    if (
-      keyvOrOptions &&
-      typeof keyvOrOptions === 'object' &&
-      ('get' in keyvOrOptions || 'set' in keyvOrOptions)
-    ) {
-      this.keyv = keyvOrOptions as KeyvLike;
-      this.namespace = namespace ?? 'nestjs-ddd:password-reset';
-    } else {
-      const opts = (keyvOrOptions ?? {}) as RedisPasswordResetTokenOptions;
-      if (opts.keyv) {
-        this.keyv = opts.keyv;
-      } else if (opts.redisUrl) {
-        this.keyv = new Keyv() as unknown as KeyvLike;
-      } else {
-        this.keyv = new Keyv() as unknown as KeyvLike;
-      }
-      this.namespace =
-        opts.namespace ?? namespace ?? 'nestjs-ddd:password-reset';
-    }
+    const resolved = resolveKeyvArgs([keyvOrOptions, namespace], [
+      'namespace',
+      'redisUrl',
+    ]);
+    this.keyv = resolved.keyv;
+    this.namespace =
+      resolved.namespace ?? namespace ?? 'nestjs-ddd:password-reset';
   }
 
   private prefix(token: string): string {

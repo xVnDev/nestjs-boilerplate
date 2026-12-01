@@ -2,16 +2,19 @@
  * @file Redis/Keyv-backed OTP adapter.
  */
 
-import Keyv from 'keyv';
-import { createHash, randomInt } from 'node:crypto';
 import type { OtpPort } from '../domain/ports/otp.port.js';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
+import {
+  generateOtpCode,
+  hashOtpCode,
+  hashOtpSubject,
+} from './otp-utils.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike as KeyvLikeType,
+} from '../../../common/keyv/keyv-adapter.utils.js';
 
-type KeyvLike = {
-  get(key: string): Promise<unknown> | unknown;
-  set(key: string, value: unknown, ttl?: number): Promise<unknown> | unknown;
-  delete(key: string): Promise<boolean> | boolean;
-};
+type KeyvLike = KeyvLikeType;
 
 interface StoredEntry {
   codeHash: string;
@@ -20,51 +23,6 @@ interface StoredEntry {
   maxAttempts: number;
 }
 
-interface RedisOptions {
-  keyv?: KeyvLike;
-  namespace?: string;
-  ttlMs?: number;
-  maxAttempts?: number;
-  redisUrl?: string;
-}
-
-function toMs(value: unknown): number {
-  if (value instanceof Date) return value.getTime();
-  if (typeof value === 'number') return value;
-  return Number(value);
-}
-
-function isKeyvLike(value: unknown): value is KeyvLike {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    ('get' in (value as Record<string, unknown>) ||
-      'set' in (value as Record<string, unknown>))
-  );
-}
-
-function isOptions(value: unknown): value is RedisOptions {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    !isKeyvLike(value) &&
-    ('keyv' in (value as Record<string, unknown>) ||
-      'namespace' in (value as Record<string, unknown>) ||
-      'ttlMs' in (value as Record<string, unknown>) ||
-      'maxAttempts' in (value as Record<string, unknown>) ||
-      'redisUrl' in (value as Record<string, unknown>))
-  );
-}
-
-function hashSubject(subject: string, purpose: OtpPurpose): string {
-  return createHash('sha256')
-    .update(`${String(subject).trim().toLowerCase()}:${purpose}`)
-    .digest('hex');
-}
-
-function hashCode(code: string): string {
-  return createHash('sha256').update(String(code)).digest('hex');
-}
 
 export class OtpRedisAdapter implements OtpPort {
   private readonly keyv: KeyvLike;
@@ -73,41 +31,25 @@ export class OtpRedisAdapter implements OtpPort {
   private readonly maxAttempts: number;
 
   public constructor(...args: unknown[]) {
-    const opts: RedisOptions = {};
-    let keyv: KeyvLike | undefined;
-    for (const arg of args) {
-      if (arg === undefined) continue;
-      if (isKeyvLike(arg) && !isOptions(arg)) {
-        keyv = arg as KeyvLike;
-      } else if (isOptions(arg)) {
-        const o = arg as RedisOptions;
-        if (o.keyv) keyv = o.keyv;
-        if (o.namespace) opts.namespace = o.namespace;
-        if (typeof o.ttlMs === 'number') opts.ttlMs = o.ttlMs;
-        if (typeof o.maxAttempts === 'number') opts.maxAttempts = o.maxAttempts;
-        if (o.redisUrl && !keyv) {
-          keyv = new Keyv() as unknown as KeyvLike;
-        }
-      } else if (typeof arg === 'number') {
-        if (opts.ttlMs === undefined) opts.ttlMs = arg;
-        else if (opts.maxAttempts === undefined) opts.maxAttempts = arg;
-      } else if (typeof arg === 'string') {
-        if (arg.startsWith('redis://') || arg.startsWith('rediss://')) {
-          opts.redisUrl = arg;
-          if (!keyv) keyv = new Keyv() as unknown as KeyvLike;
-        } else {
-          opts.namespace = arg;
-        }
-      }
-    }
-    this.keyv = keyv ?? (new Keyv() as unknown as KeyvLike);
-    this.namespace = opts.namespace ?? 'nestjs-ddd:otp';
-    this.ttlMs = opts.ttlMs ?? 5 * 60 * 1000;
-    this.maxAttempts = opts.maxAttempts ?? 5;
+    const resolved = resolveKeyvArgs(args, [
+      'namespace',
+      'ttlMs',
+      'maxAttempts',
+      'redisUrl',
+    ]);
+    this.keyv = resolved.keyv;
+    this.namespace = resolved.namespace ?? 'nestjs-ddd:otp';
+    const opts = resolved.options;
+    this.ttlMs =
+      (typeof opts.ttlMs === 'number' ? opts.ttlMs : resolved.numbers[0]) ??
+      5 * 60 * 1000;
+    this.maxAttempts =
+      (typeof opts.maxAttempts === 'number' ? opts.maxAttempts : resolved.numbers[1]) ??
+      5;
   }
 
   private keyOf(subject: string, purpose: OtpPurpose): string {
-    return `${this.namespace}:${hashSubject(subject, purpose)}`;
+    return `${this.namespace}:${hashOtpSubject(subject, purpose)}`;
   }
 
   public async issue(subject: string, purpose: OtpPurpose): Promise<string> {
@@ -118,9 +60,9 @@ export class OtpRedisAdapter implements OtpPort {
     } catch {
       // ignore
     }
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const code = generateOtpCode();
     const entry: StoredEntry = {
-      codeHash: hashCode(code),
+      codeHash: hashOtpCode(code),
       expiresAt: Date.now() + this.ttlMs,
       attempts: 0,
       maxAttempts: this.maxAttempts,
@@ -157,7 +99,7 @@ export class OtpRedisAdapter implements OtpPort {
     }
     if (entry.attempts >= entry.maxAttempts) return false;
     entry.attempts += 1;
-    const ok = hashCode(code) === entry.codeHash;
+    const ok = hashOtpCode(code) === entry.codeHash;
     if (ok) {
       try {
         await this.keyv.delete(key);

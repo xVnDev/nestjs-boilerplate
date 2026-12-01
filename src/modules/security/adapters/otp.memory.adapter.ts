@@ -2,9 +2,13 @@
  * @file In-memory OTP adapter.
  */
 
-import { createHash, randomInt } from 'node:crypto';
 import type { OtpPort } from '../domain/ports/otp.port.js';
 import { OtpPurpose } from '../domain/value-objects/otp-challenge.vo.js';
+import {
+  generateOtpCode,
+  hashOtpCode,
+  hashOtpSubject,
+} from './otp-utils.js';
 
 interface MemClock {
   now(): Date | number;
@@ -19,16 +23,6 @@ interface MemOptions {
 
 function toMs(now: Date | number): number {
   return now instanceof Date ? now.getTime() : Number(now);
-}
-
-function hashSubject(subject: string, purpose: OtpPurpose): string {
-  return createHash('sha256')
-    .update(`${String(subject).trim().toLowerCase()}:${purpose}`)
-    .digest('hex');
-}
-
-function hashCode(code: string): string {
-  return createHash('sha256').update(String(code)).digest('hex');
 }
 
 export class OtpMemoryAdapter implements OtpPort {
@@ -68,16 +62,16 @@ export class OtpMemoryAdapter implements OtpPort {
   }
 
   private key(subject: string, purpose: OtpPurpose): string {
-    return hashSubject(subject, purpose);
+    return hashOtpSubject(subject, purpose);
   }
 
   public async issue(subject: string, purpose: OtpPurpose): Promise<string> {
     const key = this.key(subject, purpose);
     // resend invalidates prior
     this.store.delete(key);
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const code = generateOtpCode();
     this.store.set(key, {
-      codeHash: hashCode(code),
+      codeHash: hashOtpCode(code),
       expiresAt: this.now() + this.ttlMs,
       attempts: 0,
       maxAttempts: this.maxAttempts,
@@ -102,7 +96,7 @@ export class OtpMemoryAdapter implements OtpPort {
       return false;
     }
     entry.attempts += 1;
-    const ok = hashCode(code) === entry.codeHash;
+    const ok = hashOtpCode(code) === entry.codeHash;
     if (ok) {
       // single-use
       this.store.delete(key);
