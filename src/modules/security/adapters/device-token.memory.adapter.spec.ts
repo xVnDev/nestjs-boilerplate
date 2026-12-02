@@ -59,3 +59,25 @@ describe('InMemoryDeviceTokenAdapter', () => {
     expect((await adapter.findByUser('u'))[0].revokedAt).toBe(2000);
   });
 });
+
+describe('InMemoryDeviceTokenAdapter constructor', () => {
+  it('accepts clock as nested option or direct object', async () => {
+    const a = new InMemoryDeviceTokenAdapter({ clock: { now: () => 5 } });
+    await a.register({
+      userId: 'u',
+      deviceId: 'd',
+      fingerprint: DeviceFingerprint.create({ deviceId: 'd' }),
+    });
+    expect((await a.findByUser('u'))[0].registeredAt).toBe(5);
+    const b = new InMemoryDeviceTokenAdapter({ now: () => 7 });
+    await b.register({
+      userId: 'u',
+      deviceId: 'd',
+      fingerprint: DeviceFingerprint.create({ deviceId: 'd' }),
+    });
+    expect((await b.findByUser('u'))[0].registeredAt).toBe(7);
+    // object without clock is ignored
+    const c = new InMemoryDeviceTokenAdapter({} as any);
+    expect(c).toBeDefined();
+  });
+});

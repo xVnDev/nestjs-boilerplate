@@ -63,7 +63,8 @@ export class RedisDeviceTokenAdapter implements DeviceTokenPort {
   ): Promise<RegisteredDevice | null> {
     try {
       const raw = await this.keyv.get(this.deviceKey(userId, deviceId));
-      if (raw && typeof raw === 'object') return raw as RegisteredDevice;
+      if (!raw) return null;
+      if (typeof raw === 'object') return raw as RegisteredDevice;
       if (typeof raw === 'string') {
         try {
           return JSON.parse(raw) as RegisteredDevice;
@@ -162,15 +163,11 @@ export class RedisDeviceTokenAdapter implements DeviceTokenPort {
 
   /** {@inheritDoc DeviceTokenPort.isActive} */
   public async isActive(userId: string, deviceId: string): Promise<boolean> {
-    try {
-      const device = await this.readDevice(String(userId), String(deviceId));
-      return (
-        !!device &&
-        (device.revokedAt === null || device.revokedAt === undefined)
-      );
-    } catch {
-      return false; // fail closed
-    }
+    // readDevice is fail-closed (returns null on backend error)
+    const device = await this.readDevice(String(userId), String(deviceId));
+    return (
+      !!device && (device.revokedAt === null || device.revokedAt === undefined)
+    );
   }
 }
 

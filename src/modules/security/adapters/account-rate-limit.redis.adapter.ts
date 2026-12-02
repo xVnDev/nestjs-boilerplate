@@ -92,16 +92,12 @@ export class RedisAccountRateLimitAdapter implements AccountRateLimitPort {
     const storeKey = this.keyOf(normalized);
     // Serialize per key: concurrent calls cannot both read the same count.
     const prior = this.queues.get(storeKey) ?? Promise.resolve();
-    const run = prior.then(
-      () => this.doConsume(storeKey),
-      () => this.doConsume(storeKey),
-    );
+    // `doConsume` never rejects (all backend errors are caught inside),
+    // so the queued tail always resolves and cannot stall later requests.
+    const run = prior.then(() => this.doConsume(storeKey));
     this.queues.set(
       storeKey,
-      run.then(
-        () => undefined,
-        () => undefined,
-      ),
+      run.then(() => undefined),
     );
     return run;
   }

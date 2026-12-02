@@ -20,7 +20,7 @@ async function createApp(
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, transform: true }),
     );
-    app.set('trust proxy', true);
+    app.getHttpAdapter().getInstance().set('trust proxy', true);
     await app.init();
     return app;
   } finally {

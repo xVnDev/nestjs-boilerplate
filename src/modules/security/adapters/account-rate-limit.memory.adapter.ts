@@ -44,31 +44,16 @@ export class InMemoryAccountRateLimitAdapter implements AccountRateLimitPort {
   private readonly clock: MemoryClock;
   private readonly namespace: string;
 
-  public constructor(...args: unknown[]) {
-    let windowSeconds = 60;
-    let limit = 5;
-    let clock: MemoryClock | undefined;
-    let namespace = 'nestjs-ddd:account-rate-limit';
-    for (const arg of args) {
-      if (arg === undefined) continue;
-      if (typeof arg === 'number') {
-        if (windowSeconds === 60) windowSeconds = arg;
-        else if (limit === 5) limit = arg;
-      } else if (typeof arg === 'string') {
-        namespace = arg;
-      } else if (arg && typeof arg === 'object') {
-        const o = arg as InMemoryAccountRateLimitOptions;
-        if (typeof o.windowSeconds === 'number')
-          windowSeconds = o.windowSeconds;
-        if (typeof o.limit === 'number') limit = o.limit;
-        if (o.clock && typeof o.clock.now === 'function') clock = o.clock;
-        if (typeof o.namespace === 'string') namespace = o.namespace;
-      }
-    }
+  public constructor(options: InMemoryAccountRateLimitOptions = {}) {
+    const windowSeconds = options.windowSeconds ?? 60;
+    const limit = options.limit ?? 5;
     this.windowMs = Math.max(1, Math.floor(windowSeconds * 1000));
     this.limit = Math.max(1, Math.floor(limit));
-    this.clock = clock ?? { now: () => Date.now() };
-    this.namespace = namespace;
+    this.clock =
+      options.clock && typeof options.clock.now === 'function'
+        ? options.clock
+        : { now: () => Date.now() };
+    this.namespace = options.namespace ?? 'nestjs-ddd:account-rate-limit';
   }
 
   private keyOf(key: string): string {

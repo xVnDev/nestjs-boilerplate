@@ -91,3 +91,61 @@ describe('RedisAccountRateLimitAdapter', () => {
     vi.useRealTimers();
   });
 });
+
+describe('RedisAccountRateLimitAdapter robustness', () => {
+  it('treats malformed stored state as fresh window', async () => {
+    const keyv = {
+      get: vi.fn(async () => ({ garbage: true })),
+      set: vi.fn(async () => undefined),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisAccountRateLimitAdapter(keyv, { limit: 1 });
+    expect((await adapter.consume('k')).allowed).toBe(true);
+  });
+
+  it('treats invalid JSON string as fresh window', async () => {
+    const keyv = {
+      get: vi.fn(async () => 'not-json'),
+      set: vi.fn(async () => undefined),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisAccountRateLimitAdapter(keyv, { limit: 1 });
+    expect((await adapter.consume('k')).allowed).toBe(true);
+  });
+
+  it('reads JSON-string window state', async () => {
+    const keyv = {
+      get: vi.fn(async () =>
+        JSON.stringify({ count: 1, windowStartMs: Date.now() }),
+      ),
+      set: vi.fn(async () => undefined),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisAccountRateLimitAdapter(keyv, { limit: 1 });
+    expect((await adapter.consume('k')).allowed).toBe(false);
+  });
+
+  it('backend read error fails open to fresh window', async () => {
+    const keyv = {
+      get: vi.fn(async () => {
+        throw new Error('read fail');
+      }),
+      set: vi.fn(async () => undefined),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisAccountRateLimitAdapter(keyv, { limit: 1 });
+    expect((await adapter.consume('k')).allowed).toBe(true);
+  });
+
+  it('backend write error does not reject', async () => {
+    const keyv = {
+      get: vi.fn(async () => null),
+      set: vi.fn(async () => {
+        throw new Error('write fail');
+      }),
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisAccountRateLimitAdapter(keyv, { limit: 1 });
+    expect((await adapter.consume('k')).allowed).toBe(true);
+  });
+});

@@ -92,3 +92,21 @@ describe('AccountRateLimitGuard', () => {
     expect(limiter.consume).not.toHaveBeenCalled();
   });
 });
+
+describe('AccountRateLimitGuard header fallback', () => {
+  it('uses response.header() when setHeader is unavailable', async () => {
+    const limiter = {
+      consume: vi.fn(async () => ({ allowed: false, retryAfter: 5 })),
+    };
+    const guard = new AccountRateLimitGuard(limiter as any);
+    const header = vi.fn();
+    const ctx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ body: { email: 'a@example.com' } }),
+        getResponse: () => ({ header }),
+      }),
+    } as any;
+    await expect(guard.canActivate(ctx)).rejects.toMatchObject({ status: 429 });
+    expect(header).toHaveBeenCalledWith('Retry-After', '5');
+  });
+});

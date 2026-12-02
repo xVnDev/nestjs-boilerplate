@@ -139,3 +139,39 @@ describe('DeviceValidationGuard', () => {
     );
   });
 });
+
+describe('DeviceValidationGuard legacy iat parsing', () => {
+  it('handles string iat (seconds)', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const config = { get: () => 5000 } as any;
+    const guard = new DeviceValidationGuard(
+      makeDevices(false),
+      makeIssuer({
+        userId: 'u',
+        sub: 'u',
+        iat: String(Math.floor(1_000_000 / 1000)),
+      }),
+      config,
+    );
+    expect(await guard.canActivate(contextWith('tok'))).toBe(true);
+    vi.setSystemTime(1_000_000 + 10_000);
+    await expect(guard.canActivate(contextWith('tok'))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    vi.useRealTimers();
+  });
+
+  it('handles string iat in milliseconds', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const config = { get: () => 5000 } as any;
+    const guard = new DeviceValidationGuard(
+      makeDevices(false),
+      makeIssuer({ userId: 'u', sub: 'u', iat: String(1_000_000) }),
+      config,
+    );
+    expect(await guard.canActivate(contextWith('tok'))).toBe(true);
+    vi.useRealTimers();
+  });
+});

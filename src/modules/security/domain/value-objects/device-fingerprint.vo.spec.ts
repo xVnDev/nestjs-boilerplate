@@ -91,3 +91,18 @@ describe('DeviceFingerprint', () => {
     expect(a.equals(b)).toBe(true);
   });
 });
+
+describe('DeviceFingerprint extras', () => {
+  it('rejects null/non-object input', () => {
+    expect(() =>
+      DeviceFingerprint.create(null as unknown as { deviceId: string }),
+    ).toThrow(ValidationDomainError);
+  });
+
+  it('exposes value alias and toString', () => {
+    const fp = DeviceFingerprint.create({ deviceId: 'd' });
+    expect(fp.value).toBe(fp.hash);
+    expect(fp.toString()).toBe(fp.hash);
+    expect(`${fp}`).toBe(fp.hash);
+  });
+});
