@@ -105,3 +105,76 @@ describe('RedisDeviceTokenAdapter', () => {
     ).rejects.toThrow('write failed');
   });
 });
+
+describe('RedisDeviceTokenAdapter parsing robustness', () => {
+  const okSet = vi.fn(async () => undefined);
+  it('reads raw object records', async () => {
+    const keyv = {
+      get: vi.fn(async () => ({
+        id: 'd',
+        userId: 'u',
+        fingerprintHash: 'h',
+        registeredAt: 1,
+        revokedAt: null,
+      })),
+      set: okSet,
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisDeviceTokenAdapter(keyv);
+    expect(await adapter.isActive('u', 'd')).toBe(true);
+  });
+
+  it('treats invalid JSON string records as null', async () => {
+    const keyv = {
+      get: vi.fn(async () => 'not-json'),
+      set: okSet,
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisDeviceTokenAdapter(keyv);
+    expect(await adapter.isActive('u', 'd')).toBe(false);
+    expect(await adapter.findByUser('u')).toEqual([]);
+  });
+
+  it('parses JSON-string user index, filters non-strings, handles bad json', async () => {
+    const userKeyRe = /:user:/;
+    const keyv = {
+      get: vi.fn(async (k: string) => {
+        if (userKeyRe.test(k)) return JSON.stringify(['d1', 5, null]);
+        return null;
+      }),
+      set: okSet,
+      delete: vi.fn(async () => true),
+    };
+    const adapter = new RedisDeviceTokenAdapter(keyv);
+    expect(await adapter.findByUser('u')).toEqual([]);
+    // non-array json string
+    const keyv2 = {
+      ...keyv,
+      get: vi.fn(async (k: string) => (userKeyRe.test(k) ? '"nope"' : null)),
+    };
+    expect(await new RedisDeviceTokenAdapter(keyv2).findByUser('u')).toEqual(
+      [],
+    );
+    // invalid json string
+    const keyv3 = {
+      ...keyv,
+      get: vi.fn(async (k: string) => (userKeyRe.test(k) ? '[' : null)),
+    };
+    expect(await new RedisDeviceTokenAdapter(keyv3).findByUser('u')).toEqual(
+      [],
+    );
+  });
+});
+
+describe('RedisDeviceTokenAdapter non-record value', () => {
+  it('non-string non-object raw → null', async () => {
+    const keyv = {
+      get: vi.fn(async () => 42),
+      set: vi.fn(async () => undefined),
+      delete: vi.fn(async () => true),
+    };
+    expect(await new RedisDeviceTokenAdapter(keyv).isActive('u', 'd')).toBe(
+      false,
+    );
+  });
+});
