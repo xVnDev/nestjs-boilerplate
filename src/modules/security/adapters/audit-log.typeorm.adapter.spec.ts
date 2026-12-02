@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Repository } from 'typeorm';
 import { AuditEvent } from '../domain/audit-event.js';
+import { redactAuditMetadata } from '../domain/audit-redaction.js';
 import { defineAuditLogConformance } from '../../../../test/conformance/audit-log.conformance.js';
 import type { AuditEventOrmEntity } from './audit-event.orm-entity.js';
 import { AuditLogTypeOrmAdapter } from './audit-log.typeorm.adapter.js';
@@ -79,6 +80,37 @@ describe('AuditLogTypeOrmAdapter', () => {
     expect(
       Object.getOwnPropertyNames(AuditLogTypeOrmAdapter.prototype),
     ).toEqual(['constructor', 'append', 'query']);
+  });
+
+  it('persists only redacted metadata and hashed identifiers', async () => {
+    const repository = new FakeRepository();
+    const adapter = adapterWith(repository);
+    await adapter.append(
+      AuditEvent.create({
+        actorId: 'u1',
+        action: 'auth.login',
+        target: 'u1',
+        outcome: 'failure',
+        ipHash: 'ip-hash',
+        userAgentHash: 'ua-hash',
+        correlationId: 'c1',
+        metadata: redactAuditMetadata({
+          email: 'user@example.com',
+          password: 'hunter2',
+          token: 'token-value',
+          attempts: 2,
+        }),
+      }),
+    );
+
+    const serialized = JSON.stringify(repository.rows);
+    expect(serialized).not.toContain('user@example.com');
+    expect(serialized).not.toContain('hunter2');
+    expect(serialized).not.toContain('token-value');
+    expect(serialized).not.toContain('203.0.113.9');
+    expect(serialized).toContain('attempts');
+    expect(repository.update).not.toHaveBeenCalled();
+    expect(repository.delete).not.toHaveBeenCalled();
   });
 
   it('defaults null metadata from persistence to an empty object', async () => {
