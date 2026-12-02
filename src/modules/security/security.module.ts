@@ -35,6 +35,8 @@ import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.
 import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
 import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-link.use-case.js';
 import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
+import { DEVICE_TOKEN } from './domain/ports/device-token.port.js';
+import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapter.js';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
@@ -125,6 +127,10 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
       provide: OTP_NOTIFIER,
       useFactory: () => new OtpNotifierMemoryAdapter(),
     },
+    {
+      provide: DEVICE_TOKEN,
+      useFactory: () => new InMemoryDeviceTokenAdapter(),
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -136,6 +142,7 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     OTP,
     OTP_NOTIFIER,
     MAGIC_LINK_TOKEN,
+    DEVICE_TOKEN,
     EnrollTotpUseCase,
     ToggleTotpUseCase,
     MfaChallengeService,
