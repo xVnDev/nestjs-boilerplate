@@ -14,12 +14,12 @@ import type { AccountRateLimitPort } from '../../src/modules/security/domain/por
  *
  * @param adapters - Named adapter factories producing fresh instances.
  * @param windowSeconds - Window length the adapters are constructed with.
- * @param limit - Max per window the adapters are constructed with.
+ * @param _limit - Max per window the adapters are constructed with.
  */
 export function defineAccountRateLimitConformance(
   adapters: ReadonlyArray<PortAdapterEntry<AccountRateLimitPort>>,
   windowSeconds = 60,
-  limit = 2,
+  _limit = 2,
 ): void {
   definePortConformance<AccountRateLimitPort>(
     'AccountRateLimit',
