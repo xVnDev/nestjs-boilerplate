@@ -3,6 +3,7 @@
  */
 
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { HealthModule } from './modules/health/health.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
@@ -10,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { RoleSeederModule } from './modules/auth/infrastructure/seed/role.seeder.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
+import { DeviceValidationGuard } from './modules/security/interfaces/guards/device-validation.guard.js';
 import { UserModule } from './modules/user/user.module.js';
 import { ConfigModule } from './common/config/config.module.js';
 import { PersistenceModule } from './modules/shared/infrastructure/persistence/persistence.module.js';
@@ -44,6 +46,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MailModule,
     SecurityModule,
     UserModule,
+  ],
+  providers: [
+    // Device binding: validate `did` claim against registered devices on
+    // every authenticated request (unregistered/revoked device -> 401).
+    { provide: APP_GUARD, useClass: DeviceValidationGuard },
   ],
 })
 /**

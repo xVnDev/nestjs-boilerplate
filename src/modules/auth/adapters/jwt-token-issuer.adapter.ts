@@ -82,6 +82,9 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
         keyid: kid,
       },
     });
-    return signer.sign(payload as Record<string, unknown>, { keyid: kid });
+    // Claims pass through unchanged (no token-format rewrite); a `did`
+    // device-id claim, when present, is embedded in access + refresh tokens.
+    const claims: Record<string, unknown> = { ...payload };
+    return signer.sign(claims, { keyid: kid });
   }
 }

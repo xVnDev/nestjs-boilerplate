@@ -35,6 +35,14 @@ import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.
 import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
 import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-link.use-case.js';
 import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
+import { DEVICE_TOKEN } from './domain/ports/device-token.port.js';
+import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapter.js';
+import { RegisterDeviceUseCase } from './application/use-cases/register-device.use-case.js';
+import { ListDevicesUseCase } from './application/use-cases/list-devices.use-case.js';
+import { RevokeDeviceUseCase } from './application/use-cases/revoke-device.use-case.js';
+import { DeviceController } from './interfaces/controllers/device.controller.js';
+import { ID_GENERATOR } from '../shared/ports/tokens.js';
+import { randomUUID } from 'node:crypto';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
@@ -44,6 +52,7 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     RecoveryCodeController,
     OtpController,
     MagicLinkController,
+    DeviceController,
   ],
   providers: [
     {
@@ -125,6 +134,17 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
       provide: OTP_NOTIFIER,
       useFactory: () => new OtpNotifierMemoryAdapter(),
     },
+    {
+      provide: DEVICE_TOKEN,
+      useFactory: () => new InMemoryDeviceTokenAdapter(),
+    },
+    {
+      provide: ID_GENERATOR,
+      useFactory: () => ({ next: () => randomUUID() }),
+    },
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
   ],
   exports: [
     PASSWORD_POLICY,
@@ -136,6 +156,11 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     OTP,
     OTP_NOTIFIER,
     MAGIC_LINK_TOKEN,
+    DEVICE_TOKEN,
+    ID_GENERATOR,
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
     EnrollTotpUseCase,
     ToggleTotpUseCase,
     MfaChallengeService,

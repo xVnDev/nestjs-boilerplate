@@ -133,6 +133,8 @@ export const envSchema = Joi.object({
     .optional(),
   SECURITY_LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   SECURITY_LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+
+  DEVICE_BINDING_GRACE_MS: Joi.number().integer().min(0).optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -206,6 +208,7 @@ export interface Env {
   SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
   SECURITY_LOCKOUT_WINDOW_SECONDS?: number;
   SECURITY_LOCKOUT_LOCK_SECONDS?: number;
+  DEVICE_BINDING_GRACE_MS?: number;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

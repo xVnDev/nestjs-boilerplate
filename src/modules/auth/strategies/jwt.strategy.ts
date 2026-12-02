@@ -83,6 +83,10 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
           sub: verified.sub as any,
           email: typeof verified.email === 'string' ? verified.email : '',
           roles,
+          did:
+            typeof (verified as { did?: unknown }).did === 'string'
+              ? ((verified as { did?: string }).did as string)
+              : undefined,
         };
       } catch {
         throw new UnauthorizedException();
@@ -107,6 +111,7 @@ export class JwtStrategy extends PassportStrategy(JwtStrategyBase, 'jwt') {
           sub: payload.sub as any,
           email: typeof payload.email === 'string' ? payload.email : '',
           roles: roles2,
+          did: typeof payload.did === 'string' ? payload.did : undefined,
         };
       }
     }

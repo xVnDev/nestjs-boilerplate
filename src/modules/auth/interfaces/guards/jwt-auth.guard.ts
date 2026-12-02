@@ -57,6 +57,10 @@ export class JwtAuthGuard implements CanActivate {
             : typeof (verified as any).sessionId === 'string'
               ? (verified as any).sessionId
               : undefined,
+        did:
+          typeof (verified as any).did === 'string'
+            ? (verified as any).did
+            : undefined,
       };
       return true;
     } catch {
