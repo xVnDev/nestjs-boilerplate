@@ -36,6 +36,33 @@ describe('AuditLogMemoryAdapter', () => {
     expect(Object.isFrozen(stored[0].metadata)).toBe(true);
   });
 
+  it('retains no raw PII or secrets from redacted metadata', async () => {
+    const adapter = new AuditLogMemoryAdapter();
+    await adapter.append(
+      AuditEvent.create({
+        actorId: faker.string.uuid(),
+        action: 'auth.login',
+        target: 'target-1',
+        outcome: 'failure',
+        ipHash: 'ip-hash',
+        userAgentHash: 'ua-hash',
+        correlationId: 'corr-1',
+        metadata: redactAuditMetadata({
+          email: 'user@example.com',
+          password: 'hunter2',
+          token: 'token-value',
+          attempts: 2,
+        }),
+      }),
+    );
+
+    const serialized = JSON.stringify(await adapter.query());
+    expect(serialized).not.toContain('user@example.com');
+    expect(serialized).not.toContain('hunter2');
+    expect(serialized).not.toContain('token-value');
+    expect(serialized).toContain('attempts');
+  });
+
   it('has no update, delete or clear path', () => {
     const adapter = new AuditLogMemoryAdapter();
     expect(Object.keys(adapter)).toEqual(['events']);
