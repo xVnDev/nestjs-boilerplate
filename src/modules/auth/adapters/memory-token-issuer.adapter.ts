@@ -106,9 +106,14 @@ export class MemoryTokenIssuerAdapter implements TokenIssuer {
   private issue(payload: TokenPayload, ttl: string): string {
     const iat = Date.now();
     const exp = iat + ttlToMs(ttl);
-    const sig = this.sign(this.kid, payload, exp);
+    // No token-format rewrite; `did` device-id claim passes through when set.
+    const claims: Record<string, unknown> = { ...payload };
+    if (typeof payload.did === 'string' && payload.did.length > 0) {
+      claims.did = payload.did;
+    }
+    const sig = this.sign(this.kid, claims as TokenPayload, exp);
     const token = Buffer.from(
-      JSON.stringify({ kid: this.kid, payload, exp, iat, sig }),
+      JSON.stringify({ kid: this.kid, payload: claims, exp, iat, sig }),
     ).toString('base64url');
     return token;
   }
