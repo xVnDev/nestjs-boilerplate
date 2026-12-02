@@ -52,6 +52,8 @@ import {
 import { ACCOUNT_RATE_LIMIT } from './domain/ports/account-rate-limit.port.js';
 import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.memory.adapter.js';
 import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
+import { AUDIT_LOG } from './domain/ports/audit-log.port.js';
+import { AuditLogMemoryAdapter } from './adapters/audit-log.memory.adapter.js';
 
 @Module({
   imports: [
@@ -168,6 +170,10 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
         }),
       inject: [RATE_LIMIT_CONFIG],
     },
+    {
+      provide: AUDIT_LOG,
+      useFactory: () => new AuditLogMemoryAdapter(),
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -182,6 +188,7 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     DEVICE_TOKEN,
     ID_GENERATOR,
     ACCOUNT_RATE_LIMIT,
+    AUDIT_LOG,
     AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,

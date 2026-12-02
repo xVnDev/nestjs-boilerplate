@@ -86,11 +86,13 @@ export function defineAuditLogConformance(
         }),
       });
       await adapter.append(appended);
-      (appended.metadata as Record<string, unknown>).attempts = 99;
+      (appended as any).action = 'tampered';
       const stored = JSON.stringify(await adapter.query());
       expect(stored).not.toContain('hunter2');
       expect(stored).not.toContain('user@example.com');
       expect(stored).not.toContain('203.0.113.9');
+      expect(stored).toContain('auth.login');
+      expect(stored).not.toContain('tampered');
       expect(Object.isFrozen(appended.metadata)).toBe(true);
     });
   });
