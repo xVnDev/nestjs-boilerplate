@@ -9,7 +9,8 @@
 /** Replacement used for every redacted key or value. */
 export const REDACTED = '[REDACTED]';
 
-const SENSITIVE_KEY = /pass(word|wd)?|token|secret|code|otp|email|e-mail|ip|address|authorization|cookie|credential|recovery|api[-_]?key|private[-_]?key|public[-_]?key/i;
+const SENSITIVE_KEY =
+  /pass(word|wd)?|token|secret|code|otp|email|e-mail|ip|address|authorization|cookie|credential|recovery|api[-_]?key|private[-_]?key|public[-_]?key/i;
 const EMAIL_VALUE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 const IP_VALUE =
   /(?:\d{1,3}\.){3}\d{1,3}|(?:[a-f0-9]{1,4}:){2,}[a-f0-9:]{1,4}/i;

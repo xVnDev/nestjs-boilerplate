@@ -12,7 +12,9 @@ import { AuditEvent } from '../../src/modules/security/domain/audit-event.js';
 import { redactAuditMetadata } from '../../src/modules/security/domain/audit-redaction.js';
 import type { AuditLogPort } from '../../src/modules/security/domain/ports/audit-log.port.js';
 
-function event(overrides: Partial<Parameters<typeof AuditEvent.create>[0]> = {}) {
+function event(
+  overrides: Partial<Parameters<typeof AuditEvent.create>[0]> = {},
+) {
   return AuditEvent.create({
     actorId: 'user-1',
     action: 'auth.login',
@@ -54,12 +56,12 @@ export function defineAuditLogConformance(
       const adapter = getAdapter();
       await adapter.append(event({ actorId: 'u1', action: 'auth.login' }));
       await adapter.append(event({ actorId: 'u2', action: 'auth.logout' }));
-      expect((await adapter.query({ actorId: 'u1' })).map((e) => e.action)).toEqual(
-        ['auth.login'],
-      );
-      expect((await adapter.query({ action: 'auth.logout' })).map((e) => e.actorId)).toEqual(
-        ['u2'],
-      );
+      expect(
+        (await adapter.query({ actorId: 'u1' })).map((e) => e.action),
+      ).toEqual(['auth.login']);
+      expect(
+        (await adapter.query({ action: 'auth.logout' })).map((e) => e.actorId),
+      ).toEqual(['u2']);
     });
 
     it('honours the limit filter', async () => {

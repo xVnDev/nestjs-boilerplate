@@ -54,12 +54,20 @@ import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.m
 import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
 import { AUDIT_LOG } from './domain/ports/audit-log.port.js';
 import { AuditLogMemoryAdapter } from './adapters/audit-log.memory.adapter.js';
+import { AuditLogTypeOrmAdapter } from './adapters/audit-log.typeorm.adapter.js';
+import { AuditEventOrmEntity } from './adapters/audit-event.orm-entity.js';
+import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
+import type { Repository } from 'typeorm';
+import { isDatabaseConfigured } from '../../common/config/database.config.js';
 
 @Module({
   imports: [
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
     ConfigModule.forFeature(rateLimitConfig),
+    ...(isDatabaseConfigured()
+      ? [TypeOrmModule.forFeature([AuditEventOrmEntity])]
+      : []),
   ],
   controllers: [
     TotpController,
@@ -172,7 +180,13 @@ import { AuditLogMemoryAdapter } from './adapters/audit-log.memory.adapter.js';
     },
     {
       provide: AUDIT_LOG,
-      useFactory: () => new AuditLogMemoryAdapter(),
+      useFactory: (repository?: Repository<AuditEventOrmEntity>) =>
+        repository
+          ? new AuditLogTypeOrmAdapter(repository)
+          : new AuditLogMemoryAdapter(),
+      inject: [
+        { token: getRepositoryToken(AuditEventOrmEntity), optional: true },
+      ],
     },
   ],
   exports: [
