@@ -7,6 +7,7 @@ import type { TotpPort } from '../../domain/ports/totp.port.js';
 import type { TotpSecretStorePort } from '../../domain/ports/totp-secret-store.port.js';
 import type { RecoveryCodePort } from '../../domain/ports/recovery-code.port.js';
 import { TotpEnrollment } from '../../domain/entities/totp-enrollment.entity.js';
+import { isAuditEmitter, type AuditEmitterLike } from '../audit.emitter.js';
 
 function isTotp(v: unknown): v is TotpPort {
   return (
@@ -28,6 +29,7 @@ export class EnrollTotpUseCase {
   private totp?: TotpPort;
   private store?: TotpSecretStorePort;
   private recovery?: RecoveryCodePort;
+  private audit?: AuditEmitterLike;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
@@ -40,6 +42,7 @@ export class EnrollTotpUseCase {
         typeof (arg as { consume?: unknown }).consume === 'function'
       )
         this.recovery = arg as RecoveryCodePort;
+      else if (isAuditEmitter(arg)) this.audit = arg;
     }
   }
 
@@ -75,6 +78,13 @@ export class EnrollTotpUseCase {
     const recoveryCodes = this.recovery
       ? await this.recovery.issue(userId, 10)
       : [];
+    await this.audit?.emit({
+      actorId: userId,
+      action: 'security.totp.enroll',
+      target: userId,
+      outcome: 'success',
+      metadata: { requiresConfirmation: true },
+    });
     return {
       kind: 'enrolled',
       status: 'enrolled',

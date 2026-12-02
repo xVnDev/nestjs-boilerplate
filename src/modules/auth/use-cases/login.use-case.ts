@@ -24,6 +24,12 @@ import { Sub } from '../../user/domain/value-objects/sub.vo.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { RefreshTokenFamily } from '../domain/entities/refresh-token-family.entity.js';
 import { buildIssuedTokens } from './token-utils.js';
+import {
+  hashAuditIdentifier,
+  isAuditEmitter,
+  type AuditEmitterLike,
+} from '../../security/application/audit.emitter.js';
+import type { AuditOutcome } from '../../security/domain/audit-event.js';
 
 function isRepo(v: unknown): v is UserRepository {
   return (
@@ -56,6 +62,7 @@ export class LoginUseCase {
   private lockoutStore?: any;
   private totpStore?: TotpSecretStorePort;
   private mfaChallenge?: MfaChallengeService;
+  private audit?: AuditEmitterLike;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
@@ -94,8 +101,28 @@ export class LoginUseCase {
         typeof (arg as { consume?: unknown }).consume === 'function'
       ) {
         this.mfaChallenge = arg as MfaChallengeService;
+      } else if (isAuditEmitter(arg)) {
+        this.audit = arg;
       }
     }
+  }
+
+  private async emitLoginAudit(
+    input: any,
+    actorId: string,
+    outcome: AuditOutcome,
+    reason: string,
+  ): Promise<void> {
+    await this.audit?.emit({
+      actorId,
+      action: 'auth.login',
+      target: actorId,
+      outcome,
+      ip: input?.ip,
+      userAgent: input?.userAgent,
+      correlationId: input?.correlationId,
+      metadata: { reason },
+    });
   }
 
   private async enqueueVerification(userId: string): Promise<void> {
@@ -152,10 +179,14 @@ export class LoginUseCase {
       const normalizedEmail = String(email).trim().toLowerCase();
       const user = await this.users!.findByEmail(normalizedEmail);
       const lockoutKey = String((user as any)?.id ?? normalizedEmail);
+      const auditActor = (user as any)?.id
+        ? String((user as any).id)
+        : hashAuditIdentifier(normalizedEmail);
 
       if (this.lockoutStore) {
         const locked = await this.lockoutStore.isLocked(lockoutKey);
         if (locked) {
+          await this.emitLoginAudit(input, auditActor, 'denied', 'locked');
           return {
             kind: 'locked',
             status: 'locked',
@@ -172,6 +203,12 @@ export class LoginUseCase {
         if (this.lockoutStore) {
           await this.lockoutStore.recordFailure(lockoutKey);
         }
+        await this.emitLoginAudit(
+          input,
+          auditActor,
+          'failure',
+          'invalidCredentials',
+        );
         return {
           kind: 'invalidCredentials',
           status: 'invalidCredentials',
@@ -186,6 +223,12 @@ export class LoginUseCase {
         if (this.lockoutStore) {
           await this.lockoutStore.recordFailure(lockoutKey);
         }
+        await this.emitLoginAudit(
+          input,
+          auditActor,
+          'failure',
+          'invalidCredentials',
+        );
         /* v8 ignore next */
         return {
           kind: 'invalidCredentials',
@@ -213,6 +256,12 @@ export class LoginUseCase {
           const challengeToken = this.mfaChallenge
             ? this.mfaChallenge.issue(user.id)
             : randomUUID();
+          await this.emitLoginAudit(
+            input,
+            auditActor,
+            'success',
+            'mfaChallenge',
+          );
           return {
             kind: 'mfaChallenge',
             status: 'mfaChallenge',
@@ -270,6 +319,13 @@ export class LoginUseCase {
         },
         session,
       };
+
+      await this.emitLoginAudit(
+        input,
+        auditActor,
+        'success',
+        'credentialsVerified',
+      );
 
       if (!verified) {
         await this.enqueueVerification(user.id);

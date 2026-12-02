@@ -12,6 +12,7 @@ import type { RefreshTokenFamilyRepository } from '../../shared/ports/refresh-to
 import type { TokenBlacklist } from '../../shared/ports/token-blacklist.port.js';
 import type { TokenIssuer } from '../../shared/ports/token-issuer.port.js';
 import { RevocationCommand } from '../domain/value-objects/revocation-command.vo.js';
+import { AuditEmitter } from '../../security/application/audit.emitter.js';
 
 type TokenClaims = {
   jti?: string;
@@ -63,6 +64,9 @@ export class RevokeTokensUseCase {
     @Optional()
     @Inject(TOKEN_ISSUER)
     private readonly tokenIssuer?: TokenIssuer,
+    @Optional()
+    @Inject(AuditEmitter)
+    private readonly audit?: AuditEmitter,
   ) {}
 
   public async execute(
@@ -138,6 +142,23 @@ export class RevokeTokensUseCase {
         : new Date(Date.now() + 15 * 60 * 1000);
       await this.blacklist.add(jti, expiresAt);
     }
+
+    await this.audit?.emit({
+      actorId: String(
+        command.userId ??
+          command.accountId ??
+          command.sessionId ??
+          command.deviceId ??
+          'unknown',
+      ),
+      action: 'auth.tokens.revoke',
+      target: command.type,
+      outcome: 'success',
+      metadata: {
+        scope: command.type,
+        revoked: revokedFamilies.length,
+      },
+    });
 
     return revokedFamilies;
   }

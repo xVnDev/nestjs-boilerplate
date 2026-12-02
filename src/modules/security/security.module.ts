@@ -59,6 +59,8 @@ import { AuditEventOrmEntity } from './adapters/audit-event.orm-entity.js';
 import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { isDatabaseConfigured } from '../../common/config/database.config.js';
+import { AuditEmitter } from './application/audit.emitter.js';
+import { LockoutGuardService } from './application/use-cases/lockout-guard.service.js';
 
 @Module({
   imports: [
@@ -97,18 +99,24 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
     },
     {
       provide: EnrollTotpUseCase,
-      useFactory: (totp: any, store: any, recovery: any) =>
-        new EnrollTotpUseCase(totp, store, recovery),
+      useFactory: (totp: any, store: any, recovery: any, audit: any) =>
+        new EnrollTotpUseCase(totp, store, recovery, audit),
       inject: [
         TOTP,
         TOTP_SECRET_STORE,
         { token: RECOVERY_CODE, optional: true },
+        { token: AuditEmitter, optional: true },
       ],
     },
     {
       provide: ToggleTotpUseCase,
-      useFactory: (totp: any, store: any) => new ToggleTotpUseCase(totp, store),
-      inject: [TOTP, TOTP_SECRET_STORE],
+      useFactory: (totp: any, store: any, audit: any) =>
+        new ToggleTotpUseCase(totp, store, audit),
+      inject: [
+        TOTP,
+        TOTP_SECRET_STORE,
+        { token: AuditEmitter, optional: true },
+      ],
     },
     {
       provide: MfaChallengeService,
@@ -116,8 +124,9 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
     },
     {
       provide: VerifyRecoveryCodeUseCase,
-      useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
-      inject: [{ token: RECOVERY_CODE, optional: true }],
+      useFactory: (recovery: any, audit: any) =>
+        new VerifyRecoveryCodeUseCase(recovery, audit),
+      inject: [{ token: RECOVERY_CODE, optional: true }, AuditEmitter],
     },
     {
       provide: RequestOtpUseCase,
@@ -127,8 +136,8 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
     },
     {
       provide: VerifyOtpUseCase,
-      useFactory: (otp: any) => new VerifyOtpUseCase(otp),
-      inject: [OTP],
+      useFactory: (otp: any, audit: any) => new VerifyOtpUseCase(otp, audit),
+      inject: [OTP, AuditEmitter],
     },
     {
       provide: MAGIC_LINK_TOKEN,
@@ -142,8 +151,9 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
     },
     {
       provide: VerifyMagicLinkUseCase,
-      useFactory: (tokenPort: any) => new VerifyMagicLinkUseCase(tokenPort),
-      inject: [MAGIC_LINK_TOKEN],
+      useFactory: (tokenPort: any, audit: any) =>
+        new VerifyMagicLinkUseCase(tokenPort, audit),
+      inject: [MAGIC_LINK_TOKEN, AuditEmitter],
     },
     {
       provide: RECOVERY_CODE,
@@ -188,6 +198,17 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
         { token: getRepositoryToken(AuditEventOrmEntity), optional: true },
       ],
     },
+    {
+      provide: AuditEmitter,
+      useFactory: (auditLog: any) => new AuditEmitter(auditLog),
+      inject: [AUDIT_LOG],
+    },
+    {
+      provide: LockoutGuardService,
+      useFactory: (store: any, audit: any) =>
+        new LockoutGuardService(store, audit),
+      inject: [LOCKOUT_STORE, AuditEmitter],
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -203,6 +224,8 @@ import { isDatabaseConfigured } from '../../common/config/database.config.js';
     ID_GENERATOR,
     ACCOUNT_RATE_LIMIT,
     AUDIT_LOG,
+    AuditEmitter,
+    LockoutGuardService,
     AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
