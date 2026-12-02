@@ -3,6 +3,7 @@ import { Init1795719746297 } from '../src/migrations/1795719746297-Init.js';
 import { AddUsersTable1795719746298 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746298-AddUsersTable.js';
 import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746299-AddUserEmailVerified.js';
 import { AddAuditEventsTable1795719746300 } from '../src/migrations/1795719746300-add-audit-events-table.js';
+import { AddVersionedSecretsTable1795719746301 } from '../src/migrations/1795719746301-add-versioned-secrets-table.js';
 
 export default async function globalSetup() {
   const url = process.env.DATABASE_URL;
@@ -19,13 +20,14 @@ export default async function globalSetup() {
       AddUsersTable1795719746298,
       AddUserEmailVerified1795719746299,
       AddAuditEventsTable1795719746300,
+      AddVersionedSecretsTable1795719746301,
     ],
   });
 
   await dataSource.initialize();
   await dataSource.runMigrations();
   await dataSource.query(
-    'TRUNCATE TABLE "users", "soft_delete_entity", "audit_events" CASCADE',
+    'TRUNCATE TABLE "users", "soft_delete_entity", "audit_events", "versioned_secrets" CASCADE',
   );
   await dataSource.destroy();
 }
