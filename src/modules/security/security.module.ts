@@ -61,6 +61,8 @@ import type { Repository } from 'typeorm';
 import { isDatabaseConfigured } from '../../common/config/database.config.js';
 import { AuditEmitter } from './application/audit.emitter.js';
 import { LockoutGuardService } from './application/use-cases/lockout-guard.service.js';
+import { VERSIONED_SECRET_STORE } from './domain/ports/versioned-secret-store.port.js';
+import { VersionedSecretStoreMemoryAdapter } from './adapters/versioned-secret-store.memory.adapter.js';
 
 @Module({
   imports: [
@@ -204,6 +206,10 @@ import { LockoutGuardService } from './application/use-cases/lockout-guard.servi
       inject: [AUDIT_LOG],
     },
     {
+      provide: VERSIONED_SECRET_STORE,
+      useFactory: () => new VersionedSecretStoreMemoryAdapter(),
+    },
+    {
       provide: LockoutGuardService,
       useFactory: (store: any, audit: any) =>
         new LockoutGuardService(store, audit),
@@ -225,6 +231,7 @@ import { LockoutGuardService } from './application/use-cases/lockout-guard.servi
     ACCOUNT_RATE_LIMIT,
     AUDIT_LOG,
     AuditEmitter,
+    VERSIONED_SECRET_STORE,
     LockoutGuardService,
     AccountRateLimitGuard,
     RegisterDeviceUseCase,
