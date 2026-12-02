@@ -63,14 +63,27 @@ import { AuditEmitter } from './application/audit.emitter.js';
 import { LockoutGuardService } from './application/use-cases/lockout-guard.service.js';
 import { VERSIONED_SECRET_STORE } from './domain/ports/versioned-secret-store.port.js';
 import { VersionedSecretStoreMemoryAdapter } from './adapters/versioned-secret-store.memory.adapter.js';
+import { VersionedSecretStoreTypeOrmAdapter } from './adapters/versioned-secret-store.typeorm.adapter.js';
+import { VersionedSecretOrmEntity } from './adapters/versioned-secret.orm-entity.js';
+import { ENCRYPTION_SERVICE } from '../shared/ports/tokens.js';
+import type { EncryptionService } from '../shared/ports/encryption-service.port.js';
+import { SecretRotationService } from './application/secret-rotation.service.js';
+import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
+import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 
 @Module({
   imports: [
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
     ConfigModule.forFeature(rateLimitConfig),
+    ConfigModule.forFeature(authConfig),
     ...(isDatabaseConfigured()
-      ? [TypeOrmModule.forFeature([AuditEventOrmEntity])]
+      ? [
+          TypeOrmModule.forFeature([
+            AuditEventOrmEntity,
+            VersionedSecretOrmEntity,
+          ]),
+        ]
       : []),
   ],
   controllers: [
@@ -207,7 +220,28 @@ import { VersionedSecretStoreMemoryAdapter } from './adapters/versioned-secret-s
     },
     {
       provide: VERSIONED_SECRET_STORE,
-      useFactory: () => new VersionedSecretStoreMemoryAdapter(),
+      useFactory: (
+        repository?: Repository<VersionedSecretOrmEntity>,
+        encryption?: EncryptionService,
+      ) =>
+        repository && encryption
+          ? new VersionedSecretStoreTypeOrmAdapter(repository, encryption)
+          : new VersionedSecretStoreMemoryAdapter(),
+      inject: [
+        {
+          token: getRepositoryToken(VersionedSecretOrmEntity),
+          optional: true,
+        },
+        { token: ENCRYPTION_SERVICE, optional: true },
+      ],
+    },
+    {
+      provide: SecretRotationService,
+      useFactory: (store: any, cfg?: AuthConfigType) =>
+        new SecretRotationService(store, {
+          graceMs: cfg?.secretRotationGraceMs,
+        }),
+      inject: [VERSIONED_SECRET_STORE, { token: AUTH_CONFIG, optional: true }],
     },
     {
       provide: LockoutGuardService,
@@ -232,6 +266,7 @@ import { VersionedSecretStoreMemoryAdapter } from './adapters/versioned-secret-s
     AUDIT_LOG,
     AuditEmitter,
     VERSIONED_SECRET_STORE,
+    SecretRotationService,
     LockoutGuardService,
     AccountRateLimitGuard,
     RegisterDeviceUseCase,
