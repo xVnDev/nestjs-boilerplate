@@ -237,11 +237,17 @@ import type { AuthConfig as AuthConfigType } from '../../common/config/auth.conf
     },
     {
       provide: SecretRotationService,
-      useFactory: (store: any, cfg?: AuthConfigType) =>
-        new SecretRotationService(store, {
-          graceMs: cfg?.secretRotationGraceMs,
-        }),
-      inject: [VERSIONED_SECRET_STORE, { token: AUTH_CONFIG, optional: true }],
+      useFactory: (store: any, cfg?: AuthConfigType, audit?: any) =>
+        new SecretRotationService(
+          store,
+          { graceMs: cfg?.secretRotationGraceMs },
+          audit,
+        ),
+      inject: [
+        VERSIONED_SECRET_STORE,
+        { token: AUTH_CONFIG, optional: true },
+        { token: AuditEmitter, optional: true },
+      ],
     },
     {
       provide: LockoutGuardService,

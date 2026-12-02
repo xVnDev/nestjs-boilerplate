@@ -18,6 +18,7 @@ import { VersionedSecretStoreMemoryAdapter } from '../adapters/versioned-secret-
 import { KeyRegistryAdapter } from '../../auth/adapters/key-registry.adapter.js';
 import { JwtTokenIssuerAdapter } from '../../auth/adapters/jwt-token-issuer.adapter.js';
 import type { VersionedSecretStore } from '../domain/ports/versioned-secret-store.port.js';
+import type { AuditEmission, AuditEmitterLike } from './audit.emitter.js';
 
 const current = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const next = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -52,8 +53,9 @@ function makeStore() {
 function makeService(
   store: VersionedSecretStore,
   options?: SecretRotationOptions,
+  audit?: AuditEmitterLike,
 ): SecretRotationService {
-  return new SecretRotationService(store, options);
+  return new SecretRotationService(store, options, audit);
 }
 
 function activeSecret(version = 1, value = currentPem): VersionedSecret {
@@ -182,7 +184,10 @@ describe('SecretRotationService', () => {
       isActive: true,
     });
     store.rotate.mockResolvedValue(rotated);
-    const service = makeService(store);
+    const emit = vi.fn<(input: AuditEmission) => Promise<void>>(
+      async () => undefined,
+    );
+    const service = makeService(store, undefined, { emit });
 
     expect(await service.rotateSigning(currentPem)).toBe(rotated);
     expect(store.rotate).toHaveBeenCalledWith(currentPem, 'signing');
@@ -201,6 +206,44 @@ describe('SecretRotationService', () => {
 
     await service.retire(2, 'encryption');
     expect(store.retire).toHaveBeenLastCalledWith(2, 'encryption');
+
+    expect(emit).toHaveBeenCalledWith({
+      actorId: 'system:secrets-rotation',
+      action: 'secrets.rotate',
+      target: 'signing',
+      outcome: 'success',
+      metadata: { version: 3 },
+    });
+    expect(emit).toHaveBeenCalledWith({
+      actorId: 'system:secrets-rotation',
+      action: 'secrets.retire',
+      target: 'encryption',
+      outcome: 'success',
+      metadata: { version: 2 },
+    });
+
+    const auditPayload = JSON.stringify(emit.mock.calls);
+    expect(auditPayload).not.toContain('rotated');
+    expect(auditPayload).not.toContain('encryption-value');
+    expect(auditPayload).not.toContain('custom-value');
+    expect(auditPayload).not.toContain('PRIVATE KEY');
+    for (const [input] of emit.mock.calls) {
+      expect(Object.keys(input.metadata ?? {})).toEqual(['version']);
+    }
+  });
+
+  it('does not emit a success audit event when rotation fails', async () => {
+    const store = makeStore();
+    store.rotate.mockRejectedValue(new Error('store unavailable'));
+    const emit = vi.fn<(input: AuditEmission) => Promise<void>>(
+      async () => undefined,
+    );
+
+    await expect(
+      makeService(store, undefined, { emit }).rotateSigning(currentPem),
+    ).rejects.toThrow('store unavailable');
+
+    expect(emit).not.toHaveBeenCalled();
   });
 
   it('uses the default grace window when none is configured', () => {

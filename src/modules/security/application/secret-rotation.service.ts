@@ -11,6 +11,7 @@ import type {
   VersionedSecretStore,
 } from '../domain/ports/versioned-secret-store.port.js';
 import type { VersionedSecret } from '../domain/value-objects/versioned-secret.vo.js';
+import type { AuditEmitterLike } from './audit.emitter.js';
 
 /** Purpose used by token signing and verification. */
 export const SIGNING_SECRET_PURPOSE = 'signing';
@@ -65,6 +66,7 @@ export class SecretRotationService {
   public constructor(
     private readonly store: VersionedSecretStore,
     options: SecretRotationOptions = {},
+    private readonly audit?: AuditEmitterLike,
   ) {
     this.graceMs = options.graceMs ?? SECRET_ROTATION_GRACE_DEFAULT;
   }
@@ -124,28 +126,43 @@ export class SecretRotationService {
 
   /** Publishes a new signing key version and makes it active. */
   public rotateSigning(privateKeyPem: string): Promise<VersionedSecret> {
-    return this.store.rotate(privateKeyPem, SIGNING_SECRET_PURPOSE);
+    return this.rotate(SIGNING_SECRET_PURPOSE, privateKeyPem);
   }
 
   /** Publishes a new encryption key version and makes it active. */
   public rotateEncryption(value: string): Promise<VersionedSecret> {
-    return this.store.rotate(value, ENCRYPTION_SECRET_PURPOSE);
+    return this.rotate(ENCRYPTION_SECRET_PURPOSE, value);
   }
 
   /** Publishes a new version for an explicit purpose. */
-  public rotate(
+  public async rotate(
     purpose: VersionedSecretPurpose,
     value: string,
   ): Promise<VersionedSecret> {
-    return this.store.rotate(value, purpose);
+    const rotated = await this.store.rotate(value, purpose);
+    await this.audit?.emit({
+      actorId: 'system:secrets-rotation',
+      action: 'secrets.rotate',
+      target: purpose,
+      outcome: 'success',
+      metadata: { version: rotated.version },
+    });
+    return rotated;
   }
 
   /** Removes one version; retired versions stop verifying immediately. */
-  public retire(
+  public async retire(
     version: number,
     purpose: VersionedSecretPurpose = SIGNING_SECRET_PURPOSE,
   ): Promise<void> {
-    return this.store.retire(version, purpose);
+    await this.store.retire(version, purpose);
+    await this.audit?.emit({
+      actorId: 'system:secrets-rotation',
+      action: 'secrets.retire',
+      target: purpose,
+      outcome: 'success',
+      metadata: { version },
+    });
   }
 
   /** True while `publishedAt + graceMs` is still in the future. */
