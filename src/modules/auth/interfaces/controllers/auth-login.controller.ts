@@ -8,15 +8,18 @@ import {
   HttpCode,
   Post,
   Res,
+  UseGuards,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { LoginUseCase } from '../../use-cases/login.use-case.js';
+import { AccountRateLimitGuard } from '../../../security/interfaces/guards/account-rate-limit.guard.js';
 import { LoginDto } from '../dto/login.dto.js';
 
 @ApiTags('auth')
 @Controller('auth')
+@UseGuards(AccountRateLimitGuard)
 export class AuthLoginController {
   public constructor(private readonly loginUseCase: LoginUseCase) {}
 

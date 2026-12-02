@@ -21,6 +21,7 @@ import { validationPipeConfig } from './validation-pipe.config.js';
 import { databaseConfig } from './database.config.js';
 import { securityConfig } from './security.config.js';
 import { deviceConfig } from './device.config.js';
+import { rateLimitConfig } from './rate-limit.config.js';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { deviceConfig } from './device.config.js';
         databaseConfig,
         securityConfig,
         deviceConfig,
+        rateLimitConfig,
       ],
       cache: true,
     }),

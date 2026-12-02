@@ -3,6 +3,7 @@
  */
 
 import { forwardRef, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { PASSWORD_POLICY } from './domain/ports/password-policy.port.js';
 import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.adapter.js';
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
@@ -43,9 +44,21 @@ import { RevokeDeviceUseCase } from './application/use-cases/revoke-device.use-c
 import { DeviceController } from './interfaces/controllers/device.controller.js';
 import { ID_GENERATOR } from '../shared/ports/tokens.js';
 import { randomUUID } from 'node:crypto';
+import {
+  rateLimitConfig,
+  RATE_LIMIT_CONFIG,
+  type RateLimitConfig,
+} from '../../common/config/rate-limit.config.js';
+import { ACCOUNT_RATE_LIMIT } from './domain/ports/account-rate-limit.port.js';
+import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.memory.adapter.js';
+import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
 
 @Module({
-  imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
+  imports: [
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    ConfigModule.forFeature(rateLimitConfig),
+  ],
   controllers: [
     TotpController,
     MfaChallengeController,
@@ -142,9 +155,19 @@ import { randomUUID } from 'node:crypto';
       provide: ID_GENERATOR,
       useFactory: () => ({ next: () => randomUUID() }),
     },
+    AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
     RevokeDeviceUseCase,
+    {
+      provide: ACCOUNT_RATE_LIMIT,
+      useFactory: (cfg: RateLimitConfig) =>
+        new InMemoryAccountRateLimitAdapter({
+          windowSeconds: cfg?.account?.windowSeconds ?? 60,
+          limit: cfg?.account?.limit ?? 10,
+        }),
+      inject: [RATE_LIMIT_CONFIG],
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -158,6 +181,8 @@ import { randomUUID } from 'node:crypto';
     MAGIC_LINK_TOKEN,
     DEVICE_TOKEN,
     ID_GENERATOR,
+    ACCOUNT_RATE_LIMIT,
+    AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
     RevokeDeviceUseCase,
