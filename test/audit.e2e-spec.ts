@@ -22,10 +22,18 @@ import { Sub } from '../src/modules/user/domain/value-objects/sub.vo.js';
 import { createSeededFaker } from '../src/common/fixtures/seeded-faker.js';
 
 const HEX_HASH = /^[a-f0-9]{64}$/;
+const JWT_VALUE = /\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
 
 describe('Audit emission (e2e)', () => {
   let app: INestApplication;
   const faker = createSeededFaker(808);
+  const sensitiveValues = new Set<string>();
+
+  function rememberSensitiveValue(...values: Array<string | undefined>): void {
+    for (const value of values) {
+      if (value) sensitiveValues.add(value);
+    }
+  }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -66,6 +74,7 @@ describe('Audit emission (e2e)', () => {
       emailVerified: true,
     });
     await users.save(user);
+    rememberSensitiveValue(email, password);
     return { email, password, user };
   }
 
@@ -92,11 +101,13 @@ describe('Audit emission (e2e)', () => {
 
   it('records a failed login without storing the attempted email', async () => {
     const email = faker.internet.email().toLowerCase();
+    const password = 'wrong-password';
     const actorId = hashAuditIdentifier(email);
+    rememberSensitiveValue(email, password);
 
     await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ email, password: 'wrong-password' })
+      .send({ email, password })
       .expect(401);
 
     const events = await auditLog().query({ action: 'auth.login', actorId });
@@ -114,6 +125,7 @@ describe('Audit emission (e2e)', () => {
       .expect(200);
     const secret = enroll.body.secret as string;
     const recoveryCode = enroll.body.recoveryCodes[0] as string;
+    rememberSensitiveValue(secret, recoveryCode);
 
     await request(app.getHttpServer())
       .post('/mfa/totp/toggle')
@@ -133,6 +145,7 @@ describe('Audit emission (e2e)', () => {
       .post('/auth/login')
       .send({ email, password })
       .expect(200);
+    rememberSensitiveValue(challenge.body.challengeToken);
 
     await request(app.getHttpServer())
       .post('/mfa/recovery/verify')
@@ -143,13 +156,20 @@ describe('Audit emission (e2e)', () => {
       .post('/auth/login')
       .send({ email, password })
       .expect(200);
-    await request(app.getHttpServer())
+    rememberSensitiveValue(secondChallenge.body.challengeToken);
+    const verified = await request(app.getHttpServer())
       .post('/mfa/recovery/verify')
       .send({
         challengeToken: secondChallenge.body.challengeToken,
         code: recoveryCode,
       })
       .expect(200);
+    rememberSensitiveValue(
+      verified.body.accessToken,
+      verified.body.refreshToken,
+      verified.body.tokens?.accessToken,
+      verified.body.tokens?.refreshToken,
+    );
 
     const enrollEvents = await auditLog().query({
       action: 'security.totp.enroll',
@@ -196,9 +216,14 @@ describe('Audit emission (e2e)', () => {
 
   it('stores no raw emails, passwords, tokens or IPs anywhere', async () => {
     const serialized = JSON.stringify(await auditLog().query());
+    // Safe identifiers such as `auth.password.reset` are expected; raw values,
+    // credentials and unhashed network identifiers are the actual leak.
     expect(serialized).not.toMatch(/[^\s@"]+@[^\s@"]+\.[^\s@"]+/);
     expect(serialized).not.toMatch(/\b\d{1,3}(?:\.\d{1,3}){3}\b/);
-    expect(serialized).not.toContain('password');
-    expect(serialized).not.toContain('bearer');
+    expect(serialized).not.toMatch(JWT_VALUE);
+    expect(serialized).not.toMatch(/\bbearer\s+\S+/i);
+    for (const value of sensitiveValues) {
+      expect(serialized).not.toContain(value);
+    }
   });
 });
