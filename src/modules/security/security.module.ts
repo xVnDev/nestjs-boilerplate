@@ -51,6 +51,7 @@ import {
 } from '../../common/config/rate-limit.config.js';
 import { ACCOUNT_RATE_LIMIT } from './domain/ports/account-rate-limit.port.js';
 import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.memory.adapter.js';
+import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
 
 @Module({
   imports: [
@@ -154,6 +155,7 @@ import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.m
       provide: ID_GENERATOR,
       useFactory: () => ({ next: () => randomUUID() }),
     },
+    AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
     RevokeDeviceUseCase,
@@ -162,7 +164,7 @@ import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.m
       useFactory: (cfg: RateLimitConfig) =>
         new InMemoryAccountRateLimitAdapter({
           windowSeconds: cfg?.account?.windowSeconds ?? 60,
-          limit: cfg?.account?.limit ?? 5,
+          limit: cfg?.account?.limit ?? 10,
         }),
       inject: [RATE_LIMIT_CONFIG],
     },
@@ -180,6 +182,7 @@ import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.m
     DEVICE_TOKEN,
     ID_GENERATOR,
     ACCOUNT_RATE_LIMIT,
+    AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
     RevokeDeviceUseCase,

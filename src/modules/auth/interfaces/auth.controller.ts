@@ -15,6 +15,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { AccountRateLimitGuard } from '../../security/interfaces/guards/account-rate-limit.guard.js';
 import { LoginUseCase } from '../use-cases/login.use-case.js';
 import { RotateRefreshTokenUseCase } from '../use-cases/rotate-refresh-token.use-case.js';
 import { RevokeTokensUseCase } from '../use-cases/revoke-tokens.use-case.js';
@@ -37,6 +38,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(200)
+  @UseGuards(AccountRateLimitGuard)
   public async refresh(@Body() dto: RefreshDto) {
     if (!this.rotateRefreshTokenUseCase) {
       throw new UnauthorizedException();

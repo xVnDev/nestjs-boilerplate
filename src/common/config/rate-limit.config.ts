@@ -44,7 +44,7 @@ export const rateLimitConfig = registerAs<RateLimitConfig>('rateLimit', () => {
     env.RATE_LIMIT_ACCOUNT_WINDOW_SECONDS,
     60,
   );
-  const accountLimit = readPositive(env.RATE_LIMIT_ACCOUNT_LIMIT, 5);
+  const accountLimit = readPositive(env.RATE_LIMIT_ACCOUNT_LIMIT, 10);
   return {
     ip: { windowSeconds: ipWindowMs / 1000, limit: ipLimit },
     account: { windowSeconds: accountWindowSeconds, limit: accountLimit },

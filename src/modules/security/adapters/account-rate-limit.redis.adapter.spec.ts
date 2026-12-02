@@ -27,7 +27,7 @@ describe('RedisAccountRateLimitAdapter', () => {
     const store = new Map<string, unknown>();
     const keyv = {
       get: vi.fn(async (k: string) => store.get(k) ?? null),
-      set: vi.fn(async (k: string, v: unknown) => {
+      set: vi.fn(async (k: string, v: unknown, _ttl?: number) => {
         store.set(k, v);
       }),
       delete: vi.fn(async () => true),

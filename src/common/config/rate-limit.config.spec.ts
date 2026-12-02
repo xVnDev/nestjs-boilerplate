@@ -26,7 +26,7 @@ describe('rateLimitConfig', () => {
     withEnv({}, () => {
       const cfg = rateLimitConfig() as RateLimitConfig;
       expect(cfg.ip).toEqual({ windowSeconds: 60, limit: 10 });
-      expect(cfg.account).toEqual({ windowSeconds: 60, limit: 5 });
+      expect(cfg.account).toEqual({ windowSeconds: 60, limit: 10 });
     });
   });
 
