@@ -68,7 +68,7 @@ export class DeviceValidationGuard implements CanActivate {
         : undefined;
 
     if (did !== undefined) {
-      let active = false;
+      let active: boolean;
       try {
         active = await this.devices.isActive(String(userId), did);
       } catch {
