@@ -4,6 +4,11 @@
 
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import type { LockoutStorePort } from '../../domain/ports/lockout-store.port.js';
+import {
+  hashAuditIdentifier,
+  isAuditEmitter,
+  type AuditEmitterLike,
+} from '../audit.emitter.js';
 
 function isStore(value: unknown): value is LockoutStorePort {
   return (
@@ -18,11 +23,13 @@ function isStore(value: unknown): value is LockoutStorePort {
 @Injectable()
 export class LockoutGuardService {
   private store?: LockoutStorePort;
+  private audit?: AuditEmitterLike;
 
   public constructor(...args: unknown[]) {
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
       if (isStore(arg)) this.store = arg as LockoutStorePort;
+      else if (isAuditEmitter(arg)) this.audit = arg;
     }
   }
 
@@ -39,17 +46,39 @@ export class LockoutGuardService {
   public async recordFailure(identifier: string): Promise<number> {
     const store = this.getStore();
     if (!store) return 0;
-    return store.recordFailure(identifier);
+    const attempts = await store.recordFailure(identifier);
+    await this.audit?.emit({
+      actorId: hashAuditIdentifier(identifier),
+      action: 'security.lockout',
+      target: hashAuditIdentifier(identifier),
+      outcome: 'failure',
+      metadata: { attempts },
+    });
+    return attempts;
   }
 
   public async reset(identifier: string): Promise<void> {
     const store = this.getStore();
     if (!store) return;
     await store.reset(identifier);
+    await this.audit?.emit({
+      actorId: hashAuditIdentifier(identifier),
+      action: 'security.lockout.reset',
+      target: hashAuditIdentifier(identifier),
+      outcome: 'success',
+      metadata: {},
+    });
   }
 
   public async assertNotLocked(identifier: string): Promise<void> {
     if (await this.isLocked(identifier)) {
+      await this.audit?.emit({
+        actorId: hashAuditIdentifier(identifier),
+        action: 'security.lockout',
+        target: hashAuditIdentifier(identifier),
+        outcome: 'denied',
+        metadata: { reason: 'locked' },
+      });
       throw new UnauthorizedException('account temporarily locked');
     }
   }
