@@ -45,9 +45,8 @@ describe('AuditLogMemoryAdapter', () => {
   });
 
   it('exposes backwards-compatible aliases', async () => {
-    const { InMemoryAuditLogAdapter, MemoryAuditLogAdapter } = await import(
-      './audit-log.memory.adapter.js'
-    );
+    const { InMemoryAuditLogAdapter, MemoryAuditLogAdapter } =
+      await import('./audit-log.memory.adapter.js');
     expect(new InMemoryAuditLogAdapter()).toBeInstanceOf(AuditLogMemoryAdapter);
     expect(new MemoryAuditLogAdapter()).toBeInstanceOf(AuditLogMemoryAdapter);
   });
