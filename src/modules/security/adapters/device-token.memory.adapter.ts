@@ -73,7 +73,9 @@ export class InMemoryDeviceTokenAdapter implements DeviceTokenPort {
   }
 
   /** {@inheritDoc DeviceTokenPort.findByUser} */
-  public async findByUser(userId: string): Promise<readonly RegisteredDevice[]> {
+  public async findByUser(
+    userId: string,
+  ): Promise<readonly RegisteredDevice[]> {
     const devices = this.byUser.get(String(userId));
     if (!devices) return [];
     return [...devices.values()].map((d) => ({ ...d }));
@@ -95,7 +97,9 @@ export class InMemoryDeviceTokenAdapter implements DeviceTokenPort {
   /** {@inheritDoc DeviceTokenPort.isActive} */
   public async isActive(userId: string, deviceId: string): Promise<boolean> {
     const device = this.byUser.get(String(userId))?.get(String(deviceId));
-    return !!device && (device.revokedAt === null || device.revokedAt === undefined);
+    return (
+      !!device && (device.revokedAt === null || device.revokedAt === undefined)
+    );
   }
 }
 
