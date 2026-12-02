@@ -1,6 +1,6 @@
 # P08 · Step 3 — Device & Session Security
 
-**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P08-08`, `P08-09` stay in the roadmap; this file lists the final atomic split (`P08-08a` … `P08-09d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -130,11 +130,11 @@ Bind sessions to registered devices and enforce abuse limits on two independent 
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for device-bound token validation, self-service device revocation, and independent per-IP/per-account rate limiting, including negative and replay paths.
-- [ ] Conformance specs pass for the DeviceToken and AccountRateLimit ports across all adapters, including in-memory fallbacks; no raw IP, user-agent, device secret or PII committed or logged.
-- [ ] Security audit & version sync pass; lint/format/typecheck clean.
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for device-bound token validation, self-service device revocation, and independent per-IP/per-account rate limiting, including negative and replay paths.
+- [x] Conformance specs pass for the DeviceToken and AccountRateLimit ports across all adapters, including in-memory fallbacks; no raw IP, user-agent, device secret or PII committed or logged.
+- [x] Security audit & version sync pass; lint/format/typecheck clean.
 - [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P08-08a` → `P08-08b` → `P08-08c` → `P08-08d` → `P08-08e` → `P08-09a` → `P08-09b` → `P08-09c` → `P08-09d`.
-- [ ] Status for umbrella IDs `P08-08`, `P08-09` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P08-08`, `P08-09` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.

@@ -54,7 +54,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       json: (body: ProblemDetails) => void;
     }>();
 
-    let requestUrl = '';
+    let requestUrl: string;
     try {
       const request = http.getRequest<{ url?: string } | undefined>();
       requestUrl = request?.url ?? '';

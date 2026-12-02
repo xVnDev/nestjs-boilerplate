@@ -5,10 +5,7 @@
 import { expect } from 'vitest';
 import { definePortConformance } from '../shared/testing/conformance.js';
 import type { PortAdapterEntry } from '../shared/testing/conformance.js';
-import type {
-  PasswordPolicyPort,
-  PasswordPolicyResult,
-} from './domain/ports/password-policy.port.js';
+import type { PasswordPolicyPort } from './domain/ports/password-policy.port.js';
 
 export function definePasswordPolicyConformance(
   adapters: ReadonlyArray<PortAdapterEntry<PasswordPolicyPort>>,

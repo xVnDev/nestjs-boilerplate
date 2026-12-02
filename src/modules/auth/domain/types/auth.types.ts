@@ -20,6 +20,8 @@ export interface AuthenticatedPrincipal {
   readonly roles?: readonly string[];
   readonly emailVerified?: boolean;
   readonly verified?: boolean;
+  /** Registered device id (`did`) bound to the token, if any. */
+  readonly did?: string;
 }
 
 /** Result of a successful login orchestration. */

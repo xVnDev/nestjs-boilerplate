@@ -3,6 +3,7 @@
  */
 
 import { forwardRef, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { PASSWORD_POLICY } from './domain/ports/password-policy.port.js';
 import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.adapter.js';
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
@@ -35,15 +36,36 @@ import { RequestOtpUseCase } from './application/use-cases/request-otp.use-case.
 import { VerifyOtpUseCase } from './application/use-cases/verify-otp.use-case.js';
 import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-link.use-case.js';
 import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
+import { DEVICE_TOKEN } from './domain/ports/device-token.port.js';
+import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapter.js';
+import { RegisterDeviceUseCase } from './application/use-cases/register-device.use-case.js';
+import { ListDevicesUseCase } from './application/use-cases/list-devices.use-case.js';
+import { RevokeDeviceUseCase } from './application/use-cases/revoke-device.use-case.js';
+import { DeviceController } from './interfaces/controllers/device.controller.js';
+import { ID_GENERATOR } from '../shared/ports/tokens.js';
+import { randomUUID } from 'node:crypto';
+import {
+  rateLimitConfig,
+  RATE_LIMIT_CONFIG,
+  type RateLimitConfig,
+} from '../../common/config/rate-limit.config.js';
+import { ACCOUNT_RATE_LIMIT } from './domain/ports/account-rate-limit.port.js';
+import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.memory.adapter.js';
+import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
 
 @Module({
-  imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
+  imports: [
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    ConfigModule.forFeature(rateLimitConfig),
+  ],
   controllers: [
     TotpController,
     MfaChallengeController,
     RecoveryCodeController,
     OtpController,
     MagicLinkController,
+    DeviceController,
   ],
   providers: [
     {
@@ -125,6 +147,27 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
       provide: OTP_NOTIFIER,
       useFactory: () => new OtpNotifierMemoryAdapter(),
     },
+    {
+      provide: DEVICE_TOKEN,
+      useFactory: () => new InMemoryDeviceTokenAdapter(),
+    },
+    {
+      provide: ID_GENERATOR,
+      useFactory: () => ({ next: () => randomUUID() }),
+    },
+    AccountRateLimitGuard,
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
+    {
+      provide: ACCOUNT_RATE_LIMIT,
+      useFactory: (cfg: RateLimitConfig) =>
+        new InMemoryAccountRateLimitAdapter({
+          windowSeconds: cfg?.account?.windowSeconds ?? 60,
+          limit: cfg?.account?.limit ?? 10,
+        }),
+      inject: [RATE_LIMIT_CONFIG],
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -136,6 +179,13 @@ import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-lin
     OTP,
     OTP_NOTIFIER,
     MAGIC_LINK_TOKEN,
+    DEVICE_TOKEN,
+    ID_GENERATOR,
+    ACCOUNT_RATE_LIMIT,
+    AccountRateLimitGuard,
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
     EnrollTotpUseCase,
     ToggleTotpUseCase,
     MfaChallengeService,

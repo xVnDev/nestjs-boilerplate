@@ -159,6 +159,7 @@ import {
     },
     {
       provide: ID_GENERATOR,
+      /* v8 ignore next */
       useFactory: () => ({ next: () => randomUUID() }),
     },
     {

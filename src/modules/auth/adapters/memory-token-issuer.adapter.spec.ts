@@ -223,3 +223,22 @@ describe('MemoryTokenIssuerAdapter', () => {
     expect(ttlToMs('bad')).toBe(900000);
   });
 });
+
+describe('MemoryTokenIssuerAdapter did (device id) claim', () => {
+  it('embeds did in access and refresh tokens without a format rewrite', async () => {
+    const adapter = new MemoryTokenIssuerAdapter();
+    const payload = { sub: 'x', userId: 'y', did: 'device-1' };
+    const access = await adapter.issueAccessToken(payload);
+    const refresh = await adapter.issueRefreshToken(payload);
+    expect((await adapter.verify(access)).did).toBe('device-1');
+    expect((await adapter.verify(refresh)).did).toBe('device-1');
+    // no token-format rewrite: shape unchanged, only an extra claim
+    expect((await adapter.verify(access)).sub).toBe('x');
+  });
+
+  it('omits did when not provided (legacy token)', async () => {
+    const adapter = new MemoryTokenIssuerAdapter();
+    const token = await adapter.issueAccessToken({ sub: 'x', userId: 'y' });
+    expect((await adapter.verify(token)).did).toBeUndefined();
+  });
+});
