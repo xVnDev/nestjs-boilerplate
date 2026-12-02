@@ -166,7 +166,7 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P08-05` | P08 · Advanced Security | 2 | `feat(sec): encrypt TOTP secrets and issue recovery codes` | ✅ Done |
 | `P08-06` | P08 · Advanced Security | 2 | `feat(sec): add OTP port, adapter and request/verify endpoints` | ✅ Done |
 | `P08-07` | P08 · Advanced Security | 2 | `feat(sec): add magic-link request and verify flows` | ✅ Done |
-| `P08-08` | P08 · Advanced Security | 3 | `feat(sec): add device-token port, adapter and validation` | ⬜ Planned |
+| `P08-08` | P08 · Advanced Security | 3 | `feat(sec): add device-token port, adapter and validation` | ✅ Done |
 | `P08-09` | P08 · Advanced Security | 3 | `feat(sec): add dual rate limiting (per IP and per account)` | ⬜ Planned |
 | `P08-10` | P08 · Advanced Security | 4 | `feat(sec): add security audit log port and sensitive-event instrumentation` | ⬜ Planned |
 | `P08-11` | P08 · Advanced Security | 4 | `feat(crypto): add versioned secrets-rotation service` | ⬜ Planned |
