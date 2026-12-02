@@ -13,7 +13,6 @@ describe('migration (e2e)', () => {
 
   beforeAll(async () => {
     const pg = await startPostgres();
-    await new Promise((r) => setTimeout(r, 2000));
     container = pg.container;
     dataSource = new DataSource({
       type: 'postgres',
