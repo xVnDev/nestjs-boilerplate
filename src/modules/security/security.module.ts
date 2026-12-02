@@ -37,6 +37,12 @@ import { RequestMagicLinkUseCase } from './application/use-cases/request-magic-l
 import { VerifyMagicLinkUseCase } from './application/use-cases/verify-magic-link.use-case.js';
 import { DEVICE_TOKEN } from './domain/ports/device-token.port.js';
 import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapter.js';
+import { RegisterDeviceUseCase } from './application/use-cases/register-device.use-case.js';
+import { ListDevicesUseCase } from './application/use-cases/list-devices.use-case.js';
+import { RevokeDeviceUseCase } from './application/use-cases/revoke-device.use-case.js';
+import { DeviceController } from './interfaces/controllers/device.controller.js';
+import { ID_GENERATOR } from '../shared/ports/tokens.js';
+import { randomUUID } from 'node:crypto';
 
 @Module({
   imports: [forwardRef(() => UserModule), forwardRef(() => AuthModule)],
@@ -46,6 +52,7 @@ import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapt
     RecoveryCodeController,
     OtpController,
     MagicLinkController,
+    DeviceController,
   ],
   providers: [
     {
@@ -131,6 +138,13 @@ import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapt
       provide: DEVICE_TOKEN,
       useFactory: () => new InMemoryDeviceTokenAdapter(),
     },
+    {
+      provide: ID_GENERATOR,
+      useFactory: () => ({ next: () => randomUUID() }),
+    },
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
   ],
   exports: [
     PASSWORD_POLICY,
@@ -143,6 +157,10 @@ import { InMemoryDeviceTokenAdapter } from './adapters/device-token.memory.adapt
     OTP_NOTIFIER,
     MAGIC_LINK_TOKEN,
     DEVICE_TOKEN,
+    ID_GENERATOR,
+    RegisterDeviceUseCase,
+    ListDevicesUseCase,
+    RevokeDeviceUseCase,
     EnrollTotpUseCase,
     ToggleTotpUseCase,
     MfaChallengeService,
