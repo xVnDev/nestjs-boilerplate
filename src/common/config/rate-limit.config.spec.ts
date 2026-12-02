@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { rateLimitConfig } from './rate-limit.config.js';
+import { rateLimitConfig, type RateLimitConfig } from './rate-limit.config.js';
 import { validateEnv } from './validation/env.validation.js';
 
 const baseEnv = {
@@ -24,7 +24,7 @@ function withEnv(overrides: Record<string, string>, fn: () => void): void {
 describe('rateLimitConfig', () => {
   it('returns both ip and account dimensions', () => {
     withEnv({}, () => {
-      const cfg = rateLimitConfig();
+      const cfg = rateLimitConfig() as RateLimitConfig;
       expect(cfg.ip).toEqual({ windowSeconds: 60, limit: 10 });
       expect(cfg.account).toEqual({ windowSeconds: 60, limit: 5 });
     });
@@ -39,7 +39,7 @@ describe('rateLimitConfig', () => {
         RATE_LIMIT_ACCOUNT_LIMIT: '7',
       },
       () => {
-        const cfg = rateLimitConfig();
+        const cfg = rateLimitConfig() as RateLimitConfig;
         expect(cfg.ip).toEqual({ windowSeconds: 30, limit: 100 });
         expect(cfg.account).toEqual({ windowSeconds: 120, limit: 7 });
       },
