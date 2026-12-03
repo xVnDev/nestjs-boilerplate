@@ -49,6 +49,10 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     row.passwordHash = user.passwordHash;
     row.isActive = user.isActive;
     row.emailVerified = user.emailVerified;
+    row.failedLoginAttempts = user.failedLoginAttempts ?? 0;
+    row.lockoutLevel = user.lockoutLevel ?? null;
+    row.lockedUntil = user.lockedUntil ?? null;
+    row.temporaryLockCount = user.temporaryLockCount ?? 0;
     row.createdAt = user.createdAt;
     row.updatedAt = user.updatedAt;
     row.deletedAt = null;
@@ -63,6 +67,10 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
       passwordHash: row.passwordHash,
       isActive: row.isActive,
       emailVerified: row.emailVerified,
+      failedLoginAttempts: row.failedLoginAttempts,
+      lockoutLevel: row.lockoutLevel,
+      lockedUntil: row.lockedUntil,
+      temporaryLockCount: row.temporaryLockCount,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });

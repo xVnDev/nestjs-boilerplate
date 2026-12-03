@@ -29,4 +29,16 @@ export class UserOrmEntity extends SoftDeleteEntity {
 
   @Column({ type: 'boolean', default: true })
   emailVerified!: boolean;
+
+  @Column({ type: 'int', default: 0 })
+  failedLoginAttempts!: number;
+
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  lockoutLevel!: 'temporary' | 'permanent' | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  lockedUntil!: Date | null;
+
+  @Column({ type: 'int', default: 0 })
+  temporaryLockCount!: number;
 }

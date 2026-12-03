@@ -14,6 +14,7 @@ import { VersionedSecretOrmEntity } from '../../modules/security/adapters/versio
 import { AddAuditEventsTable1795719746300 } from '../../migrations/1795719746300-add-audit-events-table.js';
 import { AddVersionedSecretsTable1795719746301 } from '../../migrations/1795719746301-add-versioned-secrets-table.js';
 import { FieldEncryption1795719746302 } from '../../migrations/1795719746302-FieldEncryption.js';
+import { LockoutState1795719746302 } from '../../migrations/1795719746302-LockoutState.js';
 
 const config = databaseConfig() as unknown as DatabaseConfig;
 
@@ -40,5 +41,6 @@ export const dataSource = new DataSource({
     AddAuditEventsTable1795719746300,
     AddVersionedSecretsTable1795719746301,
     FieldEncryption1795719746302,
+    LockoutState1795719746302,
   ],
 });
