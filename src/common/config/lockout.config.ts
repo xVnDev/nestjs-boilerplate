@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Typed lockout configuration slice with Joi validation.
  *
  * Extends the P08-03 lockout settings with TEMPORARY/PERMANENT level

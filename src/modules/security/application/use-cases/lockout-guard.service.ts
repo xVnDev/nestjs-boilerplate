@@ -79,7 +79,7 @@ export class LockoutGuardService {
         outcome: 'denied',
         metadata: { reason: 'locked' },
       });
-      throw new UnauthorizedException('account temporarily locked');
+      throw new UnauthorizedException();
     }
   }
 }

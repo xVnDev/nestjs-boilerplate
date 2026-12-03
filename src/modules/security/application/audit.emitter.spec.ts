@@ -525,7 +525,7 @@ describe('audit instrumentation', () => {
     await service.recordFailure('user@example.com');
     await service.reset('user@example.com');
     await expect(service.assertNotLocked('user@example.com')).rejects.toThrow(
-      'account temporarily locked',
+      'Unauthorized',
     );
     expect(audit.emit).toHaveBeenCalledTimes(3);
     expect(audit.emit).toHaveBeenCalledWith(

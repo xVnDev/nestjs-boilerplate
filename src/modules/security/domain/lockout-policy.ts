@@ -245,6 +245,27 @@ export class LockoutPolicy {
       firstFailedAt !== null && current - firstFailedAt > this.windowSeconds * 1000;
     const effectiveFailures = windowExpired ? 0 : failedAttempts;
 
+    // Legacy/back-compat: explicit lock level missing but threshold reached.
+    if (
+      level === null &&
+      lockedUntil === null &&
+      firstFailedAt !== null &&
+      effectiveFailures >= this.maxFailedAttempts
+    ) {
+      const legacyLockedUntil = firstFailedAt + this.temporaryLockSeconds * 1000;
+      if (current < legacyLockedUntil) {
+        return {
+          status: 'temporary',
+          level: 'temporary',
+          locked: true,
+          failedAttempts: effectiveFailures,
+          temporaryLockCount: Math.max(temporaryLockCount, 1),
+          lockedUntil: legacyLockedUntil,
+          reason: 'temporary-active',
+        };
+      }
+    }
+
     return {
       status: 'active',
       level: null,
