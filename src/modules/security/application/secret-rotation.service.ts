@@ -13,10 +13,10 @@ import type {
 import type { VersionedSecret } from '../domain/value-objects/versioned-secret.vo.js';
 import type { AuditEmitterLike } from './audit.emitter.js';
 
-/** Purpose used by token signing and verification. */
-export const SIGNING_SECRET_PURPOSE = 'signing';
-/** Purpose used by field-level encryption consumers. */
-export const ENCRYPTION_SECRET_PURPOSE = 'encryption';
+/** Purpose namespace used by token signing version rotations. */
+export const SIGNING_PURPOSE: VersionedSecretPurpose = 'signing';
+/** Purpose namespace used by field-level encryption version rotations. */
+export const ENCRYPTION_PURPOSE: VersionedSecretPurpose = 'encryption';
 /** Default grace window: a previously active signing key stays valid for 24h. */
 export const SECRET_ROTATION_GRACE_DEFAULT = 24 * 60 * 60 * 1000;
 
@@ -73,13 +73,13 @@ export class SecretRotationService {
 
   /** Returns the active signing key and its `kid`, or null when none exists. */
   public async getSigningKey(): Promise<SigningKeyMaterial | null> {
-    const active = await this.store.getActive(SIGNING_SECRET_PURPOSE);
+    const active = await this.store.getActive(SIGNING_PURPOSE);
     return active ? this.materialize(active) : null;
   }
 
   /** Returns the active encryption key value, or null when none exists. */
   public async getEncryptionKey(): Promise<EncryptionKeyMaterial | null> {
-    const active = await this.store.getActive(ENCRYPTION_SECRET_PURPOSE);
+    const active = await this.store.getActive(ENCRYPTION_PURPOSE);
     return active ? { version: active.version, key: active.value } : null;
   }
 
@@ -91,13 +91,10 @@ export class SecretRotationService {
     const parsed = KID_PATTERN.exec(kid);
     if (!parsed) return null;
 
-    const active = await this.store.getActive(SIGNING_SECRET_PURPOSE);
+    const active = await this.store.getActive(SIGNING_PURPOSE);
     if (!active) return null;
 
-    const secret = await this.store.get(
-      Number(parsed[1]),
-      SIGNING_SECRET_PURPOSE,
-    );
+    const secret = await this.store.get(Number(parsed[1]), SIGNING_PURPOSE);
     if (!secret) return null;
 
     const material = this.materialize(secret);
@@ -108,12 +105,12 @@ export class SecretRotationService {
 
   /** Returns the verification keys for the active version and any in-grace version. */
   public async getJwks(): Promise<SecretJwks> {
-    const active = await this.store.getActive(SIGNING_SECRET_PURPOSE);
+    const active = await this.store.getActive(SIGNING_PURPOSE);
     if (!active) return { keys: [] };
 
     const keys: SecretJwks['keys'] = [];
     for (let version = 1; version <= active.version; version += 1) {
-      const secret = await this.store.get(version, SIGNING_SECRET_PURPOSE);
+      const secret = await this.store.get(version, SIGNING_PURPOSE);
       if (!secret) continue;
       if (!secret.isActive && !this.isWithinGrace(active.createdAt)) continue;
 
@@ -126,12 +123,12 @@ export class SecretRotationService {
 
   /** Publishes a new signing key version and makes it active. */
   public rotateSigning(privateKeyPem: string): Promise<VersionedSecret> {
-    return this.rotate(SIGNING_SECRET_PURPOSE, privateKeyPem);
+    return this.rotate(SIGNING_PURPOSE, privateKeyPem);
   }
 
   /** Publishes a new encryption key version and makes it active. */
   public rotateEncryption(value: string): Promise<VersionedSecret> {
-    return this.rotate(ENCRYPTION_SECRET_PURPOSE, value);
+    return this.rotate(ENCRYPTION_PURPOSE, value);
   }
 
   /** Publishes a new version for an explicit purpose. */
@@ -153,7 +150,7 @@ export class SecretRotationService {
   /** Removes one version; retired versions stop verifying immediately. */
   public async retire(
     version: number,
-    purpose: VersionedSecretPurpose = SIGNING_SECRET_PURPOSE,
+    purpose: VersionedSecretPurpose = SIGNING_PURPOSE,
   ): Promise<void> {
     await this.store.retire(version, purpose);
     await this.audit?.emit({

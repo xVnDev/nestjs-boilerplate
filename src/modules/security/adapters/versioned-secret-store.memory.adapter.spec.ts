@@ -35,6 +35,19 @@ describe('VersionedSecretStoreMemoryAdapter', () => {
     expect((await store.getActive('signing'))?.value).toBe('v1');
   });
 
+  it('keeps rotations isolated per purpose', async () => {
+    const store = new VersionedSecretStoreMemoryAdapter();
+    await store.rotate('signing-value', 'signing');
+    await store.rotate('encryption-value', 'encryption');
+
+    expect((await store.getActive('signing'))?.value).toBe('signing-value');
+    expect((await store.getActive('encryption'))?.value).toBe(
+      'encryption-value',
+    );
+    expect((await store.get(1, 'signing'))?.value).toBe('signing-value');
+    expect((await store.get(1, 'encryption'))?.value).toBe('encryption-value');
+  });
+
   it('leaves no active version when the only version is retired', async () => {
     const store = new VersionedSecretStoreMemoryAdapter();
     await store.rotate('only', 'signing');
