@@ -83,6 +83,7 @@ export const envSchema = Joi.object({
   BREAKER_FAILURE_THRESHOLD: Joi.number().integer().min(1).optional(),
   BREAKER_RESET_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
   BREAKER_HALF_OPEN_MAX_CALLS: Joi.number().integer().min(1).optional(),
+  RESILIENCE_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
 
   SECURITY_DUMMY_HASH: Joi.string().allow('').optional(),
   SECURITY_TIMING_TOLERANCE_MS: Joi.number().integer().min(1).optional(),
@@ -172,6 +173,7 @@ export interface Env {
   BREAKER_FAILURE_THRESHOLD?: number;
   BREAKER_RESET_TIMEOUT_MS?: number;
   BREAKER_HALF_OPEN_MAX_CALLS?: number;
+  RESILIENCE_ENABLED?: string;
 
   SECURITY_DUMMY_HASH?: string;
   SECURITY_TIMING_TOLERANCE_MS?: number;

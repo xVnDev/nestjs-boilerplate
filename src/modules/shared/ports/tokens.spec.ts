@@ -13,12 +13,13 @@ import {
   RATE_LIMIT_STORE,
   REPOSITORY_PORT,
   QUEUE,
+  RESILIENCE_EXECUTOR,
   TOKEN_ISSUER,
   type PortToken,
 } from './tokens.js';
 
 describe('port tokens', () => {
-  it('exports exactly eleven unique symbols', () => {
+  it('exports exactly 12 unique symbols', () => {
     const tokens = [
       PASSWORD_HASHER,
       TOKEN_ISSUER,
@@ -31,9 +32,10 @@ describe('port tokens', () => {
       MAIL_STATUS_STORE,
       REPOSITORY_PORT,
       RATE_LIMIT_STORE,
+      RESILIENCE_EXECUTOR,
     ];
-    expect(tokens).toHaveLength(11);
-    expect(new Set(tokens).size).toBe(11);
+    expect(tokens).toHaveLength(12);
+    expect(new Set(tokens).size).toBe(12);
     for (const token of tokens) {
       expect(typeof token).toBe('symbol');
     }
@@ -51,6 +53,7 @@ describe('port tokens', () => {
     expect(Symbol.keyFor(MAIL_STATUS_STORE)).toBe('MAIL_STATUS_STORE');
     expect(Symbol.keyFor(REPOSITORY_PORT)).toBe('REPOSITORY_PORT');
     expect(Symbol.keyFor(RATE_LIMIT_STORE)).toBe('RATE_LIMIT_STORE');
+    expect(Symbol.keyFor(RESILIENCE_EXECUTOR)).toBe('RESILIENCE_EXECUTOR');
   });
 
   it('PortToken is invariant in its type parameter', () => {
