@@ -10,6 +10,7 @@ import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
 import { SecurityModule } from '../security/security.module.js';
 import { PasswordPolicyEnforcer } from '../security/application/use-cases/password-policy.enforcer.js';
+import { AuditEmitter } from '../security/application/audit.emitter.js';
 import { QueueModule } from '../shared/infrastructure/queue/queue.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import {
@@ -100,6 +101,7 @@ import {
         lockoutStore?: any,
         totpStore?: any,
         mfaChallenge?: any,
+        audit?: any,
       ) =>
         new LoginUseCase(
           users,
@@ -110,6 +112,7 @@ import {
           lockoutStore,
           totpStore,
           mfaChallenge,
+          audit,
         ),
       inject: [
         USER_REPOSITORY,
@@ -120,6 +123,7 @@ import {
         { token: LOCKOUT_STORE, optional: true },
         { token: TOTP_SECRET_STORE, optional: true },
         { token: MfaChallengeService, optional: true },
+        { token: AuditEmitter, optional: true },
       ],
     },
     RotateRefreshTokenUseCase,
@@ -192,6 +196,7 @@ import {
         families: any,
         blacklist: any,
         enforcer: any,
+        audit?: any,
       ) =>
         new ResetPasswordUseCase(
           users,
@@ -200,6 +205,7 @@ import {
           families,
           blacklist,
           enforcer,
+          audit,
         ),
       inject: [
         USER_REPOSITORY,
@@ -208,6 +214,7 @@ import {
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         TOKEN_BLACKLIST,
         PasswordPolicyEnforcer,
+        { token: AuditEmitter, optional: true },
       ],
     },
     {

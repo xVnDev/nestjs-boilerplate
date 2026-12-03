@@ -52,12 +52,24 @@ import {
 import { ACCOUNT_RATE_LIMIT } from './domain/ports/account-rate-limit.port.js';
 import { InMemoryAccountRateLimitAdapter } from './adapters/account-rate-limit.memory.adapter.js';
 import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.guard.js';
+import { AUDIT_LOG } from './domain/ports/audit-log.port.js';
+import { AuditLogMemoryAdapter } from './adapters/audit-log.memory.adapter.js';
+import { AuditLogTypeOrmAdapter } from './adapters/audit-log.typeorm.adapter.js';
+import { AuditEventOrmEntity } from './adapters/audit-event.orm-entity.js';
+import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
+import type { Repository } from 'typeorm';
+import { isDatabaseConfigured } from '../../common/config/database.config.js';
+import { AuditEmitter } from './application/audit.emitter.js';
+import { LockoutGuardService } from './application/use-cases/lockout-guard.service.js';
 
 @Module({
   imports: [
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
     ConfigModule.forFeature(rateLimitConfig),
+    ...(isDatabaseConfigured()
+      ? [TypeOrmModule.forFeature([AuditEventOrmEntity])]
+      : []),
   ],
   controllers: [
     TotpController,
@@ -87,18 +99,24 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     },
     {
       provide: EnrollTotpUseCase,
-      useFactory: (totp: any, store: any, recovery: any) =>
-        new EnrollTotpUseCase(totp, store, recovery),
+      useFactory: (totp: any, store: any, recovery: any, audit: any) =>
+        new EnrollTotpUseCase(totp, store, recovery, audit),
       inject: [
         TOTP,
         TOTP_SECRET_STORE,
         { token: RECOVERY_CODE, optional: true },
+        { token: AuditEmitter, optional: true },
       ],
     },
     {
       provide: ToggleTotpUseCase,
-      useFactory: (totp: any, store: any) => new ToggleTotpUseCase(totp, store),
-      inject: [TOTP, TOTP_SECRET_STORE],
+      useFactory: (totp: any, store: any, audit: any) =>
+        new ToggleTotpUseCase(totp, store, audit),
+      inject: [
+        TOTP,
+        TOTP_SECRET_STORE,
+        { token: AuditEmitter, optional: true },
+      ],
     },
     {
       provide: MfaChallengeService,
@@ -106,8 +124,9 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     },
     {
       provide: VerifyRecoveryCodeUseCase,
-      useFactory: (recovery: any) => new VerifyRecoveryCodeUseCase(recovery),
-      inject: [{ token: RECOVERY_CODE, optional: true }],
+      useFactory: (recovery: any, audit: any) =>
+        new VerifyRecoveryCodeUseCase(recovery, audit),
+      inject: [{ token: RECOVERY_CODE, optional: true }, AuditEmitter],
     },
     {
       provide: RequestOtpUseCase,
@@ -117,8 +136,8 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     },
     {
       provide: VerifyOtpUseCase,
-      useFactory: (otp: any) => new VerifyOtpUseCase(otp),
-      inject: [OTP],
+      useFactory: (otp: any, audit: any) => new VerifyOtpUseCase(otp, audit),
+      inject: [OTP, AuditEmitter],
     },
     {
       provide: MAGIC_LINK_TOKEN,
@@ -132,8 +151,9 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     },
     {
       provide: VerifyMagicLinkUseCase,
-      useFactory: (tokenPort: any) => new VerifyMagicLinkUseCase(tokenPort),
-      inject: [MAGIC_LINK_TOKEN],
+      useFactory: (tokenPort: any, audit: any) =>
+        new VerifyMagicLinkUseCase(tokenPort, audit),
+      inject: [MAGIC_LINK_TOKEN, AuditEmitter],
     },
     {
       provide: RECOVERY_CODE,
@@ -168,6 +188,27 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
         }),
       inject: [RATE_LIMIT_CONFIG],
     },
+    {
+      provide: AUDIT_LOG,
+      useFactory: (repository?: Repository<AuditEventOrmEntity>) =>
+        repository
+          ? new AuditLogTypeOrmAdapter(repository)
+          : new AuditLogMemoryAdapter(),
+      inject: [
+        { token: getRepositoryToken(AuditEventOrmEntity), optional: true },
+      ],
+    },
+    {
+      provide: AuditEmitter,
+      useFactory: (auditLog: any) => new AuditEmitter(auditLog),
+      inject: [AUDIT_LOG],
+    },
+    {
+      provide: LockoutGuardService,
+      useFactory: (store: any, audit: any) =>
+        new LockoutGuardService(store, audit),
+      inject: [LOCKOUT_STORE, AuditEmitter],
+    },
   ],
   exports: [
     PASSWORD_POLICY,
@@ -182,6 +223,9 @@ import { AccountRateLimitGuard } from './interfaces/guards/account-rate-limit.gu
     DEVICE_TOKEN,
     ID_GENERATOR,
     ACCOUNT_RATE_LIMIT,
+    AUDIT_LOG,
+    AuditEmitter,
+    LockoutGuardService,
     AccountRateLimitGuard,
     RegisterDeviceUseCase,
     ListDevicesUseCase,
