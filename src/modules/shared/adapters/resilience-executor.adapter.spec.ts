@@ -79,4 +79,23 @@ describe('ResilienceExecutorAdapter', () => {
     });
     expect(JSON.stringify(onStateChange.mock.calls)).not.toMatch(/password|email|token/i);
   });
+
+  it('uses the current time when no clock is provided', async () => {
+    const breaker = {
+      execute: vi.fn(async () => {
+        throw new Error('Circuit breaker is OPEN');
+      }),
+      state: vi.fn(() => 'OPEN' as const),
+    };
+    const onStateChange = vi.fn();
+    const adapter = new ResilienceExecutorAdapter(breaker, config, undefined, {
+      onStateChange,
+    });
+
+    await expect(adapter.execute(async () => 'x', 'svc:key')).rejects.toThrow();
+
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    const event = onStateChange.mock.calls[0][0] as { at: string };
+    expect(new Date(event.at).toISOString()).toBe(event.at);
+  });
 });

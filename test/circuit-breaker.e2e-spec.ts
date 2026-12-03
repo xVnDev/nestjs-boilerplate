@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgres } from './support/postgres-container.js';
 import { CIRCUIT_BREAKER_PORT, RESILIENCE_EXECUTOR } from '../src/modules/shared/ports/tokens.js';
 import { InProcessCircuitBreakerAdapter } from '../src/modules/shared/infrastructure/resilience/in-process-circuit-breaker.adapter.js';
-import { ResilienceExecutorAdapter } from '../src/modules/shared/adapters/resilience-executor.adapter.js';
+import { ResilienceExecutorAdapter, type ResilienceFallback } from '../src/modules/shared/adapters/resilience-executor.adapter.js';
 
 @Controller('cb-test')
 class CbTestController {
@@ -48,10 +48,13 @@ describe('circuit breaker (e2e)', () => {
       halfOpenMaxCalls: 1,
       clock,
     });
+    const fallback = {
+      get: async () => ({ source: 'fallback', calls: 0 }),
+    } as unknown as ResilienceFallback;
     const executor = new ResilienceExecutorAdapter(
       breaker,
       { failureThreshold: 2, resetTimeoutMs: 100, halfOpenMaxCalls: 1, enabled: true },
-      { get: async () => ({ source: 'fallback', calls: 0 }) },
+      fallback,
       { now: () => new Date(now) },
     );
 
