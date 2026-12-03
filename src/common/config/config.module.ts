@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Global Nest config module with Joi validation and config slices.
  */
 
@@ -23,6 +23,7 @@ import { securityConfig } from './security.config.js';
 import { deviceConfig } from './device.config.js';
 import { rateLimitConfig } from './rate-limit.config.js';
 import { encryptionConfig } from './encryption.config.js';
+import { lockoutConfig } from './lockout.config.js';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { encryptionConfig } from './encryption.config.js';
         deviceConfig,
         rateLimitConfig,
         encryptionConfig,
+        lockoutConfig,
       ],
       cache: true,
     }),

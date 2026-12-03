@@ -98,6 +98,8 @@ export const envSchema = Joi.object({
   LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number().integer().min(1).optional(),
   LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_TEMPORARY_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_PERMANENT_AFTER_CYCLES: Joi.number().integer().min(1).optional(),
   SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number()
     .integer()
     .min(1)
@@ -191,6 +193,8 @@ export interface Env {
   LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
   LOCKOUT_WINDOW_SECONDS?: number;
   LOCKOUT_LOCK_SECONDS?: number;
+  LOCKOUT_TEMPORARY_LOCK_SECONDS?: number;
+  LOCKOUT_PERMANENT_AFTER_CYCLES?: number;
   SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
   SECURITY_LOCKOUT_WINDOW_SECONDS?: number;
   SECURITY_LOCKOUT_LOCK_SECONDS?: number;
