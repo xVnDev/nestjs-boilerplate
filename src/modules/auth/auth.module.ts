@@ -10,6 +10,8 @@ import { forwardRef } from '@nestjs/common';
 import { UserModule } from '../user/user.module.js';
 import { SecurityModule } from '../security/security.module.js';
 import { PasswordPolicyEnforcer } from '../security/application/use-cases/password-policy.enforcer.js';
+import { AuditEmitter } from '../security/application/audit.emitter.js';
+import { SecretRotationService } from '../security/application/secret-rotation.service.js';
 import { QueueModule } from '../shared/infrastructure/queue/queue.module.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
 import {
@@ -100,6 +102,7 @@ import {
         lockoutStore?: any,
         totpStore?: any,
         mfaChallenge?: any,
+        audit?: any,
       ) =>
         new LoginUseCase(
           users,
@@ -110,6 +113,7 @@ import {
           lockoutStore,
           totpStore,
           mfaChallenge,
+          audit,
         ),
       inject: [
         USER_REPOSITORY,
@@ -120,6 +124,7 @@ import {
         { token: LOCKOUT_STORE, optional: true },
         { token: TOTP_SECRET_STORE, optional: true },
         { token: MfaChallengeService, optional: true },
+        { token: AuditEmitter, optional: true },
       ],
     },
     RotateRefreshTokenUseCase,
@@ -130,18 +135,26 @@ import {
     },
     {
       provide: TOKEN_ISSUER,
-      useFactory: (cfg: AuthConfigType, registry: KeyRegistryAdapter) => {
+      useFactory: (
+        cfg: AuthConfigType,
+        registry: KeyRegistryAdapter,
+        rotation?: SecretRotationService,
+      ) => {
         if (
           cfg.privateKeyPath &&
           cfg.publicKeyPath &&
           existsSync(cfg.privateKeyPath) &&
           existsSync(cfg.publicKeyPath)
         ) {
-          return new JwtTokenIssuerAdapter(registry, cfg);
+          return new JwtTokenIssuerAdapter(registry, cfg, rotation);
         }
         return new MemoryTokenIssuerAdapter(cfg);
       },
-      inject: [AUTH_CONFIG, KeyRegistryAdapter],
+      inject: [
+        AUTH_CONFIG,
+        KeyRegistryAdapter,
+        { token: SecretRotationService, optional: true },
+      ],
     },
     {
       provide: REFRESH_TOKEN_FAMILY_REPOSITORY,
@@ -192,6 +205,7 @@ import {
         families: any,
         blacklist: any,
         enforcer: any,
+        audit?: any,
       ) =>
         new ResetPasswordUseCase(
           users,
@@ -200,6 +214,7 @@ import {
           families,
           blacklist,
           enforcer,
+          audit,
         ),
       inject: [
         USER_REPOSITORY,
@@ -208,6 +223,7 @@ import {
         { token: REFRESH_TOKEN_FAMILY_REPOSITORY, optional: true },
         TOKEN_BLACKLIST,
         PasswordPolicyEnforcer,
+        { token: AuditEmitter, optional: true },
       ],
     },
     {

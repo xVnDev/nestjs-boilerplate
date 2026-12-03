@@ -495,6 +495,10 @@ describe('User', () => {
     expect(user.roles).toEqual([]);
     user.addRole({});
     expect(user.roles).toEqual([]);
+    user.addRole({ role: {} });
+    expect(user.roles).toEqual([]);
+    user.addRole({ role: 42 });
+    expect(user.roles).toEqual([]);
   });
 
   it('normalises a null email before rejecting it', () => {
@@ -518,6 +522,28 @@ describe('User', () => {
       roles: [{ role: 'user' }, { value: 'admin' }, {}],
     });
     expect(user.roles).toEqual(['user', 'admin']);
+  });
+
+  it('ignores non-string role values instead of stringifying objects', () => {
+    const faker = seeded(214);
+    const user = new User({
+      id: faker.string.uuid(),
+      sub: Sub.fromLocal(faker.string.uuid()),
+      email: faker.internet.email(),
+      roles: [{ name: {} }, { role: 42 }, { value: true }],
+    });
+    expect(user.roles).toEqual([]);
+  });
+
+  it('resolves nested role objects', () => {
+    const faker = seeded(215);
+    const user = new User({
+      id: faker.string.uuid(),
+      sub: Sub.fromLocal(faker.string.uuid()),
+      email: faker.internet.email(),
+      roles: [{ name: { value: 'admin' } }],
+    });
+    expect(user.roles).toEqual(['admin']);
   });
 
   it('creates a federated user positionally with few args', () => {

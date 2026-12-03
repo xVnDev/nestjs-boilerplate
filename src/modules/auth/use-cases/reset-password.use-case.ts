@@ -12,6 +12,12 @@ import { type ResetPasswordResult } from './reset-password.result.js';
 import { revokeAllTokens } from './revoke-all-tokens.js';
 import { PasswordPolicyProtectedUseCase } from './password-policy-protected.use-case.js';
 import {
+  hashAuditIdentifier,
+  isAuditEmitter,
+  type AuditEmitterLike,
+} from '../../security/application/audit.emitter.js';
+import type { AuditOutcome } from '../../security/domain/audit-event.js';
+import {
   isRepo,
   isFamilyRepo,
   isBlacklist,
@@ -31,6 +37,7 @@ export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
   private blacklists: TokenBlacklist[] = [];
   private revokeUseCases: Array<{ execute: (...args: any[]) => any }> = [];
   private revocationObjects: unknown[] = [];
+  private audit?: AuditEmitterLike;
 
   public constructor(...args: unknown[]) {
     super();
@@ -47,7 +54,26 @@ export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
         this.revokeUseCases.push(arg as { execute: (...args: any[]) => any });
       else if (isRevocationObject(arg)) this.revocationObjects.push(arg);
       else if (isPolicy(arg)) this.policy = arg;
+      else if (isAuditEmitter(arg)) this.audit = arg;
     }
+  }
+
+  private async emitResetAudit(
+    input: any,
+    actorId: string,
+    outcome: AuditOutcome,
+    reason: string,
+  ): Promise<void> {
+    await this.audit?.emit({
+      actorId,
+      action: 'auth.password.reset',
+      target: actorId,
+      outcome,
+      ip: input?.ip,
+      userAgent: input?.userAgent,
+      correlationId: input?.correlationId,
+      metadata: { reason },
+    });
   }
 
   public async execute(input: unknown): Promise<ResetPasswordResult> {
@@ -58,8 +84,15 @@ export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
       (input as any)?.newPassword ?? (input as any)?.dto?.newPassword ?? '',
     );
 
+    const tokenActor = hashAuditIdentifier(token);
     const userId = await this.resetTokens!.consume(token);
     if (!userId) {
+      await this.emitResetAudit(
+        input,
+        tokenActor,
+        'failure',
+        'invalidOrExpiredToken',
+      );
       return {
         kind: 'invalidOrExpiredToken',
         status: 'invalidOrExpiredToken',
@@ -69,6 +102,12 @@ export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
 
     const user = await this.users!.findById(userId);
     if (!user) {
+      await this.emitResetAudit(
+        input,
+        hashAuditIdentifier(userId),
+        'failure',
+        'unknownUser',
+      );
       return {
         kind: 'invalidOrExpiredToken',
         status: 'invalidOrExpiredToken',
@@ -89,6 +128,13 @@ export class ResetPasswordUseCase extends PasswordPolicyProtectedUseCase {
       this.blacklists,
       this.revokeUseCases,
       this.revocationObjects,
+    );
+
+    await this.emitResetAudit(
+      input,
+      String(userId),
+      'success',
+      'passwordReset',
     );
 
     return { kind: 'success', status: 'success', type: 'success' };
