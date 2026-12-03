@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Typed dual-dimension rate-limit configuration slice.
  *
  * `registerAs('rateLimit', ...)`. The `ip` dimension mirrors the existing
@@ -16,17 +16,39 @@ export interface RateLimitWindow {
   limit: number;
 }
 
+/** Sliding-window HTTP rate-limit settings. */
+export interface SlidingWindowRateLimit {
+  /** Window length in milliseconds. */
+  windowMs: number;
+  /** Maximum requests allowed per window. */
+  max: number;
+  /** Storage key prefix. */
+  keyPrefix: string;
+  /** Whether the sliding-window guard is active. */
+  enabled: boolean;
+}
+
 /** Typed shape of the rate-limit configuration slice. */
 export interface RateLimitConfig {
   /** Per-IP dimension (mirrors @nestjs/throttler P03-11). */
   ip: RateLimitWindow;
   /** Per-account dimension (new keys). */
   account: RateLimitWindow;
+  /** Global sliding-window guard settings. */
+  slidingWindow: SlidingWindowRateLimit;
 }
 
 function readPositive(envValue: unknown, fallback: number): number {
   const parsed = Number(envValue);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function readBoolean(envValue: unknown, fallback: boolean): boolean {
+  if (typeof envValue !== 'string') return fallback;
+  const normalized = envValue.trim().toLowerCase();
+  if (normalized === 'true' || normalized === '1') return true;
+  if (normalized === 'false' || normalized === '0') return false;
+  return fallback;
 }
 
 /**
@@ -45,9 +67,25 @@ export const rateLimitConfig = registerAs<RateLimitConfig>('rateLimit', () => {
     60,
   );
   const accountLimit = readPositive(env.RATE_LIMIT_ACCOUNT_LIMIT, 10);
+  const slidingWindowMs = readPositive(
+    env.RATE_LIMIT_SLIDING_WINDOW_MS,
+    ipWindowMs,
+  );
+  const slidingWindowMax = readPositive(env.RATE_LIMIT_SLIDING_MAX, ipLimit);
+  const slidingWindowKeyPrefix =
+    typeof env.RATE_LIMIT_SLIDING_KEY_PREFIX === 'string' &&
+    env.RATE_LIMIT_SLIDING_KEY_PREFIX.trim().length > 0
+      ? env.RATE_LIMIT_SLIDING_KEY_PREFIX.trim()
+      : 'nestjs-ddd:sliding-window';
   return {
     ip: { windowSeconds: ipWindowMs / 1000, limit: ipLimit },
     account: { windowSeconds: accountWindowSeconds, limit: accountLimit },
+    slidingWindow: {
+      windowMs: slidingWindowMs,
+      max: slidingWindowMax,
+      keyPrefix: slidingWindowKeyPrefix,
+      enabled: readBoolean(env.RATE_LIMIT_SLIDING_ENABLED, true),
+    },
   };
 });
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Root application module wiring config, observe and health modules.
  */
 
@@ -19,6 +19,7 @@ import { CacheModule } from './modules/shared/infrastructure/cache/cache.module.
 import { QueueModule } from './modules/shared/infrastructure/queue/queue.module.js';
 import { HttpClientModule } from './modules/shared/infrastructure/http/http-client.module.js';
 import { ThrottlerModule } from './modules/shared/infrastructure/throttler/throttler.module.js';
+import { SlidingWindowRateLimitModule } from './modules/shared/infrastructure/rate-limit/rate-limit.module.js';
 import { ResilienceModule } from './modules/shared/infrastructure/resilience/resilience.module.js';
 import { LoggerModule } from './common/logger/logger.module.js';
 import { observeConfig } from './common/config/observe.config.js';
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     QueueModule,
     HttpClientModule,
     ThrottlerModule,
+    SlidingWindowRateLimitModule,
     ResilienceModule,
     LoggerModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
