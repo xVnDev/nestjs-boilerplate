@@ -11,6 +11,10 @@ describe('ConfigModule', () => {
     process.env.NODE_ENV = 'test';
     process.env.DATABASE_URL = 'postgres://localhost:5432/db';
     process.env.CACHE_REDIS_URL = '';
+    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
+    process.env.ENCRYPTION_KEYS = JSON.stringify([
+      { kid: 'v1', key: Buffer.alloc(32, 1).toString('base64') },
+    ]);
     const { ConfigModule } = await import('./config.module.js');
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule],

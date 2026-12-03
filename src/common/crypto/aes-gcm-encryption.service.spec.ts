@@ -62,4 +62,42 @@ describe('AesGcmEncryptionService', () => {
       }),
     ).rejects.toThrow();
   });
+
+  it('rejects constructor with missing active key', () => {
+    expect(
+      () =>
+        new AesGcmEncryptionService({
+          activeKid: 'v9',
+          keys: { v1: KEY_V1 },
+        }),
+    ).toThrow(/Active encryption key not found/);
+  });
+
+  it('rejects invalid key length', () => {
+    expect(
+      () =>
+        new AesGcmEncryptionService({
+          activeKid: 'v1',
+          keys: { v1: Buffer.alloc(16).toString('base64') },
+        }),
+    ).toThrow(/Invalid encryption key length/);
+  });
+
+  it('rejects decrypt for unknown kid', async () => {
+    const svc = new AesGcmEncryptionService({
+      activeKid: 'v1',
+      keys: { v1: KEY_V1 },
+    });
+    await expect(
+      svc.decrypt({ kid: 'missing', iv: 'a', authTag: 'b', ciphertext: 'c' }),
+    ).rejects.toThrow(/Encryption key not found/);
+  });
+
+  it('rejects rotation to unknown kid', () => {
+    const svc = new AesGcmEncryptionService({
+      activeKid: 'v1',
+      keys: { v1: KEY_V1 },
+    });
+    expect(() => svc.rotateActiveKid('v2')).toThrow(/Rotation key not found/);
+  });
 });

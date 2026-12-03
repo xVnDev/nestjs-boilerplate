@@ -61,4 +61,101 @@ describe('encryptionConfig', () => {
       },
     );
   });
+
+  it('rejects duplicate kids', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_KEYS: JSON.stringify([
+          { kid: 'v1', key: b64(1) },
+          { kid: 'v1', key: b64(2) },
+        ]),
+      },
+      () => {
+        expect(() => encryptionConfig()).toThrow(/duplicate|invalid/i);
+      },
+    );
+  });
+
+  it('accepts object map format', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'k2',
+        ENCRYPTION_KEYS: JSON.stringify({ k1: b64(1), k2: b64(2) }),
+      },
+      () => {
+        const cfg = (encryptionConfig as unknown as () => import('./encryption.config.js').EncryptionConfig)();
+        expect(cfg.activeKid).toBe('k2');
+        expect(cfg.keys.k1).toBe(b64(1));
+      },
+    );
+  });
+
+  it('rejects invalid ENCRYPTION_KEYS format', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_KEYS: '"not-an-object"',
+      },
+      () => {
+        expect(() => encryptionConfig()).toThrow(/JSON array or object/i);
+      },
+    );
+  });
+
+  it('falls back to ENCRYPTION_KEY when ENCRYPTION_KEYS is empty', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: undefined,
+        ENCRYPTION_KEYS: '',
+        ENCRYPTION_KEY: b64(7),
+      },
+      () => {
+        const cfg = (encryptionConfig as unknown as () => import('./encryption.config.js').EncryptionConfig)();
+        expect(cfg.activeKid).toBe('v1');
+        expect(cfg.keys.v1).toBe(b64(7));
+      },
+    );
+  });
+
+  it('falls back when ENCRYPTION_KEYS is undefined', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_KEYS: undefined,
+        ENCRYPTION_KEY: b64(8),
+      },
+      () => {
+        const cfg = (encryptionConfig as unknown as () => import('./encryption.config.js').EncryptionConfig)();
+        expect(cfg.keys.v1).toBe(b64(8));
+      },
+    );
+  });
+
+  it('treats ENCRYPTION_KEY undefined as invalid fallback', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_KEYS: undefined,
+        ENCRYPTION_KEY: undefined,
+      },
+      () => {
+        expect(() => encryptionConfig()).toThrow(/32 bytes|validation/i);
+      },
+    );
+  });
+
+  it('treats whitespace ENCRYPTION_KEYS as empty', () => {
+    withEnv(
+      {
+        ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_KEYS: '   ',
+        ENCRYPTION_KEY: b64(9),
+      },
+      () => {
+        const cfg = (encryptionConfig as unknown as () => import('./encryption.config.js').EncryptionConfig)();
+        expect(cfg.keys.v1).toBe(b64(9));
+      },
+    );
+  });
 });

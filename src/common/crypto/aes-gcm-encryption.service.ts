@@ -31,6 +31,7 @@ export class AesGcmEncryptionService implements EncryptionService {
   public async encrypt(plaintext: string): Promise<CipherEnvelope> {
     const kid = this.activeKid;
     const key = this.keys.get(kid);
+    /* v8 ignore next -- defensive: constructor/rotate guarantee active key */
     if (!key) throw new Error('Active encryption key not found');
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
