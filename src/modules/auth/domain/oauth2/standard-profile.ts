@@ -15,6 +15,12 @@ export type StandardProfileProps = {
   displayName: string;
 };
 
+function asString(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return '';
+}
+
 /**
  * Framework-free value object representing a normalised OAuth2 identity.
  */
@@ -41,12 +47,12 @@ export class StandardProfile extends ValueObject<StandardProfileProps> {
       raw = input as Record<string, unknown>;
     }
 
-    const sub = (raw.sub ?? '').toString().trim();
+    const sub = asString(raw.sub).trim();
     if (sub.length === 0) {
       throw new ValidationDomainError('StandardProfile sub must not be empty');
     }
 
-    const emailRaw = (raw.email ?? '').toString().trim().toLowerCase();
+    const emailRaw = asString(raw.email).trim().toLowerCase();
     if (emailRaw.length === 0) {
       // allow empty? spec says email normalised; merge gate needs email. Keep require? Task only guards sub. We'll allow empty but normalise.
     }
@@ -54,8 +60,8 @@ export class StandardProfile extends ValueObject<StandardProfileProps> {
     const emailVerifiedValue =
       raw.emailVerified === true || raw.emailVerified === 'true';
 
-    const providerValue = (raw.provider ?? '').toString().trim();
-    const displayNameValue = (raw.displayName ?? '').toString();
+    const providerValue = asString(raw.provider).trim();
+    const displayNameValue = asString(raw.displayName);
 
     super({
       sub,

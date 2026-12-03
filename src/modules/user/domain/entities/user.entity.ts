@@ -38,21 +38,22 @@ function toSub(value: Sub | string): Sub {
 
 const KNOWN_USER_ROLES = new Set<string>(['admin', 'user']);
 
+function readRoleName(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    return readRoleName(obj.name ?? obj.role ?? obj.value);
+  }
+  return '';
+}
+
 function normaliseUserRoles(input: unknown): string[] {
   if (input == null) return [];
   const list = Array.isArray(input) ? input : [input];
   const out: string[] = [];
   const seen = new Set<string>();
   for (const item of list) {
-    let name = '';
-    if (typeof item === 'string') {
-      name = item.trim().toLowerCase();
-    } else if (item && typeof item === 'object') {
-      const obj = item as Record<string, unknown>;
-      name = String(obj.name ?? obj.role ?? obj.value ?? '')
-        .trim()
-        .toLowerCase();
-    }
+    const name = readRoleName(item).trim().toLowerCase();
     if (name.length === 0) continue;
     if (!KNOWN_USER_ROLES.has(name)) {
       throw new ValidationDomainError(`Unknown role: ${name}`);
@@ -235,17 +236,7 @@ export class User extends Entity<string> {
   }
 
   public addRole(role: unknown): void {
-    const name =
-      typeof role === 'string'
-        ? role.trim().toLowerCase()
-        : String(
-            (role as Record<string, unknown>)?.name ??
-              (role as Record<string, unknown>)?.role ??
-              (role as Record<string, unknown>)?.value ??
-              '',
-          )
-            .trim()
-            .toLowerCase();
+    const name = readRoleName(role).trim().toLowerCase();
     if (name.length === 0) return;
     if (!KNOWN_USER_ROLES.has(name)) {
       throw new ValidationDomainError(`Unknown role: ${name}`);

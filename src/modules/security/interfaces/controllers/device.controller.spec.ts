@@ -58,12 +58,14 @@ describe('DeviceController', () => {
     });
 
     await controller.register({ user: { sub: 'u3' }, headers: {} }, {});
-    expect((register.mock.calls[1]?.[0] as any).userId).toBe('u3');
-    expect((register.mock.calls[1]?.[0] as any).userAgent).toBeNull();
-    expect((register.mock.calls[1]?.[0] as any).ip).toBeNull();
+    expect(register.mock.calls[1]?.[0]).toMatchObject({
+      userId: 'u3',
+      userAgent: null,
+      ip: null,
+    });
 
     await controller.register({ headers: {} }, {});
-    expect((register.mock.calls[2]?.[0] as any).userId).toBe('');
+    expect(register.mock.calls[2]?.[0]).toMatchObject({ userId: '' });
   });
 
   it('list uses current user id', async () => {

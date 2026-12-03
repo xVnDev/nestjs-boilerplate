@@ -77,13 +77,13 @@ export class VersionedSecretStoreMemoryAdapter implements VersionedSecretStore {
     if (remaining.length === existing.length) return;
 
     if (!remaining.some((secret) => secret.isActive) && remaining.length > 0) {
-      const newest = remaining.reduce((latest, secret) =>
-        secret.isNewerThan(latest) ? secret : latest,
+      const newestVersion = Math.max(
+        ...remaining.map((secret) => secret.version),
       );
       this.purposes.set(
         purpose,
         remaining.map((secret) =>
-          secret.version === newest.version
+          secret.version === newestVersion
             ? secret.activate()
             : secret.deactivate(),
         ),

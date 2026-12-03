@@ -22,8 +22,10 @@ export class VersionedSecretOrmEntity {
   @Column({ type: 'text' })
   ciphertext!: string;
 
+  /* v8 ignore start -- decorator metadata emits an uncoverable Date guard */
   @Column({ type: 'timestamp with time zone' })
   createdAt!: Date;
+  /* v8 ignore stop */
 
   @Column({ type: 'boolean', default: false })
   isActive!: boolean;

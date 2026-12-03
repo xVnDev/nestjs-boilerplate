@@ -137,6 +137,7 @@ export function parseArgs(argv) {
   return parsed;
 }
 
+/* v8 ignore start -- compiled application bootstrap, exercised via the CLI */
 async function loadRotationService() {
   const root = process.cwd();
   const [{ NestFactory }, { AppModule }, { SecretRotationService }] =
@@ -161,13 +162,20 @@ async function loadRotationService() {
     dispose: () => app.close(),
   };
 }
+/* v8 ignore stop */
 
 /**
  * Runs the CLI. The service and stream dependencies are injectable so the
  * command can be tested without booting the Nest application.
  *
  * @param {string[]} argv
- * @param {{ service?: { rotate: Function, retire: Function }, readFile?: Function, stdout?: { write: Function }, stderr?: { write: Function } }} [deps]
+ * @param {{
+ *   service?: { rotate: Function, retire: Function },
+ *   loadService?: () => Promise<{ service: { rotate: Function, retire: Function }, dispose: () => Promise<void> }>,
+ *   readFile?: Function,
+ *   stdout?: { write: Function },
+ *   stderr?: { write: Function },
+ * }} [deps]
  * @returns {Promise<number>} process exit code
  */
 export async function runCli(argv, deps = {}) {
@@ -194,7 +202,7 @@ export async function runCli(argv, deps = {}) {
   let dispose;
   try {
     if (!service) {
-      const loaded = await loadRotationService();
+      const loaded = await (deps.loadService ?? loadRotationService)();
       service = loaded.service;
       dispose = loaded.dispose;
     }
@@ -224,8 +232,17 @@ export async function runCli(argv, deps = {}) {
 const invokedPath = process.argv[1]
   ? pathToFileURL(resolve(process.argv[1])).href
   : '';
+/* v8 ignore start -- process entrypoint guard */
 if (import.meta.url === invokedPath) {
-  runCli(process.argv.slice(2)).then((code) => {
-    process.exitCode = code;
-  });
+  runCli(process.argv.slice(2))
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((error) => {
+      const message =
+        error instanceof Error ? error.message : 'unexpected error';
+      process.stderr.write(`rotate-secret: ${message}\n`);
+      process.exitCode = 1;
+    });
 }
+/* v8 ignore stop */
