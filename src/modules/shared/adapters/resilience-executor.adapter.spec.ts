@@ -54,4 +54,29 @@ describe('ResilienceExecutorAdapter', () => {
     const adapter = new ResilienceExecutorAdapter(breaker, config);
     await expect(adapter.execute(async () => 'x', 'svc')).rejects.toThrow('boom');
   });
+
+  it('emits structured state-change events without PII', async () => {
+    const states: Array<'CLOSED' | 'OPEN' | 'HALF_OPEN'> = ['CLOSED', 'OPEN'];
+    const breaker = {
+      execute: vi.fn(async () => {
+        throw new Error('Circuit breaker is OPEN');
+      }),
+      state: vi.fn(() => states[Math.min(states.length - 1, 1)]),
+    };
+    const onStateChange = vi.fn();
+    const adapter = new ResilienceExecutorAdapter(breaker, config, undefined, {
+      onStateChange,
+      now: () => new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    await expect(adapter.execute(async () => 'x', 'svc:key')).rejects.toThrow();
+
+    expect(onStateChange).toHaveBeenCalledWith({
+      key: 'svc:key',
+      previous: 'CLOSED',
+      current: 'OPEN',
+      at: '2026-01-01T00:00:00.000Z',
+    });
+    expect(JSON.stringify(onStateChange.mock.calls)).not.toMatch(/password|email|token/i);
+  });
 });
