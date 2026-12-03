@@ -8,6 +8,13 @@ import { FieldEncryption1795719746302 } from './1795719746302-FieldEncryption.js
 
 const KEY = Buffer.alloc(32, 1).toString('base64');
 
+function usersQuery(rows: Array<{ id: string; email: string; emailBlindIndex?: string | null }>) {
+  return vi.fn(async (sql: string) => {
+    if (sql.includes('WHERE "emailBlindIndex" IS NULL LIMIT 100')) return rows.splice(0, 1);
+    return undefined;
+  });
+}
+
 function env(fn: () => Promise<void>) {
   const saved = { ...process.env };
   process.env.ENCRYPTION_ACTIVE_KID = 'v1';
@@ -88,44 +95,97 @@ describe('FieldEncryption1795719746302', () => {
     process.env.ENCRYPTION_KEY = KEY;
     process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
     try {
-      const query = vi.fn(async () => []);
+      const query = usersQuery([
+        { id: 'u1', email: 'alice@example.com', emailBlindIndex: null },
+      ]);
       await new FieldEncryption1795719746302().up({ query } as unknown as QueryRunner);
-      expect(query).toHaveBeenCalled();
+      const update = query.mock.calls.find(
+        (c: unknown[]) => String(c[0]).includes('UPDATE "users" SET "email" = $1'),
+      ) as [string, unknown[]] | undefined;
+      expect(update?.[1]?.[0]).toContain('"kid":"v1"');
     } finally {
       process.env = saved as NodeJS.ProcessEnv;
     }
   });
 
-  it('rejects invalid keyring config', async () => {
+  it('migrates and reverts an empty users table without encryption secrets', async () => {
     const saved = { ...process.env };
-    process.env.ENCRYPTION_ACTIVE_KID = 'v2';
-    process.env.ENCRYPTION_KEYS = JSON.stringify([{ kid: 'v1', key: KEY }]);
-    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    delete process.env.ENCRYPTION_KEYS;
+    delete process.env.ENCRYPTION_KEY;
+    delete process.env.ENCRYPTION_BLIND_INDEX_KEY;
+    try {
+      const upQuery = vi.fn(async () => []);
+      await new FieldEncryption1795719746302().up({
+        query: upQuery,
+      } as unknown as QueryRunner);
+      expect(upQuery).toHaveBeenCalled();
+
+      const downQuery = vi.fn(async () => []);
+      await new FieldEncryption1795719746302().down({
+        query: downQuery,
+      } as unknown as QueryRunner);
+      expect(downQuery).toHaveBeenCalled();
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
+  });
+
+  it('requires a valid keyring once there are rows to encrypt or decrypt', async () => {
+    const saved = { ...process.env };
+    delete process.env.ENCRYPTION_KEYS;
+    delete process.env.ENCRYPTION_KEY;
+    delete process.env.ENCRYPTION_BLIND_INDEX_KEY;
     try {
       await expect(
-        new FieldEncryption1795719746302().up({ query: vi.fn() } as unknown as QueryRunner),
-      ).rejects.toThrow(/Active encryption key not found/);
+        new FieldEncryption1795719746302().up({
+          query: usersQuery([
+            { id: 'u1', email: 'alice@example.com', emailBlindIndex: null },
+          ]),
+        } as unknown as QueryRunner),
+      ).rejects.toThrow(/Invalid encryption key length/);
     } finally {
       process.env = saved as NodeJS.ProcessEnv;
     }
 
     const saved2 = { ...process.env };
-    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
-    process.env.ENCRYPTION_KEYS = JSON.stringify([{ kid: 'v1', key: Buffer.alloc(16).toString('base64') }]);
+    process.env.ENCRYPTION_ACTIVE_KID = 'v2';
+    process.env.ENCRYPTION_KEYS = JSON.stringify([{ kid: 'v1', key: KEY }]);
     process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
     try {
       await expect(
-        new FieldEncryption1795719746302().up({ query: vi.fn() } as unknown as QueryRunner),
-      ).rejects.toThrow(/Invalid encryption key length/);
+        new FieldEncryption1795719746302().up({
+          query: usersQuery([
+            { id: 'u1', email: 'alice@example.com', emailBlindIndex: null },
+          ]),
+        } as unknown as QueryRunner),
+      ).rejects.toThrow(/Active encryption key not found/);
     } finally {
       process.env = saved2 as NodeJS.ProcessEnv;
+    }
+
+    const saved3 = { ...process.env };
+    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
+    process.env.ENCRYPTION_KEYS = JSON.stringify([
+      { kid: 'v1', key: Buffer.alloc(16).toString('base64') },
+    ]);
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    try {
+      await expect(
+        new FieldEncryption1795719746302().up({
+          query: usersQuery([
+            { id: 'u1', email: 'alice@example.com', emailBlindIndex: null },
+          ]),
+        } as unknown as QueryRunner),
+      ).rejects.toThrow(/Invalid encryption key length/);
+    } finally {
+      process.env = saved3 as NodeJS.ProcessEnv;
     }
   });
 
   it('decrypts emails and restores unique email constraint on down', async () => {
     await env(async () => {
       const encrypted = await (async () => {
-        const { randomBytes, createCipheriv, createHmac } = await import('node:crypto');
+        const { randomBytes, createCipheriv } = await import('node:crypto');
         const key = Buffer.from(KEY, 'base64');
         const iv = randomBytes(12);
         const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -153,6 +213,25 @@ describe('FieldEncryption1795719746302', () => {
       expect(calls.some((s) => s.includes('DROP INDEX IF EXISTS "public"."UQ_users_email_blind_index"'))).toBe(true);
       expect(calls.some((s) => s.includes('ADD CONSTRAINT "UQ_users_email" UNIQUE ("email")'))).toBe(true);
     });
+  });
+
+  it('requires a valid keyring on down when candidate rows exist', async () => {
+    const saved = { ...process.env };
+    delete process.env.ENCRYPTION_KEYS;
+    delete process.env.ENCRYPTION_KEY;
+    delete process.env.ENCRYPTION_BLIND_INDEX_KEY;
+    try {
+      const rows = [{ id: 'u1', email: 'alice@example.com' }];
+      const query = vi.fn(async (sql: string) => {
+        if (sql.includes("WHERE \"email\" LIKE '{%' LIMIT 100")) return rows.splice(0, 1);
+        return undefined;
+      });
+      await expect(
+        new FieldEncryption1795719746302().down({ query } as unknown as QueryRunner),
+      ).rejects.toThrow(/Invalid encryption key length/);
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
   });
 
   it('leaves rows unchanged on down when envelope cannot be decrypted', async () => {

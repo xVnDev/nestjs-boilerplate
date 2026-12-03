@@ -7,6 +7,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 interface KeyConfig { kid: string; key: string }
 interface CipherEnvelope { kid: string; iv: string; authTag: string; ciphertext: string }
+interface UserRow { id: string; email: string; emailBlindIndex: string | null }
 
 function keyBuf(b64: string): Buffer {
   const buf = Buffer.from(b64, 'base64');
@@ -76,37 +77,41 @@ export class FieldEncryption1795719746302 implements MigrationInterface {
   name = 'FieldEncryption1795719746302';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    const { activeKid, keys, blindIndexKey } = loadKeyring();
-
     await queryRunner.query(
       `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "emailBlindIndex" character varying(64)`,
     );
 
-    // Backfill in batches
-    // eslint-disable-next-line no-constant-condition
-    while (true) {
-      const rows: Array<{ id: string; email: string; emailBlindIndex: string | null }> =
-        await queryRunner.query(
-          `SELECT "id", "email", "emailBlindIndex" FROM "users" WHERE "emailBlindIndex" IS NULL LIMIT 100`,
-        );
-      if (!rows.length) break;
-      for (const row of rows) {
-        const plain = row.email;
-        // skip already-encrypted envelopes
-        let normalizedPlain = plain;
-        try {
-          const parsed = JSON.parse(plain) as any;
-          if (parsed?.kid && parsed?.iv && parsed?.authTag && parsed?.ciphertext) {
-            normalizedPlain = decrypt(plain, keys);
+    // The keyring is only needed once there is data to encrypt. Keeping it
+    // lazy lets a fresh database (for example the CI migration job) migrate
+    // without encryption secrets, while still failing loudly when rows exist
+    // and no usable key is configured.
+    let rows: UserRow[] = await queryRunner.query(
+      `SELECT "id", "email", "emailBlindIndex" FROM "users" WHERE "emailBlindIndex" IS NULL LIMIT 100`,
+    );
+    if (rows.length > 0) {
+      const { activeKid, keys, blindIndexKey } = loadKeyring();
+      while (rows.length > 0) {
+        for (const row of rows) {
+          const plain = row.email;
+          // skip already-encrypted envelopes
+          let normalizedPlain = plain;
+          try {
+            const parsed = JSON.parse(plain) as any;
+            if (parsed?.kid && parsed?.iv && parsed?.authTag && parsed?.ciphertext) {
+              normalizedPlain = decrypt(plain, keys);
+            }
+          } catch {
+            // plaintext
           }
-        } catch {
-          // plaintext
+          const encrypted = encrypt(normalizedPlain, activeKid, keys);
+          const digest = blindIndex(normalizedPlain.trim().toLowerCase(), blindIndexKey);
+          await queryRunner.query(
+            `UPDATE "users" SET "email" = $1, "emailBlindIndex" = $2 WHERE "id" = $3`,
+            [encrypted, digest, row.id],
+          );
         }
-        const encrypted = encrypt(normalizedPlain, activeKid, keys);
-        const digest = blindIndex(normalizedPlain.trim().toLowerCase(), blindIndexKey);
-        await queryRunner.query(
-          `UPDATE "users" SET "email" = $1, "emailBlindIndex" = $2 WHERE "id" = $3`,
-          [encrypted, digest, row.id],
+        rows = await queryRunner.query(
+          `SELECT "id", "email", "emailBlindIndex" FROM "users" WHERE "emailBlindIndex" IS NULL LIMIT 100`,
         );
       }
     }
@@ -127,26 +132,30 @@ export class FieldEncryption1795719746302 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const { keys } = loadKeyring();
-
-    // Decrypt in batches back to plaintext
-    // eslint-disable-next-line no-constant-condition
-    while (true) {
-      const rows: Array<{ id: string; email: string }> = await queryRunner.query(
-        `SELECT "id", "email" FROM "users" WHERE "email" LIKE '{%' LIMIT 100`,
-      );
-      if (!rows.length) break;
-      for (const row of rows) {
-        let plain = row.email;
-        try {
-          plain = decrypt(row.email, keys);
-        } catch {
-          // leave as-is
+    // Decrypt in batches back to plaintext. As with `up`, only require the
+    // keyring when there are candidate rows so an empty database can be
+    // reverted without encryption secrets.
+    let rows: Array<{ id: string; email: string }> = await queryRunner.query(
+      `SELECT "id", "email" FROM "users" WHERE "email" LIKE '{%' LIMIT 100`,
+    );
+    if (rows.length > 0) {
+      const { keys } = loadKeyring();
+      while (rows.length > 0) {
+        for (const row of rows) {
+          let plain = row.email;
+          try {
+            plain = decrypt(row.email, keys);
+          } catch {
+            // leave as-is
+          }
+          await queryRunner.query(`UPDATE "users" SET "email" = $1 WHERE "id" = $2`, [
+            plain,
+            row.id,
+          ]);
         }
-        await queryRunner.query(`UPDATE "users" SET "email" = $1 WHERE "id" = $2`, [
-          plain,
-          row.id,
-        ]);
+        rows = await queryRunner.query(
+          `SELECT "id", "email" FROM "users" WHERE "email" LIKE '{%' LIMIT 100`,
+        );
       }
     }
 

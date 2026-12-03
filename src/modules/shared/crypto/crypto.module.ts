@@ -2,7 +2,7 @@
  * @file Shared crypto module wiring AES-256-GCM encryption service.
  */
 
-import { Module, OnModuleInit } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ENCRYPTION_SERVICE } from '../ports/tokens.js';
 import {
@@ -30,8 +30,4 @@ import { registerBlindIndexKey } from '../../../common/crypto/blind-index.js';
   ],
   exports: [ENCRYPTION_SERVICE],
 })
-export class CryptoModule implements OnModuleInit {
-  public onModuleInit(): void {
-    // registration handled in factory for early TypeORM transformer availability
-  }
-}
+export class CryptoModule {}
