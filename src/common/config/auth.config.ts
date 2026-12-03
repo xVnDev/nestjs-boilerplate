@@ -34,7 +34,12 @@ export interface AuthConfig {
   publicKeyPath: string;
   /** Key id. */
   kid: string;
+  /** Grace window during which a previous signing version still verifies. */
+  secretRotationGraceMs: number;
 }
+
+/** Default signing-key grace window (24 hours). */
+export const SECRET_ROTATION_GRACE_DEFAULT = 24 * 60 * 60 * 1000;
 
 /**
  * Typed auth configuration slice.
@@ -46,6 +51,15 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
   const memoryCost = Number(process.env.ARGON2_MEMORY_COST);
   const timeCost = Number(process.env.ARGON2_TIME_COST);
   const parallelism = Number(process.env.ARGON2_PARALLELISM);
+  const rawGrace = process.env.SECRET_ROTATION_GRACE_MS;
+  const parsedGrace = Number(rawGrace);
+  const secretRotationGraceMs =
+    rawGrace !== undefined &&
+    rawGrace.trim().length > 0 &&
+    Number.isFinite(parsedGrace) &&
+    parsedGrace >= 0
+      ? parsedGrace
+      : SECRET_ROTATION_GRACE_DEFAULT;
   return {
     adapter: env.NODE_ENV === 'production' ? 'argon2' : 'memory',
     argon2: {
@@ -63,6 +77,7 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
     privateKeyPath: env.JWT_PRIVATE_KEY_PATH || 'keys/jwt-private.pem',
     publicKeyPath: env.JWT_PUBLIC_KEY_PATH || 'keys/jwt-public.pem',
     kid: process.env.JWT_KID || '',
+    secretRotationGraceMs,
   };
 });
 

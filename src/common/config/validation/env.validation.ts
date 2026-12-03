@@ -4,6 +4,20 @@
 
 import Joi from 'joi';
 
+/**
+ * String schema that is required in production and optional elsewhere.
+ *
+ * Uses `not` + `otherwise` instead of `is` + `then`: Joi's `then` branch key
+ * otherwise trips `unicorn/no-thenable`, which flags any `then` property as a
+ * thenable even though this is only a Joi schema option.
+ *
+ * @returns The conditional Joi string schema.
+ */
+const productionRequiredString = (): Joi.StringSchema =>
+  Joi.string()
+    .empty('')
+    .when('NODE_ENV', { not: 'production', otherwise: Joi.required() });
+
 /** Joi schema validating the process environment. */
 export const envSchema = Joi.object({
   PORT: Joi.number().integer().min(1).max(65535).default(3000),
@@ -16,80 +30,33 @@ export const envSchema = Joi.object({
   MAIL_SMTP_PORT: Joi.number().integer().min(1).max(65535).optional(),
   MAIL_DEFAULT_LOCALE: Joi.string().allow('').optional(),
   REDIS_URL: Joi.string().allow('').optional(),
-  JWT_PRIVATE_KEY_PATH: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  JWT_PUBLIC_KEY_PATH: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  JWT_PRIVATE_KEY_PATH: productionRequiredString(),
+  JWT_PUBLIC_KEY_PATH: productionRequiredString(),
   JWT_KID: Joi.string().allow('').optional(),
   JWT_ISSUER: Joi.string().allow('').optional(),
   JWT_AUDIENCE: Joi.string().allow('').optional(),
   JWT_ACCESS_TTL: Joi.string().allow('').optional(),
   JWT_REFRESH_TTL: Joi.string().allow('').optional(),
+  SECRET_ROTATION_GRACE_MS: Joi.number().integer().min(0).optional(),
 
-  GOOGLE_CLIENT_ID: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  GOOGLE_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  GOOGLE_CLIENT_ID: productionRequiredString(),
+  GOOGLE_CLIENT_SECRET: productionRequiredString(),
   GOOGLE_CALLBACK_URL: Joi.string().allow('').optional(),
-  MICROSOFT_CLIENT_ID: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  MICROSOFT_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  MICROSOFT_CLIENT_ID: productionRequiredString(),
+  MICROSOFT_CLIENT_SECRET: productionRequiredString(),
   MICROSOFT_CALLBACK_URL: Joi.string().allow('').optional(),
   MICROSOFT_TENANT: Joi.string().allow('').optional(),
-  GITHUB_CLIENT_ID: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  GITHUB_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  GITHUB_CLIENT_ID: productionRequiredString(),
+  GITHUB_CLIENT_SECRET: productionRequiredString(),
   GITHUB_CALLBACK_URL: Joi.string().allow('').optional(),
-  APPLE_CLIENT_ID: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  APPLE_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  APPLE_CLIENT_ID: productionRequiredString(),
+  APPLE_CLIENT_SECRET: productionRequiredString(),
   APPLE_CALLBACK_URL: Joi.string().allow('').optional(),
   APPLE_TEAM_ID: Joi.string().allow('').optional(),
   APPLE_KEY_ID: Joi.string().allow('').optional(),
   APPLE_PRIVATE_KEY_PATH: Joi.string().allow('').optional(),
-  X_CLIENT_ID: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
-  X_CLIENT_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.string().allow('').optional(),
-  }),
+  X_CLIENT_ID: productionRequiredString(),
+  X_CLIENT_SECRET: productionRequiredString(),
   X_CALLBACK_URL: Joi.string().allow('').optional(),
   X_USE_PKCE: Joi.string().valid('true', 'false').allow('').optional(),
 
@@ -158,6 +125,7 @@ export interface Env {
   JWT_AUDIENCE?: string;
   JWT_ACCESS_TTL?: string;
   JWT_REFRESH_TTL?: string;
+  SECRET_ROTATION_GRACE_MS?: number;
 
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;

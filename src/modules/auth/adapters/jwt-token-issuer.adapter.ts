@@ -5,8 +5,10 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as jwt from 'jsonwebtoken';
+import type { KeyObject } from 'node:crypto';
 import type { AuthConfig } from '../../../common/config/auth.config.js';
 import { KeyRegistryAdapter } from './key-registry.adapter.js';
+import type { SecretRotationService } from '../../security/application/secret-rotation.service.js';
 import type {
   TokenIssuer,
   TokenPayload,
@@ -29,6 +31,7 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
   public constructor(
     private readonly registry: KeyRegistryAdapter,
     config?: JwtConfig,
+    private readonly rotation?: SecretRotationService,
   ) {
     this.issuer = config?.issuer ?? 'nestjs-ddd';
     this.audience = config?.audience ?? 'nestjs-ddd';
@@ -52,7 +55,7 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
       throw new Error('Invalid token');
     }
 
-    const publicKey = this.registry.getPublicKey(decoded.header.kid);
+    const publicKey = await this.resolvePublicKey(decoded.header.kid);
     const verifier = new JwtService({
       publicKey,
       verifyOptions: {
@@ -70,10 +73,27 @@ export class JwtTokenIssuerAdapter implements TokenIssuer {
     return verified;
   }
 
-  private sign(payload: TokenPayload, expiresIn: string): string {
-    const kid = this.registry.getCurrentKid();
+  private async resolvePublicKey(kid: string): Promise<KeyObject> {
+    if (this.rotation) {
+      const active = await this.rotation.getSigningKey();
+      if (active) {
+        const rotatingKey = await this.rotation.getVerificationKey(kid);
+        if (!rotatingKey) throw new Error('Unknown kid');
+        return rotatingKey;
+      }
+    }
+    return this.registry.getPublicKey(kid);
+  }
+
+  private async sign(
+    payload: TokenPayload,
+    expiresIn: string,
+  ): Promise<string> {
+    const rotating = this.rotation ? await this.rotation.getSigningKey() : null;
+    const kid = rotating?.kid ?? this.registry.getCurrentKid();
+    const privateKey = rotating?.privateKey ?? this.registry.getSigningKey();
     const signer = new JwtService({
-      privateKey: this.registry.getSigningKey(),
+      privateKey,
       signOptions: {
         algorithm: 'RS256',
         issuer: this.issuer,
