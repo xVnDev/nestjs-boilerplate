@@ -168,8 +168,8 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P08-07` | P08 · Advanced Security | 2 | `feat(sec): add magic-link request and verify flows` | ✅ Done |
 | `P08-08` | P08 · Advanced Security | 3 | `feat(sec): add device-token port, adapter and validation` | ✅ Done |
 | `P08-09` | P08 · Advanced Security | 3 | `feat(sec): add dual rate limiting (per IP and per account)` | ✅ Done |
-| `P08-10` | P08 · Advanced Security | 4 | `feat(sec): add security audit log port and sensitive-event instrumentation` | ⬜ Planned |
-| `P08-11` | P08 · Advanced Security | 4 | `feat(crypto): add versioned secrets-rotation service` | ⬜ Planned |
+| `P08-10` | P08 · Advanced Security | 4 | `feat(sec): add security audit log port and sensitive-event instrumentation` | ✅ Done |
+| `P08-11` | P08 · Advanced Security | 4 | `feat(crypto): add versioned secrets-rotation service` | ✅ Done |
 | `P09-01` | P09 · Hardening & Observability | 1 | `feat(sec): add sliding-window rate limiting` | ⬜ Planned |
 | `P09-02` | P09 · Hardening & Observability | 1 | `feat(resilience): add circuit breaker for third-party calls` | ⬜ Planned |
 | `P09-03` | P09 · Hardening & Observability | 1 | `feat(crypto): add AES-256-GCM key rotation` | ⬜ Planned |

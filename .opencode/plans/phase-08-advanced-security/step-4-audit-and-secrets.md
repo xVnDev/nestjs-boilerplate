@@ -1,6 +1,6 @@
 # P08 · Step 4 — Audit & Secrets
 
-**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P08 — Advanced Security  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P08-10`, `P08-11` stay in the roadmap; this file lists the final atomic split (`P08-10a` … `P08-11e`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -142,11 +142,11 @@ Close the phase with two cross-cutting controls in the `security` bounded contex
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E passes for sensitive-event audit emission with PII redaction and for secret rotation coexistence (old and new `kid`s valid during grace, retired key rejected).
-- [ ] Conformance specs pass for the AuditLog and VersionedSecretStore ports across all adapters, including in-memory fallbacks; audit events are structured and PII-free; secrets are versioned and encrypted at rest; no real secrets committed.
-- [ ] Security audit & version sync pass; lint/format/typecheck clean.
-- [ ] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E passes for sensitive-event audit emission with PII redaction and for secret rotation coexistence (old and new `kid`s valid during grace, retired key rejected).
+- [x] Conformance specs pass for the AuditLog and VersionedSecretStore ports across all adapters, including in-memory fallbacks; audit events are structured and PII-free; secrets are versioned and encrypted at rest; no real secrets committed.
+- [x] Security audit & version sync pass; lint/format/typecheck clean.
+- [x] Each atomic commit pushed on its shared branch; PR merged into `dev` in this exact order:
   `P08-10a` → `P08-10b` → `P08-10c` → `P08-10d` → `P08-10e` → `P08-11a` → `P08-11b` → `P08-11c` → `P08-11d` → `P08-11e`.
-- [ ] Status for umbrella IDs `P08-10`, `P08-11` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P08-10`, `P08-11` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P08 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
