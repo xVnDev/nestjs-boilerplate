@@ -92,6 +92,46 @@ describe('StandardProfile', () => {
     expect(p.displayName).toBe('');
   });
 
+  it('coerces numeric and boolean fields to strings', () => {
+    const p = new StandardProfile({
+      sub: 123 as any,
+      email: 456 as any,
+      emailVerified: false,
+      provider: 789 as any,
+      displayName: true as any,
+    });
+    expect(p.sub).toBe('123');
+    expect(p.email).toBe('456');
+    expect(p.provider).toBe('789');
+    expect(p.displayName).toBe('true');
+  });
+
+  it('rejects an object sub instead of stringifying it', () => {
+    expect(
+      () =>
+        new StandardProfile({
+          sub: {} as any,
+          email: 'a@b.com',
+          emailVerified: false,
+          provider: 'google',
+          displayName: 'x',
+        }),
+    ).toThrow(ValidationDomainError);
+  });
+
+  it('normalises object email, provider and displayName to empty strings', () => {
+    const p = new StandardProfile({
+      sub: 'abc',
+      email: {} as any,
+      emailVerified: false,
+      provider: { id: 'google' } as any,
+      displayName: { name: 'Foo' } as any,
+    });
+    expect(p.email).toBe('');
+    expect(p.provider).toBe('');
+    expect(p.displayName).toBe('');
+  });
+
   it('constructs from a StandardProfile instance', () => {
     const original = new StandardProfile({
       sub: 'abc',
