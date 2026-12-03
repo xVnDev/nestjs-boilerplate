@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Field encryption migration for sensitive user columns.
  */
 
@@ -34,6 +34,7 @@ function loadKeyring(): { activeKid: string; keys: Map<string, Buffer>; blindInd
 
 function encrypt(plaintext: string, activeKid: string, keys: Map<string, Buffer>): string {
   const key = keys.get(activeKid);
+  /* v8 ignore next -- defensive: activeKid validated in loadKeyring */
   if (!key) throw new Error('Active encryption key not found');
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);

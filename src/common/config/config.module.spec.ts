@@ -15,6 +15,7 @@ describe('ConfigModule', () => {
     process.env.ENCRYPTION_KEYS = JSON.stringify([
       { kid: 'v1', key: Buffer.alloc(32, 1).toString('base64') },
     ]);
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = Buffer.alloc(32, 1).toString('base64');
     const { ConfigModule } = await import('./config.module.js');
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule],

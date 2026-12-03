@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Encrypted column transformer spec.
  */
 
@@ -62,6 +62,7 @@ describe('EncryptedColumnTransformer', () => {
     });
     expect(transformer.from(stored)).toBe('ok');
     expect(transformer.from('legacy-plain')).toBe('legacy-plain');
+    expect(transformer.from(JSON.stringify({ kid: 'v1' }))).toBe(JSON.stringify({ kid: 'v1' }));
     expect(transformer.from(null)).toBeNull();
   });
 
@@ -75,5 +76,15 @@ describe('EncryptedColumnTransformer', () => {
     } finally {
       clearEncryptedColumnService();
     }
+  });
+
+  it('throws when service is not registered', () => {
+    clearEncryptedColumnService();
+    expect(() => new EncryptedColumnTransformer().to('x')).toThrow(/not registered/);
+  });
+
+  it('rejects invalid encrypted column values', () => {
+    const transformer = new EncryptedColumnTransformer(makeEncryption());
+    expect(() => transformer.to(123 as any)).toThrow(/Invalid encrypted column value/);
   });
 });

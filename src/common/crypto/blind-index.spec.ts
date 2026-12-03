@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Blind index helper spec.
  */
 
@@ -43,5 +43,14 @@ describe('blindIndex', () => {
     } finally {
       clearBlindIndexKey();
     }
+  });
+
+  it('throws when no key configured', () => {
+    clearBlindIndexKey();
+    expect(() => blindIndex('a')).toThrow(/Blind index key not configured/);
+  });
+
+  it('accepts utf8 key material', () => {
+    expect(blindIndex('a', { key: 'plain-secret-key' })).toMatch(/^[a-f0-9]{64}$/);
   });
 });

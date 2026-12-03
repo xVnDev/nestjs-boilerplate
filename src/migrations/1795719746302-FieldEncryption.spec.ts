@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Unit tests for field encryption migration.
  */
 
@@ -46,6 +46,82 @@ describe('FieldEncryption1795719746302', () => {
     });
   });
 
+  it('handles already-encrypted rows and object-shaped key config on up', async () => {
+    const saved = { ...process.env };
+    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
+    process.env.ENCRYPTION_KEYS = JSON.stringify({ v1: KEY });
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    try {
+      // Make a real encrypted envelope so decrypt succeeds
+      const { createCipheriv, randomBytes } = await import('node:crypto');
+      const key = Buffer.from(KEY, 'base64');
+      const iv = randomBytes(12);
+      const cipher = createCipheriv('aes-256-gcm', key, iv);
+      cipher.setAAD(Buffer.from(`v1:${iv.toString('base64')}`, 'utf8'));
+      const ct = Buffer.concat([cipher.update('bob@example.com', 'utf8'), cipher.final()]);
+      const realEnvelope = JSON.stringify({
+        kid: 'v1',
+        iv: iv.toString('base64'),
+        authTag: cipher.getAuthTag().toString('base64'),
+        ciphertext: ct.toString('base64'),
+      });
+      const rows = [{ id: 'u2', email: realEnvelope, emailBlindIndex: null }];
+      const query = vi.fn(async (sql: string) => {
+        if (sql.includes('WHERE "emailBlindIndex" IS NULL LIMIT 100')) return rows.splice(0, 1);
+        return undefined;
+      });
+      await new FieldEncryption1795719746302().up({ query } as unknown as QueryRunner);
+      const update = query.mock.calls.find(
+        (c: unknown[]) => String(c[0]).includes('UPDATE "users" SET "email" = $1'),
+      ) as [string, unknown[]] | undefined;
+      expect(String(update?.[1]?.[0])).toContain('"kid":"v1"');
+      expect(String(update?.[1]?.[0])).not.toContain('bob@example.com');
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
+  });
+
+  it('falls back to ENCRYPTION_KEY when ENCRYPTION_KEYS is missing', async () => {
+    const saved = { ...process.env };
+    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
+    delete process.env.ENCRYPTION_KEYS;
+    process.env.ENCRYPTION_KEY = KEY;
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    try {
+      const query = vi.fn(async () => []);
+      await new FieldEncryption1795719746302().up({ query } as unknown as QueryRunner);
+      expect(query).toHaveBeenCalled();
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
+  });
+
+  it('rejects invalid keyring config', async () => {
+    const saved = { ...process.env };
+    process.env.ENCRYPTION_ACTIVE_KID = 'v2';
+    process.env.ENCRYPTION_KEYS = JSON.stringify([{ kid: 'v1', key: KEY }]);
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    try {
+      await expect(
+        new FieldEncryption1795719746302().up({ query: vi.fn() } as unknown as QueryRunner),
+      ).rejects.toThrow(/Active encryption key not found/);
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
+
+    const saved2 = { ...process.env };
+    process.env.ENCRYPTION_ACTIVE_KID = 'v1';
+    process.env.ENCRYPTION_KEYS = JSON.stringify([{ kid: 'v1', key: Buffer.alloc(16).toString('base64') }]);
+    process.env.ENCRYPTION_BLIND_INDEX_KEY = KEY;
+    try {
+      await expect(
+        new FieldEncryption1795719746302().up({ query: vi.fn() } as unknown as QueryRunner),
+      ).rejects.toThrow(/Invalid encryption key length/);
+    } finally {
+      process.env = saved2 as NodeJS.ProcessEnv;
+    }
+  });
+
   it('decrypts emails and restores unique email constraint on down', async () => {
     await env(async () => {
       const encrypted = await (async () => {
@@ -76,6 +152,22 @@ describe('FieldEncryption1795719746302', () => {
       const calls = query.mock.calls.map((c) => String(c[0]));
       expect(calls.some((s) => s.includes('DROP INDEX IF EXISTS "public"."UQ_users_email_blind_index"'))).toBe(true);
       expect(calls.some((s) => s.includes('ADD CONSTRAINT "UQ_users_email" UNIQUE ("email")'))).toBe(true);
+    });
+  });
+
+  it('leaves rows unchanged on down when envelope cannot be decrypted', async () => {
+    await env(async () => {
+      const bad = JSON.stringify({ kid: 'missing', iv: 'a', authTag: 'b', ciphertext: 'c' });
+      const rows = [{ id: 'u1', email: bad }];
+      const query = vi.fn(async (sql: string) => {
+        if (sql.includes("WHERE \"email\" LIKE '{%' LIMIT 100")) return rows.splice(0, 1);
+        return undefined;
+      });
+      await new FieldEncryption1795719746302().down({ query } as unknown as QueryRunner);
+      const update = query.mock.calls.find(
+        (c: unknown[]) => String(c[0]).includes('UPDATE "users" SET "email" = $1 WHERE "id" = $2'),
+      ) as [string, unknown[]] | undefined;
+      expect(update?.[1]?.[0]).toBe(bad);
     });
   });
 });
