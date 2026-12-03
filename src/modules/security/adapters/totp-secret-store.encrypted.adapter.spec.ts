@@ -44,6 +44,31 @@ describe('TotpSecretStoreEncryptedAdapter', () => {
     expect(found?.secret).toBe('PLAINSECRET2');
   });
 
+  it('falls back to plaintext for legacy rows without an envelope', async () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    const adapter = new TotpSecretStoreEncryptedAdapter(inner, enc);
+    await inner.save(TotpEnrollment.create('u-legacy', 'LEGACYPLAINTEXT'));
+
+    const found = await adapter.findByUser('u-legacy');
+
+    expect(found?.secret).toBe('LEGACYPLAINTEXT');
+    expect(enc.decrypt).not.toHaveBeenCalled();
+  });
+
+  it('treats a malformed envelope payload as legacy plaintext', async () => {
+    const inner = new TotpSecretStoreMemoryAdapter();
+    const enc = makeEncryption();
+    const adapter = new TotpSecretStoreEncryptedAdapter(inner, enc);
+    const malformed = `enc:v1:${Buffer.from('not-json', 'utf8').toString('base64')}`;
+    await inner.save(TotpEnrollment.create('u-malformed', malformed));
+
+    const found = await adapter.findByUser('u-malformed');
+
+    expect(found?.secret).toBe(malformed);
+    expect(enc.decrypt).not.toHaveBeenCalled();
+  });
+
   it('rejects tampered ciphertext', async () => {
     const inner = new TotpSecretStoreMemoryAdapter();
     const enc = {
@@ -63,7 +88,9 @@ describe('TotpSecretStoreEncryptedAdapter', () => {
     const raw = await inner.findByUser('u3');
     if (raw) {
       const payload = JSON.parse(
-        Buffer.from(raw.secret.slice('enc:v1:'.length), 'base64').toString('utf8'),
+        Buffer.from(raw.secret.slice('enc:v1:'.length), 'base64').toString(
+          'utf8',
+        ),
       );
       payload.authTag = 'tampered';
       raw.secret = `enc:v1:${Buffer.from(JSON.stringify(payload), 'utf8').toString('base64')}`;
