@@ -26,6 +26,7 @@ const TOKENS = [
   'TOKEN_BLACKLIST',
   'PASSWORD_RESET_TOKEN',
   'RATE_LIMIT_STORE',
+  'RESILIENCE_EXECUTOR',
 ] as const;
 
 function walk(dir: string): string[] {
@@ -108,7 +109,7 @@ function countExportedInterfaces(source: string): number {
 }
 
 describe('port conformance', () => {
-  it('exports all shared tokens', () => {
+  it('exports shared port tokens', () => {
     for (const name of TOKENS) {
       expect((ports as Record<string, unknown>)[name]).toBeDefined();
     }

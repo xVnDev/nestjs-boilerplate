@@ -23,6 +23,7 @@ import type { TokenBlacklist } from './token-blacklist.port.js';
 import type { PasswordResetTokenPort } from './password-reset-token/password-reset-token.port.js';
 import type { OAuth2ProviderPort } from '../../auth/domain/oauth2/oauth2-provider.port.js';
 import type { RateLimitStore } from './rate-limit-store.port.js';
+import type { ResilienceExecutor } from './resilience-executor.port.js';
 
 /**
  * Branded helper that binds an injection token to its port interface.
@@ -132,3 +133,8 @@ export const OAUTH_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
 export const RATE_LIMIT_STORE: PortToken<RateLimitStore> = Symbol.for(
   'RATE_LIMIT_STORE',
 ) as PortToken<RateLimitStore>;
+
+/** Resilience executor port token. */
+export const RESILIENCE_EXECUTOR: PortToken<ResilienceExecutor> = Symbol.for(
+  'RESILIENCE_EXECUTOR',
+) as PortToken<ResilienceExecutor>;

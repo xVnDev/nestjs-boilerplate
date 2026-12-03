@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Unit tests for the resilience config slice.
  */
 
@@ -16,6 +16,7 @@ describe('resilienceConfig', () => {
     process.env.BREAKER_FAILURE_THRESHOLD = '5';
     process.env.BREAKER_RESET_TIMEOUT_MS = '10000';
     process.env.BREAKER_HALF_OPEN_MAX_CALLS = '2';
+    process.env.RESILIENCE_ENABLED = 'true';
     const result = resilienceConfig() as ResilienceConfigType;
     expect(result.failureThreshold).toBe(5);
     expect(result.resetTimeoutMs).toBe(10000);
@@ -27,10 +28,18 @@ describe('resilienceConfig', () => {
     delete process.env.BREAKER_FAILURE_THRESHOLD;
     delete process.env.BREAKER_RESET_TIMEOUT_MS;
     delete process.env.BREAKER_HALF_OPEN_MAX_CALLS;
+    delete process.env.RESILIENCE_ENABLED;
     const result = resilienceConfig() as ResilienceConfigType;
     expect(result.failureThreshold).toBe(3);
     expect(result.resetTimeoutMs).toBe(30000);
     expect(result.halfOpenMaxCalls).toBe(1);
+    expect(result.enabled).toBe(true);
+  });
+
+  it('can be disabled via env', () => {
+    process.env.RESILIENCE_ENABLED = 'false';
+    const result = resilienceConfig() as ResilienceConfigType;
+    expect(result.enabled).toBe(false);
   });
 
   it('is injectable via as Provider', async () => {

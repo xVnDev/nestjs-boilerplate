@@ -17,3 +17,4 @@ export * from './token-blacklist.port.js';
 export * from './password-reset-token/password-reset-token.port.js';
 export { PASSWORD_RESET_TOKEN } from './password-reset-token/password-reset-token.token.js';
 export * from './rate-limit-store.port.js';
+export * from './resilience-executor.port.js';
