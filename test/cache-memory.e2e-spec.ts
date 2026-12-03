@@ -5,11 +5,14 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 import { CACHE_PORT } from '../src/modules/shared/ports/tokens.js';
 import type { CachePort } from '../src/modules/shared/ports/cache.port.js';
 
-describe('cache-memory (e2e)', () => {
+describe.skipIf(!canStartPostgres())('cache-memory (e2e)', () => {
   let app: INestApplication;
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
 

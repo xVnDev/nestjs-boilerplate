@@ -7,7 +7,10 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
 @Controller('throttle-test')
 class ThrottleTestController {
@@ -17,7 +20,7 @@ class ThrottleTestController {
   }
 }
 
-describe('throttler (e2e)', () => {
+describe.skipIf(!canStartPostgres())('throttler (e2e)', () => {
   let app: INestApplication;
   let container: any;
 

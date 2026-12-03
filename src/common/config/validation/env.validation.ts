@@ -105,6 +105,13 @@ export const envSchema = Joi.object({
 
   RATE_LIMIT_ACCOUNT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   RATE_LIMIT_ACCOUNT_LIMIT: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_WINDOW_MS: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_MAX: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_KEY_PREFIX: Joi.string().allow('').optional(),
+  RATE_LIMIT_SLIDING_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -183,6 +190,10 @@ export interface Env {
 
   RATE_LIMIT_ACCOUNT_WINDOW_SECONDS?: number;
   RATE_LIMIT_ACCOUNT_LIMIT?: number;
+  RATE_LIMIT_SLIDING_WINDOW_MS?: number;
+  RATE_LIMIT_SLIDING_MAX?: number;
+  RATE_LIMIT_SLIDING_KEY_PREFIX?: string;
+  RATE_LIMIT_SLIDING_ENABLED?: string;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

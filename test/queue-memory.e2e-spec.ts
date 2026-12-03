@@ -5,11 +5,14 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { describe, expect, it, beforeAll, afterAll, vi } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 import { QUEUE } from '../src/modules/shared/ports/tokens.js';
 import type { QueuePort } from '../src/modules/shared/ports/queue.port.js';
 
-describe('queue-memory (e2e)', () => {
+describe.skipIf(!canStartPostgres())('queue-memory (e2e)', () => {
   let app: INestApplication;
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
 

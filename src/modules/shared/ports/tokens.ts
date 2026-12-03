@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file DI token registry for the shared kernel ports.
  *
  * Tokens are `Symbol.for(...)` values so they are debuggable and stable across
@@ -22,6 +22,7 @@ import type { RefreshTokenFamilyRepository } from './refresh-token-family-reposi
 import type { TokenBlacklist } from './token-blacklist.port.js';
 import type { PasswordResetTokenPort } from './password-reset-token/password-reset-token.port.js';
 import type { OAuth2ProviderPort } from '../../auth/domain/oauth2/oauth2-provider.port.js';
+import type { RateLimitStore } from './rate-limit-store.port.js';
 
 /**
  * Branded helper that binds an injection token to its port interface.
@@ -126,3 +127,8 @@ export const OAUTH2_PROVIDER_TOKEN: PortToken<OAuth2ProviderPort> =
 /** Backwards-compatible alias for the OAuth2 provider port token. */
 export const OAUTH_PROVIDER_PORT: PortToken<OAuth2ProviderPort> =
   OAUTH2_PROVIDER;
+
+/** Sliding-window rate-limit storage port token. */
+export const RATE_LIMIT_STORE: PortToken<RateLimitStore> = Symbol.for(
+  'RATE_LIMIT_STORE',
+) as PortToken<RateLimitStore>;
