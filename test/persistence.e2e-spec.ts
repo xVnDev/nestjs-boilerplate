@@ -6,9 +6,12 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { describe, expect, it, beforeAll, afterAll, vi } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
-describe('persistence (e2e)', () => {
+describe.skipIf(!canStartPostgres())('persistence (e2e)', () => {
   let app: INestApplication;
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
 

@@ -24,6 +24,7 @@ describe('CircuitBreaker', () => {
     expect(breaker.state(0)).toBe('CLOSED');
     breaker.onFailure(1);
     expect(breaker.state(1)).toBe('OPEN');
+    expect(breaker.canExecute(1)).toBe(false);
   });
 
   it('transitions OPEN -> HALF_OPEN after timeout', () => {
@@ -70,6 +71,20 @@ describe('CircuitBreaker', () => {
 
     breaker.onFailure(103);
     expect(breaker.state(103)).toBe('CLOSED');
+  });
+
+  it('denies extra probes once the half-open budget is spent', () => {
+    const clock = { now: vi.fn(() => new Date(0)) };
+    const breaker = new CircuitBreaker(clock, {
+      failureThreshold: 1,
+      resetTimeoutMs: 100,
+      halfOpenMaxCalls: 1,
+    });
+
+    breaker.onFailure(0);
+    expect(breaker.state(100)).toBe('HALF_OPEN');
+    expect(breaker.canExecute(100)).toBe(true);
+    expect(breaker.canExecute(100)).toBe(false);
   });
 
   it('uses injected clock for default time', () => {

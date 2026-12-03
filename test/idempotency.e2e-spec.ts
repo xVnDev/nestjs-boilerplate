@@ -7,7 +7,10 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { describe, expect, it, beforeAll, afterAll, vi } from 'vitest';
 import request from 'supertest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
 const handlerSpy = vi.fn((body: any) => ({ ok: true, echo: body }));
 
@@ -20,7 +23,7 @@ class IdemTestController {
   }
 }
 
-describe('idempotency (e2e)', () => {
+describe.skipIf(!canStartPostgres())('idempotency (e2e)', () => {
   let app: INestApplication;
   let container: any;
 

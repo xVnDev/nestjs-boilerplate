@@ -39,4 +39,23 @@ describe('RateLimitRedisAdapter', () => {
     expect(keyv.get).toHaveBeenCalled();
     expect(keyv.delete).toHaveBeenCalled();
   });
+
+  it('treats corrupt stored state as empty', async () => {
+    const keyv = createKeyvMock();
+    keyv.get.mockResolvedValueOnce('{not-json');
+    const adapter = new RateLimitRedisAdapter({ keyv, namespace: 'ns-c' });
+
+    await expect(adapter.increment('user:1', 1_000, 100)).resolves.toBe(1);
+  });
+
+  it('recovers the key queue after a failed operation', async () => {
+    const keyv = createKeyvMock();
+    const adapter = new RateLimitRedisAdapter({ keyv, namespace: 'ns-d' });
+    keyv.get.mockRejectedValueOnce(new Error('keyv down'));
+
+    await expect(adapter.increment('user:1', 1_000, 100)).rejects.toThrow(
+      'keyv down',
+    );
+    await expect(adapter.increment('user:1', 1_000, 100)).resolves.toBe(1);
+  });
 });

@@ -5,6 +5,12 @@ import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastru
 import { AddAuditEventsTable1795719746300 } from '../src/migrations/1795719746300-add-audit-events-table.js';
 import { AddVersionedSecretsTable1795719746301 } from '../src/migrations/1795719746301-add-versioned-secrets-table.js';
 
+try {
+  process.loadEnvFile();
+} catch {
+  // `.env` is optional; CI supplies `DATABASE_URL` directly.
+}
+
 export default async function globalSetup() {
   const url = process.env.DATABASE_URL;
   if (!url) return;

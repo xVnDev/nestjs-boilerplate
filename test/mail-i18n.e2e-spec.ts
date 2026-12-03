@@ -5,11 +5,14 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 import { MAIL } from '../src/modules/shared/ports/tokens.js';
 import { MailQueueProducer } from '../src/modules/mail/application/mail-queue.producer.js';
 
-describe('mail-i18n (e2e)', () => {
+describe.skipIf(!canStartPostgres())('mail-i18n (e2e)', () => {
   let app: INestApplication;
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
 

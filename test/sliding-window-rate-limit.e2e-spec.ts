@@ -6,7 +6,10 @@ import { Controller, Get, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
 @Controller('sliding-window-test')
 class SlidingWindowTestController {
@@ -20,7 +23,7 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-describe('sliding-window rate limit (e2e)', () => {
+describe.skipIf(!canStartPostgres())('sliding-window rate limit (e2e)', () => {
   let app: INestApplication;
   let container: any;
 

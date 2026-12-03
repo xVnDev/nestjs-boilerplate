@@ -39,6 +39,16 @@ describe('SlidingWindowCounter', () => {
     expect(counter.count('b', 100)).toBe(1);
   });
 
+  it('drops a key once every timestamp leaves the window', () => {
+    const clock = { now: vi.fn(() => new Date(10_000)) };
+    const counter = new SlidingWindowCounter(clock, 1_000);
+
+    counter.record('ip:1', 0);
+
+    expect(counter.count('ip:1', 10_000)).toBe(0);
+    expect(counter.count('ip:1', 10_000)).toBe(0);
+  });
+
   it('drives timestamps through an injected clock', () => {
     const clock = { now: vi.fn(() => new Date(5_000)) };
     const counter = new SlidingWindowCounter(clock, 1_000);

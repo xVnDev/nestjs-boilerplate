@@ -6,6 +6,7 @@
 
 import { expect, it, vi } from 'vitest';
 import { definePortConformance } from '../testing/conformance.js';
+import { clockMemoryAdapter } from '../testing/fixtures/memory-adapters.js';
 import type { RateLimitStore } from '../ports/rate-limit-store.port.js';
 import { RateLimitMemoryAdapter } from './rate-limit-memory.adapter.js';
 import { RateLimitRedisAdapter } from './rate-limit-redis.adapter.js';
@@ -17,7 +18,7 @@ function createKeyvMock() {
   });
   const get = vi.fn(async (key: string) => store.get(key));
   const del = vi.fn(async (key: string) => store.delete(key));
-  return { get, set, delete: del, has: vi.fn(async (key: string) => store.has(key)) };
+  return { get, set, delete: del };
 }
 
 export function registerRateLimitStoreConformance(): void {
@@ -26,7 +27,7 @@ export function registerRateLimitStoreConformance(): void {
     [
       {
         name: 'memory',
-        create: () => new RateLimitMemoryAdapter({ now: () => new Date(0) }),
+        create: () => new RateLimitMemoryAdapter(clockMemoryAdapter.create()),
       },
       {
         name: 'redis-keyv',

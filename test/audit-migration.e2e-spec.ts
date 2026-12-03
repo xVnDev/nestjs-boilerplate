@@ -6,9 +6,12 @@
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AddAuditEventsTable1795719746300 } from '../src/migrations/1795719746300-add-audit-events-table.js';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
-describe('audit events migration (e2e)', () => {
+describe.skipIf(!canStartPostgres())('audit events migration (e2e)', () => {
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
   let dataSource: DataSource;
 

@@ -4,10 +4,13 @@
 
 import { DataSource } from 'typeorm';
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 import { Init1795719746297 } from '../src/migrations/1795719746297-Init.js';
 
-describe('migration (e2e)', () => {
+describe.skipIf(!canStartPostgres())('migration (e2e)', () => {
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
   let dataSource: DataSource;
 

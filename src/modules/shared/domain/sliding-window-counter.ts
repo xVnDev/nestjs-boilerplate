@@ -5,7 +5,14 @@
  * on every read. Framework-free: no Nest, Redis, HTTP or timers.
  */
 
-import type { Clock } from '../ports/clock.port.js';
+/**
+ * Minimal clock contract used by the counter.
+ *
+ * Declared locally so the domain layer stays free of port imports.
+ */
+export interface SlidingWindowClock {
+  now(): Date;
+}
 
 /**
  * Counts events within a rolling time window for arbitrary keys.
@@ -20,7 +27,7 @@ export class SlidingWindowCounter {
    * @param windowMs - Rolling window size in milliseconds.
    */
   public constructor(
-    private readonly clock: Clock,
+    private readonly clock: SlidingWindowClock,
     private readonly windowMs: number,
   ) {}
 

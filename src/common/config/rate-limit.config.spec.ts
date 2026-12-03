@@ -62,6 +62,20 @@ describe('rateLimitConfig', () => {
     );
   });
 
+  it('falls back to the default when the sliding-window flag is malformed', () => {
+    withEnv({ RATE_LIMIT_SLIDING_ENABLED: 'sometimes' }, () => {
+      const cfg = rateLimitConfig() as RateLimitConfig;
+      expect(cfg.slidingWindow.enabled).toBe(true);
+    });
+  });
+
+  it('reads truthy boolean flags', () => {
+    withEnv({ RATE_LIMIT_SLIDING_ENABLED: '1' }, () => {
+      const cfg = rateLimitConfig() as RateLimitConfig;
+      expect(cfg.slidingWindow.enabled).toBe(true);
+    });
+  });
+
   it('Joi accepts positive integer account limits', () => {
     expect(() =>
       validateEnv({

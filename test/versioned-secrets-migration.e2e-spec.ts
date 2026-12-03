@@ -6,9 +6,12 @@
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AddVersionedSecretsTable1795719746301 } from '../src/migrations/1795719746301-add-versioned-secrets-table.js';
-import { startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 
-describe('versioned secrets migration (e2e)', () => {
+describe.skipIf(!canStartPostgres())('versioned secrets migration (e2e)', () => {
   let container: Awaited<ReturnType<typeof startPostgres>>['container'];
   let dataSource: DataSource;
 
