@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file TypeORM user repository adapter.
  */
 
@@ -10,6 +10,7 @@ import { User } from '../../domain/entities/user.entity.js';
 import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserUniquenessService } from '../../domain/services/user-uniqueness.service.js';
 import { UserOrmEntity } from '../persistence/user.orm-entity.js';
+import { blindIndex } from '../../../../common/crypto/blind-index.js';
 
 @Injectable()
 export class TypeOrmUserRepositoryAdapter implements UserRepository {
@@ -37,12 +38,14 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     );
   }
 
-  /* v8 ignore start */
   private toOrm(user: User): UserOrmEntity {
     const row = new UserOrmEntity();
     row.id = user.id;
     row.sub = user.sub.value;
     row.email = user.email;
+    row.emailBlindIndex = blindIndex(user.email.trim().toLowerCase(), {
+      context: 'user.email',
+    });
     row.passwordHash = user.passwordHash;
     row.isActive = user.isActive;
     row.emailVerified = user.emailVerified;
@@ -51,7 +54,6 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     row.deletedAt = null;
     return row;
   }
-  /* v8 ignore stop */
 
   private toDomain(row: UserOrmEntity): User {
     return new User({
@@ -90,8 +92,9 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
+    const normalized = email.trim().toLowerCase();
     const row = await this.getRepository().findOne({
-      where: { email: email.trim().toLowerCase() },
+      where: { emailBlindIndex: blindIndex(normalized, { context: 'user.email' }) },
     });
     return row ? this.toDomain(row) : null;
   }

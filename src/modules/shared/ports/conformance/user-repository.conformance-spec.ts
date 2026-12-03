@@ -2,7 +2,8 @@
  * @file USER_REPOSITORY conformance spec across all adapters.
  */
 
-import { expect, vi } from 'vitest';
+import { beforeAll, expect, vi } from 'vitest';
+import { registerBlindIndexKey } from '../../../../common/crypto/blind-index.js';
 import { definePortConformance } from '../../testing/conformance.js';
 import type { UserRepository } from '../user-repository.port.js';
 import { TypeOrmUserRepositoryAdapter } from '../../../user/infrastructure/adapters/typeorm-user-repository.adapter.js';
@@ -19,13 +20,14 @@ function makeTypeOrmRepo() {
       for (const row of rows.values()) {
         if (deleted.has(row.id)) continue;
         let ok = true;
-        /* v8 ignore next */
         if (where?.id !== undefined && row.id !== where.id) ok = false;
-        /* v8 ignore next */
         if (where?.sub !== undefined && row.sub !== where.sub) ok = false;
-        /* v8 ignore next */
         if (where?.email !== undefined && row.email !== where.email) ok = false;
-        /* v8 ignore next */
+        if (
+          where?.emailBlindIndex !== undefined &&
+          row.emailBlindIndex !== where.emailBlindIndex
+        )
+          ok = false;
         if (ok) return row;
       }
       /* v8 ignore stop */
@@ -50,6 +52,8 @@ function makeTypeOrmRepo() {
   };
   return repo;
 }
+
+beforeAll(() => registerBlindIndexKey(Buffer.alloc(32,9).toString('base64')));
 
 definePortConformance<UserRepository>(
   'UserRepository',

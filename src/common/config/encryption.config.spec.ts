@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Tests for encryption keyring config.
  */
 
@@ -25,6 +25,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: JSON.stringify([
           { kid: 'v1', key: b64(1) },
           { kid: 'v2', key: b64(2) },
@@ -34,6 +35,7 @@ describe('encryptionConfig', () => {
         const cfg = (encryptionConfig as unknown as () => import('./encryption.config.js').EncryptionConfig)();
         expect(cfg.activeKid).toBe('v1');
         expect(Object.keys(cfg.keys)).toEqual(['v1', 'v2']);
+        expect(cfg.blindIndexKey).toBe(b64(1));
       },
     );
   });
@@ -42,6 +44,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'v9',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: JSON.stringify([{ kid: 'v1', key: b64(1) }]),
       },
       () => {
@@ -54,6 +57,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: JSON.stringify([{ kid: 'v1', key: Buffer.alloc(16).toString('base64') }]),
       },
       () => {
@@ -66,6 +70,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: JSON.stringify([
           { kid: 'v1', key: b64(1) },
           { kid: 'v1', key: b64(2) },
@@ -81,6 +86,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'k2',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: JSON.stringify({ k1: b64(1), k2: b64(2) }),
       },
       () => {
@@ -95,6 +101,7 @@ describe('encryptionConfig', () => {
     withEnv(
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(1),
         ENCRYPTION_KEYS: '"not-an-object"',
       },
       () => {
@@ -108,6 +115,7 @@ describe('encryptionConfig', () => {
       {
         ENCRYPTION_ACTIVE_KID: undefined,
         ENCRYPTION_KEYS: '',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(7),
         ENCRYPTION_KEY: b64(7),
       },
       () => {
@@ -123,6 +131,7 @@ describe('encryptionConfig', () => {
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
         ENCRYPTION_KEYS: undefined,
+        ENCRYPTION_BLIND_INDEX_KEY: b64(8),
         ENCRYPTION_KEY: b64(8),
       },
       () => {
@@ -150,6 +159,7 @@ describe('encryptionConfig', () => {
       {
         ENCRYPTION_ACTIVE_KID: 'v1',
         ENCRYPTION_KEYS: '   ',
+        ENCRYPTION_BLIND_INDEX_KEY: b64(9),
         ENCRYPTION_KEY: b64(9),
       },
       () => {
