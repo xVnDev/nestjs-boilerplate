@@ -138,3 +138,6 @@ export const RATE_LIMIT_STORE: PortToken<RateLimitStore> = Symbol.for(
 export const RESILIENCE_EXECUTOR: PortToken<ResilienceExecutor> = Symbol.for(
   'RESILIENCE_EXECUTOR',
 ) as PortToken<ResilienceExecutor>;
+
+/** Secrets rotation service token. */
+export const SECRETS_ROTATION = Symbol.for('SECRETS_ROTATION');

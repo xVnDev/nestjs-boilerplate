@@ -1,9 +1,9 @@
-/**
+﻿/**
  * @file Encrypted TOTP secret store adapter (wraps ENCRYPTION_SERVICE).
  */
 
 import type { TotpSecretStorePort } from '../domain/ports/totp-secret-store.port.js';
-import type { EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
 import { TotpEnrollment } from '../domain/entities/totp-enrollment.entity.js';
 
 function isStore(v: unknown): v is TotpSecretStorePort {
@@ -20,6 +20,21 @@ function isEncryption(v: unknown): v is EncryptionService {
     typeof (v as { encrypt?: unknown }).encrypt === 'function' &&
     typeof (v as { decrypt?: unknown }).decrypt === 'function'
   );
+}
+
+function encodeEnvelope(envelope: CipherEnvelope): string {
+  return `enc:v1:${Buffer.from(JSON.stringify(envelope), 'utf8').toString('base64')}`;
+}
+
+function decodeEnvelope(value: string): CipherEnvelope | null {
+  if (!value.startsWith('enc:v1:')) return null;
+  try {
+    return JSON.parse(
+      Buffer.from(value.slice('enc:v1:'.length), 'base64').toString('utf8'),
+    ) as CipherEnvelope;
+  } catch {
+    return null;
+  }
 }
 
 export class TotpSecretStoreEncryptedAdapter implements TotpSecretStorePort {
@@ -42,10 +57,10 @@ export class TotpSecretStoreEncryptedAdapter implements TotpSecretStorePort {
   }
 
   public async save(enrollment: TotpEnrollment): Promise<void> {
-    const ciphertext = await this.encryption.encrypt(enrollment.secret);
+    const envelope = await this.encryption.encrypt(enrollment.secret);
     const wrapped = new TotpEnrollment(
       enrollment.userId,
-      ciphertext,
+      encodeEnvelope(envelope),
       enrollment.enabled,
     );
     await this.store.save(wrapped);
@@ -54,7 +69,12 @@ export class TotpSecretStoreEncryptedAdapter implements TotpSecretStorePort {
   public async findByUser(userId: string): Promise<TotpEnrollment | null> {
     const found = await this.store.findByUser(userId);
     if (!found) return null;
-    const plaintext = await this.encryption.decrypt(found.secret);
+    const envelope = decodeEnvelope(found.secret);
+    if (!envelope) {
+      // legacy/plaintext fallback for pre-envelope rows
+      return new TotpEnrollment(found.userId, found.secret, found.enabled);
+    }
+    const plaintext = await this.encryption.decrypt(envelope);
     return new TotpEnrollment(found.userId, plaintext, found.enabled);
   }
 

@@ -22,6 +22,7 @@ import { databaseConfig } from './database.config.js';
 import { securityConfig } from './security.config.js';
 import { deviceConfig } from './device.config.js';
 import { rateLimitConfig } from './rate-limit.config.js';
+import { encryptionConfig } from './encryption.config.js';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { rateLimitConfig } from './rate-limit.config.js';
         securityConfig,
         deviceConfig,
         rateLimitConfig,
+        encryptionConfig,
       ],
       cache: true,
     }),
