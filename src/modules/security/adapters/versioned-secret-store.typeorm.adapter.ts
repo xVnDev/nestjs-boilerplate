@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Encrypted Postgres versioned secret store adapter.
  *
  * Plaintext never reaches the repository: values are encrypted through the
@@ -7,7 +7,7 @@
 
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import type { EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
 import type {
   VersionedSecretPurpose,
   VersionedSecretStore,
@@ -16,6 +16,14 @@ import { VersionedSecret } from '../domain/value-objects/versioned-secret.vo.js'
 import type { VersionedSecretOrmEntity } from './versioned-secret.orm-entity.js';
 
 const DEFAULT_PURPOSE = 'default';
+
+function encodeEnvelope(envelope: CipherEnvelope): string {
+  return JSON.stringify(envelope);
+}
+
+function decodeEnvelope(value: string): CipherEnvelope {
+  return JSON.parse(value) as CipherEnvelope;
+}
 
 @Injectable()
 export class VersionedSecretStoreTypeOrmAdapter implements VersionedSecretStore {
@@ -53,7 +61,8 @@ export class VersionedSecretStoreTypeOrmAdapter implements VersionedSecretStore 
       order: { version: 'DESC' } as any,
     });
     const version = (latest?.version ?? 0) + 1;
-    const ciphertext = await this.encryption.encrypt(value);
+    const envelope = await this.encryption.encrypt(value);
+    const ciphertext = encodeEnvelope(envelope);
     const createdAt = new Date();
 
     await this.repository.update(
@@ -106,7 +115,7 @@ export class VersionedSecretStoreTypeOrmAdapter implements VersionedSecretStore 
   private async toDomain(
     row: VersionedSecretOrmEntity,
   ): Promise<VersionedSecret> {
-    const value = await this.encryption.decrypt(row.ciphertext);
+    const value = await this.encryption.decrypt(decodeEnvelope(row.ciphertext));
     return VersionedSecret.create({
       version: row.version,
       value,

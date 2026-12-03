@@ -1,10 +1,10 @@
-/**
+﻿/**
  * @file Unit tests and conformance for the encrypted TypeORM secret store.
  */
 
 import { describe, expect, it, vi } from 'vitest';
 import type { Repository } from 'typeorm';
-import type { EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
 import { defineVersionedSecretStoreConformance } from '../../../../test/conformance/versioned-secret-store.conformance.js';
 import type { VersionedSecretOrmEntity } from './versioned-secret.orm-entity.js';
 import { VersionedSecretStoreTypeOrmAdapter } from './versioned-secret-store.typeorm.adapter.js';
@@ -50,17 +50,17 @@ class FakeRepository {
 
 function makeEncryption(): EncryptionService {
   return {
-    encrypt: vi.fn(
-      async (value: string) =>
-        `vault:${Buffer.from(value, 'utf8').toString('base64')}`,
-    ),
-    decrypt: vi.fn(async (ciphertext: string) => {
-      if (!ciphertext.startsWith('vault:')) {
+    encrypt: vi.fn(async (plaintext: string): Promise<CipherEnvelope> => ({
+      kid: 'v1',
+      iv: 'iv',
+      authTag: 'tag',
+      ciphertext: Buffer.from(plaintext, 'utf8').toString('base64'),
+    })),
+    decrypt: vi.fn(async (envelope: CipherEnvelope) => {
+      if (envelope.authTag !== 'tag') {
         throw new Error('tampered ciphertext');
       }
-      return Buffer.from(ciphertext.slice('vault:'.length), 'base64').toString(
-        'utf8',
-      );
+      return Buffer.from(envelope.ciphertext, 'base64').toString('utf8');
     }),
   };
 }
@@ -92,7 +92,7 @@ describe('VersionedSecretStoreTypeOrmAdapter', () => {
 
     expect(rotated.value).toBe('plain-signing-key');
     expect(repository.rows).toHaveLength(1);
-    expect(repository.rows[0].ciphertext).toMatch(/^vault:/);
+    expect(repository.rows[0].ciphertext).toContain('"ciphertext"');
     expect(JSON.stringify(repository.rows)).not.toContain('plain-signing-key');
     expect((await adapter.get(1, 'signing'))?.value).toBe('plain-signing-key');
     expect((await adapter.getActive('signing'))?.value).toBe(
@@ -104,7 +104,9 @@ describe('VersionedSecretStoreTypeOrmAdapter', () => {
     const repository = new FakeRepository();
     const adapter = adapterWith(repository);
     await adapter.rotate('original', 'signing');
-    repository.rows[0].ciphertext = 'tampered';
+    const parsed = JSON.parse(repository.rows[0].ciphertext) as CipherEnvelope;
+    parsed.authTag = 'bad';
+    repository.rows[0].ciphertext = JSON.stringify(parsed);
 
     await expect(adapter.getActive('signing')).rejects.toThrow(
       'tampered ciphertext',

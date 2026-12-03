@@ -8,6 +8,7 @@ import type {
   PasswordHasher,
   TokenIssuer,
 } from './index.js';
+import type { CipherEnvelope } from './cipher-envelope.js';
 
 describe('crypto and identity ports', () => {
   it('PasswordHasher has async hash/verify', () => {
@@ -21,9 +22,9 @@ describe('crypto and identity ports', () => {
     expect(typeof mock).toBe('function');
   });
 
-  it('EncryptionService has async encrypt/decrypt', () => {
+  it('EncryptionService has async encrypt/decrypt with envelope', () => {
     expectTypeOf<EncryptionService['encrypt']>().returns.toEqualTypeOf<
-      Promise<string>
+      Promise<CipherEnvelope>
     >();
     expectTypeOf<EncryptionService['decrypt']>().returns.toEqualTypeOf<
       Promise<string>
@@ -46,7 +47,7 @@ describe('crypto and identity ports', () => {
       needsRehash: vi.fn(() => false),
     };
     const enc: EncryptionService = {
-      encrypt: vi.fn(async () => 'cipher'),
+      encrypt: vi.fn(async () => ({ kid: 'k', iv: 'i', authTag: 't', ciphertext: 'c' })),
       decrypt: vi.fn(async () => 'plain'),
     };
     const issuer: TokenIssuer = {

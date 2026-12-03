@@ -38,6 +38,8 @@ export const envSchema = Joi.object({
   JWT_ACCESS_TTL: Joi.string().allow('').optional(),
   JWT_REFRESH_TTL: Joi.string().allow('').optional(),
   SECRET_ROTATION_GRACE_MS: Joi.number().integer().min(0).optional(),
+  ENCRYPTION_ACTIVE_KID: Joi.string().allow('').optional(),
+  ENCRYPTION_KEYS: Joi.string().allow('').optional(),
 
   GOOGLE_CLIENT_ID: productionRequiredString(),
   GOOGLE_CLIENT_SECRET: productionRequiredString(),
@@ -134,6 +136,8 @@ export interface Env {
   JWT_ACCESS_TTL?: string;
   JWT_REFRESH_TTL?: string;
   SECRET_ROTATION_GRACE_MS?: number;
+  ENCRYPTION_ACTIVE_KID?: string;
+  ENCRYPTION_KEYS?: string;
 
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
