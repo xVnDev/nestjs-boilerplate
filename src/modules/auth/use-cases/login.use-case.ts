@@ -31,6 +31,14 @@ import {
 } from '../../security/application/audit.emitter.js';
 import type { AuditOutcome } from '../../security/domain/audit-event.js';
 import { LockoutPolicy } from '../../security/domain/lockout-policy.js';
+import {
+  applyLockoutDecision,
+  isLockoutStore,
+  lockoutKeyFor,
+  readLockoutState,
+  registerLockoutFailure,
+  resetLockout,
+} from '../../security/application/lockout-state.js';
 
 function isRepo(v: unknown): v is UserRepository {
   return (
@@ -56,7 +64,8 @@ function isLockoutPolicy(v: unknown): v is LockoutPolicy {
   return (
     !!v &&
     typeof (v as { evaluate?: unknown }).evaluate === 'function' &&
-    typeof (v as { registerFailure?: unknown }).registerFailure === 'function' &&
+    typeof (v as { registerFailure?: unknown }).registerFailure ===
+      'function' &&
     typeof (v as { maxFailedAttempts?: unknown }).maxFailedAttempts === 'number'
   );
 }
@@ -91,14 +100,8 @@ export class LoginUseCase {
           'function'
       ) {
         this.families = arg as RefreshTokenFamilyRepository;
-      } else if (
-        arg &&
-        typeof (arg as { recordFailure?: unknown }).recordFailure ===
-          'function' &&
-        typeof (arg as { isLocked?: unknown }).isLocked === 'function' &&
-        typeof (arg as { reset?: unknown }).reset === 'function'
-      ) {
-        this.lockoutStore = arg as any;
+      } else if (isLockoutStore(arg)) {
+        this.lockoutStore = arg;
       } else if (isLockoutPolicy(arg)) {
         this.lockoutPolicy = arg as LockoutPolicy;
       } else if (
@@ -191,7 +194,7 @@ export class LoginUseCase {
     if (hasCredentials) {
       const normalizedEmail = String(email).trim().toLowerCase();
       const user = await this.users!.findByEmail(normalizedEmail);
-      const lockoutKey = String((user as any)?.id ?? normalizedEmail);
+      const lockoutKey = lockoutKeyFor(user, normalizedEmail);
       const auditActor = (user as any)?.id
         ? String((user as any).id)
         : hashAuditIdentifier(normalizedEmail);
@@ -199,14 +202,8 @@ export class LoginUseCase {
 
       if (this.lockoutStore) {
         let locked = await this.lockoutStore.isLocked(lockoutKey, now);
-        let decision = this.lockoutPolicy.evaluate(
-          {
-            failedAttempts: Number((user as any)?.failedLoginAttempts ?? 0),
-            firstFailedAt: null,
-            lockedUntil: (user as any)?.lockedUntil ?? null,
-            lockoutLevel: (user as any)?.lockoutLevel ?? null,
-            temporaryLockCount: Number((user as any)?.temporaryLockCount ?? 0),
-          },
+        const decision = this.lockoutPolicy.evaluate(
+          readLockoutState(user),
           now,
         );
         locked = locked || decision.locked;
@@ -219,22 +216,16 @@ export class LoginUseCase {
           };
         }
         /* v8 ignore start */
-        if (
-          user &&
-          decision.status === 'active' &&
-          (((user as any).lockoutLevel ?? null) !== decision.level ||
-            Number((user as any).failedLoginAttempts ?? 0) !==
-              decision.failedAttempts ||
-            Number((user as any).temporaryLockCount ?? 0) !==
-              decision.temporaryLockCount)
-        ) {
-          (user as any).applyLockoutState?.({
-            failedLoginAttempts: decision.failedAttempts,
-            lockoutLevel: decision.level,
-            lockedUntil: decision.lockedUntil ? new Date(decision.lockedUntil) : null,
-            temporaryLockCount: decision.temporaryLockCount,
-          });
-          await this.users!.save(user as any);
+        if (user && decision.status === 'active') {
+          const current = readLockoutState(user);
+          if (
+            (current.lockoutLevel ?? null) !== decision.level ||
+            current.failedAttempts !== decision.failedAttempts ||
+            (current.temporaryLockCount ?? 0) !== decision.temporaryLockCount
+          ) {
+            applyLockoutDecision(user, decision);
+            await this.users!.save(user as any);
+          }
         }
         /* v8 ignore stop */
       }
@@ -245,28 +236,20 @@ export class LoginUseCase {
           null,
         );
         if (this.lockoutStore) {
-          await this.lockoutStore.recordFailure(lockoutKey, now);
-          /* v8 ignore start */
           if (user) {
-            const decision = this.lockoutPolicy.registerFailure(
-              {
-                failedAttempts: Number((user as any).failedLoginAttempts ?? 0),
-                firstFailedAt: null,
-                lockedUntil: (user as any).lockedUntil ?? null,
-                lockoutLevel: (user as any).lockoutLevel ?? null,
-                temporaryLockCount: Number((user as any).temporaryLockCount ?? 0),
-              },
+            /* v8 ignore start */
+            await registerLockoutFailure(
+              user,
+              this.lockoutStore,
+              this.lockoutPolicy,
+              lockoutKey,
               now,
             );
-            (user as any).applyLockoutState?.({
-              failedLoginAttempts: decision.failedAttempts,
-              lockoutLevel: decision.level,
-              lockedUntil: decision.lockedUntil ? new Date(decision.lockedUntil) : null,
-              temporaryLockCount: decision.temporaryLockCount,
-            });
             await this.users!.save(user as any);
+            /* v8 ignore stop */
+          } else {
+            await this.lockoutStore.recordFailure(lockoutKey, now);
           }
-          /* v8 ignore stop */
         }
         await this.emitLoginAudit(
           input,
@@ -286,23 +269,13 @@ export class LoginUseCase {
       ).verify(password, user.passwordHash);
       if (!valid) {
         if (this.lockoutStore) {
-          await this.lockoutStore.recordFailure(lockoutKey, now);
-          const decision = this.lockoutPolicy.registerFailure(
-            {
-              failedAttempts: Number((user as any).failedLoginAttempts ?? 0),
-              firstFailedAt: null,
-              lockedUntil: (user as any).lockedUntil ?? null,
-              lockoutLevel: (user as any).lockoutLevel ?? null,
-              temporaryLockCount: Number((user as any).temporaryLockCount ?? 0),
-            },
+          await registerLockoutFailure(
+            user,
+            this.lockoutStore,
+            this.lockoutPolicy,
+            lockoutKey,
             now,
           );
-          (user as any).applyLockoutState?.({
-            failedLoginAttempts: decision.failedAttempts,
-            lockoutLevel: decision.level,
-            lockedUntil: decision.lockedUntil ? new Date(decision.lockedUntil) : null,
-            temporaryLockCount: decision.temporaryLockCount,
-          });
           await this.users!.save(user as any);
         }
         await this.emitLoginAudit(
@@ -320,14 +293,7 @@ export class LoginUseCase {
       }
 
       if (this.lockoutStore) {
-        await this.lockoutStore.reset(lockoutKey);
-        if (
-          Number((user as any).failedLoginAttempts ?? 0) !== 0 ||
-          (user as any).lockoutLevel !== null ||
-          (user as any).lockedUntil !== null ||
-          Number((user as any).temporaryLockCount ?? 0) !== 0
-        ) {
-          (user as any).clearLockout?.();
+        if (await resetLockout(user, this.lockoutStore, lockoutKey)) {
           await this.users!.save(user as any);
         }
       }

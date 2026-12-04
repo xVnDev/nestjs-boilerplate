@@ -6,22 +6,11 @@ import { Injectable } from '@nestjs/common';
 import type { LockoutStorePort } from '../../security/domain/ports/lockout-store.port.js';
 import type { PasswordResetTokenPort } from '../../shared/ports/password-reset-token/password-reset-token.port.js';
 import type { UserRepository } from '../../shared/ports/user-repository.port.js';
-import { isRepo } from './auth-use-case-guards.js';
-
-function isResetTokens(v: unknown): v is PasswordResetTokenPort {
-  return (
-    !!v &&
-    typeof (v as { consume?: unknown }).consume === 'function' &&
-    typeof (v as { issue?: unknown }).issue === 'function'
-  );
-}
-function isStore(v: unknown): v is LockoutStorePort {
-  return (
-    !!v &&
-    typeof (v as { reset?: unknown }).reset === 'function' &&
-    typeof (v as { isLocked?: unknown }).isLocked === 'function'
-  );
-}
+import { isRepo, isResetTokens } from './auth-use-case-guards.js';
+import {
+  clearUserLockout,
+  isLockoutStore,
+} from '../../security/application/lockout-state.js';
 
 @Injectable()
 export class SelfUnlockUseCase {
@@ -34,7 +23,7 @@ export class SelfUnlockUseCase {
       if (arg === undefined || arg === null) continue;
       if (isResetTokens(arg)) this.resetTokens = arg as PasswordResetTokenPort;
       else if (isRepo(arg)) this.users = arg as UserRepository;
-      else if (isStore(arg)) this.lockoutStore = arg as LockoutStorePort;
+      else if (isLockoutStore(arg)) this.lockoutStore = arg;
     }
   }
 
@@ -63,7 +52,7 @@ export class SelfUnlockUseCase {
     if (this.users) {
       const user = await this.users.findById(id);
       if (user && typeof (user as any).clearLockout === 'function') {
-        (user as any).clearLockout();
+        clearUserLockout(user);
         await this.users.save(user as any);
       }
     }

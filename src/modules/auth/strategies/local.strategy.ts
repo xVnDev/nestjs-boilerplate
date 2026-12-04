@@ -19,7 +19,16 @@ import { CredentialVerifier } from '../../security/domain/credential-verifier.js
 import type { LockoutStorePort } from '../../security/domain/ports/lockout-store.port.js';
 import { LOCKOUT_STORE } from '../../security/domain/ports/lockout-store.port.js';
 import { LockoutPolicy } from '../../security/domain/lockout-policy.js';
-import { LOCKOUT_CONFIG, type LockoutConfig } from '../../../common/config/lockout.config.js';
+import {
+  lockoutKeyFor,
+  readLockoutState,
+  registerLockoutFailure,
+  resetLockout,
+} from '../../security/application/lockout-state.js';
+import {
+  LOCKOUT_CONFIG,
+  type LockoutConfig,
+} from '../../../common/config/lockout.config.js';
 
 /**
  * Local username/password strategy. All rules are delegated to ports.
@@ -87,18 +96,9 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
     }
 
     const user = await this.users.findByEmail(normalizedEmail);
-    const lockoutKey = String((user as any)?.id ?? normalizedEmail);
+    const lockoutKey = lockoutKeyFor(user, normalizedEmail);
     if (this.store && user) {
-      const decision = this.lockoutPolicy.evaluate(
-        {
-          failedAttempts: Number((user as any).failedLoginAttempts ?? 0),
-          firstFailedAt: null,
-          lockedUntil: (user as any).lockedUntil ?? null,
-          lockoutLevel: (user as any).lockoutLevel ?? null,
-          temporaryLockCount: Number((user as any).temporaryLockCount ?? 0),
-        },
-        now,
-      );
+      const decision = this.lockoutPolicy.evaluate(readLockoutState(user), now);
       if (decision.locked) {
         throw new UnauthorizedException();
       }
@@ -107,28 +107,20 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
     if (!user || !user.passwordHash) {
       await this.verifier.verify(password, null);
       if (this.store) {
-        await this.store.recordFailure(lockoutKey, now);
-        /* v8 ignore start */
         if (user) {
-          const decision = this.lockoutPolicy.registerFailure(
-            {
-              failedAttempts: Number((user as any).failedLoginAttempts ?? 0),
-              firstFailedAt: null,
-              lockedUntil: (user as any).lockedUntil ?? null,
-              lockoutLevel: (user as any).lockoutLevel ?? null,
-              temporaryLockCount: Number((user as any).temporaryLockCount ?? 0),
-            },
+          /* v8 ignore start */
+          await registerLockoutFailure(
+            user,
+            this.store,
+            this.lockoutPolicy,
+            lockoutKey,
             now,
           );
-          (user as any).applyLockoutState?.({
-            failedLoginAttempts: decision.failedAttempts,
-            lockoutLevel: decision.level,
-            lockedUntil: decision.lockedUntil ? new Date(decision.lockedUntil) : null,
-            temporaryLockCount: decision.temporaryLockCount,
-          });
           await this.users.save(user as any);
+          /* v8 ignore stop */
+        } else {
+          await this.store.recordFailure(lockoutKey, now);
         }
-        /* v8 ignore stop */
       }
       await this.performDummyVerification(password);
       throw new UnauthorizedException();
@@ -137,37 +129,20 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
     const valid = await this.verifier.verify(password, user.passwordHash);
     if (!valid) {
       if (this.store) {
-        await this.store.recordFailure(lockoutKey, now);
-        const decision = this.lockoutPolicy.registerFailure(
-          {
-            failedAttempts: Number((user as any).failedLoginAttempts ?? 0),
-            firstFailedAt: null,
-            lockedUntil: (user as any).lockedUntil ?? null,
-            lockoutLevel: (user as any).lockoutLevel ?? null,
-            temporaryLockCount: Number((user as any).temporaryLockCount ?? 0),
-          },
+        await registerLockoutFailure(
+          user,
+          this.store,
+          this.lockoutPolicy,
+          lockoutKey,
           now,
         );
-        (user as any).applyLockoutState?.({
-          failedLoginAttempts: decision.failedAttempts,
-          lockoutLevel: decision.level,
-          lockedUntil: decision.lockedUntil ? new Date(decision.lockedUntil) : null,
-          temporaryLockCount: decision.temporaryLockCount,
-        });
         await this.users.save(user as any);
       }
       throw new UnauthorizedException();
     }
 
     if (this.store) {
-      await this.store.reset(lockoutKey);
-      if (
-        Number((user as any).failedLoginAttempts ?? 0) !== 0 ||
-        (user as any).lockoutLevel !== null ||
-        (user as any).lockedUntil !== null ||
-        Number((user as any).temporaryLockCount ?? 0) !== 0
-      ) {
-        (user as any).clearLockout?.();
+      if (await resetLockout(user, this.store, lockoutKey)) {
         await this.users.save(user as any);
       }
     }
