@@ -121,6 +121,15 @@ export const envSchema = Joi.object({
     .valid('true', 'false', '1', '0')
     .allow('')
     .optional(),
+
+  OTEL_SERVICE_NAME: Joi.string().trim().min(1).allow('').optional(),
+  OTEL_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  OTEL_EXPORTER_TYPE: Joi.string().valid('otlp', 'none').allow('').optional(),
+  OTEL_SAMPLE_RATE: Joi.number().min(0).max(1).optional(),
+  OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string().uri().allow('').optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -209,6 +218,12 @@ export interface Env {
   RATE_LIMIT_SLIDING_MAX?: number;
   RATE_LIMIT_SLIDING_KEY_PREFIX?: string;
   RATE_LIMIT_SLIDING_ENABLED?: string;
+
+  OTEL_SERVICE_NAME?: string;
+  OTEL_ENABLED?: string;
+  OTEL_EXPORTER_TYPE?: 'otlp' | 'none' | '';
+  OTEL_SAMPLE_RATE?: number;
+  OTEL_EXPORTER_OTLP_ENDPOINT?: string;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

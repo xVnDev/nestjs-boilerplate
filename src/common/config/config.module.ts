@@ -24,6 +24,7 @@ import { deviceConfig } from './device.config.js';
 import { rateLimitConfig } from './rate-limit.config.js';
 import { encryptionConfig } from './encryption.config.js';
 import { lockoutConfig } from './lockout.config.js';
+import { observabilityConfig } from './observability.config.js';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { lockoutConfig } from './lockout.config.js';
         rateLimitConfig,
         encryptionConfig,
         lockoutConfig,
+        observabilityConfig,
       ],
       cache: true,
     }),
