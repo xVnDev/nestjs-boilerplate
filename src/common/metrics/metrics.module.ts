@@ -9,10 +9,12 @@ import {
   PROMETHEUS_REGISTRY,
   createMetricsRegistry,
 } from './metrics-registry.provider.js';
+import { MetricsController } from './metrics.controller.js';
 
 @Global()
 @Module({
   imports: [ConfigModule.forFeature(metricsConfig)],
+  controllers: [MetricsController],
   providers: [
     {
       provide: PROMETHEUS_REGISTRY,
