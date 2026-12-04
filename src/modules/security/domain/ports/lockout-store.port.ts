@@ -1,8 +1,18 @@
-/**
+﻿/**
  * @file Lockout store port.
  */
 
 import { createHash } from 'node:crypto';
+
+export type LockoutLevel = 'temporary' | 'permanent';
+
+export interface LockoutState {
+  failedAttempts: number;
+  firstFailedAt?: number | Date | string | null;
+  lockedUntil?: number | Date | string | null;
+  lockoutLevel?: LockoutLevel | null;
+  temporaryLockCount?: number;
+}
 
 /**
  * Narrow contract for recording failed authentication attempts and
@@ -16,6 +26,8 @@ export interface LockoutStorePort {
   isLocked(key: string, now?: number | Date): Promise<boolean>;
   /** Clears all lock state for `key`. */
   reset(key: string): Promise<void>;
+  /** Optional: returns lockout state for policy decisions. */
+  getState?(key: string, now?: number | Date): Promise<LockoutState | null>;
 }
 
 /** Backwards-compatible alias. */

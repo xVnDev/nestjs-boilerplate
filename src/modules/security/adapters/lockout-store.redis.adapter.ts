@@ -1,10 +1,10 @@
-/**
+﻿/**
  * @file Redis/Keyv-backed lockout store adapter.
  */
 
 import { hashLockoutKey } from '../domain/ports/lockout-store.port.js';
-import type { LockoutStorePort } from '../domain/ports/lockout-store.port.js';
-import { LockoutPolicy } from '../domain/lockout-policy.js';
+import type { LockoutState, LockoutStorePort } from '../domain/ports/lockout-store.port.js';
+import { LockoutPolicy, type LockoutLevel } from '../domain/lockout-policy.js';
 import {
   resolveKeyvArgs,
   type KeyvLike as KeyvLikeType,
@@ -15,6 +15,9 @@ type KeyvLike = KeyvLikeType;
 interface StoredEntry {
   failures: number;
   firstFailureAt: number;
+  lockedUntil: number | null;
+  lockoutLevel: LockoutLevel | null;
+  temporaryLockCount: number;
 }
 
 function toMillis(value: unknown): number {
@@ -36,6 +39,8 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
       'windowSeconds',
       'window',
       'lockSeconds',
+      'temporaryLockSeconds',
+      'permanentAfterCycles',
       'lock',
       'redisUrl',
     ]);
@@ -43,23 +48,17 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     this.namespace = resolved.namespace ?? 'nestjs-ddd:lockout';
     const opts = resolved.options;
     const policyOpts: Record<string, unknown> = { ...opts };
-    if (
-      resolved.numbers[0] !== undefined &&
-      policyOpts.maxFailedAttempts === undefined
-    ) {
+    if (resolved.numbers[0] !== undefined && policyOpts.maxFailedAttempts === undefined) {
       policyOpts.maxFailedAttempts = resolved.numbers[0];
     }
-    if (
-      resolved.numbers[1] !== undefined &&
-      policyOpts.windowSeconds === undefined
-    ) {
+    if (resolved.numbers[1] !== undefined && policyOpts.windowSeconds === undefined) {
       policyOpts.windowSeconds = resolved.numbers[1];
     }
-    if (
-      resolved.numbers[2] !== undefined &&
-      policyOpts.lockSeconds === undefined
-    ) {
+    if (resolved.numbers[2] !== undefined && policyOpts.temporaryLockSeconds === undefined && policyOpts.lockSeconds === undefined) {
       policyOpts.lockSeconds = resolved.numbers[2];
+    }
+    if (resolved.numbers[3] !== undefined && policyOpts.permanentAfterCycles === undefined) {
+      policyOpts.permanentAfterCycles = resolved.numbers[3];
     }
     this.policy = new LockoutPolicy(policyOpts);
   }
@@ -69,61 +68,116 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
   }
 
   private ttlMs(): number {
-    return Math.max(this.policy.windowSeconds, this.policy.lockSeconds) * 1000;
+    // keep state long enough for escalation window; permanent lockout is explicit reset
+    return Math.max(this.policy.windowSeconds, this.policy.temporaryLockSeconds) * 1000 * 10;
   }
 
-  public async recordFailure(
-    identifier: string,
-    now?: number | Date,
-  ): Promise<number> {
-    const current = now === undefined ? Date.now() : toMillis(now);
-    const key = this.keyOf(identifier);
-    let existing: StoredEntry | null = null;
+  private async read(key: string): Promise<StoredEntry | null> {
     try {
       const raw = await this.keyv.get(key);
-      if (raw && typeof raw === 'object') existing = raw as StoredEntry;
+      if (raw && typeof raw === 'object') return raw as StoredEntry;
     } catch {
-      existing = null;
+      return null;
     }
-    let failures = 1;
-    let first = current;
-    if (existing) {
-      if (
-        current - existing.firstFailureAt <=
-        this.policy.windowSeconds * 1000
-      ) {
-        failures = existing.failures + 1;
-        first = existing.firstFailureAt;
+    return null;
+  }
+
+  public async recordFailure(identifier: string, now?: number | Date): Promise<number> {
+    const current = now === undefined ? Date.now() : toMillis(now);
+    const key = this.keyOf(identifier);
+    const existing = await this.read(key);
+    const decision = this.policy.registerFailure(
+      {
+        failedAttempts: existing?.failures ?? 0,
+        firstFailedAt: existing?.firstFailureAt ?? null,
+        lockedUntil: existing?.lockedUntil ?? null,
+        lockoutLevel: existing?.lockoutLevel ?? null,
+        temporaryLockCount: existing?.temporaryLockCount ?? 0,
+      },
+      current,
+    );
+    const next: StoredEntry = {
+      failures: decision.failedAttempts,
+      firstFailureAt:
+        existing?.firstFailureAt &&
+        decision.failedAttempts > 0 &&
+        !this.policy.isWindowExpired(existing.firstFailureAt, current)
+          ? existing.firstFailureAt
+          : decision.failedAttempts > 0
+            ? current
+            : 0,
+      lockedUntil: decision.lockedUntil,
+      lockoutLevel: decision.level,
+      temporaryLockCount: decision.temporaryLockCount,
+    };
+    if (existing && decision.failedAttempts > (existing.failures ?? 0)) {
+      if (!this.policy.isWindowExpired(existing.firstFailureAt, current)) {
+        next.firstFailureAt = existing.firstFailureAt;
       }
     }
-    const entry: StoredEntry = { failures, firstFailureAt: first };
     try {
-      await this.keyv.set(key, entry, this.ttlMs());
+      await this.keyv.set(key, next, this.ttlMs());
     } catch {
       // ignore
     }
-    return failures;
+    return decision.failedAttempts;
   }
 
-  public async isLocked(
-    identifier: string,
-    now?: number | Date,
-  ): Promise<boolean> {
+  public async isLocked(identifier: string, now?: number | Date): Promise<boolean> {
     const current = now === undefined ? Date.now() : toMillis(now);
     const key = this.keyOf(identifier);
-    let existing: StoredEntry | null = null;
-    try {
-      const raw = await this.keyv.get(key);
-      if (raw && typeof raw === 'object') existing = raw as StoredEntry;
-    } catch {
-      existing = null;
-    }
+    const existing = await this.read(key);
     if (!existing) return false;
-    return this.policy.isLocked(
-      existing.failures,
-      existing.firstFailureAt,
+    const decision = this.policy.evaluate(
+      {
+        failedAttempts: existing.failures,
+        firstFailedAt: existing.firstFailureAt,
+        lockedUntil: existing.lockedUntil,
+        lockoutLevel: existing.lockoutLevel,
+        temporaryLockCount: existing.temporaryLockCount,
+      },
       current,
     );
+    if (!decision.locked && existing.lockoutLevel === 'temporary') {
+      try {
+        await this.keyv.set(
+          key,
+          {
+            ...existing,
+            lockoutLevel: null,
+            lockedUntil: null,
+            failures: decision.failedAttempts,
+          },
+          this.ttlMs(),
+        );
+      } catch {
+        // ignore
+      }
+    }
+    return decision.locked;
+  }
+
+  public async getState(identifier: string, now?: number | Date): Promise<LockoutState | null> {
+    const current = now === undefined ? Date.now() : toMillis(now);
+    const existing = await this.read(this.keyOf(identifier));
+    if (!existing) return null;
+    const decision = this.policy.evaluate(
+      {
+        failedAttempts: existing.failures,
+        firstFailedAt: existing.firstFailureAt,
+        lockedUntil: existing.lockedUntil,
+        lockoutLevel: existing.lockoutLevel,
+        temporaryLockCount: existing.temporaryLockCount,
+      },
+      current,
+    );
+    return {
+      failedAttempts: decision.failedAttempts,
+      firstFailedAt: existing.firstFailureAt,
+      lockedUntil: decision.lockedUntil,
+      lockoutLevel: decision.level,
+      temporaryLockCount: decision.temporaryLockCount,
+    };
   }
 
   public async reset(identifier: string): Promise<void> {

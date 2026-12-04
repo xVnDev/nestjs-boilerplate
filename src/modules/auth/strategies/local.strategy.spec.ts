@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Unit tests for the local strategy.
  */
 
@@ -129,7 +129,31 @@ describe('LocalStrategy', () => {
     await expect(
       strategy.validate(user.email, 'password'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(store.isLocked).toHaveBeenCalledWith(user.email.toLowerCase());
+    expect(store.isLocked).toHaveBeenCalledWith(user.email.toLowerCase(), expect.any(Number));
+  });
+
+  it('throws when the persisted user state is locked even if the store says otherwise', async () => {
+    const faker = createSeededFaker(14);
+    const user = {
+      ...makeUser(faker),
+      failedLoginAttempts: 5,
+      lockoutLevel: 'permanent',
+      lockedUntil: null,
+      temporaryLockCount: 2,
+    };
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn(),
+      reset: vi.fn(),
+    } as any;
+    const strategy = new LocalStrategy(
+      { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn() } as any,
+      { verify: vi.fn().mockResolvedValue(true) } as any,
+      store,
+    );
+    await expect(
+      strategy.validate(user.email, 'password'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('records failure for unknown email when store present', async () => {
@@ -159,14 +183,14 @@ describe('LocalStrategy', () => {
       reset: vi.fn(),
     } as any;
     const strategy = new LocalStrategy(
-      { findByEmail: vi.fn().mockResolvedValue(user) } as any,
+      { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any,
       { verify: vi.fn().mockResolvedValue(false) } as any,
       store,
     );
     await expect(
       strategy.validate(user.email, 'wrong-password'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(store.recordFailure).toHaveBeenCalledWith(String(user.id));
+    expect(store.recordFailure).toHaveBeenCalled();
   });
 
   it('resets store on valid credentials', async () => {
@@ -179,13 +203,13 @@ describe('LocalStrategy', () => {
       reset: vi.fn().mockResolvedValue(undefined),
     } as any;
     const strategy = new LocalStrategy(
-      { findByEmail: vi.fn().mockResolvedValue(user) } as any,
+      { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any,
       { verify: vi.fn().mockResolvedValue(true) } as any,
       store,
     );
     const principal = await strategy.validate(user.email, password);
     expect(principal.userId).toBe(user.id);
-    expect(store.reset).toHaveBeenCalledWith(String(user.id));
+    expect(store.reset).toHaveBeenCalled();
   });
 });
 

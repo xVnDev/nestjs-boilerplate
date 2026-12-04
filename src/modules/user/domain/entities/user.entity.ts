@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file User aggregate root.
  */
 
@@ -13,6 +13,8 @@ import {
   UserPasswordChangedEvent,
 } from '../events/user.events.js';
 
+export type UserLockoutLevel = 'temporary' | 'permanent';
+
 type UserConstructorArgs = {
   id: string;
   sub: Sub | string;
@@ -24,6 +26,10 @@ type UserConstructorArgs = {
   isEmailVerified?: boolean;
   email_verified?: boolean;
   roles?: unknown;
+  failedLoginAttempts?: number;
+  lockoutLevel?: UserLockoutLevel | null;
+  lockedUntil?: Date | null;
+  temporaryLockCount?: number;
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -65,6 +71,22 @@ function normaliseUserRoles(input: unknown): string[] {
   return out;
 }
 
+function readNonNegativeInt(value: unknown, fallback = 0): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : fallback;
+}
+
+function readLockoutLevel(value: unknown): UserLockoutLevel | null {
+  return value === 'temporary' || value === 'permanent' ? value : null;
+}
+
+function readDateOrNull(value: unknown): Date | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value : null;
+  const date = new Date(value as any);
+  return Number.isFinite(date.getTime()) ? date : null;
+}
+
 export class User extends Entity<string> {
   public sub: Sub;
   public email: string;
@@ -72,6 +94,10 @@ export class User extends Entity<string> {
   public isActive: boolean;
   public emailVerified: boolean;
   public roles: string[];
+  public failedLoginAttempts: number;
+  public lockoutLevel: UserLockoutLevel | null;
+  public lockedUntil: Date | null;
+  public temporaryLockCount: number;
   public createdAt: Date;
   public updatedAt: Date;
 
@@ -119,6 +145,10 @@ export class User extends Entity<string> {
       props.email_verified;
     this.emailVerified = verified === undefined ? true : Boolean(verified);
     this.roles = normaliseUserRoles(props.roles);
+    this.failedLoginAttempts = readNonNegativeInt(props.failedLoginAttempts, 0);
+    this.lockoutLevel = readLockoutLevel(props.lockoutLevel);
+    this.lockedUntil = readDateOrNull(props.lockedUntil);
+    this.temporaryLockCount = readNonNegativeInt(props.temporaryLockCount, 0);
     this.createdAt = now;
     this.updatedAt = props.updatedAt ?? now;
 
@@ -259,6 +289,35 @@ export class User extends Entity<string> {
     this.isActive = false;
     this.updatedAt = new Date();
     this.recordEvent(new UserDeactivatedEvent(this.id, this.updatedAt));
+  }
+
+  public clearLockout(): void {
+    this.failedLoginAttempts = 0;
+    this.lockoutLevel = null;
+    this.lockedUntil = null;
+    this.temporaryLockCount = 0;
+    this.updatedAt = new Date();
+  }
+
+  public applyLockoutState(state: {
+    failedLoginAttempts?: number;
+    lockoutLevel?: UserLockoutLevel | null;
+    lockedUntil?: Date | null;
+    temporaryLockCount?: number;
+  }): void {
+    if (state.failedLoginAttempts !== undefined) {
+      this.failedLoginAttempts = readNonNegativeInt(state.failedLoginAttempts, 0);
+    }
+    if (state.lockoutLevel !== undefined) {
+      this.lockoutLevel = readLockoutLevel(state.lockoutLevel);
+    }
+    if (state.lockedUntil !== undefined) {
+      this.lockedUntil = readDateOrNull(state.lockedUntil);
+    }
+    if (state.temporaryLockCount !== undefined) {
+      this.temporaryLockCount = readNonNegativeInt(state.temporaryLockCount, 0);
+    }
+    this.updatedAt = new Date();
   }
 
   // ---- Helpers ----

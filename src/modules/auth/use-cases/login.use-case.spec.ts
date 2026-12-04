@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Unit tests for the login use case.
  */
 
@@ -179,7 +179,7 @@ describe('LoginUseCase', () => {
       sub: { toString: () => 'local:id' },
       roles: ['user'],
     };
-    const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
+    const users = { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
     const hasher = {
       hash: vi.fn(),
       verify: vi.fn().mockResolvedValue(false),
@@ -220,7 +220,7 @@ describe('LoginUseCase', () => {
       sub: { toString: () => 'local:id' },
       roles: ['user'],
     };
-    const users = { findByEmail: vi.fn().mockResolvedValue(user) } as any;
+    const users = { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
     const hasher = {
       hash: vi.fn(),
       verify: vi.fn().mockResolvedValue(true),

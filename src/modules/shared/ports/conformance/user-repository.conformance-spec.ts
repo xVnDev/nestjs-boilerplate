@@ -151,5 +151,36 @@ definePortConformance<UserRepository>(
       await adapter.softDelete('d1');
       expect(await adapter.findById('d1')).toBeNull();
     });
+
+    it('persists and clears lockout state', async () => {
+      const adapter = getAdapter();
+      const user = new User({
+        id: 'lock1',
+        sub: Sub.fromLocal('lock1'),
+        email: 'lock1@t.com',
+        passwordHash: 'h',
+      });
+      await adapter.save(user);
+      user.applyLockoutState({
+        failedLoginAttempts: 3,
+        lockoutLevel: 'temporary',
+        lockedUntil: new Date('2026-12-04T00:10:00.000Z'),
+        temporaryLockCount: 1,
+      });
+      await adapter.save(user);
+      const locked = await adapter.findById('lock1');
+      expect(locked?.failedLoginAttempts).toBe(3);
+      expect(locked?.lockoutLevel).toBe('temporary');
+      expect(locked?.lockedUntil?.toISOString()).toBe('2026-12-04T00:10:00.000Z');
+      expect(locked?.temporaryLockCount).toBe(1);
+
+      locked?.clearLockout();
+      if (locked) await adapter.save(locked);
+      const cleared = await adapter.findById('lock1');
+      expect(cleared?.failedLoginAttempts).toBe(0);
+      expect(cleared?.lockoutLevel).toBeNull();
+      expect(cleared?.lockedUntil).toBeNull();
+      expect(cleared?.temporaryLockCount).toBe(0);
+    });
   },
 );

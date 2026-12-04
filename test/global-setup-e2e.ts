@@ -5,6 +5,7 @@ import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastru
 import { AddAuditEventsTable1795719746300 } from '../src/migrations/1795719746300-add-audit-events-table.js';
 import { AddVersionedSecretsTable1795719746301 } from '../src/migrations/1795719746301-add-versioned-secrets-table.js';
 import { FieldEncryption1795719746302 } from '../src/migrations/1795719746302-FieldEncryption.js';
+import { LockoutState1795719746302 } from '../src/migrations/1795719746302-LockoutState.js';
 import { applyTestEncryptionEnv } from './support/test-encryption-env.js';
 
 try {
@@ -35,6 +36,7 @@ export default async function globalSetup() {
       AddAuditEventsTable1795719746300,
       AddVersionedSecretsTable1795719746301,
       FieldEncryption1795719746302,
+      LockoutState1795719746302,
     ],
   });
 
