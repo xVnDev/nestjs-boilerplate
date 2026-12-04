@@ -9,6 +9,11 @@ import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.a
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
 import { LOCKOUT_STORE } from './domain/ports/lockout-store.port.js';
 import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.adapter.js';
+import {
+  lockoutConfig,
+  LOCKOUT_CONFIG,
+  type LockoutConfig,
+} from '../../common/config/lockout.config.js';
 import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';
@@ -66,6 +71,7 @@ import { VersionedSecretStoreMemoryAdapter } from './adapters/versioned-secret-s
 import { VersionedSecretStoreTypeOrmAdapter } from './adapters/versioned-secret-store.typeorm.adapter.js';
 import { VersionedSecretOrmEntity } from './adapters/versioned-secret.orm-entity.js';
 import { ENCRYPTION_SERVICE } from '../shared/ports/tokens.js';
+import { CryptoModule } from '../shared/crypto/crypto.module.js';
 import type { EncryptionService } from '../shared/ports/encryption-service.port.js';
 import { SecretRotationService } from './application/secret-rotation.service.js';
 import { authConfig, AUTH_CONFIG } from '../../common/config/auth.config.js';
@@ -75,8 +81,10 @@ import type { AuthConfig as AuthConfigType } from '../../common/config/auth.conf
   imports: [
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
+    CryptoModule,
     ConfigModule.forFeature(rateLimitConfig),
     ConfigModule.forFeature(authConfig),
+    ConfigModule.forFeature(lockoutConfig),
     ...(isDatabaseConfigured()
       ? [
           TypeOrmModule.forFeature([
@@ -102,7 +110,14 @@ import type { AuthConfig as AuthConfigType } from '../../common/config/auth.conf
     PasswordPolicyEnforcer,
     {
       provide: LOCKOUT_STORE,
-      useFactory: () => new InMemoryLockoutStoreAdapter(),
+      useFactory: (cfg?: LockoutConfig) =>
+        new InMemoryLockoutStoreAdapter({
+          maxFailedAttempts: cfg?.maxFailedAttempts ?? 5,
+          windowSeconds: cfg?.windowSeconds ?? 900,
+          temporaryLockSeconds: cfg?.temporaryLockSeconds ?? 1800,
+          permanentAfterCycles: cfg?.permanentAfterCycles ?? 3,
+        }),
+      inject: [{ token: LOCKOUT_CONFIG, optional: true }],
     },
     {
       provide: TOTP,

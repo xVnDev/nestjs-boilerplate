@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Composition root for the `auth` bounded context.
  */
 
@@ -22,6 +22,7 @@ import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { LOCKOUT_STORE } from '../security/domain/ports/lockout-store.port.js';
+import { lockoutConfig } from '../../common/config/lockout.config.js';
 import { TOTP_SECRET_STORE } from '../security/domain/ports/totp-secret-store.port.js';
 import { MfaChallengeService } from '../security/application/use-cases/mfa-challenge.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
@@ -71,6 +72,7 @@ import {
   imports: [
     ConfigModule.forFeature(authConfig),
     ConfigModule.forFeature(oauthConfig),
+    ConfigModule.forFeature(lockoutConfig),
     forwardRef(() => UserModule),
     QueueModule,
     forwardRef(() => SecurityModule),
@@ -315,9 +317,13 @@ import {
     },
     {
       provide: SelfUnlockUseCase,
-      useFactory: (resetTokens: any, lockoutStore?: any) =>
-        new SelfUnlockUseCase(resetTokens, lockoutStore),
-      inject: [PASSWORD_RESET_TOKEN, { token: LOCKOUT_STORE, optional: true }],
+      useFactory: (users: any, resetTokens: any, lockoutStore?: any) =>
+        new SelfUnlockUseCase(users, resetTokens, lockoutStore),
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_RESET_TOKEN,
+        { token: LOCKOUT_STORE, optional: true },
+      ],
     },
   ],
   exports: [

@@ -26,9 +26,13 @@ function walk(dir: string): string[] {
 describe('no raw process.env outside config', () => {
   it('has no process.env usage in src except config', () => {
     const root = join(process.cwd(), 'src');
-    const files = walk(root).filter(
-      (f) => !relative(root, f).replace(/\\/g, '/').startsWith('common/config'),
-    );
+    const files = walk(root).filter((f) => {
+      const rel = relative(root, f).replace(/\\/g, '/');
+      if (rel.startsWith('common/config')) return false;
+      // Migrations run outside Nest DI; they load keyring from env at deploy time.
+      if (rel.startsWith('migrations/')) return false;
+      return true;
+    });
     const offenders: string[] = [];
     for (const f of files) {
       const content = readFileSync(f, 'utf8');

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Standalone TypeORM data source for the CLI and migrations.
  */
 
@@ -13,6 +13,8 @@ import { AuditEventOrmEntity } from '../../modules/security/adapters/audit-event
 import { VersionedSecretOrmEntity } from '../../modules/security/adapters/versioned-secret.orm-entity.js';
 import { AddAuditEventsTable1795719746300 } from '../../migrations/1795719746300-add-audit-events-table.js';
 import { AddVersionedSecretsTable1795719746301 } from '../../migrations/1795719746301-add-versioned-secrets-table.js';
+import { FieldEncryption1795719746302 } from '../../migrations/1795719746302-FieldEncryption.js';
+import { LockoutState1795719746302 } from '../../migrations/1795719746302-LockoutState.js';
 
 const config = databaseConfig() as unknown as DatabaseConfig;
 
@@ -38,5 +40,7 @@ export const dataSource = new DataSource({
     AddUsersTable1795719746298,
     AddAuditEventsTable1795719746300,
     AddVersionedSecretsTable1795719746301,
+    FieldEncryption1795719746302,
+    LockoutState1795719746302,
   ],
 });

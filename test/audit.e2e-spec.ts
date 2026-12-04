@@ -14,6 +14,7 @@ import {
   PASSWORD_HASHER,
   USER_REPOSITORY,
 } from '../src/modules/shared/ports/tokens.js';
+import { AuditLogMemoryAdapter } from '../src/modules/security/adapters/audit-log.memory.adapter.js';
 import { AUDIT_LOG } from '../src/modules/security/domain/ports/audit-log.port.js';
 import type { AuditEvent } from '../src/modules/security/domain/audit-event.js';
 import { hashAuditIdentifier } from '../src/modules/security/application/audit.emitter.js';
@@ -28,6 +29,9 @@ describe('Audit emission (e2e)', () => {
   let app: INestApplication;
   const faker = createSeededFaker(808);
   const sensitiveValues = new Set<string>();
+  // Keep this suite's audit trail isolated from other e2e files: when a real
+  // database is configured, concurrent specs append to the same audit table.
+  const auditStore = new AuditLogMemoryAdapter();
 
   function rememberSensitiveValue(...values: Array<string | undefined>): void {
     for (const value of values) {
@@ -41,7 +45,10 @@ describe('Audit emission (e2e)', () => {
         ...(isDatabaseConfigured() ? [PersistenceModule] : []),
         AuthModule,
       ],
-    }).compile();
+    })
+      .overrideProvider(AUDIT_LOG)
+      .useValue(auditStore)
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
@@ -57,7 +64,7 @@ describe('Audit emission (e2e)', () => {
   function auditLog(): {
     query: (query?: Record<string, unknown>) => Promise<AuditEvent[]>;
   } {
-    return app.get(AUDIT_LOG) as any;
+    return auditStore as any;
   }
 
   async function seedUser() {

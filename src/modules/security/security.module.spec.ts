@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Unit tests for SecurityModule wiring.
  */
 
@@ -48,8 +48,15 @@ describe('SecurityModule', () => {
       delete: vi.fn(async () => ({ affected: 1 })),
     };
     const encryption = {
-      encrypt: vi.fn(async (value: string) => `encrypted:${value}`),
-      decrypt: vi.fn(async (ciphertext: string) => ciphertext),
+      encrypt: vi.fn(async (value: string) => ({
+        kid: 'v1',
+        iv: 'iv',
+        authTag: 'tag',
+        ciphertext: Buffer.from(value, 'utf8').toString('base64'),
+      })),
+      decrypt: vi.fn(async (envelope: { ciphertext: string }) =>
+        Buffer.from(envelope.ciphertext, 'base64').toString('utf8'),
+      ),
     };
     const auditRepository = {
       find: vi.fn(async () => []),
@@ -88,7 +95,12 @@ describe('SecurityModule', () => {
 
     const moduleRef = await Test.createTestingModule({
       imports: [StubSecretProvidersModule, SecurityModule],
-    }).compile();
+    })
+      // SecurityModule imports CryptoModule, so override its provider to assert
+      // that the persistent store receives the injected encryption port.
+      .overrideProvider(ENCRYPTION_SERVICE)
+      .useValue(encryption)
+      .compile();
 
     expect(moduleRef.get(VERSIONED_SECRET_STORE)).toBeInstanceOf(
       VersionedSecretStoreTypeOrmAdapter,
@@ -103,8 +115,8 @@ describe('SecurityModule', () => {
       expect.objectContaining({
         purpose: 'signing',
         version: 1,
-        ciphertext: 'encrypted:signing-secret',
         isActive: true,
+        ciphertext: expect.stringContaining('"ciphertext"'),
       }),
     );
     expect(repository.update).toHaveBeenCalledWith(

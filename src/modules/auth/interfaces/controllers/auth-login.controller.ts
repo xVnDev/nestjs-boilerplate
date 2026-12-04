@@ -35,7 +35,7 @@ export class AuthLoginController {
       throw new UnauthorizedException();
     }
     if (kind === 'locked') {
-      throw new UnauthorizedException('account temporarily locked');
+      throw new UnauthorizedException();
     }
     if (kind === 'mfaChallenge' || kind === 'challenge') {
       return {

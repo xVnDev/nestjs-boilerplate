@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file TypeORM user repository adapter.
  */
 
@@ -10,6 +10,7 @@ import { User } from '../../domain/entities/user.entity.js';
 import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserUniquenessService } from '../../domain/services/user-uniqueness.service.js';
 import { UserOrmEntity } from '../persistence/user.orm-entity.js';
+import { blindIndex } from '../../../../common/crypto/blind-index.js';
 
 @Injectable()
 export class TypeOrmUserRepositoryAdapter implements UserRepository {
@@ -37,21 +38,26 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
     );
   }
 
-  /* v8 ignore start */
   private toOrm(user: User): UserOrmEntity {
     const row = new UserOrmEntity();
     row.id = user.id;
     row.sub = user.sub.value;
     row.email = user.email;
+    row.emailBlindIndex = blindIndex(user.email.trim().toLowerCase(), {
+      context: 'user.email',
+    });
     row.passwordHash = user.passwordHash;
     row.isActive = user.isActive;
     row.emailVerified = user.emailVerified;
+    row.failedLoginAttempts = user.failedLoginAttempts ?? 0;
+    row.lockoutLevel = user.lockoutLevel ?? null;
+    row.lockedUntil = user.lockedUntil ?? null;
+    row.temporaryLockCount = user.temporaryLockCount ?? 0;
     row.createdAt = user.createdAt;
     row.updatedAt = user.updatedAt;
     row.deletedAt = null;
     return row;
   }
-  /* v8 ignore stop */
 
   private toDomain(row: UserOrmEntity): User {
     return new User({
@@ -61,6 +67,10 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
       passwordHash: row.passwordHash,
       isActive: row.isActive,
       emailVerified: row.emailVerified,
+      failedLoginAttempts: row.failedLoginAttempts,
+      lockoutLevel: row.lockoutLevel,
+      lockedUntil: row.lockedUntil,
+      temporaryLockCount: row.temporaryLockCount,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -90,8 +100,11 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
+    const normalized = email.trim().toLowerCase();
     const row = await this.getRepository().findOne({
-      where: { email: email.trim().toLowerCase() },
+      where: {
+        emailBlindIndex: blindIndex(normalized, { context: 'user.email' }),
+      },
     });
     return row ? this.toDomain(row) : null;
   }

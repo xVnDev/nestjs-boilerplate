@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Typed resilience configuration slice registered via registerAs.
  */
 
@@ -40,7 +40,7 @@ export const resilienceConfig = registerAs<ResilienceConfig>(
         Number.isFinite(parsedHalfOpen) && parsedHalfOpen > 0
           ? parsedHalfOpen
           : 1,
-      enabled: true,
+      enabled: env.RESILIENCE_ENABLED !== 'false',
     };
   },
 );

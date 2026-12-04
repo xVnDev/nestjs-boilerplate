@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Joi environment schema, typed Env and validateEnv helper.
  */
 
@@ -38,6 +38,9 @@ export const envSchema = Joi.object({
   JWT_ACCESS_TTL: Joi.string().allow('').optional(),
   JWT_REFRESH_TTL: Joi.string().allow('').optional(),
   SECRET_ROTATION_GRACE_MS: Joi.number().integer().min(0).optional(),
+  ENCRYPTION_ACTIVE_KID: Joi.string().allow('').optional(),
+  ENCRYPTION_KEYS: Joi.string().allow('').optional(),
+  ENCRYPTION_BLIND_INDEX_KEY: Joi.string().allow('').optional(),
 
   GOOGLE_CLIENT_ID: productionRequiredString(),
   GOOGLE_CLIENT_SECRET: productionRequiredString(),
@@ -83,6 +86,10 @@ export const envSchema = Joi.object({
   BREAKER_FAILURE_THRESHOLD: Joi.number().integer().min(1).optional(),
   BREAKER_RESET_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
   BREAKER_HALF_OPEN_MAX_CALLS: Joi.number().integer().min(1).optional(),
+  RESILIENCE_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
 
   SECURITY_DUMMY_HASH: Joi.string().allow('').optional(),
   SECURITY_TIMING_TOLERANCE_MS: Joi.number().integer().min(1).optional(),
@@ -94,6 +101,8 @@ export const envSchema = Joi.object({
   LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number().integer().min(1).optional(),
   LOCKOUT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   LOCKOUT_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_TEMPORARY_LOCK_SECONDS: Joi.number().integer().min(1).optional(),
+  LOCKOUT_PERMANENT_AFTER_CYCLES: Joi.number().integer().min(1).optional(),
   SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS: Joi.number()
     .integer()
     .min(1)
@@ -105,6 +114,13 @@ export const envSchema = Joi.object({
 
   RATE_LIMIT_ACCOUNT_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
   RATE_LIMIT_ACCOUNT_LIMIT: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_WINDOW_MS: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_MAX: Joi.number().integer().min(1).optional(),
+  RATE_LIMIT_SLIDING_KEY_PREFIX: Joi.string().allow('').optional(),
+  RATE_LIMIT_SLIDING_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -126,6 +142,9 @@ export interface Env {
   JWT_ACCESS_TTL?: string;
   JWT_REFRESH_TTL?: string;
   SECRET_ROTATION_GRACE_MS?: number;
+  ENCRYPTION_ACTIVE_KID?: string;
+  ENCRYPTION_KEYS?: string;
+  ENCRYPTION_BLIND_INDEX_KEY?: string;
 
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -165,6 +184,7 @@ export interface Env {
   BREAKER_FAILURE_THRESHOLD?: number;
   BREAKER_RESET_TIMEOUT_MS?: number;
   BREAKER_HALF_OPEN_MAX_CALLS?: number;
+  RESILIENCE_ENABLED?: string;
 
   SECURITY_DUMMY_HASH?: string;
   SECURITY_TIMING_TOLERANCE_MS?: number;
@@ -176,6 +196,8 @@ export interface Env {
   LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
   LOCKOUT_WINDOW_SECONDS?: number;
   LOCKOUT_LOCK_SECONDS?: number;
+  LOCKOUT_TEMPORARY_LOCK_SECONDS?: number;
+  LOCKOUT_PERMANENT_AFTER_CYCLES?: number;
   SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS?: number;
   SECURITY_LOCKOUT_WINDOW_SECONDS?: number;
   SECURITY_LOCKOUT_LOCK_SECONDS?: number;
@@ -183,6 +205,10 @@ export interface Env {
 
   RATE_LIMIT_ACCOUNT_WINDOW_SECONDS?: number;
   RATE_LIMIT_ACCOUNT_LIMIT?: number;
+  RATE_LIMIT_SLIDING_WINDOW_MS?: number;
+  RATE_LIMIT_SLIDING_MAX?: number;
+  RATE_LIMIT_SLIDING_KEY_PREFIX?: string;
+  RATE_LIMIT_SLIDING_ENABLED?: string;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;

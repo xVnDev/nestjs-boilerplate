@@ -29,8 +29,14 @@ export const passwordHasherMemoryAdapter = {
 export const encryptionServiceMemoryAdapter = {
   name: 'in-memory',
   create: (): EncryptionService => ({
-    encrypt: async (value: string) => `enc:${value}`,
-    decrypt: async (ciphertext: string) => ciphertext.replace(/^enc:/, ''),
+    encrypt: async (plaintext: string) => ({
+      kid: 'mem-v1',
+      iv: 'mem-iv',
+      authTag: 'mem-tag',
+      ciphertext: Buffer.from(plaintext, 'utf8').toString('base64'),
+    }),
+    decrypt: async (envelope) =>
+      Buffer.from(envelope.ciphertext, 'base64').toString('utf8'),
   }),
 };
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Port conformance: tokens, purity and one-to-one mapping.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -25,6 +25,8 @@ const TOKENS = [
   'REFRESH_TOKEN_FAMILY_REPOSITORY',
   'TOKEN_BLACKLIST',
   'PASSWORD_RESET_TOKEN',
+  'RATE_LIMIT_STORE',
+  'RESILIENCE_EXECUTOR',
 ] as const;
 
 function walk(dir: string): string[] {
@@ -107,12 +109,12 @@ function countExportedInterfaces(source: string): number {
 }
 
 describe('port conformance', () => {
-  it('exports all twelve tokens', () => {
+  it('exports shared port tokens', () => {
     for (const name of TOKENS) {
       expect((ports as Record<string, unknown>)[name]).toBeDefined();
     }
     const values = TOKENS.map((n) => (ports as Record<string, unknown>)[n]);
-    expect(new Set(values).size).toBe(15);
+    expect(new Set(values).size).toBe(TOKENS.length);
   });
 
   it('port layer is import-pure', () => {
@@ -123,13 +125,13 @@ describe('port conformance', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('has one interface per token (15 total)', () => {
+  it('has one interface per token', () => {
     const files = walk(PORTS_DIR).filter((f) => f.endsWith('.port.ts'));
     const total = files.reduce(
       (acc, f) => acc + countExportedInterfaces(readFileSync(f, 'utf8')),
       0,
     );
-    expect(total).toBe(15);
+    expect(total).toBe(TOKENS.length);
   });
 
   it('detects a forbidden import via a stubbed file reader', () => {

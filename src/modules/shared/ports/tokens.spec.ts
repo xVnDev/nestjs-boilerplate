@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file Token registry spec.
  */
 import { describe, expect, it } from 'vitest';
@@ -10,14 +10,16 @@ import {
   MAIL,
   MAIL_STATUS_STORE,
   PASSWORD_HASHER,
+  RATE_LIMIT_STORE,
   REPOSITORY_PORT,
   QUEUE,
+  RESILIENCE_EXECUTOR,
   TOKEN_ISSUER,
   type PortToken,
 } from './tokens.js';
 
 describe('port tokens', () => {
-  it('exports exactly eight unique symbols', () => {
+  it('exports exactly 12 unique symbols', () => {
     const tokens = [
       PASSWORD_HASHER,
       TOKEN_ISSUER,
@@ -29,9 +31,11 @@ describe('port tokens', () => {
       MAIL,
       MAIL_STATUS_STORE,
       REPOSITORY_PORT,
+      RATE_LIMIT_STORE,
+      RESILIENCE_EXECUTOR,
     ];
-    expect(tokens).toHaveLength(10);
-    expect(new Set(tokens).size).toBe(10);
+    expect(tokens).toHaveLength(12);
+    expect(new Set(tokens).size).toBe(12);
     for (const token of tokens) {
       expect(typeof token).toBe('symbol');
     }
@@ -48,6 +52,8 @@ describe('port tokens', () => {
     expect(Symbol.keyFor(MAIL)).toBe('MAIL');
     expect(Symbol.keyFor(MAIL_STATUS_STORE)).toBe('MAIL_STATUS_STORE');
     expect(Symbol.keyFor(REPOSITORY_PORT)).toBe('REPOSITORY_PORT');
+    expect(Symbol.keyFor(RATE_LIMIT_STORE)).toBe('RATE_LIMIT_STORE');
+    expect(Symbol.keyFor(RESILIENCE_EXECUTOR)).toBe('RESILIENCE_EXECUTOR');
   });
 
   it('PortToken is invariant in its type parameter', () => {

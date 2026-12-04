@@ -9,16 +9,7 @@ import {
   isAuditEmitter,
   type AuditEmitterLike,
 } from '../audit.emitter.js';
-
-function isStore(value: unknown): value is LockoutStorePort {
-  return (
-    !!value &&
-    typeof (value as { recordFailure?: unknown }).recordFailure ===
-      'function' &&
-    typeof (value as { isLocked?: unknown }).isLocked === 'function' &&
-    typeof (value as { reset?: unknown }).reset === 'function'
-  );
-}
+import { isLockoutStore } from '../lockout-state.js';
 
 @Injectable()
 export class LockoutGuardService {
@@ -28,7 +19,7 @@ export class LockoutGuardService {
   public constructor(...args: unknown[]) {
     for (const arg of args) {
       if (arg === undefined || arg === null) continue;
-      if (isStore(arg)) this.store = arg as LockoutStorePort;
+      if (isLockoutStore(arg)) this.store = arg;
       else if (isAuditEmitter(arg)) this.audit = arg;
     }
   }
@@ -79,7 +70,7 @@ export class LockoutGuardService {
         outcome: 'denied',
         metadata: { reason: 'locked' },
       });
-      throw new UnauthorizedException('account temporarily locked');
+      throw new UnauthorizedException();
     }
   }
 }

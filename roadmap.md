@@ -170,11 +170,11 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P08-09` | P08 · Advanced Security | 3 | `feat(sec): add dual rate limiting (per IP and per account)` | ✅ Done |
 | `P08-10` | P08 · Advanced Security | 4 | `feat(sec): add security audit log port and sensitive-event instrumentation` | ✅ Done |
 | `P08-11` | P08 · Advanced Security | 4 | `feat(crypto): add versioned secrets-rotation service` | ✅ Done |
-| `P09-01` | P09 · Hardening & Observability | 1 | `feat(sec): add sliding-window rate limiting` | ⬜ Planned |
-| `P09-02` | P09 · Hardening & Observability | 1 | `feat(resilience): add circuit breaker for third-party calls` | ⬜ Planned |
-| `P09-03` | P09 · Hardening & Observability | 1 | `feat(crypto): add AES-256-GCM key rotation` | ⬜ Planned |
-| `P09-04` | P09 · Hardening & Observability | 1 | `feat(db): add AES-256-GCM field-level encryption at rest` | ⬜ Planned |
-| `P09-05` | P09 · Hardening & Observability | 1 | `feat(auth): add temporary and permanent account lockout` | ⬜ Planned |
+| `P09-01` | P09 · Hardening & Observability | 1 | `feat(sec): add sliding-window rate limiting` | ✅ Done |
+| `P09-02` | P09 · Hardening & Observability | 1 | `feat(resilience): add circuit breaker for third-party calls` | ✅ Done |
+| `P09-03` | P09 · Hardening & Observability | 1 | `feat(crypto): add AES-256-GCM key rotation` | ✅ Done |
+| `P09-04` | P09 · Hardening & Observability | 1 | `feat(db): add AES-256-GCM field-level encryption at rest` | ✅ Done |
+| `P09-05` | P09 · Hardening & Observability | 1 | `feat(auth): add temporary and permanent account lockout` | ✅ Done |
 | `P09-06` | P09 · Hardening & Observability | 2 | `feat(observability): bootstrap OpenTelemetry SDK and instrumentation` | ⬜ Planned |
 | `P09-07` | P09 · Hardening & Observability | 2 | `feat(observability): expose Prometheus metrics endpoint` | ⬜ Planned |
 | `P09-08` | P09 · Hardening & Observability | 2 | `feat(observability): add alerting with Telegram/Slack/Discord/email adapters` | ⬜ Planned |
