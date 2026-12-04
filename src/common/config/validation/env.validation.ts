@@ -140,6 +140,10 @@ export const envSchema = Joi.object({
   SLACK_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
   SLACK_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
   SLACK_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  DISCORD_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
+  DISCORD_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
+  DISCORD_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -244,6 +248,10 @@ export interface Env {
   SLACK_ENABLED?: string;
   SLACK_WEBHOOK_URL?: string;
   SLACK_TIMEOUT_MS?: number;
+
+  DISCORD_ENABLED?: string;
+  DISCORD_WEBHOOK_URL?: string;
+  DISCORD_TIMEOUT_MS?: number;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;
