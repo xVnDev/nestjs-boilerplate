@@ -13,12 +13,14 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  Optional,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { RATE_LIMIT_STORE } from '../../modules/shared/ports/tokens.js';
 import type { RateLimitStore } from '../../modules/shared/ports/rate-limit-store.port.js';
 import { RATE_LIMIT_CONFIG } from '../config/rate-limit.config.js';
 import type { RateLimitConfig } from '../config/rate-limit.config.js';
+import { MetricsService } from '../metrics/metrics.service.js';
 
 function readString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0
@@ -46,6 +48,7 @@ export class SlidingWindowRateLimitGuard implements CanActivate {
     private readonly store: RateLimitStore,
     @Inject(RATE_LIMIT_CONFIG)
     private readonly config: RateLimitConfig,
+    @Optional() private readonly metrics?: MetricsService,
   ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -63,6 +66,8 @@ export class SlidingWindowRateLimitGuard implements CanActivate {
 
     const retryAfterSeconds = Math.max(1, Math.ceil(cfg.windowMs / 1000));
     const response = context.switchToHttp().getResponse();
+    const routePath = this.resolveRoutePath(request ?? {});
+    this.metrics?.recordRateLimitRejection(routePath);
     if (typeof response?.setHeader === 'function') {
       response.setHeader('Retry-After', String(retryAfterSeconds));
     } else if (typeof response?.header === 'function') {
@@ -98,5 +103,16 @@ export class SlidingWindowRateLimitGuard implements CanActivate {
     }
 
     return `${prefix}:ip:${readIp(request)}`;
+  }
+
+  private resolveRoutePath(request: Record<string, unknown>): string {
+    const route = (request.route ?? {}) as Record<string, unknown>;
+    const routePath = readString(route.path);
+    const baseUrl = readString(request.baseUrl);
+    if (routePath) {
+      return `${baseUrl ?? ''}${routePath}`;
+    }
+    const path = readString(request.path);
+    return path ?? 'unmatched';
   }
 }

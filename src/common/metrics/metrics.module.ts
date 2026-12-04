@@ -10,6 +10,7 @@ import {
   createMetricsRegistry,
 } from './metrics-registry.provider.js';
 import { MetricsController } from './metrics.controller.js';
+import { MetricsService } from './metrics.service.js';
 
 @Global()
 @Module({
@@ -21,7 +22,8 @@ import { MetricsController } from './metrics.controller.js';
       useFactory: (): ReturnType<typeof createMetricsRegistry> =>
         createMetricsRegistry(),
     },
+    MetricsService,
   ],
-  exports: [PROMETHEUS_REGISTRY, ConfigModule],
+  exports: [PROMETHEUS_REGISTRY, MetricsService, ConfigModule],
 })
 export class MetricsModule {}
