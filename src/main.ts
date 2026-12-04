@@ -29,7 +29,6 @@ async function bootstrap() {
     bufferLogs: true,
   });
 
-  app.enableShutdownHooks();
   const originalClose = app.close.bind(app);
   app.close = async (...args: Parameters<typeof app.close>) => {
     await shutdownObservability();
@@ -60,6 +59,7 @@ async function bootstrap() {
     xFrameOptions: { action: 'deny' },
     strictTransportSecurity: configService.get('app.nodeEnv') === 'production',
   });
+  app.enableShutdownHooks();
   await app.listen(configService.get<number>('app.port') ?? 3000);
 }
 

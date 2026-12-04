@@ -45,6 +45,13 @@ describe('observabilityConfig', () => {
     expect(result.otlpEndpoint).toBeUndefined();
   });
 
+  it('falls back when OTEL_ENABLED is not a recognized boolean', () => {
+    process.env.OTEL_ENABLED = 'yes';
+
+    const result = observabilityConfig() as ObservabilityConfig;
+    expect(result.enabled).toBe(false);
+  });
+
   it('normalizes invalid sample rate and exporter type to safe defaults', () => {
     process.env.OTEL_SAMPLE_RATE = '2';
     (process.env as Record<string, string | undefined>).OTEL_EXPORTER_TYPE =

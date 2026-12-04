@@ -3,7 +3,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { observabilityConfig } from '../src/common/config/observability.config.js';
+import { loadObservabilityConfigFromEnv } from '../src/common/config/observability.config.js';
 import {
   bootstrapObservability,
   shutdownObservability,
@@ -41,7 +41,9 @@ describe('Observability bootstrap (e2e)', () => {
     shutdownMock.mockClear();
     process.env.OTEL_ENABLED = 'false';
 
-    const handle = await bootstrapObservability(observabilityConfig());
+    const handle = await bootstrapObservability(
+      loadObservabilityConfigFromEnv(),
+    );
 
     expect(startMock).not.toHaveBeenCalled();
     await handle.shutdown();
@@ -56,7 +58,9 @@ describe('Observability bootstrap (e2e)', () => {
     process.env.OTEL_EXPORTER_TYPE = 'none';
     process.env.OTEL_SAMPLE_RATE = '1';
 
-    const handle = await bootstrapObservability(observabilityConfig());
+    const handle = await bootstrapObservability(
+      loadObservabilityConfigFromEnv(),
+    );
     expect(startMock).toHaveBeenCalledTimes(1);
 
     await handle.shutdown();

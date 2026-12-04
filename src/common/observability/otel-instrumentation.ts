@@ -10,6 +10,7 @@ import {
   AlwaysOnSampler,
   InMemorySpanExporter,
   ParentBasedSampler,
+  SimpleSpanProcessor,
   TraceIdRatioBasedSampler,
   type SpanExporter,
 } from '@opentelemetry/sdk-trace';
@@ -64,7 +65,7 @@ export async function createOtelRuntime(
       [ATTR_SERVICE_NAME]: config.serviceName,
     }),
     sampler: createSampler(config.sampleRate),
-    traceExporter: spanExporter,
+    spanProcessors: [new SimpleSpanProcessor({ exporter: spanExporter })],
     instrumentations: [new HttpInstrumentation(), new PgInstrumentation()],
   });
 
