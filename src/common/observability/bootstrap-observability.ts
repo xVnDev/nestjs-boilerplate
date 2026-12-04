@@ -15,6 +15,8 @@ const noopHandle: ObservabilityBootstrapHandle = {
   shutdown: async () => undefined,
 };
 
+let activeHandle: ObservabilityBootstrapHandle = noopHandle;
+
 /**
  * Bootstraps OpenTelemetry for the current process.
  *
@@ -25,6 +27,7 @@ export async function bootstrapObservability(
   config: ObservabilityConfig,
 ): Promise<ObservabilityBootstrapHandle> {
   if (!config.enabled) {
+    activeHandle = noopHandle;
     return noopHandle;
   }
 
@@ -32,11 +35,19 @@ export async function bootstrapObservability(
   runtime.sdk.start();
 
   let stopped = false;
-  return {
+  activeHandle = {
     shutdown: async () => {
       if (stopped) return;
       stopped = true;
       await runtime.sdk.shutdown();
     },
   };
+  return activeHandle;
+}
+
+/**
+ * Shuts down the active observability runtime, if any.
+ */
+export async function shutdownObservability(): Promise<void> {
+  await activeHandle.shutdown();
 }

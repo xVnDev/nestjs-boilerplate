@@ -3,7 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
-import type { Env } from './env.interface.js';
+// process.env is read as a generic record for bootstrap-time access.
 
 /** Supported OTel exporter modes. */
 export type ObservabilityExporterType = 'otlp' | 'none';
@@ -36,6 +36,46 @@ function readSampleRate(envValue: unknown, fallback: number): number {
   return parsed;
 }
 
+function readObservabilityConfig(
+  env: Record<string, unknown>,
+): ObservabilityConfig {
+  const exporterTypeRaw =
+    typeof env.OTEL_EXPORTER_TYPE === 'string'
+      ? env.OTEL_EXPORTER_TYPE.trim().toLowerCase()
+      : '';
+  const exporterType: ObservabilityExporterType =
+    exporterTypeRaw === 'otlp' ? 'otlp' : 'none';
+  const serviceName =
+    typeof env.OTEL_SERVICE_NAME === 'string' &&
+    env.OTEL_SERVICE_NAME.trim().length > 0
+      ? env.OTEL_SERVICE_NAME.trim()
+      : 'nestjs-ddd';
+  const otlpEndpoint =
+    typeof env.OTEL_EXPORTER_OTLP_ENDPOINT === 'string' &&
+    env.OTEL_EXPORTER_OTLP_ENDPOINT.trim().length > 0
+      ? env.OTEL_EXPORTER_OTLP_ENDPOINT.trim()
+      : undefined;
+
+  return {
+    serviceName,
+    enabled: readBoolean(env.OTEL_ENABLED, false),
+    exporterType,
+    sampleRate: readSampleRate(env.OTEL_SAMPLE_RATE, 1),
+    otlpEndpoint,
+  };
+}
+
+/**
+ * Reads observability config from process environment for bootstrap.
+ *
+ * @returns Observability config for early process bootstrap.
+ */
+export function loadObservabilityConfigFromEnv(): ObservabilityConfig {
+  return readObservabilityConfig(
+    process.env as unknown as Record<string, unknown>,
+  );
+}
+
 /**
  * Typed observability configuration slice.
  *
@@ -43,33 +83,7 @@ function readSampleRate(envValue: unknown, fallback: number): number {
  */
 export const observabilityConfig = registerAs<ObservabilityConfig>(
   'observability',
-  () => {
-    const env = process.env as unknown as Env;
-    const exporterTypeRaw =
-      typeof env.OTEL_EXPORTER_TYPE === 'string'
-        ? env.OTEL_EXPORTER_TYPE.trim().toLowerCase()
-        : '';
-    const exporterType: ObservabilityExporterType =
-      exporterTypeRaw === 'otlp' ? 'otlp' : 'none';
-    const serviceName =
-      typeof env.OTEL_SERVICE_NAME === 'string' &&
-      env.OTEL_SERVICE_NAME.trim().length > 0
-        ? env.OTEL_SERVICE_NAME.trim()
-        : 'nestjs-ddd';
-    const otlpEndpoint =
-      typeof env.OTEL_EXPORTER_OTLP_ENDPOINT === 'string' &&
-      env.OTEL_EXPORTER_OTLP_ENDPOINT.trim().length > 0
-        ? env.OTEL_EXPORTER_OTLP_ENDPOINT.trim()
-        : undefined;
-
-    return {
-      serviceName,
-      enabled: readBoolean(env.OTEL_ENABLED, false),
-      exporterType,
-      sampleRate: readSampleRate(env.OTEL_SAMPLE_RATE, 1),
-      otlpEndpoint,
-    };
-  },
+  () => loadObservabilityConfigFromEnv(),
 );
 
 /** DI token under which the observability config slice is registered. */
