@@ -136,6 +136,10 @@ export const envSchema = Joi.object({
   TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
   TELEGRAM_API_BASE_URL: Joi.string().uri().allow('').optional(),
   TELEGRAM_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  SLACK_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
+  SLACK_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
+  SLACK_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -236,6 +240,10 @@ export interface Env {
   TELEGRAM_CHAT_ID?: string;
   TELEGRAM_API_BASE_URL?: string;
   TELEGRAM_TIMEOUT_MS?: number;
+
+  SLACK_ENABLED?: string;
+  SLACK_WEBHOOK_URL?: string;
+  SLACK_TIMEOUT_MS?: number;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;
