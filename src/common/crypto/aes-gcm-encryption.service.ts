@@ -8,6 +8,7 @@ import type {
   EncryptionService,
 } from '../../modules/shared/ports/encryption-service.port.js';
 import type { EncryptionConfig } from '../config/encryption.config.js';
+import type { MetricsService } from '../metrics/metrics.service.js';
 
 function keyFromBase64(value: string): Buffer {
   const key = Buffer.from(value, 'base64');
@@ -21,7 +22,10 @@ export class AesGcmEncryptionService implements EncryptionService {
   private activeKid: string;
   private readonly keys: Map<string, Buffer>;
 
-  public constructor(config: EncryptionConfig) {
+  public constructor(
+    config: EncryptionConfig,
+    private readonly metrics?: MetricsService,
+  ) {
     this.activeKid = config.activeKid;
     this.keys = new Map(
       Object.entries(config.keys).map(([kid, key]) => [
@@ -35,10 +39,12 @@ export class AesGcmEncryptionService implements EncryptionService {
   }
 
   public async encrypt(plaintext: string): Promise<CipherEnvelope> {
+    this.metrics?.recordFieldEncryptionOperation('encrypt');
     return this.encryptSync(plaintext);
   }
 
   public async decrypt(envelope: CipherEnvelope): Promise<string> {
+    this.metrics?.recordFieldEncryptionOperation('decrypt');
     return this.decryptSync(envelope);
   }
 
@@ -81,8 +87,10 @@ export class AesGcmEncryptionService implements EncryptionService {
 
   public rotateActiveKid(nextKid: string): void {
     if (!this.keys.has(nextKid)) {
+      this.metrics?.recordKeyRotation('rotate', 'failure');
       throw new Error('Rotation key not found');
     }
     this.activeKid = nextKid;
+    this.metrics?.recordKeyRotation('rotate', 'success');
   }
 }

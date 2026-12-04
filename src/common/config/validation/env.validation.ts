@@ -122,6 +122,15 @@ export const envSchema = Joi.object({
     .allow('')
     .optional(),
 
+  METRICS_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  METRICS_PATH: Joi.string().trim().allow('').optional(),
+  METRICS_AUTH_HEADER: Joi.string().trim().allow('').optional(),
+  METRICS_AUTH_TOKEN_ENV: Joi.string().trim().allow('').optional(),
+  METRICS_AUTH_TOKEN: Joi.string().allow('').optional(),
+
   OTEL_SERVICE_NAME: Joi.string().trim().min(1).allow('').optional(),
   OTEL_ENABLED: Joi.string()
     .valid('true', 'false', '1', '0')
@@ -218,6 +227,12 @@ export interface Env {
   RATE_LIMIT_SLIDING_MAX?: number;
   RATE_LIMIT_SLIDING_KEY_PREFIX?: string;
   RATE_LIMIT_SLIDING_ENABLED?: string;
+
+  METRICS_ENABLED?: string;
+  METRICS_PATH?: string;
+  METRICS_AUTH_HEADER?: string;
+  METRICS_AUTH_TOKEN_ENV?: string;
+  METRICS_AUTH_TOKEN?: string;
 
   OTEL_SERVICE_NAME?: string;
   OTEL_ENABLED?: string;

@@ -9,6 +9,7 @@ import type {
 } from '../ports/circuit-breaker.port.js';
 import type { ResilienceExecutor } from '../ports/resilience-executor.port.js';
 import type { ResilienceConfig } from '../../../common/config/resilience.config.js';
+import type { MetricsService } from '../../../common/metrics/metrics.service.js';
 
 export interface ResilienceFallback {
   get<T>(key: string): Promise<T | null | undefined> | T | null | undefined;
@@ -34,6 +35,7 @@ export class ResilienceExecutorAdapter implements ResilienceExecutor {
     private readonly config: ResilienceConfig,
     private readonly fallback?: ResilienceFallback | CachePort,
     private readonly options: ResilienceExecutorOptions = {},
+    private readonly metrics?: MetricsService,
   ) {}
 
   public async execute<T>(
@@ -66,6 +68,7 @@ export class ResilienceExecutorAdapter implements ResilienceExecutor {
     const previous = this.lastStates.get(key) ?? 'CLOSED';
     if (previous !== current) {
       this.lastStates.set(key, current);
+      this.metrics?.recordCircuitBreakerTransition({ key, previous, current });
       this.options.onStateChange?.({
         key,
         previous,
