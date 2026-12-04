@@ -124,6 +124,21 @@ describe('createOtelRuntime', () => {
     expect(runtime.spanExporter).toBeDefined();
   });
 
+  it('uses the OTLP exporter without an endpoint override', async () => {
+    otlpCtorMock.mockClear();
+    const { createOtelRuntime } = await import('./otel-instrumentation.js');
+    const config: ObservabilityConfig = {
+      serviceName: 'nestjs-ddd',
+      enabled: true,
+      exporterType: 'otlp',
+      sampleRate: 1,
+    };
+
+    await createOtelRuntime(config);
+
+    expect(otlpCtorMock).toHaveBeenCalledWith(undefined);
+  });
+
   it('does not include endpoint credentials in sdk options', async () => {
     nodeSdkCtorMock.mockClear();
     const { createOtelRuntime } = await import('./otel-instrumentation.js');
