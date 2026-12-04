@@ -11,13 +11,20 @@ import {
   type EncryptionConfig,
 } from '../../../common/config/encryption.config.js';
 import { AesGcmEncryptionService } from '../../../common/crypto/aes-gcm-encryption.service.js';
+import { registerEncryptedColumnService } from '../../../common/crypto/encrypted-column.transformer.js';
+import { registerBlindIndexKey } from '../../../common/crypto/blind-index.js';
 
 @Module({
   imports: [ConfigModule.forFeature(encryptionConfig)],
   providers: [
     {
       provide: ENCRYPTION_SERVICE,
-      useFactory: (cfg: EncryptionConfig) => new AesGcmEncryptionService(cfg),
+      useFactory: (cfg: EncryptionConfig) => {
+        const svc = new AesGcmEncryptionService(cfg);
+        registerEncryptedColumnService(svc);
+        registerBlindIndexKey(cfg.blindIndexKey);
+        return svc;
+      },
       inject: [ENCRYPTION_CONFIG],
     },
   ],

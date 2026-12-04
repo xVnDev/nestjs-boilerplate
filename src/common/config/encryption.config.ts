@@ -15,6 +15,8 @@ export interface EncryptionKeyConfig {
 export interface EncryptionConfig {
   activeKid: string;
   keys: Record<string, string>;
+  /** Dedicated key for blind indexes (base64 32 bytes). */
+  blindIndexKey: string;
 }
 
 function isBase64Key32(value: string): boolean {
@@ -33,10 +35,20 @@ const keyEntrySchema = Joi.object<EncryptionKeyConfig>({
     ),
 });
 
-export const encryptionConfigSchema = Joi.object<EncryptionConfig>({
+export const encryptionConfigSchema = Joi.object({
   activeKid: Joi.string().trim().min(1).required(),
   keys: Joi.array().items(keyEntrySchema).min(1).required(),
-}).custom((value: EncryptionConfig, helpers) => {
+  blindIndexKey: Joi.string()
+    .trim()
+    .required()
+    .custom((value: string, helpers) =>
+      isBase64Key32(value)
+        ? value
+        : helpers.error('any.invalid', {
+            message: 'blindIndexKey must be base64 32 bytes',
+          }),
+    ),
+}).custom((value: any, helpers) => {
   const map = new Map<string, string>();
   for (const entry of value.keys as unknown as EncryptionKeyConfig[]) {
     if (map.has(entry.kid)) {
@@ -49,7 +61,11 @@ export const encryptionConfigSchema = Joi.object<EncryptionConfig>({
       message: `activeKid ${value.activeKid} not found in keys`,
     });
   }
-  return { activeKid: value.activeKid, keys: Object.fromEntries(map) };
+  return {
+    activeKid: value.activeKid,
+    keys: Object.fromEntries(map),
+    blindIndexKey: value.blindIndexKey,
+  };
 });
 
 function parseKeys(raw: string | undefined): EncryptionKeyConfig[] {
@@ -73,9 +89,10 @@ export const encryptionConfig = registerAs<EncryptionConfig>('encryption', () =>
     rawKeys && rawKeys.trim().length > 0
       ? parseKeys(rawKeys)
       : [{ kid: activeKid, key: env.ENCRYPTION_KEY ?? '' }];
+  const blindIndexKey = env.ENCRYPTION_BLIND_INDEX_KEY ?? env.ENCRYPTION_KEY ?? '';
 
   const { error, value } = encryptionConfigSchema.validate(
-    { activeKid, keys },
+    { activeKid, keys, blindIndexKey },
     { abortEarly: false, allowUnknown: false },
   );
   if (error) {

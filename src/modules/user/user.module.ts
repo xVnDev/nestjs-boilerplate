@@ -22,6 +22,7 @@ import { GetUserUseCase } from './application/use-cases/get-user.use-case.js';
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { SecurityModule } from '../security/security.module.js';
+import { CryptoModule } from '../shared/crypto/crypto.module.js';
 import { PasswordPolicyEnforcer } from '../security/application/use-cases/password-policy.enforcer.js';
 
 // Capture the database availability decision at module-definition time so it
@@ -32,6 +33,7 @@ const dbConfigured = isDatabaseConfigured();
 @Module({
   imports: [
     ConfigModule.forFeature(authConfig),
+    CryptoModule,
     forwardRef(() => AuthModule),
     forwardRef(() => SecurityModule),
     ...(dbConfigured ? [TypeOrmModule.forFeature([UserOrmEntity])] : []),

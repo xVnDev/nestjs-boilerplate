@@ -2,13 +2,16 @@
  * @file Unit tests for {@link TypeOrmUserRepositoryAdapter}.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
+import { registerBlindIndexKey } from '../../../../common/crypto/blind-index.js';
 import { EntityManager, Repository } from 'typeorm';
 import { TypeOrmUserRepositoryAdapter } from './typeorm-user-repository.adapter.js';
 import { User } from '../../domain/entities/user.entity.js';
 import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserOrmEntity } from '../persistence/user.orm-entity.js';
 import * as Uniqueness from '../../domain/services/user-uniqueness.service.js';
+
+beforeAll(() => registerBlindIndexKey(Buffer.alloc(32,7).toString('base64')));
 
 describe('TypeOrmUserRepositoryAdapter', () => {
   it('returns null on findById miss', async () => {
@@ -116,10 +119,12 @@ describe('TypeOrmUserRepositoryAdapter', () => {
     const adapter = new TypeOrmUserRepositoryAdapter(repo);
     expect(await adapter.findBySub(Sub.fromLocal('abc'))).toBeNull();
     expect(await adapter.findByEmail('a@b.com')).toBeNull();
+    expect(repo.findOne).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ emailBlindIndex: expect.any(String) }) }));
   });
 
   it('supports EntityManager constructor', async () => {
     const row = {
+      emailBlindIndex: 'x',
       id: 'u1',
       sub: 'local:abc',
       email: 'a@b.com',
@@ -194,6 +199,7 @@ describe('TypeOrmUserRepositoryAdapter', () => {
 
   it('maps rows on findBySub, findByEmail and findAll', async () => {
     const row = {
+      emailBlindIndex: 'x',
       id: 'u1',
       sub: 'local:abc',
       email: 'a@b.com',
@@ -221,6 +227,7 @@ describe('TypeOrmUserRepositoryAdapter', () => {
 
   it('links external identity when row exists', async () => {
     const row = {
+      emailBlindIndex: 'x',
       id: 'u1',
       sub: 'local:abc',
       email: 'a@b.com',

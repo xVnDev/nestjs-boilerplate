@@ -95,7 +95,12 @@ describe('SecurityModule', () => {
 
     const moduleRef = await Test.createTestingModule({
       imports: [StubSecretProvidersModule, SecurityModule],
-    }).compile();
+    })
+      // SecurityModule imports CryptoModule, so override its provider to assert
+      // that the persistent store receives the injected encryption port.
+      .overrideProvider(ENCRYPTION_SERVICE)
+      .useValue(encryption)
+      .compile();
 
     expect(moduleRef.get(VERSIONED_SECRET_STORE)).toBeInstanceOf(
       VersionedSecretStoreTypeOrmAdapter,

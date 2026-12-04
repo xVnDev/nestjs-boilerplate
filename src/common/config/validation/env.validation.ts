@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file Joi environment schema, typed Env and validateEnv helper.
  */
 
@@ -40,6 +40,7 @@ export const envSchema = Joi.object({
   SECRET_ROTATION_GRACE_MS: Joi.number().integer().min(0).optional(),
   ENCRYPTION_ACTIVE_KID: Joi.string().allow('').optional(),
   ENCRYPTION_KEYS: Joi.string().allow('').optional(),
+  ENCRYPTION_BLIND_INDEX_KEY: Joi.string().allow('').optional(),
 
   GOOGLE_CLIENT_ID: productionRequiredString(),
   GOOGLE_CLIENT_SECRET: productionRequiredString(),
@@ -138,6 +139,7 @@ export interface Env {
   SECRET_ROTATION_GRACE_MS?: number;
   ENCRYPTION_ACTIVE_KID?: string;
   ENCRYPTION_KEYS?: string;
+  ENCRYPTION_BLIND_INDEX_KEY?: string;
 
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;

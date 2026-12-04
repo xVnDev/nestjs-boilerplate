@@ -29,6 +29,14 @@ export class AesGcmEncryptionService implements EncryptionService {
   }
 
   public async encrypt(plaintext: string): Promise<CipherEnvelope> {
+    return this.encryptSync(plaintext);
+  }
+
+  public async decrypt(envelope: CipherEnvelope): Promise<string> {
+    return this.decryptSync(envelope);
+  }
+
+  public encryptSync(plaintext: string): CipherEnvelope {
     const kid = this.activeKid;
     const key = this.keys.get(kid);
     /* v8 ignore next -- defensive: constructor/rotate guarantee active key */
@@ -49,7 +57,7 @@ export class AesGcmEncryptionService implements EncryptionService {
     };
   }
 
-  public async decrypt(envelope: CipherEnvelope): Promise<string> {
+  public decryptSync(envelope: CipherEnvelope): string {
     const key = this.keys.get(envelope.kid);
     if (!key) throw new Error('Encryption key not found');
     const iv = Buffer.from(envelope.iv, 'base64');
@@ -69,3 +77,4 @@ export class AesGcmEncryptionService implements EncryptionService {
     this.activeKid = nextKid;
   }
 }
+

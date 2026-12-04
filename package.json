@@ -28,6 +28,7 @@
     "lint:fix": "oxlint --fix --type-aware src/ test/ scripts/",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:integration": "vitest run --config vitest.e2e.config.ts",
     "test:cov": "vitest run --config vitest.unit.config.ts --coverage",
     "test:watch": "vitest --config vitest.unit.config.ts",
     "docs:check": "node scripts/check-links.mjs",

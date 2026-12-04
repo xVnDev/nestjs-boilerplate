@@ -4,12 +4,19 @@ import { AddUsersTable1795719746298 } from '../src/modules/user/infrastructure/p
 import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746299-AddUserEmailVerified.js';
 import { AddAuditEventsTable1795719746300 } from '../src/migrations/1795719746300-add-audit-events-table.js';
 import { AddVersionedSecretsTable1795719746301 } from '../src/migrations/1795719746301-add-versioned-secrets-table.js';
+import { FieldEncryption1795719746302 } from '../src/migrations/1795719746302-FieldEncryption.js';
+import { applyTestEncryptionEnv } from './support/test-encryption-env.js';
 
 try {
   process.loadEnvFile();
 } catch {
   // `.env` is optional; CI supplies `DATABASE_URL` directly.
 }
+
+// The global setup runs before per-file setup files, so it must apply the
+// deterministic test keyring itself before running the field-encryption
+// migration.
+applyTestEncryptionEnv();
 
 export default async function globalSetup() {
   const url = process.env.DATABASE_URL;
@@ -27,6 +34,7 @@ export default async function globalSetup() {
       AddUserEmailVerified1795719746299,
       AddAuditEventsTable1795719746300,
       AddVersionedSecretsTable1795719746301,
+      FieldEncryption1795719746302,
     ],
   });
 
