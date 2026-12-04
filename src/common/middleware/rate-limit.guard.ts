@@ -32,7 +32,9 @@ function readIp(request: Record<string, unknown>): string {
   if (forwarded) return forwarded.split(',')[0]?.trim() || 'unknown-ip';
   return (
     readString(request.ip) ??
-    readString((request.socket as Record<string, unknown> | undefined)?.remoteAddress) ??
+    readString(
+      (request.socket as Record<string, unknown> | undefined)?.remoteAddress,
+    ) ??
     'unknown-ip'
   );
 }
@@ -50,7 +52,9 @@ export class SlidingWindowRateLimitGuard implements CanActivate {
     const cfg = this.config.slidingWindow;
     if (!cfg.enabled) return true;
 
-    const request = context.switchToHttp().getRequest<Record<string, unknown>>();
+    const request = context
+      .switchToHttp()
+      .getRequest<Record<string, unknown>>();
     const now = Date.now();
     const key = this.resolveKey(request ?? {}, cfg.keyPrefix);
     const count = await this.store.increment(key, cfg.windowMs, now);
@@ -87,7 +91,9 @@ export class SlidingWindowRateLimitGuard implements CanActivate {
       readString(body.account);
 
     if (account) {
-      const digest = createHash('sha256').update(account.toLowerCase()).digest('hex');
+      const digest = createHash('sha256')
+        .update(account.toLowerCase())
+        .digest('hex');
       return `${prefix}:account:${digest}`;
     }
 

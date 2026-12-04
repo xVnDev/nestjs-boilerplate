@@ -1,6 +1,6 @@
 # P09 · Step 1 — Hardening Controls
 
-**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P09-01`, `P09-02`, `P09-03`, `P09-04`, `P09-05` stay in the roadmap; this file lists the final atomic split (`P09-01a` … `P09-05d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -228,13 +228,13 @@ Add a sliding-window rate limiter with a swappable storage adapter, a third-part
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] E2E green for sliding-window burst/cooldown, circuit-breaker degradation/recovery, lockout levels, and field-encryption queryability.
-- [ ] Real-Postgres integration spec confirms raw columns hold ciphertext and blind-index equality queries work; old ciphertext decrypts after key rotation.
-- [ ] All touched-port conformance specs pass unchanged across memory/Redis and all adapters; circuit-breaker state-machine spec covers every transition.
-- [ ] Typed config validated; no secrets, keys or PII committed; lint/format/typecheck clean.
-- [ ] Security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] E2E green for sliding-window burst/cooldown, circuit-breaker degradation/recovery, lockout levels, and field-encryption queryability.
+- [x] Real-Postgres integration spec confirms raw columns hold ciphertext and blind-index equality queries work; old ciphertext decrypts after key rotation.
+- [x] All touched-port conformance specs pass unchanged across memory/Redis and all adapters; circuit-breaker state-machine spec covers every transition.
+- [x] Typed config validated; no secrets, keys or PII committed; lint/format/typecheck clean.
+- [x] Security audit (`npm audit --audit-level=high`) passes; no version-sync script exists beyond the release task.
+- [x] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
   `P09-01a` → `P09-01b` → `P09-01c` → `P09-01d` → `P09-02a` → `P09-02b` → `P09-02c` → `P09-03a` → `P09-03b` → `P09-03c` → `P09-04a` → `P09-04b` → `P09-04c` → `P09-05a` → `P09-05b` → `P09-05c` → `P09-05d`.
-- [ ] Status for umbrella IDs `P09-01`, `P09-02`, `P09-03`, `P09-04`, `P09-05` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P09-01`, `P09-02`, `P09-03`, `P09-04`, `P09-05` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step. Step 1 leaves the release/docs criterion for Step 3, as planned.

@@ -13,7 +13,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     const envelope = await svc.encrypt('secret-value');
     await expect(svc.decrypt(envelope)).resolves.toBe('secret-value');
@@ -24,7 +24,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     const a = await svc.encrypt('same');
     const b = await svc.encrypt('same');
@@ -36,7 +36,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1, v2: KEY_V2 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     const v1Envelope = await svc.encrypt('legacy');
     svc.rotateActiveKid('v2');
@@ -50,7 +50,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     const envelope = await svc.encrypt('sensitive');
     await expect(
@@ -73,7 +73,7 @@ describe('AesGcmEncryptionService', () => {
         new AesGcmEncryptionService({
           activeKid: 'v9',
           keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+          blindIndexKey: KEY_V1,
         }),
     ).toThrow(/Active encryption key not found/);
   });
@@ -84,7 +84,7 @@ describe('AesGcmEncryptionService', () => {
         new AesGcmEncryptionService({
           activeKid: 'v1',
           keys: { v1: Buffer.alloc(16).toString('base64') },
-      blindIndexKey: KEY_V1,
+          blindIndexKey: KEY_V1,
         }),
     ).toThrow(/Invalid encryption key length/);
   });
@@ -93,7 +93,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     await expect(
       svc.decrypt({ kid: 'missing', iv: 'a', authTag: 'b', ciphertext: 'c' }),
@@ -104,7 +104,7 @@ describe('AesGcmEncryptionService', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     expect(() => svc.rotateActiveKid('v2')).toThrow(/Rotation key not found/);
   });

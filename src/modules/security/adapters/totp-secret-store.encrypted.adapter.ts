@@ -3,7 +3,10 @@
  */
 
 import type { TotpSecretStorePort } from '../domain/ports/totp-secret-store.port.js';
-import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type {
+  CipherEnvelope,
+  EncryptionService,
+} from '../../shared/ports/encryption-service.port.js';
 import { TotpEnrollment } from '../domain/entities/totp-enrollment.entity.js';
 
 function isStore(v: unknown): v is TotpSecretStorePort {

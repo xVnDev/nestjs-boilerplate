@@ -3,7 +3,10 @@
  */
 
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import type { CipherEnvelope, EncryptionService } from '../../modules/shared/ports/encryption-service.port.js';
+import type {
+  CipherEnvelope,
+  EncryptionService,
+} from '../../modules/shared/ports/encryption-service.port.js';
 import type { EncryptionConfig } from '../config/encryption.config.js';
 
 function keyFromBase64(value: string): Buffer {
@@ -21,7 +24,10 @@ export class AesGcmEncryptionService implements EncryptionService {
   public constructor(config: EncryptionConfig) {
     this.activeKid = config.activeKid;
     this.keys = new Map(
-      Object.entries(config.keys).map(([kid, key]) => [kid, keyFromBase64(key)]),
+      Object.entries(config.keys).map(([kid, key]) => [
+        kid,
+        keyFromBase64(key),
+      ]),
     );
     if (!this.keys.has(this.activeKid)) {
       throw new Error('Active encryption key not found');
@@ -66,7 +72,10 @@ export class AesGcmEncryptionService implements EncryptionService {
     const decipher = createDecipheriv('aes-256-gcm', key, iv);
     decipher.setAAD(Buffer.from(`${envelope.kid}:${envelope.iv}`, 'utf8'));
     decipher.setAuthTag(authTag);
-    const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+    const plaintext = Buffer.concat([
+      decipher.update(ciphertext),
+      decipher.final(),
+    ]);
     return plaintext.toString('utf8');
   }
 
@@ -77,4 +86,3 @@ export class AesGcmEncryptionService implements EncryptionService {
     this.activeKid = nextKid;
   }
 }
-

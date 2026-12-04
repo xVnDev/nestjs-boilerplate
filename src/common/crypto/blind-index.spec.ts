@@ -3,7 +3,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { blindIndex, clearBlindIndexKey, registerBlindIndexKey } from './blind-index.js';
+import {
+  blindIndex,
+  clearBlindIndexKey,
+  registerBlindIndexKey,
+} from './blind-index.js';
 
 describe('blindIndex', () => {
   it('is deterministic for equal plaintext', () => {
@@ -51,6 +55,8 @@ describe('blindIndex', () => {
   });
 
   it('accepts utf8 key material', () => {
-    expect(blindIndex('a', { key: 'plain-secret-key' })).toMatch(/^[a-f0-9]{64}$/);
+    expect(blindIndex('a', { key: 'plain-secret-key' })).toMatch(
+      /^[a-f0-9]{64}$/,
+    );
   });
 });

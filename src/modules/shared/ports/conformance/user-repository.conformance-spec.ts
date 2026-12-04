@@ -53,7 +53,7 @@ function makeTypeOrmRepo() {
   return repo;
 }
 
-beforeAll(() => registerBlindIndexKey(Buffer.alloc(32,9).toString('base64')));
+beforeAll(() => registerBlindIndexKey(Buffer.alloc(32, 9).toString('base64')));
 
 definePortConformance<UserRepository>(
   'UserRepository',
@@ -171,7 +171,9 @@ definePortConformance<UserRepository>(
       const locked = await adapter.findById('lock1');
       expect(locked?.failedLoginAttempts).toBe(3);
       expect(locked?.lockoutLevel).toBe('temporary');
-      expect(locked?.lockedUntil?.toISOString()).toBe('2026-12-04T00:10:00.000Z');
+      expect(locked?.lockedUntil?.toISOString()).toBe(
+        '2026-12-04T00:10:00.000Z',
+      );
       expect(locked?.temporaryLockCount).toBe(1);
 
       locked?.clearLockout();

@@ -3,7 +3,10 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import { ResilienceExecutorAdapter, type ResilienceFallback } from './resilience-executor.adapter.js';
+import {
+  ResilienceExecutorAdapter,
+  type ResilienceFallback,
+} from './resilience-executor.adapter.js';
 
 describe('ResilienceExecutorAdapter', () => {
   const config = {
@@ -26,7 +29,9 @@ describe('ResilienceExecutorAdapter', () => {
     const operation = vi.fn(async () => ({ ok: false }));
     const adapter = new ResilienceExecutorAdapter(breaker, config, fallback);
 
-    await expect(adapter.execute(operation, 'svc')).resolves.toEqual({ ok: true });
+    await expect(adapter.execute(operation, 'svc')).resolves.toEqual({
+      ok: true,
+    });
     expect(breaker.execute).toHaveBeenCalledTimes(1);
     expect(operation).not.toHaveBeenCalled();
     expect(fallback.get).toHaveBeenCalledWith('svc');
@@ -52,7 +57,9 @@ describe('ResilienceExecutorAdapter', () => {
       state: vi.fn(() => 'CLOSED' as const),
     };
     const adapter = new ResilienceExecutorAdapter(breaker, config);
-    await expect(adapter.execute(async () => 'x', 'svc')).rejects.toThrow('boom');
+    await expect(adapter.execute(async () => 'x', 'svc')).rejects.toThrow(
+      'boom',
+    );
   });
 
   it('emits structured state-change events without PII', async () => {
@@ -77,7 +84,9 @@ describe('ResilienceExecutorAdapter', () => {
       current: 'OPEN',
       at: '2026-01-01T00:00:00.000Z',
     });
-    expect(JSON.stringify(onStateChange.mock.calls)).not.toMatch(/password|email|token/i);
+    expect(JSON.stringify(onStateChange.mock.calls)).not.toMatch(
+      /password|email|token/i,
+    );
   });
 
   it('uses the current time when no clock is provided', async () => {

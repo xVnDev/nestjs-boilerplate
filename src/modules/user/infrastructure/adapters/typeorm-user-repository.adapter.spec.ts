@@ -11,7 +11,7 @@ import { Sub } from '../../domain/value-objects/sub.vo.js';
 import { UserOrmEntity } from '../persistence/user.orm-entity.js';
 import * as Uniqueness from '../../domain/services/user-uniqueness.service.js';
 
-beforeAll(() => registerBlindIndexKey(Buffer.alloc(32,7).toString('base64')));
+beforeAll(() => registerBlindIndexKey(Buffer.alloc(32, 7).toString('base64')));
 
 describe('TypeOrmUserRepositoryAdapter', () => {
   it('returns null on findById miss', async () => {
@@ -119,7 +119,11 @@ describe('TypeOrmUserRepositoryAdapter', () => {
     const adapter = new TypeOrmUserRepositoryAdapter(repo);
     expect(await adapter.findBySub(Sub.fromLocal('abc'))).toBeNull();
     expect(await adapter.findByEmail('a@b.com')).toBeNull();
-    expect(repo.findOne).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ emailBlindIndex: expect.any(String) }) }));
+    expect(repo.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ emailBlindIndex: expect.any(String) }),
+      }),
+    );
   });
 
   it('supports EntityManager constructor', async () => {
@@ -207,7 +211,7 @@ describe('TypeOrmUserRepositoryAdapter', () => {
       isActive: true,
       emailVerified: true,
       failedLoginAttempts: 2,
-      lockoutLevel: "temporary" as const,
+      lockoutLevel: 'temporary' as const,
       lockedUntil: new Date('2026-01-01T00:10:00.000Z'),
       temporaryLockCount: 1,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),

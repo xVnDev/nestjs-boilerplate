@@ -30,7 +30,10 @@ function normalizeKey(key: string): Buffer {
   return Buffer.from(key, 'utf8');
 }
 
-export function blindIndex(plaintext: string, options: BlindIndexOptions = {}): string {
+export function blindIndex(
+  plaintext: string,
+  options: BlindIndexOptions = {},
+): string {
   const rawKey = options.key ?? registeredBlindIndexKey;
   if (!rawKey) {
     throw new Error('Blind index key not configured');

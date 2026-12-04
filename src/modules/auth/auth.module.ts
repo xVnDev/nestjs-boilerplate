@@ -319,7 +319,11 @@ import {
       provide: SelfUnlockUseCase,
       useFactory: (users: any, resetTokens: any, lockoutStore?: any) =>
         new SelfUnlockUseCase(users, resetTokens, lockoutStore),
-      inject: [USER_REPOSITORY, PASSWORD_RESET_TOKEN, { token: LOCKOUT_STORE, optional: true }],
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_RESET_TOKEN,
+        { token: LOCKOUT_STORE, optional: true },
+      ],
     },
   ],
   exports: [

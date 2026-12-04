@@ -31,7 +31,9 @@ const keyEntrySchema = Joi.object<EncryptionKeyConfig>({
     .custom((value: string, helpers) =>
       isBase64Key32(value)
         ? value
-        : helpers.error('any.invalid', { message: 'key must be base64 32 bytes' }),
+        : helpers.error('any.invalid', {
+            message: 'key must be base64 32 bytes',
+          }),
     ),
 });
 
@@ -52,7 +54,9 @@ export const encryptionConfigSchema = Joi.object({
   const map = new Map<string, string>();
   for (const entry of value.keys as unknown as EncryptionKeyConfig[]) {
     if (map.has(entry.kid)) {
-      return helpers.error('any.invalid', { message: `duplicate kid ${entry.kid}` });
+      return helpers.error('any.invalid', {
+        message: `duplicate kid ${entry.kid}`,
+      });
     }
     map.set(entry.kid, entry.key);
   }
@@ -69,36 +73,46 @@ export const encryptionConfigSchema = Joi.object({
 });
 
 function parseKeys(raw: string | undefined): EncryptionKeyConfig[] {
-  /* v8 ignore next -- covered by empty/undefined env fallback tests; v8 branch accounting */ if (!raw || raw.trim().length === 0) return [];
+  /* v8 ignore next -- covered by empty/undefined env fallback tests; v8 branch accounting */ if (
+    !raw ||
+    raw.trim().length === 0
+  )
+    return [];
   const parsed = JSON.parse(raw) as unknown;
   if (Array.isArray(parsed)) return parsed as EncryptionKeyConfig[];
   if (parsed && typeof parsed === 'object') {
-    return Object.entries(parsed as Record<string, string>).map(([kid, key]) => ({
-      kid,
-      key,
-    }));
+    return Object.entries(parsed as Record<string, string>).map(
+      ([kid, key]) => ({
+        kid,
+        key,
+      }),
+    );
   }
   throw new Error('ENCRYPTION_KEYS must be a JSON array or object');
 }
 
-export const encryptionConfig = registerAs<EncryptionConfig>('encryption', () => {
-  const env = process.env;
-  const activeKid = env.ENCRYPTION_ACTIVE_KID ?? 'v1';
-  const rawKeys = env.ENCRYPTION_KEYS;
-  const keys =
-    rawKeys && rawKeys.trim().length > 0
-      ? parseKeys(rawKeys)
-      : [{ kid: activeKid, key: env.ENCRYPTION_KEY ?? '' }];
-  const blindIndexKey = env.ENCRYPTION_BLIND_INDEX_KEY ?? env.ENCRYPTION_KEY ?? '';
+export const encryptionConfig = registerAs<EncryptionConfig>(
+  'encryption',
+  () => {
+    const env = process.env;
+    const activeKid = env.ENCRYPTION_ACTIVE_KID ?? 'v1';
+    const rawKeys = env.ENCRYPTION_KEYS;
+    const keys =
+      rawKeys && rawKeys.trim().length > 0
+        ? parseKeys(rawKeys)
+        : [{ kid: activeKid, key: env.ENCRYPTION_KEY ?? '' }];
+    const blindIndexKey =
+      env.ENCRYPTION_BLIND_INDEX_KEY ?? env.ENCRYPTION_KEY ?? '';
 
-  const { error, value } = encryptionConfigSchema.validate(
-    { activeKid, keys, blindIndexKey },
-    { abortEarly: false, allowUnknown: false },
-  );
-  if (error) {
-    throw new Error(`Encryption config validation error: ${error.message}`);
-  }
-  return value as EncryptionConfig;
-});
+    const { error, value } = encryptionConfigSchema.validate(
+      { activeKid, keys, blindIndexKey },
+      { abortEarly: false, allowUnknown: false },
+    );
+    if (error) {
+      throw new Error(`Encryption config validation error: ${error.message}`);
+    }
+    return value as EncryptionConfig;
+  },
+);
 
 export const ENCRYPTION_CONFIG = encryptionConfig.KEY;

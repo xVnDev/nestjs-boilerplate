@@ -5,7 +5,10 @@
  * serialized per storage key to avoid concurrent read-modify-write races.
  */
 
-import { resolveKeyvArgs, type KeyvLike } from '../../../common/keyv/keyv-adapter.utils.js';
+import {
+  resolveKeyvArgs,
+  type KeyvLike,
+} from '../../../common/keyv/keyv-adapter.utils.js';
 import type { RateLimitStore } from '../ports/rate-limit-store.port.js';
 
 interface WindowState {
@@ -15,7 +18,10 @@ interface WindowState {
 function parseState(raw: unknown): WindowState | null {
   if (raw && typeof raw === 'object') {
     const timestamps = (raw as { timestamps?: unknown }).timestamps;
-    if (Array.isArray(timestamps) && timestamps.every((t) => typeof t === 'number')) {
+    if (
+      Array.isArray(timestamps) &&
+      timestamps.every((t) => typeof t === 'number')
+    ) {
       return { timestamps: [...timestamps] };
     }
   }
@@ -40,13 +46,23 @@ export class RateLimitRedisAdapter implements RateLimitStore {
     this.namespace = resolved.namespace ?? 'nestjs-ddd:rate-limit';
   }
 
-  public async increment(key: string, windowMs: number, now: number): Promise<number> {
+  public async increment(
+    key: string,
+    windowMs: number,
+    now: number,
+  ): Promise<number> {
     const storeKey = this.keyOf(key);
     return this.enqueue(storeKey, async () => {
-      const state = (await this.readState(storeKey, now, windowMs)) ?? { timestamps: [] };
+      const state = (await this.readState(storeKey, now, windowMs)) ?? {
+        timestamps: [],
+      };
       state.timestamps.push(now);
       const active = this.prune(state.timestamps, now, windowMs);
-      await this.keyv.set(storeKey, JSON.stringify({ timestamps: active }), windowMs);
+      await this.keyv.set(
+        storeKey,
+        JSON.stringify({ timestamps: active }),
+        windowMs,
+      );
       return active.length;
     });
   }

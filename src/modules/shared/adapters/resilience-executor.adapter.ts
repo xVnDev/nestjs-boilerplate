@@ -3,7 +3,10 @@
  */
 
 import type { CachePort } from '../ports/cache.port.js';
-import type { CircuitBreakerPort, CircuitState } from '../ports/circuit-breaker.port.js';
+import type {
+  CircuitBreakerPort,
+  CircuitState,
+} from '../ports/circuit-breaker.port.js';
 import type { ResilienceExecutor } from '../ports/resilience-executor.port.js';
 import type { ResilienceConfig } from '../../../common/config/resilience.config.js';
 
@@ -33,7 +36,10 @@ export class ResilienceExecutorAdapter implements ResilienceExecutor {
     private readonly options: ResilienceExecutorOptions = {},
   ) {}
 
-  public async execute<T>(operation: () => Promise<T>, key: string): Promise<T> {
+  public async execute<T>(
+    operation: () => Promise<T>,
+    key: string,
+  ): Promise<T> {
     if (!this.config.enabled) {
       return operation();
     }

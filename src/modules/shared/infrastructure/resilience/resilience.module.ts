@@ -4,7 +4,11 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { CACHE_PORT, CIRCUIT_BREAKER_PORT, RESILIENCE_EXECUTOR } from '../../ports/tokens.js';
+import {
+  CACHE_PORT,
+  CIRCUIT_BREAKER_PORT,
+  RESILIENCE_EXECUTOR,
+} from '../../ports/tokens.js';
 import { InProcessCircuitBreakerAdapter } from './in-process-circuit-breaker.adapter.js';
 import { ResilienceExecutorAdapter } from '../../adapters/resilience-executor.adapter.js';
 import {

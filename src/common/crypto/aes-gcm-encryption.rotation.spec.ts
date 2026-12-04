@@ -13,7 +13,7 @@ describe('AesGcmEncryptionService rotation', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1, v2: KEY_V2 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
 
     const v1Envelope = await svc.encrypt('legacy-secret');
@@ -35,10 +35,13 @@ describe('AesGcmEncryptionService rotation', () => {
     const svc = new AesGcmEncryptionService({
       activeKid: 'v1',
       keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+      blindIndexKey: KEY_V1,
     });
     const envelope = await svc.encrypt('sensitive');
-    const bad = { ...envelope, authTag: Buffer.alloc(16, 7).toString('base64') };
+    const bad = {
+      ...envelope,
+      authTag: Buffer.alloc(16, 7).toString('base64'),
+    };
 
     let message = '';
     try {

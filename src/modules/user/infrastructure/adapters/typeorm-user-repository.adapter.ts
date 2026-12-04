@@ -102,7 +102,9 @@ export class TypeOrmUserRepositoryAdapter implements UserRepository {
   async findByEmail(email: string): Promise<User | null> {
     const normalized = email.trim().toLowerCase();
     const row = await this.getRepository().findOne({
-      where: { emailBlindIndex: blindIndex(normalized, { context: 'user.email' }) },
+      where: {
+        emailBlindIndex: blindIndex(normalized, { context: 'user.email' }),
+      },
     });
     return row ? this.toDomain(row) : null;
   }

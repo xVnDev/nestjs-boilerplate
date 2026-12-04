@@ -7,7 +7,10 @@
 
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type {
+  CipherEnvelope,
+  EncryptionService,
+} from '../../shared/ports/encryption-service.port.js';
 import type {
   VersionedSecretPurpose,
   VersionedSecretStore,

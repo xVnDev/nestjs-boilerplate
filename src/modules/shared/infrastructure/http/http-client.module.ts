@@ -14,7 +14,10 @@ import type { HttpConfig as HttpConfigType } from '../../../../common/config/htt
 import { AxiosHttpClientAdapter } from './axios-http-client.adapter.js';
 import { ResilienceModule } from '../resilience/resilience.module.js';
 import type { ResilienceExecutor } from '../../ports/resilience-executor.port.js';
-import type { HttpClientPort, HttpRequestOptions } from '../../ports/http-client.port.js';
+import type {
+  HttpClientPort,
+  HttpRequestOptions,
+} from '../../ports/http-client.port.js';
 
 class ResilientHttpClient implements HttpClientPort {
   public constructor(

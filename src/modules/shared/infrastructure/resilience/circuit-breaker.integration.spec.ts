@@ -10,7 +10,8 @@ describe('circuit breaker integration', () => {
   it('moves CLOSED -> OPEN -> HALF_OPEN -> CLOSED and emits state changes', async () => {
     let now = 0;
     const clock = { now: () => new Date(now) };
-    const events: Array<{ previous: string; current: string; key: string }> = [];
+    const events: Array<{ previous: string; current: string; key: string }> =
+      [];
     const breaker = new InProcessCircuitBreakerAdapter({
       failureThreshold: 2,
       resetTimeoutMs: 100,
@@ -28,7 +29,11 @@ describe('circuit breaker integration', () => {
       undefined,
       {
         onStateChange: (event) => {
-          events.push({ previous: event.previous, current: event.current, key: event.key });
+          events.push({
+            previous: event.previous,
+            current: event.current,
+            key: event.key,
+          });
         },
         now: () => new Date(now),
       },
@@ -39,15 +44,24 @@ describe('circuit breaker integration', () => {
     });
     const healthy = vi.fn(async () => ({ ok: true, value: 42 }));
 
-    await expect(executor.execute(failing, 'svc')).rejects.toThrow('upstream down');
-    await expect(executor.execute(failing, 'svc')).rejects.toThrow('upstream down');
+    await expect(executor.execute(failing, 'svc')).rejects.toThrow(
+      'upstream down',
+    );
+    await expect(executor.execute(failing, 'svc')).rejects.toThrow(
+      'upstream down',
+    );
     expect(breaker.state('svc')).toBe('OPEN');
 
-    await expect(executor.execute(healthy, 'svc')).rejects.toThrow('Circuit breaker is OPEN');
+    await expect(executor.execute(healthy, 'svc')).rejects.toThrow(
+      'Circuit breaker is OPEN',
+    );
     expect(healthy).not.toHaveBeenCalled();
 
     now = 101;
-    await expect(executor.execute(healthy, 'svc')).resolves.toEqual({ ok: true, value: 42 });
+    await expect(executor.execute(healthy, 'svc')).resolves.toEqual({
+      ok: true,
+      value: 42,
+    });
     expect(breaker.state('svc')).toBe('CLOSED');
 
     expect(events).toEqual(

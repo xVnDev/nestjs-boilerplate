@@ -9,7 +9,11 @@ import { PasswordPolicyMemoryAdapter } from './adapters/password-policy.memory.a
 import { PasswordPolicyEnforcer } from './application/use-cases/password-policy.enforcer.js';
 import { LOCKOUT_STORE } from './domain/ports/lockout-store.port.js';
 import { InMemoryLockoutStoreAdapter } from './adapters/lockout-store.memory.adapter.js';
-import { lockoutConfig, LOCKOUT_CONFIG, type LockoutConfig } from '../../common/config/lockout.config.js';
+import {
+  lockoutConfig,
+  LOCKOUT_CONFIG,
+  type LockoutConfig,
+} from '../../common/config/lockout.config.js';
 import { TOTP } from './domain/ports/totp.port.js';
 import { TotpOtplibAdapter } from './adapters/totp.otplib.adapter.js';
 import { TOTP_SECRET_STORE } from './domain/ports/totp-secret-store.port.js';

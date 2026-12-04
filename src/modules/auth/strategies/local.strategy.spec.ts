@@ -129,7 +129,10 @@ describe('LocalStrategy', () => {
     await expect(
       strategy.validate(user.email, 'password'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(store.isLocked).toHaveBeenCalledWith(user.email.toLowerCase(), expect.any(Number));
+    expect(store.isLocked).toHaveBeenCalledWith(
+      user.email.toLowerCase(),
+      expect.any(Number),
+    );
   });
 
   it('throws when the persisted user state is locked even if the store says otherwise', async () => {
@@ -183,7 +186,10 @@ describe('LocalStrategy', () => {
       reset: vi.fn(),
     } as any;
     const strategy = new LocalStrategy(
-      { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any,
+      {
+        findByEmail: vi.fn().mockResolvedValue(user),
+        save: vi.fn().mockResolvedValue(user),
+      } as any,
       { verify: vi.fn().mockResolvedValue(false) } as any,
       store,
     );
@@ -203,7 +209,10 @@ describe('LocalStrategy', () => {
       reset: vi.fn().mockResolvedValue(undefined),
     } as any;
     const strategy = new LocalStrategy(
-      { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any,
+      {
+        findByEmail: vi.fn().mockResolvedValue(user),
+        save: vi.fn().mockResolvedValue(user),
+      } as any,
       { verify: vi.fn().mockResolvedValue(true) } as any,
       store,
     );

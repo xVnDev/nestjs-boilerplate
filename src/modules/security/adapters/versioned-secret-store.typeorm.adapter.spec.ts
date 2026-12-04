@@ -4,7 +4,10 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { Repository } from 'typeorm';
-import type { CipherEnvelope, EncryptionService } from '../../shared/ports/encryption-service.port.js';
+import type {
+  CipherEnvelope,
+  EncryptionService,
+} from '../../shared/ports/encryption-service.port.js';
 import { defineVersionedSecretStoreConformance } from '../../../../test/conformance/versioned-secret-store.conformance.js';
 import type { VersionedSecretOrmEntity } from './versioned-secret.orm-entity.js';
 import { VersionedSecretStoreTypeOrmAdapter } from './versioned-secret-store.typeorm.adapter.js';

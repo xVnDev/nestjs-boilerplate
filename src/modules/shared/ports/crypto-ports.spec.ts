@@ -47,7 +47,12 @@ describe('crypto and identity ports', () => {
       needsRehash: vi.fn(() => false),
     };
     const enc: EncryptionService = {
-      encrypt: vi.fn(async () => ({ kid: 'k', iv: 'i', authTag: 't', ciphertext: 'c' })),
+      encrypt: vi.fn(async () => ({
+        kid: 'k',
+        iv: 'i',
+        authTag: 't',
+        ciphertext: 'c',
+      })),
       decrypt: vi.fn(async () => 'plain'),
     };
     const issuer: TokenIssuer = {

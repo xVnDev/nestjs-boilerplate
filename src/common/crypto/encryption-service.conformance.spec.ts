@@ -19,7 +19,7 @@ definePortConformance(
         new AesGcmEncryptionService({
           activeKid: 'v1',
           keys: { v1: KEY_V1 },
-      blindIndexKey: KEY_V1
+          blindIndexKey: KEY_V1,
         }),
     },
   ],

@@ -15,10 +15,13 @@ function makeUser(overrides: Record<string, unknown> = {}) {
     lockedUntil: null,
     temporaryLockCount: 0,
     applyLockoutState: vi.fn(function (this: any, state: any) {
-      if (state.failedLoginAttempts !== undefined) this.failedLoginAttempts = state.failedLoginAttempts;
-      if (state.lockoutLevel !== undefined) this.lockoutLevel = state.lockoutLevel;
+      if (state.failedLoginAttempts !== undefined)
+        this.failedLoginAttempts = state.failedLoginAttempts;
+      if (state.lockoutLevel !== undefined)
+        this.lockoutLevel = state.lockoutLevel;
       if (state.lockedUntil !== undefined) this.lockedUntil = state.lockedUntil;
-      if (state.temporaryLockCount !== undefined) this.temporaryLockCount = state.temporaryLockCount;
+      if (state.temporaryLockCount !== undefined)
+        this.temporaryLockCount = state.temporaryLockCount;
     }),
     clearLockout: vi.fn(function (this: any) {
       this.failedLoginAttempts = 0;
@@ -33,15 +36,47 @@ function makeUser(overrides: Record<string, unknown> = {}) {
 describe('login lockout levels', () => {
   it('rejects locked account before password verification and does not disclose level', async () => {
     const user = makeUser({ lockoutLevel: 'permanent' });
-    const users = { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn() } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(true) } as any;
-    const issuer = { issueAccessToken: vi.fn(), issueRefreshToken: vi.fn() } as any;
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
+      save: vi.fn(),
+    } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(true),
+    } as any;
+    const issuer = {
+      issueAccessToken: vi.fn(),
+      issueRefreshToken: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn() } as any;
-    const store = { isLocked: vi.fn().mockResolvedValue(true), recordFailure: vi.fn(), reset: vi.fn() } as any;
-    const policy = new LockoutPolicy({ maxFailedAttempts: 2, windowSeconds: 60, temporaryLockSeconds: 30, permanentAfterCycles: 2 });
-    const useCase = new LoginUseCase(users, hasher, issuer, queue, undefined, store, undefined, undefined, undefined, policy);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(true),
+      recordFailure: vi.fn(),
+      reset: vi.fn(),
+    } as any;
+    const policy = new LockoutPolicy({
+      maxFailedAttempts: 2,
+      windowSeconds: 60,
+      temporaryLockSeconds: 30,
+      permanentAfterCycles: 2,
+    });
+    const useCase = new LoginUseCase(
+      users,
+      hasher,
+      issuer,
+      queue,
+      undefined,
+      store,
+      undefined,
+      undefined,
+      undefined,
+      policy,
+    );
 
-    const result: any = await useCase.execute({ email: user.email, password: 'bad-password' });
+    const result: any = await useCase.execute({
+      email: user.email,
+      password: 'bad-password',
+    });
 
     expect(result.kind ?? result.status).toBe('locked');
     expect(hasher.verify).not.toHaveBeenCalled();
@@ -50,15 +85,47 @@ describe('login lockout levels', () => {
 
   it('applies temporary lock on threshold failure', async () => {
     const user = makeUser({ failedLoginAttempts: 1, temporaryLockCount: 0 });
-    const users = { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(false) } as any;
-    const issuer = { issueAccessToken: vi.fn(), issueRefreshToken: vi.fn() } as any;
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(false),
+    } as any;
+    const issuer = {
+      issueAccessToken: vi.fn(),
+      issueRefreshToken: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn() } as any;
-    const store = { isLocked: vi.fn().mockResolvedValue(false), recordFailure: vi.fn().mockResolvedValue(2), reset: vi.fn() } as any;
-    const policy = new LockoutPolicy({ maxFailedAttempts: 2, windowSeconds: 60, temporaryLockSeconds: 30, permanentAfterCycles: 3 });
-    const useCase = new LoginUseCase(users, hasher, issuer, queue, undefined, store, undefined, undefined, undefined, policy);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn().mockResolvedValue(2),
+      reset: vi.fn(),
+    } as any;
+    const policy = new LockoutPolicy({
+      maxFailedAttempts: 2,
+      windowSeconds: 60,
+      temporaryLockSeconds: 30,
+      permanentAfterCycles: 3,
+    });
+    const useCase = new LoginUseCase(
+      users,
+      hasher,
+      issuer,
+      queue,
+      undefined,
+      store,
+      undefined,
+      undefined,
+      undefined,
+      policy,
+    );
 
-    const result: any = await useCase.execute({ email: user.email, password: 'wrong' });
+    const result: any = await useCase.execute({
+      email: user.email,
+      password: 'wrong',
+    });
 
     expect(result.kind ?? result.status).toBe('invalidCredentials');
     expect(store.recordFailure).toHaveBeenCalled();
@@ -69,14 +136,47 @@ describe('login lockout levels', () => {
   });
 
   it('escalates to permanent after configured cycles', async () => {
-    const user = makeUser({ failedLoginAttempts: 1, temporaryLockCount: 1, lockoutLevel: null });
-    const users = { findByEmail: vi.fn().mockResolvedValue(user), save: vi.fn().mockResolvedValue(user) } as any;
-    const hasher = { hash: vi.fn(), verify: vi.fn().mockResolvedValue(false) } as any;
-    const issuer = { issueAccessToken: vi.fn(), issueRefreshToken: vi.fn() } as any;
+    const user = makeUser({
+      failedLoginAttempts: 1,
+      temporaryLockCount: 1,
+      lockoutLevel: null,
+    });
+    const users = {
+      findByEmail: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
+    const hasher = {
+      hash: vi.fn(),
+      verify: vi.fn().mockResolvedValue(false),
+    } as any;
+    const issuer = {
+      issueAccessToken: vi.fn(),
+      issueRefreshToken: vi.fn(),
+    } as any;
     const queue = { enqueue: vi.fn() } as any;
-    const store = { isLocked: vi.fn().mockResolvedValue(false), recordFailure: vi.fn().mockResolvedValue(2), reset: vi.fn() } as any;
-    const policy = new LockoutPolicy({ maxFailedAttempts: 2, windowSeconds: 60, temporaryLockSeconds: 30, permanentAfterCycles: 2 });
-    const useCase = new LoginUseCase(users, hasher, issuer, queue, undefined, store, undefined, undefined, undefined, policy);
+    const store = {
+      isLocked: vi.fn().mockResolvedValue(false),
+      recordFailure: vi.fn().mockResolvedValue(2),
+      reset: vi.fn(),
+    } as any;
+    const policy = new LockoutPolicy({
+      maxFailedAttempts: 2,
+      windowSeconds: 60,
+      temporaryLockSeconds: 30,
+      permanentAfterCycles: 2,
+    });
+    const useCase = new LoginUseCase(
+      users,
+      hasher,
+      issuer,
+      queue,
+      undefined,
+      store,
+      undefined,
+      undefined,
+      undefined,
+      policy,
+    );
 
     await useCase.execute({ email: user.email, password: 'wrong' });
 

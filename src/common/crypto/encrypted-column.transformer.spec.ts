@@ -48,7 +48,9 @@ describe('EncryptedColumnTransformer', () => {
     const transformer = new EncryptedColumnTransformer(makeEncryption());
     const envelope = { kid: 'v1', iv: 'i', authTag: 't', ciphertext: 'c' };
     expect(transformer.to(envelope)).toBe(JSON.stringify(envelope));
-    expect(transformer.to(JSON.stringify(envelope))).toBe(JSON.stringify(envelope));
+    expect(transformer.to(JSON.stringify(envelope))).toBe(
+      JSON.stringify(envelope),
+    );
     expect(transformer.to(null)).toBeNull();
   });
 
@@ -62,7 +64,9 @@ describe('EncryptedColumnTransformer', () => {
     });
     expect(transformer.from(stored)).toBe('ok');
     expect(transformer.from('legacy-plain')).toBe('legacy-plain');
-    expect(transformer.from(JSON.stringify({ kid: 'v1' }))).toBe(JSON.stringify({ kid: 'v1' }));
+    expect(transformer.from(JSON.stringify({ kid: 'v1' }))).toBe(
+      JSON.stringify({ kid: 'v1' }),
+    );
     expect(transformer.from(null)).toBeNull();
   });
 
@@ -80,11 +84,15 @@ describe('EncryptedColumnTransformer', () => {
 
   it('throws when service is not registered', () => {
     clearEncryptedColumnService();
-    expect(() => new EncryptedColumnTransformer().to('x')).toThrow(/not registered/);
+    expect(() => new EncryptedColumnTransformer().to('x')).toThrow(
+      /not registered/,
+    );
   });
 
   it('rejects invalid encrypted column values', () => {
     const transformer = new EncryptedColumnTransformer(makeEncryption());
-    expect(() => transformer.to(123 as any)).toThrow(/Invalid encrypted column value/);
+    expect(() => transformer.to(123 as any)).toThrow(
+      /Invalid encrypted column value/,
+    );
   });
 });

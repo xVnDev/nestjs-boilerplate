@@ -3,7 +3,10 @@
  */
 
 import { hashLockoutKey } from '../domain/ports/lockout-store.port.js';
-import type { LockoutState, LockoutStorePort } from '../domain/ports/lockout-store.port.js';
+import type {
+  LockoutState,
+  LockoutStorePort,
+} from '../domain/ports/lockout-store.port.js';
 import { LockoutPolicy, type LockoutLevel } from '../domain/lockout-policy.js';
 import {
   resolveKeyvArgs,
@@ -48,16 +51,29 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     this.namespace = resolved.namespace ?? 'nestjs-ddd:lockout';
     const opts = resolved.options;
     const policyOpts: Record<string, unknown> = { ...opts };
-    if (resolved.numbers[0] !== undefined && policyOpts.maxFailedAttempts === undefined) {
+    if (
+      resolved.numbers[0] !== undefined &&
+      policyOpts.maxFailedAttempts === undefined
+    ) {
       policyOpts.maxFailedAttempts = resolved.numbers[0];
     }
-    if (resolved.numbers[1] !== undefined && policyOpts.windowSeconds === undefined) {
+    if (
+      resolved.numbers[1] !== undefined &&
+      policyOpts.windowSeconds === undefined
+    ) {
       policyOpts.windowSeconds = resolved.numbers[1];
     }
-    if (resolved.numbers[2] !== undefined && policyOpts.temporaryLockSeconds === undefined && policyOpts.lockSeconds === undefined) {
+    if (
+      resolved.numbers[2] !== undefined &&
+      policyOpts.temporaryLockSeconds === undefined &&
+      policyOpts.lockSeconds === undefined
+    ) {
       policyOpts.lockSeconds = resolved.numbers[2];
     }
-    if (resolved.numbers[3] !== undefined && policyOpts.permanentAfterCycles === undefined) {
+    if (
+      resolved.numbers[3] !== undefined &&
+      policyOpts.permanentAfterCycles === undefined
+    ) {
       policyOpts.permanentAfterCycles = resolved.numbers[3];
     }
     this.policy = new LockoutPolicy(policyOpts);
@@ -69,7 +85,11 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
 
   private ttlMs(): number {
     // keep state long enough for escalation window; permanent lockout is explicit reset
-    return Math.max(this.policy.windowSeconds, this.policy.temporaryLockSeconds) * 1000 * 10;
+    return (
+      Math.max(this.policy.windowSeconds, this.policy.temporaryLockSeconds) *
+      1000 *
+      10
+    );
   }
 
   private async read(key: string): Promise<StoredEntry | null> {
@@ -82,7 +102,10 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     return null;
   }
 
-  public async recordFailure(identifier: string, now?: number | Date): Promise<number> {
+  public async recordFailure(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<number> {
     const current = now === undefined ? Date.now() : toMillis(now);
     const key = this.keyOf(identifier);
     const existing = await this.read(key);
@@ -123,7 +146,10 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     return decision.failedAttempts;
   }
 
-  public async isLocked(identifier: string, now?: number | Date): Promise<boolean> {
+  public async isLocked(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<boolean> {
     const current = now === undefined ? Date.now() : toMillis(now);
     const key = this.keyOf(identifier);
     const existing = await this.read(key);
@@ -157,7 +183,10 @@ export class RedisLockoutStoreAdapter implements LockoutStorePort {
     return decision.locked;
   }
 
-  public async getState(identifier: string, now?: number | Date): Promise<LockoutState | null> {
+  public async getState(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<LockoutState | null> {
     const current = now === undefined ? Date.now() : toMillis(now);
     const existing = await this.read(this.keyOf(identifier));
     if (!existing) return null;

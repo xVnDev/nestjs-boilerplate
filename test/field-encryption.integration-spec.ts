@@ -5,7 +5,10 @@
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { faker } from '@faker-js/faker';
-import { canStartPostgres, startPostgres } from './support/postgres-container.js';
+import {
+  canStartPostgres,
+  startPostgres,
+} from './support/postgres-container.js';
 import { Init1795719746297 } from '../src/migrations/1795719746297-Init.js';
 import { AddUsersTable1795719746298 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746298-AddUsersTable.js';
 import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746299-AddUserEmailVerified.js';

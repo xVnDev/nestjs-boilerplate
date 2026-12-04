@@ -129,7 +129,9 @@ describe('LockoutPolicy', () => {
     expect(policy.isLocked({ count: 2 } as any, first, now)).toBe(true);
     expect(policy.isLocked({ failures: 2 } as any, first, now)).toBe(true);
     expect(policy.isLocked({ attempts: 2 } as any, first, now)).toBe(true);
-    expect(policy.isLocked({ failedAttempts: 2 } as any, first, now)).toBe(true);
+    expect(policy.isLocked({ failedAttempts: 2 } as any, first, now)).toBe(
+      true,
+    );
     expect(policy.isLocked({ foo: 1 } as any, first, now)).toBe(false);
   });
 
@@ -201,9 +203,13 @@ describe('LockoutPolicy', () => {
     expect(locked.lockedUntil).toBe(11_000);
 
     clock.mockReturnValue(10_999);
-    expect(policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked).toBe(true);
+    expect(
+      policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked,
+    ).toBe(true);
     clock.mockReturnValue(11_001);
-    expect(policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked).toBe(false);
+    expect(
+      policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked,
+    ).toBe(false);
   });
 
   it('registerFailure returns the active lock decision when already locked', () => {

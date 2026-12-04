@@ -16,6 +16,8 @@ describe('LockoutState1795719746302', () => {
     expect(sql.some((s) => s.includes('lockoutLevel'))).toBe(true);
     expect(sql.some((s) => s.includes('lockedUntil'))).toBe(true);
     expect(sql.some((s) => s.includes('temporaryLockCount'))).toBe(true);
-    expect(sql.some((s) => s.includes('DROP COLUMN IF EXISTS "temporaryLockCount"'))).toBe(true);
+    expect(
+      sql.some((s) => s.includes('DROP COLUMN IF EXISTS "temporaryLockCount"')),
+    ).toBe(true);
   });
 });

@@ -7,9 +7,15 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgres } from './support/postgres-container.js';
-import { CIRCUIT_BREAKER_PORT, RESILIENCE_EXECUTOR } from '../src/modules/shared/ports/tokens.js';
+import {
+  CIRCUIT_BREAKER_PORT,
+  RESILIENCE_EXECUTOR,
+} from '../src/modules/shared/ports/tokens.js';
 import { InProcessCircuitBreakerAdapter } from '../src/modules/shared/infrastructure/resilience/in-process-circuit-breaker.adapter.js';
-import { ResilienceExecutorAdapter, type ResilienceFallback } from '../src/modules/shared/adapters/resilience-executor.adapter.js';
+import {
+  ResilienceExecutorAdapter,
+  type ResilienceFallback,
+} from '../src/modules/shared/adapters/resilience-executor.adapter.js';
 
 @Controller('cb-test')
 class CbTestController {
@@ -53,7 +59,12 @@ describe('circuit breaker (e2e)', () => {
     } as unknown as ResilienceFallback;
     const executor = new ResilienceExecutorAdapter(
       breaker,
-      { failureThreshold: 2, resetTimeoutMs: 100, halfOpenMaxCalls: 1, enabled: true },
+      {
+        failureThreshold: 2,
+        resetTimeoutMs: 100,
+        halfOpenMaxCalls: 1,
+        enabled: true,
+      },
       fallback,
       { now: () => new Date(now) },
     );

@@ -33,9 +33,7 @@ function hasContainerRuntime(): boolean {
   }
 
   if (dockerHost.startsWith('npipe://')) {
-    const pipe = dockerHost
-      .slice('npipe://'.length)
-      .replace(/^\/+/, '//./');
+    const pipe = dockerHost.slice('npipe://'.length).replace(/^\/+/, '//./');
     return existsSync(pipe);
   }
 

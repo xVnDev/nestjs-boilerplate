@@ -144,7 +144,8 @@ export class LockoutPolicy {
       applyConfig(args[0] as Record<string, unknown>);
     } else if (typeof args[0] === 'number' || typeof args[0] === 'string') {
       maxFailedAttempts = readPositive(args[0], maxFailedAttempts);
-      if (args[1] !== undefined) windowSeconds = readPositive(args[1], windowSeconds);
+      if (args[1] !== undefined)
+        windowSeconds = readPositive(args[1], windowSeconds);
       if (args[2] !== undefined)
         temporaryLockSeconds = readPositive(args[2], temporaryLockSeconds);
       if (
@@ -185,7 +186,12 @@ export class LockoutPolicy {
   public isLocked(
     failedAttempts:
       | number
-      | { count?: number; failures?: number; attempts?: number; failedAttempts?: number },
+      | {
+          count?: number;
+          failures?: number;
+          attempts?: number;
+          failedAttempts?: number;
+        },
     timestamp?: number | Date | string,
     now?: number | Date | string,
   ): boolean {
@@ -209,12 +215,22 @@ export class LockoutPolicy {
     return true;
   }
 
-  public evaluate(state: LockoutState, now: number | Date | string): LockoutDecision {
+  public evaluate(
+    state: LockoutState,
+    now: number | Date | string,
+  ): LockoutDecision {
     const current = toMillis(now) ?? Date.now();
     const failedAttempts = readNonNegativeInt(state?.failedAttempts, 0);
-    const temporaryLockCount = readNonNegativeInt((state as any)?.temporaryLockCount ?? (state as any)?.lockCycles ?? (state as any)?.cycles, 0);
+    const temporaryLockCount = readNonNegativeInt(
+      (state as any)?.temporaryLockCount ??
+        (state as any)?.lockCycles ??
+        (state as any)?.cycles,
+      0,
+    );
     const lockedUntil = toMillis(state?.lockedUntil);
-    const level = (state?.lockoutLevel ?? (state as any)?.level ?? null) as LockoutLevel | null;
+    const level = (state?.lockoutLevel ??
+      (state as any)?.level ??
+      null) as LockoutLevel | null;
 
     if (level === 'permanent') {
       return {
@@ -228,7 +244,11 @@ export class LockoutPolicy {
       };
     }
 
-    if (level === 'temporary' && lockedUntil !== null && current < lockedUntil) {
+    if (
+      level === 'temporary' &&
+      lockedUntil !== null &&
+      current < lockedUntil
+    ) {
       return {
         status: 'temporary',
         level: 'temporary',
@@ -242,7 +262,8 @@ export class LockoutPolicy {
 
     const firstFailedAt = toMillis(state?.firstFailedAt);
     const windowExpired =
-      firstFailedAt !== null && current - firstFailedAt > this.windowSeconds * 1000;
+      firstFailedAt !== null &&
+      current - firstFailedAt > this.windowSeconds * 1000;
     const effectiveFailures = windowExpired ? 0 : failedAttempts;
 
     // Legacy/back-compat: explicit lock level missing but threshold reached.
@@ -252,7 +273,8 @@ export class LockoutPolicy {
       firstFailedAt !== null &&
       effectiveFailures >= this.maxFailedAttempts
     ) {
-      const legacyLockedUntil = firstFailedAt + this.temporaryLockSeconds * 1000;
+      const legacyLockedUntil =
+        firstFailedAt + this.temporaryLockSeconds * 1000;
       if (current < legacyLockedUntil) {
         return {
           status: 'temporary',
@@ -277,15 +299,24 @@ export class LockoutPolicy {
     };
   }
 
-  public registerFailure(state: LockoutState, now: number | Date | string): LockoutDecision {
+  public registerFailure(
+    state: LockoutState,
+    now: number | Date | string,
+  ): LockoutDecision {
     const current = toMillis(now) ?? Date.now();
     const active = this.evaluate(state, current);
     if (active.locked) return active;
 
-    const baseTemporaryCount = readNonNegativeInt((state as any)?.temporaryLockCount ?? (state as any)?.lockCycles ?? (state as any)?.cycles, 0);
+    const baseTemporaryCount = readNonNegativeInt(
+      (state as any)?.temporaryLockCount ??
+        (state as any)?.lockCycles ??
+        (state as any)?.cycles,
+      0,
+    );
     const previousFirst = toMillis(state?.firstFailedAt);
     const windowExpired =
-      previousFirst !== null && current - previousFirst > this.windowSeconds * 1000;
+      previousFirst !== null &&
+      current - previousFirst > this.windowSeconds * 1000;
     const failedAttempts = (windowExpired ? 0 : active.failedAttempts) + 1;
 
     if (failedAttempts < this.maxFailedAttempts) {

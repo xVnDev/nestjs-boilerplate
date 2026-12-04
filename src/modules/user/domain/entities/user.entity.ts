@@ -82,7 +82,8 @@ function readLockoutLevel(value: unknown): UserLockoutLevel | null {
 
 function readDateOrNull(value: unknown): Date | null {
   if (value === null || value === undefined) return null;
-  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value : null;
+  if (value instanceof Date)
+    return Number.isFinite(value.getTime()) ? value : null;
   const date = new Date(value as any);
   return Number.isFinite(date.getTime()) ? date : null;
 }
@@ -306,7 +307,10 @@ export class User extends Entity<string> {
     temporaryLockCount?: number;
   }): void {
     if (state.failedLoginAttempts !== undefined) {
-      this.failedLoginAttempts = readNonNegativeInt(state.failedLoginAttempts, 0);
+      this.failedLoginAttempts = readNonNegativeInt(
+        state.failedLoginAttempts,
+        0,
+      );
     }
     if (state.lockoutLevel !== undefined) {
       this.lockoutLevel = readLockoutLevel(state.lockoutLevel);

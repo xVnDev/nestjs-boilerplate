@@ -3,7 +3,10 @@
  */
 
 import { hashLockoutKey } from '../domain/ports/lockout-store.port.js';
-import type { LockoutState, LockoutStorePort } from '../domain/ports/lockout-store.port.js';
+import type {
+  LockoutState,
+  LockoutStorePort,
+} from '../domain/ports/lockout-store.port.js';
 import { LockoutPolicy, type LockoutLevel } from '../domain/lockout-policy.js';
 
 interface StoredEntry {
@@ -74,30 +77,37 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
       } else if (isOptions(arg)) {
         const o = arg as MemoryOptions;
         if (o.clock) opts.clock = o.clock;
-        if (o.maxFailedAttempts !== undefined) opts.maxFailedAttempts = o.maxFailedAttempts;
+        if (o.maxFailedAttempts !== undefined)
+          opts.maxFailedAttempts = o.maxFailedAttempts;
         if (o.maxAttempts !== undefined) opts.maxAttempts = o.maxAttempts;
         if (o.windowSeconds !== undefined) opts.windowSeconds = o.windowSeconds;
         if (o.window !== undefined) opts.window = o.window;
         if (o.lockSeconds !== undefined) opts.lockSeconds = o.lockSeconds;
-        if (o.temporaryLockSeconds !== undefined) opts.temporaryLockSeconds = o.temporaryLockSeconds;
-        if (o.permanentAfterCycles !== undefined) opts.permanentAfterCycles = o.permanentAfterCycles;
+        if (o.temporaryLockSeconds !== undefined)
+          opts.temporaryLockSeconds = o.temporaryLockSeconds;
+        if (o.permanentAfterCycles !== undefined)
+          opts.permanentAfterCycles = o.permanentAfterCycles;
         if (o.lock !== undefined) opts.lock = o.lock;
         if (o.namespace) opts.namespace = o.namespace;
       } else if (typeof arg === 'number') {
         if (opts.maxFailedAttempts === undefined) opts.maxFailedAttempts = arg;
         else if (opts.windowSeconds === undefined) opts.windowSeconds = arg;
         else if (opts.lockSeconds === undefined) opts.lockSeconds = arg;
-        else if (opts.permanentAfterCycles === undefined) opts.permanentAfterCycles = arg;
+        else if (opts.permanentAfterCycles === undefined)
+          opts.permanentAfterCycles = arg;
       } else if (typeof arg === 'string') {
         opts.namespace = arg;
       }
     }
 
-    this.clock = (opts.clock as { now(): Date | number }) ?? { now: () => Date.now() };
+    this.clock = (opts.clock as { now(): Date | number }) ?? {
+      now: () => Date.now(),
+    };
     this.policy = new LockoutPolicy({
       maxFailedAttempts: opts.maxFailedAttempts ?? opts.maxAttempts,
       windowSeconds: opts.windowSeconds ?? opts.window,
-      temporaryLockSeconds: opts.temporaryLockSeconds ?? opts.lockSeconds ?? opts.lock,
+      temporaryLockSeconds:
+        opts.temporaryLockSeconds ?? opts.lockSeconds ?? opts.lock,
       permanentAfterCycles: opts.permanentAfterCycles,
     });
     this.namespace = opts.namespace ?? 'nestjs-ddd:lockout';
@@ -111,7 +121,10 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
     return `${this.namespace}:${hashLockoutKey(identifier)}`;
   }
 
-  public async recordFailure(identifier: string, now?: number | Date): Promise<number> {
+  public async recordFailure(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<number> {
     const current = now === undefined ? this.now() : toMillis(now);
     const key = this.keyOf(identifier);
     const existing = this.store.get(key);
@@ -129,7 +142,9 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
     const next: StoredEntry = {
       failures: decision.failedAttempts,
       firstFailureAt:
-        existing?.firstFailureAt && decision.failedAttempts > 0 && !this.policy.isWindowExpired(existing.firstFailureAt, current)
+        existing?.firstFailureAt &&
+        decision.failedAttempts > 0 &&
+        !this.policy.isWindowExpired(existing.firstFailureAt, current)
           ? existing.firstFailureAt
           : decision.failedAttempts > 0
             ? current
@@ -148,7 +163,10 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
     return decision.failedAttempts;
   }
 
-  public async isLocked(identifier: string, now?: number | Date): Promise<boolean> {
+  public async isLocked(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<boolean> {
     const current = now === undefined ? this.now() : toMillis(now);
     const key = this.keyOf(identifier);
     const entry = this.store.get(key);
@@ -175,7 +193,10 @@ export class InMemoryLockoutStoreAdapter implements LockoutStorePort {
     return decision.locked;
   }
 
-  public async getState(identifier: string, now?: number | Date): Promise<LockoutState | null> {
+  public async getState(
+    identifier: string,
+    now?: number | Date,
+  ): Promise<LockoutState | null> {
     const current = now === undefined ? this.now() : toMillis(now);
     const key = this.keyOf(identifier);
     const entry = this.store.get(key);
