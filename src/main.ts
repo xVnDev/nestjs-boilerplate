@@ -10,6 +10,11 @@ import { setupOpenApi } from './common/config/openapi/setup-openapi.js';
 import { DomainExceptionFilter } from './common/filters/index.js';
 import { StructuredLoggerService } from './common/logger/structured-logger.service.js';
 import { IdempotencyMiddleware } from './common/middleware/idempotency.middleware.js';
+import {
+  bootstrapObservability,
+  shutdownObservability,
+} from './common/observability/bootstrap-observability.js';
+import { loadObservabilityConfigFromEnv } from './common/config/observability.config.js';
 import { CACHE_PORT } from './modules/shared/ports/tokens.js';
 import type { IdempotencyConfig } from './common/config/idempotency.config.js';
 
@@ -17,10 +22,18 @@ import type { IdempotencyConfig } from './common/config/idempotency.config.js';
  * Bootstraps the NestJS application.
  */
 async function bootstrap() {
+  await bootstrapObservability(loadObservabilityConfigFromEnv());
+
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
     bufferLogs: true,
   });
+
+  const originalClose = app.close.bind(app);
+  app.close = async (...args: Parameters<typeof app.close>) => {
+    await shutdownObservability();
+    return originalClose(...args);
+  };
 
   const configService = app.get(ConfigService);
   app.useLogger(app.get(StructuredLoggerService));

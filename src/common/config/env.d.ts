@@ -15,6 +15,11 @@ declare global {
       OBSERVE_APP_KEY?: string;
       OBSERVE_APP_SECRET?: string;
       OBSERVE_SERVICE_ID?: string;
+      OTEL_SERVICE_NAME?: string;
+      OTEL_ENABLED?: string;
+      OTEL_EXPORTER_TYPE?: 'otlp' | 'none';
+      OTEL_SAMPLE_RATE?: string;
+      OTEL_EXPORTER_OTLP_ENDPOINT?: string;
     }
   }
 }
