@@ -286,8 +286,6 @@ export class LockoutPolicy {
     const previousFirst = toMillis(state?.firstFailedAt);
     const windowExpired =
       previousFirst !== null && current - previousFirst > this.windowSeconds * 1000;
-    const firstFailedAt =
-      previousFirst === null || windowExpired ? current : previousFirst;
     const failedAttempts = (windowExpired ? 0 : active.failedAttempts) + 1;
 
     if (failedAttempts < this.maxFailedAttempts) {

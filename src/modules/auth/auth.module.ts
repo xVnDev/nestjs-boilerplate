@@ -22,8 +22,7 @@ import type { OAuth2Config as OAuth2ConfigType } from '../../common/config/oauth
 import type { AuthConfig as AuthConfigType } from '../../common/config/auth.config.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { LOCKOUT_STORE } from '../security/domain/ports/lockout-store.port.js';
-import { lockoutConfig, LOCKOUT_CONFIG, type LockoutConfig } from '../../common/config/lockout.config.js';
-import { LockoutPolicy } from '../security/domain/lockout-policy.js';
+import { lockoutConfig } from '../../common/config/lockout.config.js';
 import { TOTP_SECRET_STORE } from '../security/domain/ports/totp-secret-store.port.js';
 import { MfaChallengeService } from '../security/application/use-cases/mfa-challenge.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
