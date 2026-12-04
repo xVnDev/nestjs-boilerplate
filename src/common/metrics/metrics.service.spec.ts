@@ -195,4 +195,24 @@ describe('MetricsService', () => {
       0,
     );
   });
+
+  it('keeps route label values bounded (no raw ids/uuids)', () => {
+    const samples = [
+      '/users/123',
+      '/users/550e8400-e29b-41d4-a716-446655440000',
+      '/v1/orders/42/items/99',
+      '/metrics-test/ping',
+    ];
+
+    for (const sample of samples) {
+      const normalized = normalizeRouteTemplate(sample);
+      expect(normalized).not.toMatch(/\/\d{2,}(?=\/|$)/);
+      expect(normalized).not.toMatch(
+        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+      );
+      expect(normalized.startsWith('/') || normalized === 'unmatched').toBe(
+        true,
+      );
+    }
+  });
 });
