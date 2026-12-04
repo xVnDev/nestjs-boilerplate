@@ -22,6 +22,7 @@ import { ThrottlerModule } from './modules/shared/infrastructure/throttler/throt
 import { SlidingWindowRateLimitModule } from './modules/shared/infrastructure/rate-limit/rate-limit.module.js';
 import { ResilienceModule } from './modules/shared/infrastructure/resilience/resilience.module.js';
 import { LoggerModule } from './common/logger/logger.module.js';
+import { MetricsModule } from './common/metrics/metrics.module.js';
 import { observeConfig } from './common/config/observe.config.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -37,6 +38,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SlidingWindowRateLimitModule,
     ResilienceModule,
     LoggerModule,
+    MetricsModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
