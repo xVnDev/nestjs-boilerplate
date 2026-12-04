@@ -556,4 +556,27 @@ describe('User', () => {
     );
     expect(user.isFederated()).toBe(true);
   });
+
+  it('parses a valid lockedUntil string', () => {
+    const faker = seeded(216);
+    const user = new User({
+      id: faker.string.uuid(),
+      sub: Sub.fromLocal(faker.string.uuid()),
+      email: faker.internet.email(),
+      lockedUntil: '2030-01-01T00:00:00.000Z',
+    });
+    expect(user.lockedUntil).toBeInstanceOf(Date);
+    expect(user.lockedUntil?.toISOString()).toBe('2030-01-01T00:00:00.000Z');
+  });
+
+  it('rejects an invalid lockedUntil string', () => {
+    const faker = seeded(217);
+    const user = new User({
+      id: faker.string.uuid(),
+      sub: Sub.fromLocal(faker.string.uuid()),
+      email: faker.internet.email(),
+      lockedUntil: 'not-a-date',
+    });
+    expect(user.lockedUntil).toBeNull();
+  });
 });

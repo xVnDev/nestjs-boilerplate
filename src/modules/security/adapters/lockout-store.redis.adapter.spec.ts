@@ -67,6 +67,22 @@ describe('RedisLockoutStoreAdapter', () => {
     expect(await adapter.isLocked('u', 2000)).toBe(true);
   });
 
+  it('accepts a fourth positional number as permanentAfterCycles', async () => {
+    const store = new Map<string, any>();
+    const keyv = {
+      get: vi.fn(async (k: string) => store.get(k)),
+      set: vi.fn(async (k: string, v: any) => {
+        store.set(k, v);
+        return true;
+      }),
+      delete: vi.fn(async (k: string) => store.delete(k)),
+    } as any;
+    const adapter = new RedisLockoutStoreAdapter(keyv, 2, 10, 20, 2);
+    await adapter.recordFailure('u', 1000);
+    await adapter.recordFailure('u', 2000);
+    expect(await adapter.isLocked('u', 2000)).toBe(true);
+  });
+
   it('accepts string namespace', async () => {
     const keyv = makeKeyv();
     const adapter = new RedisLockoutStoreAdapter(keyv, 'myns');
@@ -110,6 +126,16 @@ describe('RedisLockoutStoreAdapter', () => {
     });
     const adapter = new RedisLockoutStoreAdapter(keyv, 2, 10, 20);
     expect(await adapter.isLocked('u', 2000)).toBe(true);
+  });
+
+  it('returns lockout state via getState', async () => {
+    const keyv = makeKeyv({ get: vi.fn().mockResolvedValue(undefined) });
+    const adapter = new RedisLockoutStoreAdapter(keyv, 2, 10, 20);
+    expect(await adapter.getState('missing', 1000)).toBeNull();
+    keyv.get.mockResolvedValue({ failures: 1, firstFailureAt: 1000 });
+    const state = await adapter.getState('u', 1000);
+    expect(state?.failedAttempts).toBe(1);
+    expect(state?.firstFailedAt).toBe(1000);
   });
 
   it('reset calls delete', async () => {

@@ -91,7 +91,11 @@ describe.skipIf(!isDatabaseConfigured())('account lockout levels (e2e)', () => {
     const queue = app.get(QUEUE) as any;
     const spy = vi.spyOn(queue, 'enqueue');
     await request(app.getHttpServer()).post('/auth/forgot-password').send({ email }).expect(202);
-    const token = spy.mock.calls.find((c) => c[0] === 'mail')?.[1]?.token;
+    const token = (
+      spy.mock.calls.find((c) => c[0] === 'mail')?.[1] as
+        | { token?: unknown }
+        | undefined
+    )?.token;
     spy.mockRestore();
     expect(token).toBeTruthy();
 

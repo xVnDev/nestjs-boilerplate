@@ -71,6 +71,12 @@ describe('LockoutPolicy', () => {
     expect(policy.maxFailedAttempts).toBe(2);
   });
 
+  it('applies temporaryLockMs config', () => {
+    const policy = new LockoutPolicy({ temporaryLockMs: 30000 });
+    expect(policy.temporaryLockSeconds).toBe(30);
+    expect(policy.lockSeconds).toBe(30);
+  });
+
   it('applies positional args with trailing config', () => {
     const policy = new LockoutPolicy(2, 10, 20, {
       maxAttempts: 4,
@@ -198,6 +204,27 @@ describe('LockoutPolicy', () => {
     expect(policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked).toBe(true);
     clock.mockReturnValue(11_001);
     expect(policy.evaluate({ ...locked, firstFailedAt: 500 }, clock()).locked).toBe(false);
+  });
+
+  it('registerFailure returns the active lock decision when already locked', () => {
+    const policy = new LockoutPolicy({
+      maxFailedAttempts: 2,
+      windowSeconds: 60,
+      temporaryLockSeconds: 10,
+      permanentAfterCycles: 3,
+    });
+    const decision = policy.registerFailure(
+      {
+        failedAttempts: 2,
+        firstFailedAt: 1_000,
+        lockoutLevel: 'temporary',
+        lockedUntil: 5_000,
+        temporaryLockCount: 1,
+      },
+      2_000,
+    );
+    expect(decision.locked).toBe(true);
+    expect(decision.reason).toBe('temporary-active');
   });
 
   it('escalates to permanent after configured cycles and never auto-unlocks', () => {

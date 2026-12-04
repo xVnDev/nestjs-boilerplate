@@ -34,6 +34,22 @@ describe('InMemoryLockoutStoreAdapter', () => {
     expect(n).toBe(1);
   });
 
+  it('accepts a fourth positional number as permanentAfterCycles', async () => {
+    const adapter = new InMemoryLockoutStoreAdapter(2, 10, 20, 2);
+    await adapter.recordFailure('u', 1000);
+    await adapter.recordFailure('u', 2000);
+    expect(await adapter.isLocked('u', 2000)).toBe(true);
+  });
+
+  it('returns lockout state via getState', async () => {
+    const adapter = new InMemoryLockoutStoreAdapter(2, 10, 20);
+    expect(await adapter.getState('missing')).toBeNull();
+    await adapter.recordFailure('u', 1000);
+    const state = await adapter.getState('u', 1000);
+    expect(state?.failedAttempts).toBe(1);
+    expect(state?.firstFailedAt).toBe(1000);
+  });
+
   it('accepts maxFailedAttempts/windowSeconds/lockSeconds options', async () => {
     const adapter = new InMemoryLockoutStoreAdapter({
       maxFailedAttempts: 2,

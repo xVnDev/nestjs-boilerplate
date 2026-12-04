@@ -10,6 +10,7 @@ import { Init1795719746297 } from '../src/migrations/1795719746297-Init.js';
 import { AddUsersTable1795719746298 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746298-AddUsersTable.js';
 import { AddUserEmailVerified1795719746299 } from '../src/modules/user/infrastructure/persistence/migrations/1795719746299-AddUserEmailVerified.js';
 import { FieldEncryption1795719746302 } from '../src/migrations/1795719746302-FieldEncryption.js';
+import { LockoutState1795719746302 } from '../src/migrations/1795719746302-LockoutState.js';
 import { UserOrmEntity } from '../src/modules/user/infrastructure/persistence/user.orm-entity.js';
 import { SoftDeleteEntity } from '../src/modules/shared/infrastructure/persistence/soft-delete.entity.js';
 import { AesGcmEncryptionService } from '../src/common/crypto/aes-gcm-encryption.service.js';
@@ -60,6 +61,7 @@ describe.skipIf(!canStartPostgres())('field encryption (integration)', () => {
         AddUsersTable1795719746298,
         AddUserEmailVerified1795719746299,
         FieldEncryption1795719746302,
+        LockoutState1795719746302,
       ],
     });
     await dataSource.initialize();

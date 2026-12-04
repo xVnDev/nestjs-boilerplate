@@ -46,4 +46,14 @@ describe('lockoutConfig', () => {
     });
     expect(error).toBeTruthy();
   });
+
+  it('throws when schema validation fails after env reads', () => {
+    const saved = { ...process.env };
+    try {
+      process.env.LOCKOUT_MAX_FAILED_ATTEMPTS = '1.5';
+      expect(() => lockoutConfig()).toThrow(/Lockout config validation error/);
+    } finally {
+      process.env = saved as NodeJS.ProcessEnv;
+    }
+  });
 });

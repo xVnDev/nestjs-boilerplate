@@ -72,4 +72,39 @@ describe('SelfUnlockUseCase', () => {
     expect(result.kind).toBe('invalidOrExpiredToken');
     expect(resetTokens.consume).toHaveBeenCalledWith('');
   });
+
+  it('clears persisted lockout state on the user when a repository is present', async () => {
+    const resetTokens = {
+      consume: vi.fn().mockResolvedValue('user-5'),
+      issue: vi.fn(),
+    } as any;
+    const store = {
+      reset: vi.fn().mockResolvedValue(undefined),
+      isLocked: vi.fn(),
+      recordFailure: vi.fn(),
+    } as any;
+    const user = {
+      id: 'user-5',
+      failedLoginAttempts: 3,
+      lockoutLevel: 'temporary',
+      lockedUntil: new Date(),
+      temporaryLockCount: 1,
+      clearLockout: vi.fn(function (this: any) {
+        this.failedLoginAttempts = 0;
+        this.lockoutLevel = null;
+        this.lockedUntil = null;
+        this.temporaryLockCount = 0;
+      }),
+    } as any;
+    const users = {
+      findByEmail: vi.fn(),
+      findById: vi.fn().mockResolvedValue(user),
+      save: vi.fn().mockResolvedValue(user),
+    } as any;
+    const useCase = new SelfUnlockUseCase(resetTokens, store, users);
+    const result: any = await useCase.execute({ token: 't' });
+    expect(result.kind).toBe('unlocked');
+    expect(user.clearLockout).toHaveBeenCalled();
+    expect(users.save).toHaveBeenCalledWith(user);
+  });
 });
