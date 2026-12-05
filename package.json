@@ -37,6 +37,7 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "compliance:check": "node scripts/check-compliance.mjs",
+    "test:container": "vitest run --config vitest.unit.config.ts --run scripts/container-smoke.spec.ts",
     "release:check": "node scripts/check-release.mjs"
   },
   "dependencies": {

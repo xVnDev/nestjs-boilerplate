@@ -13,6 +13,7 @@ export default defineConfig({
         'src/**/*.e2e-spec.ts',
         'docs/**/*.spec.ts',
         'scripts/check-links.mjs',
+        'scripts/container-smoke.mjs',
         'src/modules/user/interfaces/dto/list-users.query.dto.ts',
       ],
       thresholds: {
