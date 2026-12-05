@@ -107,6 +107,24 @@ describe('compliance mapping document', () => {
     }
   });
 
+  it('cites OWASP ASVS 4.0 L2 evidence in every row', () => {
+    const rows = docRows();
+
+    for (const row of rows) {
+      expect(row['OWASP ASVS 4.0 L2']).toMatch(/^V\d+\.\d+/);
+      expect(row.Evidence).toContain('ASVS L2 evidence:');
+
+      const citedPaths = [...row.Evidence.matchAll(/`([^`]+)`/g)]
+        .map((match) => match[1])
+        .filter((token) =>
+          /^(src|test|scripts|docs)\/|^\.github\//.test(token),
+        );
+      for (const cited of citedPaths) {
+        expect(existsSync(resolve(ROOT, cited)), cited).toBe(true);
+      }
+    }
+  });
+
   it('keeps the standard references verbatim from roadmap §11', () => {
     const expected = roadmapControls();
     const actual = docRows();
