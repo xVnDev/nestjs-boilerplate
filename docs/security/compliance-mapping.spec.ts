@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -85,6 +85,25 @@ describe('compliance mapping document', () => {
 
     for (const column of REQUIRED_COLUMNS) {
       expect(headerLine).toContain(column);
+    }
+  });
+
+  it('cites ISO 27001:2022 evidence in every row', () => {
+    const rows = docRows();
+
+    for (const row of rows) {
+      expect(row.Evidence).toContain('ISO evidence:');
+      expect(row.Evidence).not.toContain('TBD');
+
+      const citedPaths = [...row.Evidence.matchAll(/`([^`]+)`/g)]
+        .map((match) => match[1])
+        .filter((token) =>
+          /^(src|test|scripts|docs)\/|^\.github\//.test(token),
+        );
+      expect(citedPaths.length).toBeGreaterThan(0);
+      for (const cited of citedPaths) {
+        expect(existsSync(resolve(ROOT, cited)), cited).toBe(true);
+      }
     }
   });
 
