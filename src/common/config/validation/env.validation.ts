@@ -139,6 +139,37 @@ export const envSchema = Joi.object({
   OTEL_EXPORTER_TYPE: Joi.string().valid('otlp', 'none').allow('').optional(),
   OTEL_SAMPLE_RATE: Joi.number().min(0).max(1).optional(),
   OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string().uri().allow('').optional(),
+
+  TELEGRAM_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  TELEGRAM_BOT_TOKEN: Joi.string().allow('').optional(),
+  TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
+  TELEGRAM_API_BASE_URL: Joi.string().uri().allow('').optional(),
+  TELEGRAM_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  SLACK_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  SLACK_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
+  SLACK_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  DISCORD_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  DISCORD_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
+  DISCORD_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  ALERTS_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  ALERTS_CHANNELS: Joi.string().allow('').optional(),
+  ALERTS_DEDUPE_WINDOW_MS: Joi.number().integer().min(1).optional(),
+  ALERT_EMAIL_TO: Joi.string().allow('').optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */
@@ -239,6 +270,20 @@ export interface Env {
   OTEL_EXPORTER_TYPE?: 'otlp' | 'none' | '';
   OTEL_SAMPLE_RATE?: number;
   OTEL_EXPORTER_OTLP_ENDPOINT?: string;
+
+  TELEGRAM_ENABLED?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  TELEGRAM_API_BASE_URL?: string;
+  TELEGRAM_TIMEOUT_MS?: number;
+
+  SLACK_ENABLED?: string;
+  SLACK_WEBHOOK_URL?: string;
+  SLACK_TIMEOUT_MS?: number;
+
+  DISCORD_ENABLED?: string;
+  DISCORD_WEBHOOK_URL?: string;
+  DISCORD_TIMEOUT_MS?: number;
 
   QUEUE_REDIS_URL?: string;
   QUEUE_PREFIX?: string;
