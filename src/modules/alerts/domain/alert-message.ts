@@ -2,7 +2,12 @@
  * @file Alert message value object.
  */
 
-export const ALERT_SEVERITIES = ['info', 'warning', 'error', 'critical'] as const;
+export const ALERT_SEVERITIES = [
+  'info',
+  'warning',
+  'error',
+  'critical',
+] as const;
 
 export type AlertSeverity = (typeof ALERT_SEVERITIES)[number];
 

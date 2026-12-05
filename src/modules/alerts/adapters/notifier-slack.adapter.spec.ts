@@ -4,7 +4,10 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { AlertMessage } from '../domain/alert-message.js';
-import { NotifierSlackAdapter, formatSlackPayload } from './notifier-slack.adapter.js';
+import {
+  NotifierSlackAdapter,
+  formatSlackPayload,
+} from './notifier-slack.adapter.js';
 import { runNotifierConformance } from './notifier.conformance-harness.js';
 
 const config = {
@@ -16,7 +19,10 @@ const config = {
 describe('NotifierSlackAdapter', () => {
   runNotifierConformance('slack', {
     create: () =>
-      new NotifierSlackAdapter({ post: vi.fn().mockResolvedValue('ok') } as any, config),
+      new NotifierSlackAdapter(
+        { post: vi.fn().mockResolvedValue('ok') } as any,
+        config,
+      ),
   });
 
   it('maps severity to color and truncates body', () => {
@@ -49,7 +55,9 @@ describe('NotifierSlackAdapter', () => {
   });
 
   it('returns normalized failure without leaking webhook', async () => {
-    const post = vi.fn().mockRejectedValue(new Error(`bad ${config.webhookUrl}`));
+    const post = vi
+      .fn()
+      .mockRejectedValue(new Error(`bad ${config.webhookUrl}`));
     const adapter = new NotifierSlackAdapter({ post } as any, config);
 
     const result = await adapter.send(
@@ -65,7 +73,10 @@ describe('NotifierSlackAdapter', () => {
 
   it('returns config error when not configured', async () => {
     const post = vi.fn();
-    const adapter = new NotifierSlackAdapter({ post } as any, { ...config, webhookUrl: undefined });
+    const adapter = new NotifierSlackAdapter({ post } as any, {
+      ...config,
+      webhookUrl: undefined,
+    });
 
     const result = await adapter.send(
       new AlertMessage({ severity: 'info', title: 'T', body: 'B' }),

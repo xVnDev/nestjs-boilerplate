@@ -14,7 +14,8 @@ export interface SlackConfig {
 export const slackConfig = registerAs<SlackConfig>('slack', () => {
   const env = process.env as unknown as Record<string, unknown>;
   const webhookUrl =
-    typeof env.SLACK_WEBHOOK_URL === 'string' && env.SLACK_WEBHOOK_URL.trim().length > 0
+    typeof env.SLACK_WEBHOOK_URL === 'string' &&
+    env.SLACK_WEBHOOK_URL.trim().length > 0
       ? env.SLACK_WEBHOOK_URL.trim()
       : undefined;
 

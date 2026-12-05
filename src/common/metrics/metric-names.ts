@@ -4,8 +4,7 @@
 
 export const METRIC_HTTP_REQUEST_DURATION_SECONDS =
   'http_server_request_duration_seconds';
-export const METRIC_RATE_LIMIT_REJECTIONS_TOTAL =
-  'rate_limit_rejections_total';
+export const METRIC_RATE_LIMIT_REJECTIONS_TOTAL = 'rate_limit_rejections_total';
 export const METRIC_CIRCUIT_BREAKER_TRANSITIONS_TOTAL =
   'circuit_breaker_state_transitions_total';
 export const METRIC_KEY_ROTATION_OPERATIONS_TOTAL =
@@ -13,12 +12,30 @@ export const METRIC_KEY_ROTATION_OPERATIONS_TOTAL =
 export const METRIC_FIELD_ENCRYPTION_OPERATIONS_TOTAL =
   'field_encryption_operations_total';
 
-export const HTTP_METHOD_LABELS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD', 'OTHER'] as const;
-export const HTTP_STATUS_CLASS_LABELS = ['1xx', '2xx', '3xx', '4xx', '5xx', 'other'] as const;
+export const HTTP_METHOD_LABELS = [
+  'GET',
+  'POST',
+  'PUT',
+  'PATCH',
+  'DELETE',
+  'OPTIONS',
+  'HEAD',
+  'OTHER',
+] as const;
+export const HTTP_STATUS_CLASS_LABELS = [
+  '1xx',
+  '2xx',
+  '3xx',
+  '4xx',
+  '5xx',
+  'other',
+] as const;
 
 export function normalizeHttpMethod(method: unknown): string {
   const value = typeof method === 'string' ? method.toUpperCase() : 'OTHER';
-  return (HTTP_METHOD_LABELS as readonly string[]).includes(value) ? value : 'OTHER';
+  return (HTTP_METHOD_LABELS as readonly string[]).includes(value)
+    ? value
+    : 'OTHER';
 }
 
 export function normalizeStatusClass(statusCode: unknown): string {
@@ -26,10 +43,15 @@ export function normalizeStatusClass(statusCode: unknown): string {
   if (!Number.isFinite(code)) return 'other';
   const bucket = Math.trunc(code / 100);
   const label = `${bucket}xx`;
-  return (HTTP_STATUS_CLASS_LABELS as readonly string[]).includes(label) ? label : 'other';
+  return (HTTP_STATUS_CLASS_LABELS as readonly string[]).includes(label)
+    ? label
+    : 'other';
 }
 
-export function normalizeRouteTemplate(route: unknown, fallback = 'unmatched'): string {
+export function normalizeRouteTemplate(
+  route: unknown,
+  fallback = 'unmatched',
+): string {
   if (typeof route !== 'string' || route.trim().length === 0) return fallback;
   // Keep route templates only (no concrete ids/query values).
   const cleaned = (route.split('?')[0] ?? '').trim();
@@ -41,6 +63,12 @@ export function normalizeRouteTemplate(route: unknown, fallback = 'unmatched'): 
   return normalized.startsWith('/') ? normalized : `/${normalized}`;
 }
 
-export function normalizeBoundedLabel(value: unknown, allowed: readonly string[], fallback: string): string {
-  return typeof value === 'string' && allowed.includes(value) ? value : fallback;
+export function normalizeBoundedLabel(
+  value: unknown,
+  allowed: readonly string[],
+  fallback: string,
+): string {
+  return typeof value === 'string' && allowed.includes(value)
+    ? value
+    : fallback;
 }

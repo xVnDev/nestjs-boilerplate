@@ -47,7 +47,12 @@ export class NotifierSlackAdapter implements Notifier {
   async send(message: AlertMessage): Promise<SendResult> {
     if (this.failNext) {
       this.failNext = false;
-      return { ok: false, channel: 'slack', error: 'simulated failure', retryable: true };
+      return {
+        ok: false,
+        channel: 'slack',
+        error: 'simulated failure',
+        retryable: true,
+      };
     }
 
     const webhookUrl = this.config.webhookUrl;
@@ -67,7 +72,12 @@ export class NotifierSlackAdapter implements Notifier {
       });
       return { ok: true, channel: 'slack' };
     } catch {
-      return { ok: false, channel: 'slack', error: 'Slack delivery failed', retryable: true };
+      return {
+        ok: false,
+        channel: 'slack',
+        error: 'Slack delivery failed',
+        retryable: true,
+      };
     }
   }
 }

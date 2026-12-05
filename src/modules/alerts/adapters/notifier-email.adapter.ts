@@ -41,7 +41,12 @@ export class NotifierEmailAdapter implements Notifier {
   async send(message: AlertMessage): Promise<SendResult> {
     if (this.failNext) {
       this.failNext = false;
-      return { ok: false, channel: 'email', error: 'simulated failure', retryable: true };
+      return {
+        ok: false,
+        channel: 'email',
+        error: 'simulated failure',
+        retryable: true,
+      };
     }
 
     const to = message.target ?? this.config.to;
@@ -69,7 +74,12 @@ export class NotifierEmailAdapter implements Notifier {
       });
       return { ok: true, channel: 'email', id: job.id };
     } catch {
-      return { ok: false, channel: 'email', error: 'Email delivery failed', retryable: true };
+      return {
+        ok: false,
+        channel: 'email',
+        error: 'Email delivery failed',
+        retryable: true,
+      };
     }
   }
 }

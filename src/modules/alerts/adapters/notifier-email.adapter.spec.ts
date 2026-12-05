@@ -23,7 +23,11 @@ describe('NotifierEmailAdapter', () => {
     const adapter = new NotifierEmailAdapter({ enqueueMail }, config);
 
     const result = await adapter.send(
-      new AlertMessage({ severity: 'critical', title: 'DB down', body: 'Primary unavailable' }),
+      new AlertMessage({
+        severity: 'critical',
+        title: 'DB down',
+        body: 'Primary unavailable',
+      }),
     );
 
     expect(result).toEqual({ ok: true, channel: 'email', id: 'job-42' });
@@ -41,12 +45,17 @@ describe('NotifierEmailAdapter', () => {
         },
       }),
     );
-    expect(String(enqueueMail.mock.calls[0]?.[0]?.text)).toContain('Primary unavailable');
+    expect(String(enqueueMail.mock.calls[0]?.[0]?.text)).toContain(
+      'Primary unavailable',
+    );
   });
 
   it('returns config error when recipient missing', async () => {
     const enqueueMail = vi.fn();
-    const adapter = new NotifierEmailAdapter({ enqueueMail }, { ...config, to: undefined });
+    const adapter = new NotifierEmailAdapter(
+      { enqueueMail },
+      { ...config, to: undefined },
+    );
 
     const result = await adapter.send(
       new AlertMessage({ severity: 'info', title: 'T', body: 'B' }),
@@ -81,7 +90,10 @@ describe('NotifierEmailAdapter', () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const tpl = fs.readFileSync(
-      path.join(process.cwd(), 'src/modules/alerts/interfaces/templates/alert-email.hbs'),
+      path.join(
+        process.cwd(),
+        'src/modules/alerts/interfaces/templates/alert-email.hbs',
+      ),
       'utf8',
     );
     expect(tpl).toContain('{{severity}}');

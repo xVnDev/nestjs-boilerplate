@@ -80,4 +80,3 @@ describe('metricsConfig', () => {
     expect(() => metricsConfig()).toThrow(/Metrics config validation error/);
   });
 });
-

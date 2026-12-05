@@ -124,7 +124,12 @@ export class MetricsService {
 
   private getOrCreateHistogram(
     registry: Registry,
-    config: { name: string; help: string; labelNames: readonly string[]; buckets: number[] },
+    config: {
+      name: string;
+      help: string;
+      labelNames: readonly string[];
+      buckets: number[];
+    },
   ): Histogram<string> {
     const existing = registry.getSingleMetric(config.name);
     if (existing) return existing as Histogram<string>;

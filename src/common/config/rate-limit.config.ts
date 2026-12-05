@@ -59,7 +59,10 @@ export const rateLimitConfig = registerAs<RateLimitConfig>('rateLimit', () => {
     env.RATE_LIMIT_SLIDING_WINDOW_MS,
     ipWindowMs,
   );
-  const slidingWindowMax = readPositiveNumber(env.RATE_LIMIT_SLIDING_MAX, ipLimit);
+  const slidingWindowMax = readPositiveNumber(
+    env.RATE_LIMIT_SLIDING_MAX,
+    ipLimit,
+  );
   const slidingWindowKeyPrefix =
     typeof env.RATE_LIMIT_SLIDING_KEY_PREFIX === 'string' &&
     env.RATE_LIMIT_SLIDING_KEY_PREFIX.trim().length > 0

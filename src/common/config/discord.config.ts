@@ -14,7 +14,8 @@ export interface DiscordConfig {
 export const discordConfig = registerAs<DiscordConfig>('discord', () => {
   const env = process.env as unknown as Record<string, unknown>;
   const webhookUrl =
-    typeof env.DISCORD_WEBHOOK_URL === 'string' && env.DISCORD_WEBHOOK_URL.trim().length > 0
+    typeof env.DISCORD_WEBHOOK_URL === 'string' &&
+    env.DISCORD_WEBHOOK_URL.trim().length > 0
       ? env.DISCORD_WEBHOOK_URL.trim()
       : undefined;
 

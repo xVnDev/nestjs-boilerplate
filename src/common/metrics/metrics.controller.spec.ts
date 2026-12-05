@@ -21,10 +21,14 @@ describe('MetricsController', () => {
   };
 
   it('returns metrics when auth token matches', async () => {
-    const registry = { metrics: vi.fn().mockResolvedValue('# HELP ok 1\n') } as any;
+    const registry = {
+      metrics: vi.fn().mockResolvedValue('# HELP ok 1\n'),
+    } as any;
     const controller = new MetricsController(registry, baseConfig);
 
-    const result = await controller.getMetrics(makeReq({ 'x-metrics-token': 'secret-token' }));
+    const result = await controller.getMetrics(
+      makeReq({ 'x-metrics-token': 'secret-token' }),
+    );
 
     expect(registry.metrics).toHaveBeenCalledTimes(1);
     expect(result).toContain('# HELP');
@@ -58,9 +62,9 @@ describe('MetricsController', () => {
       enabled: false,
     });
 
-    await expect(controller.getMetrics(makeReq({ 'x-metrics-token': 'secret-token' }))).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      controller.getMetrics(makeReq({ 'x-metrics-token': 'secret-token' })),
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(registry.metrics).not.toHaveBeenCalled();
   });
 

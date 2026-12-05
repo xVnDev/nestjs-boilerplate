@@ -49,7 +49,8 @@ function readPath(envValue: unknown): string {
  */
 export const metricsConfig = registerAs<MetricsConfig>('metrics', () => {
   const env = process.env as Record<string, string | undefined>;
-  const authTokenEnvName = env.METRICS_AUTH_TOKEN_ENV?.trim() || 'METRICS_AUTH_TOKEN';
+  const authTokenEnvName =
+    env.METRICS_AUTH_TOKEN_ENV?.trim() || 'METRICS_AUTH_TOKEN';
   const config: MetricsConfig = {
     enabled: readBoolean(env.METRICS_ENABLED, true),
     path: readPath(env.METRICS_PATH),

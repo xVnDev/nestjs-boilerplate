@@ -16,7 +16,10 @@ import { Registry } from 'prom-client';
 import { timingSafeEqual } from 'node:crypto';
 import type { Request } from 'express';
 import { PROMETHEUS_REGISTRY } from './metrics-registry.provider.js';
-import { METRICS_CONFIG, type MetricsConfig } from '../config/metrics.config.js';
+import {
+  METRICS_CONFIG,
+  type MetricsConfig,
+} from '../config/metrics.config.js';
 
 function readHeader(req: Request, name: string): string | undefined {
   const value = req.headers[name.toLowerCase()];

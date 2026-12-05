@@ -53,7 +53,10 @@ describe.skipIf(!canStartPostgres())('Metrics (e2e)', () => {
   afterEach(async () => {
     if (app) await app.close();
     app = undefined;
-    process.env = { ...original, DATABASE_URL: process.env.DATABASE_URL ?? original.DATABASE_URL };
+    process.env = {
+      ...original,
+      DATABASE_URL: process.env.DATABASE_URL ?? original.DATABASE_URL,
+    };
   });
 
   afterAll(async () => {
@@ -120,9 +123,13 @@ describe.skipIf(!canStartPostgres())('Metrics (e2e)', () => {
     expect(res.headers['content-type']).toContain('text/plain');
 
     // Expected metric families/types.
-    expect(body).toContain('# TYPE http_server_request_duration_seconds histogram');
+    expect(body).toContain(
+      '# TYPE http_server_request_duration_seconds histogram',
+    );
     expect(body).toContain('# TYPE rate_limit_rejections_total counter');
-    expect(body).toContain('# TYPE circuit_breaker_state_transitions_total counter');
+    expect(body).toContain(
+      '# TYPE circuit_breaker_state_transitions_total counter',
+    );
     expect(body).toContain('# TYPE key_rotation_operations_total counter');
     expect(body).toContain('# TYPE field_encryption_operations_total counter');
     expect(body).toContain('rate_limit_rejections_total');
@@ -151,7 +158,9 @@ describe.skipIf(!canStartPostgres())('Metrics (e2e)', () => {
     }
 
     // Status class labels are bounded.
-    const statusClasses = [...body.matchAll(/status_class="([^"]*)"/g)].map((m) => m[1]);
+    const statusClasses = [...body.matchAll(/status_class="([^"]*)"/g)].map(
+      (m) => m[1],
+    );
     for (const sc of statusClasses) {
       expect(['1xx', '2xx', '3xx', '4xx', '5xx', 'other']).toContain(sc);
     }

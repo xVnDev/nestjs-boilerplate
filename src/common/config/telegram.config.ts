@@ -24,15 +24,18 @@ function trimTrailingSlashes(value: string): string {
 export const telegramConfig = registerAs<TelegramConfig>('telegram', () => {
   const env = process.env as unknown as Record<string, unknown>;
   const botToken =
-    typeof env.TELEGRAM_BOT_TOKEN === 'string' && env.TELEGRAM_BOT_TOKEN.trim().length > 0
+    typeof env.TELEGRAM_BOT_TOKEN === 'string' &&
+    env.TELEGRAM_BOT_TOKEN.trim().length > 0
       ? env.TELEGRAM_BOT_TOKEN.trim()
       : undefined;
   const chatId =
-    typeof env.TELEGRAM_CHAT_ID === 'string' && env.TELEGRAM_CHAT_ID.trim().length > 0
+    typeof env.TELEGRAM_CHAT_ID === 'string' &&
+    env.TELEGRAM_CHAT_ID.trim().length > 0
       ? env.TELEGRAM_CHAT_ID.trim()
       : undefined;
   const apiBaseUrl =
-    typeof env.TELEGRAM_API_BASE_URL === 'string' && env.TELEGRAM_API_BASE_URL.trim().length > 0
+    typeof env.TELEGRAM_API_BASE_URL === 'string' &&
+    env.TELEGRAM_API_BASE_URL.trim().length > 0
       ? trimTrailingSlashes(env.TELEGRAM_API_BASE_URL.trim())
       : 'https://api.telegram.org';
 

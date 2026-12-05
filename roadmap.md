@@ -175,9 +175,9 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P09-03` | P09 · Hardening & Observability | 1 | `feat(crypto): add AES-256-GCM key rotation` | ✅ Done |
 | `P09-04` | P09 · Hardening & Observability | 1 | `feat(db): add AES-256-GCM field-level encryption at rest` | ✅ Done |
 | `P09-05` | P09 · Hardening & Observability | 1 | `feat(auth): add temporary and permanent account lockout` | ✅ Done |
-| `P09-06` | P09 · Hardening & Observability | 2 | `feat(observability): bootstrap OpenTelemetry SDK and instrumentation` | ⬜ Planned |
-| `P09-07` | P09 · Hardening & Observability | 2 | `feat(observability): expose Prometheus metrics endpoint` | ⬜ Planned |
-| `P09-08` | P09 · Hardening & Observability | 2 | `feat(observability): add alerting with Telegram/Slack/Discord/email adapters` | ⬜ Planned |
+| `P09-06` | P09 · Hardening & Observability | 2 | `feat(observability): bootstrap OpenTelemetry SDK and instrumentation` | ✅ Done |
+| `P09-07` | P09 · Hardening & Observability | 2 | `feat(observability): expose Prometheus metrics endpoint` | ✅ Done |
+| `P09-08` | P09 · Hardening & Observability | 2 | `feat(observability): add alerting with Telegram/Slack/Discord/email adapters` | ✅ Done |
 | `P09-09` | P09 · Hardening & Observability | 3 | `docs(sec): map controls to ISO 27001, OWASP ASVS, HIPAA and GDPR` | ⬜ Planned |
 | `P09-10` | P09 · Hardening & Observability | 3 | `chore(release): update version badge and tag v1.0.0` | ⬜ Planned |
 | `P10-01` | P10 · Delivery & Benchmark | 1 | `feat(infra): add production Docker and deploy configuration` | ⬜ Planned |

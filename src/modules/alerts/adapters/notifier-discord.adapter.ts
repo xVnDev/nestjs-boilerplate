@@ -28,7 +28,10 @@ export function formatDiscordPayload(message: AlertMessage): {
   return {
     embeds: [
       {
-        title: truncate(`[${message.severity.toUpperCase()}] ${message.title}`, MAX_TITLE),
+        title: truncate(
+          `[${message.severity.toUpperCase()}] ${message.title}`,
+          MAX_TITLE,
+        ),
         description: truncate(message.body, MAX_BODY),
         color: SEVERITY_COLOR[message.severity],
       },
@@ -47,7 +50,12 @@ export class NotifierDiscordAdapter implements Notifier {
   async send(message: AlertMessage): Promise<SendResult> {
     if (this.failNext) {
       this.failNext = false;
-      return { ok: false, channel: 'discord', error: 'simulated failure', retryable: true };
+      return {
+        ok: false,
+        channel: 'discord',
+        error: 'simulated failure',
+        retryable: true,
+      };
     }
 
     const webhookUrl = this.config.webhookUrl;
@@ -67,7 +75,12 @@ export class NotifierDiscordAdapter implements Notifier {
       });
       return { ok: true, channel: 'discord' };
     } catch {
-      return { ok: false, channel: 'discord', error: 'Discord delivery failed', retryable: true };
+      return {
+        ok: false,
+        channel: 'discord',
+        error: 'Discord delivery failed',
+        retryable: true,
+      };
     }
   }
 }

@@ -34,7 +34,12 @@ export class NotifierTelegramAdapter implements Notifier {
   async send(message: AlertMessage): Promise<SendResult> {
     if (this.failNext) {
       this.failNext = false;
-      return { ok: false, channel: 'telegram', error: 'simulated failure', retryable: true };
+      return {
+        ok: false,
+        channel: 'telegram',
+        error: 'simulated failure',
+        retryable: true,
+      };
     }
 
     const token = this.config.botToken;
@@ -50,7 +55,10 @@ export class NotifierTelegramAdapter implements Notifier {
 
     const url = `${this.config.apiBaseUrl}/bot${encodeURIComponent(token)}/sendMessage`;
     try {
-      const response = await this.http.post<{ ok?: boolean; result?: { message_id?: number } }>(
+      const response = await this.http.post<{
+        ok?: boolean;
+        result?: { message_id?: number };
+      }>(
         url,
         {
           chat_id: chatId,
@@ -62,14 +70,28 @@ export class NotifierTelegramAdapter implements Notifier {
       );
 
       if (response?.ok === false) {
-        return { ok: false, channel: 'telegram', error: 'Telegram API rejected message', retryable: true };
+        return {
+          ok: false,
+          channel: 'telegram',
+          error: 'Telegram API rejected message',
+          retryable: true,
+        };
       }
 
       const id = response?.result?.message_id;
-      return { ok: true, channel: 'telegram', id: id !== undefined ? String(id) : undefined };
+      return {
+        ok: true,
+        channel: 'telegram',
+        id: id !== undefined ? String(id) : undefined,
+      };
     } catch {
       // Never leak token/URL details.
-      return { ok: false, channel: 'telegram', error: 'Telegram delivery failed', retryable: true };
+      return {
+        ok: false,
+        channel: 'telegram',
+        error: 'Telegram delivery failed',
+        retryable: true,
+      };
     }
   }
 }

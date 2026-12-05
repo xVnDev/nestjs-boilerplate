@@ -4,7 +4,10 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { AlertMessage } from '../domain/alert-message.js';
-import { NotifierDiscordAdapter, formatDiscordPayload } from './notifier-discord.adapter.js';
+import {
+  NotifierDiscordAdapter,
+  formatDiscordPayload,
+} from './notifier-discord.adapter.js';
 import { runNotifierConformance } from './notifier.conformance-harness.js';
 
 const config = {
@@ -16,7 +19,10 @@ const config = {
 describe('NotifierDiscordAdapter', () => {
   runNotifierConformance('discord', {
     create: () =>
-      new NotifierDiscordAdapter({ post: vi.fn().mockResolvedValue(undefined) } as any, config),
+      new NotifierDiscordAdapter(
+        { post: vi.fn().mockResolvedValue(undefined) } as any,
+        config,
+      ),
   });
 
   it('maps severity to embed color and truncates fields', () => {
@@ -45,14 +51,21 @@ describe('NotifierDiscordAdapter', () => {
     expect(post).toHaveBeenCalledWith(
       config.webhookUrl,
       expect.objectContaining({
-        embeds: [expect.objectContaining({ title: '[WARNING] Warn', description: 'Body' })],
+        embeds: [
+          expect.objectContaining({
+            title: '[WARNING] Warn',
+            description: 'Body',
+          }),
+        ],
       }),
       expect.objectContaining({ timeoutMs: 1000 }),
     );
   });
 
   it('returns normalized failure without leaking webhook', async () => {
-    const post = vi.fn().mockRejectedValue(new Error(`bad ${config.webhookUrl}`));
+    const post = vi
+      .fn()
+      .mockRejectedValue(new Error(`bad ${config.webhookUrl}`));
     const adapter = new NotifierDiscordAdapter({ post } as any, config);
 
     const result = await adapter.send(
@@ -69,7 +82,10 @@ describe('NotifierDiscordAdapter', () => {
 
   it('returns config error when not configured', async () => {
     const post = vi.fn();
-    const adapter = new NotifierDiscordAdapter({ post } as any, { ...config, webhookUrl: undefined });
+    const adapter = new NotifierDiscordAdapter({ post } as any, {
+      ...config,
+      webhookUrl: undefined,
+    });
 
     const result = await adapter.send(
       new AlertMessage({ severity: 'info', title: 'T', body: 'B' }),
@@ -86,7 +102,11 @@ describe('NotifierDiscordAdapter', () => {
 
   it('does not include PII fields in payload', () => {
     const payload = formatDiscordPayload(
-      new AlertMessage({ severity: 'info', title: 'Alert', body: 'system event' }),
+      new AlertMessage({
+        severity: 'info',
+        title: 'Alert',
+        body: 'system event',
+      }),
     );
     const serialized = JSON.stringify(payload);
     expect(serialized).not.toContain('email');
