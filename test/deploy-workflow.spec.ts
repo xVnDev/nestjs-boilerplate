@@ -23,7 +23,9 @@ describe('deploy workflow (P10-02)', () => {
   });
 
   it('triggers on version tags and manual dispatch', () => {
-    expect(workflow).toMatch(/push:\s*\n\s*tags:\s*\n\s*-\s*'v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+'/);
+    expect(workflow).toMatch(
+      /push:\s*\n\s*tags:\s*\n\s*-\s*'v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+'/,
+    );
     expect(workflow).toContain('workflow_dispatch:');
   });
 
@@ -37,7 +39,7 @@ describe('deploy workflow (P10-02)', () => {
       'npm run test:cov',
       'npm audit --omit=dev --audit-level=high',
       'docker build --target runtime',
-      'docker push ${{ secrets.REGISTRY }}/nestjs-ddd:${{ github.sha }}',
+      'docker push "${REGISTRY}/nestjs-ddd:${{ github.sha }}"',
       '      - name: Deploy',
     ];
     let last = -1;
@@ -51,7 +53,9 @@ describe('deploy workflow (P10-02)', () => {
   it('references credentials via secrets/env and contains no literal secret values', () => {
     expect(workflow).toContain('${{ secrets.');
     expect(workflow).not.toMatch(/password\s*[:=]\s*["']?[A-Za-z0-9_\-]{8,}/i);
-    expect(workflow).not.toMatch(/token\s*[:=]\s*["']?(?!\$\{\{)[A-Za-z0-9_\-]{16,}/i);
+    expect(workflow).not.toMatch(
+      /token\s*[:=]\s*["']?(?!\$\{\{)[A-Za-z0-9_\-]{16,}/i,
+    );
     expect(workflow).not.toMatch(/aws_secret_access_key\s*[:=]/i);
     expect(workflow).not.toMatch(/AKIA[0-9A-Z]{16}/);
     expect(workflow).not.toMatch(/-----BEGIN (RSA |EC )?PRIVATE KEY-----/);
@@ -64,14 +68,33 @@ describe('deploy workflow (P10-02)', () => {
     for (const line of buildLines) {
       expect(line).not.toMatch(/SECRET|PASSWORD|TOKEN|KEY/i);
     }
-    expect(buildLines.join('\n')).toContain('APP_VERSION=${{ github.ref_name }}');
+    expect(buildLines.join('\n')).toContain(
+      'APP_VERSION=${{ github.ref_name }}',
+    );
+  });
+
+  it('disables install lifecycle scripts and keeps secrets out of run blocks', () => {
+    expect(workflow).toContain('npm ci --ignore-scripts');
+
+    const secretLines = workflow
+      .split(/\r?\n/)
+      .filter((line) => line.includes('${{ secrets.'));
+    expect(secretLines.length).toBeGreaterThan(0);
+    for (const line of secretLines) {
+      // Secrets may only be bound to `env:`/`with:` keys, never interpolated into a shell `run:` body.
+      expect(line, `secret expanded outside env/with: ${line}`).toMatch(
+        /^\s*[A-Za-z0-9_-]+:\s*\S/,
+      );
+    }
   });
 
   it('hardens deploy with protected environment and OIDC permissions', () => {
     expect(workflow).toMatch(/environment:\s*\n\s*name:\s*production/);
     expect(workflow).toMatch(/id-token:\s*write/);
     expect(workflow).toContain('permissions:');
-    expect(workflow).toContain('role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}');
+    expect(workflow).toContain(
+      'role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}',
+    );
     expect(workflow).not.toMatch(/AWS_ACCESS_KEY_ID/);
     expect(workflow).not.toMatch(/AWS_SECRET_ACCESS_KEY/);
   });

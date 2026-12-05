@@ -26,7 +26,7 @@ This runbook covers production deploy, verification, rollback, and backup/restor
    git push origin vX.Y.Z
    ```
 3. GitHub Actions runs `.github/workflows/deploy.yml` on `ubuntu-latest`:
-   - `npm ci`
+   - `npm ci --ignore-scripts`
    - `npm run lint`
    - `npm run typecheck`
    - `npm run test:unit`
