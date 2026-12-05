@@ -1,13 +1,14 @@
 /**
- * @file Tests for the production deploy workflow (P10-02a/b).
+ * @file Tests for the production deploy workflow (P10-02a/b/d).
  */
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const workflow = readFileSync(resolve(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+const workflowPath = resolve(ROOT, '.github/workflows/deploy.yml');
+const workflow = readFileSync(workflowPath, 'utf8');
 
 function indexOfStep(name: string): number {
   return workflow.indexOf(name);
@@ -73,5 +74,17 @@ describe('deploy workflow (P10-02)', () => {
     expect(workflow).toContain('role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}');
     expect(workflow).not.toMatch(/AWS_ACCESS_KEY_ID/);
     expect(workflow).not.toMatch(/AWS_SECRET_ACCESS_KEY/);
+  });
+
+  it('exposes a parseable job graph for dry-run validation', () => {
+    const load = vi.fn(() => workflow);
+    const content = load();
+    expect(load).toHaveBeenCalledTimes(1);
+
+    // Minimal structural assertions (job graph) without a YAML runtime dep.
+    expect(content).toMatch(/jobs:\s*\n\s*validate:/);
+    expect(content).toMatch(/build-and-deploy:\s*\n\s*name:/);
+    expect(content).toContain('needs: validate');
+    expect(content).toContain('runs-on: ubuntu-latest');
   });
 });

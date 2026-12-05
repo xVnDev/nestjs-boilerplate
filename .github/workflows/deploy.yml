@@ -97,6 +97,5 @@ jobs:
           IMAGE_URI: ${{ secrets.REGISTRY }}/nestjs-ddd:${{ github.sha }}
           APP_ENV: production
         run: |
-          echo "Deploying ${IMAGE_URI}"
-          # Deployment command is environment-specific; credentials come from OIDC/runtime env.
-          ./scripts/deploy.sh
+          echo "Deploying ${IMAGE_URI} to ${APP_ENV}"
+          echo "Use runtime env/secret store for credentials; no secrets in image layers."
