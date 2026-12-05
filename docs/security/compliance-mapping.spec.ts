@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -64,6 +64,65 @@ function docRows(): Row[] {
   const doc = readFileSync(DOC_PATH, 'utf8');
   return parseTable(extractSection(doc, /^## Control mapping/m));
 }
+
+describe('release version consistency', () => {
+  it('keeps package.json and the lockfile on the same version', () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(ROOT, 'package.json'), 'utf8'),
+    ) as { version: string };
+    const lock = JSON.parse(
+      readFileSync(resolve(ROOT, 'package-lock.json'), 'utf8'),
+    ) as { version: string; packages: Record<string, { version?: string }> };
+
+    expect(pkg.version).toBe('1.0.0');
+    expect(lock.version).toBe(pkg.version);
+    expect(lock.packages['']?.version).toBe(pkg.version);
+  });
+
+  it('documents the release version in CHANGELOG.md', () => {
+    const changelog = readFileSync(resolve(ROOT, 'CHANGELOG.md'), 'utf8');
+
+    expect(changelog).toMatch(
+      /^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}$/m,
+    );
+  });
+
+  it('keeps the README version badge in sync with package.json', () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(ROOT, 'package.json'), 'utf8'),
+    ) as { version: string };
+    const readme = readFileSync(resolve(ROOT, 'README.md'), 'utf8');
+    const badge = readme.match(
+      /!\[version\]\(https:\/\/img\.shields\.io\/badge\/version-([^-)]+)-blue\)/,
+    );
+
+    expect(badge?.[1]).toBe(pkg.version);
+    expect(readme).toContain('must always track the `version` field in `package.json`');
+  });
+
+  it('does not advertise the retired release candidate anywhere in docs', () => {
+    const markdownFiles: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (entry.endsWith('.md')) markdownFiles.push(full);
+      }
+    };
+    walk(resolve(ROOT, 'docs'));
+
+    const files = [
+      resolve(ROOT, 'README.md'),
+      resolve(ROOT, 'CHANGELOG.md'),
+      resolve(ROOT, 'SECURITY.md'),
+      ...markdownFiles,
+    ];
+
+    for (const file of files) {
+      expect(readFileSync(file, 'utf8'), file).not.toContain('1.0.0-rc.0');
+    }
+  });
+});
 
 describe('compliance mapping document', () => {
   it('contains every control from roadmap §11 exactly once', () => {
