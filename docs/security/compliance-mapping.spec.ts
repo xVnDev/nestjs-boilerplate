@@ -65,6 +65,29 @@ function docRows(): Row[] {
   return parseTable(extractSection(doc, /^## Control mapping/m));
 }
 
+describe('release version consistency', () => {
+  it('keeps package.json and the lockfile on the same version', () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(ROOT, 'package.json'), 'utf8'),
+    ) as { version: string };
+    const lock = JSON.parse(
+      readFileSync(resolve(ROOT, 'package-lock.json'), 'utf8'),
+    ) as { version: string; packages: Record<string, { version?: string }> };
+
+    expect(pkg.version).toBe('1.0.0');
+    expect(lock.version).toBe(pkg.version);
+    expect(lock.packages['']?.version).toBe(pkg.version);
+  });
+
+  it('documents the release version in CHANGELOG.md', () => {
+    const changelog = readFileSync(resolve(ROOT, 'CHANGELOG.md'), 'utf8');
+
+    expect(changelog).toMatch(
+      /^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}$/m,
+    );
+  });
+});
+
 describe('compliance mapping document', () => {
   it('contains every control from roadmap §11 exactly once', () => {
     const expected = roadmapControls().map((row) => normalize(row.Control));
