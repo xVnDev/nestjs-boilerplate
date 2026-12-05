@@ -7,7 +7,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const envExample = readFileSync(resolve(ROOT, '.env.production.example'), 'utf8');
+const envExample = readFileSync(
+  resolve(ROOT, '.env.production.example'),
+  'utf8',
+);
 
 function entries(content: string): Array<[string, string]> {
   return content

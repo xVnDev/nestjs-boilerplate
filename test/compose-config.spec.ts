@@ -18,9 +18,15 @@ describe('docker-compose.prod.yml', () => {
 
   it('does not contain hard-coded credential values', () => {
     // No literal password assignments (only variable references are allowed).
-    expect(compose).not.toMatch(/PASSWORD\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i);
-    expect(compose).not.toMatch(/SECRET\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i);
-    expect(compose).not.toMatch(/TOKEN\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i);
+    expect(compose).not.toMatch(
+      /PASSWORD\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i,
+    );
+    expect(compose).not.toMatch(
+      /SECRET\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i,
+    );
+    expect(compose).not.toMatch(
+      /TOKEN\s*[:=]\s*["']?(?!\$\{)[A-Za-z0-9._-]{8,}/i,
+    );
     // Postgres password must be a variable reference, not a literal.
     expect(compose).toMatch(/POSTGRES_PASSWORD:\s*\$\{POSTGRES_PASSWORD\}/);
     expect(compose).toMatch(/REDIS_PASSWORD/);

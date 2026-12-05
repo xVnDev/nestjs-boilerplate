@@ -52,7 +52,11 @@ describe('Container smoke (e2e)', () => {
     }
     execFileSync(
       process.execPath,
-      [resolve(ROOT, 'scripts/container-smoke.mjs'), '--image', 'nestjs-ddd:local'],
+      [
+        resolve(ROOT, 'scripts/container-smoke.mjs'),
+        '--image',
+        'nestjs-ddd:local',
+      ],
       { cwd: ROOT, stdio: 'inherit' },
     );
   });

@@ -52,7 +52,9 @@ describe('Benchmark smoke (e2e)', () => {
   });
 
   afterAll(async () => {
-    await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
+    await new Promise<void>((resolveClose) =>
+      server.close(() => resolveClose()),
+    );
   });
 
   it('runs a short benchmark and emits finite JSON metrics', async () => {
@@ -87,7 +89,10 @@ describe('Benchmark smoke (e2e)', () => {
   });
 
   it('baseline doc and results are present and schema-conformant', () => {
-    const baselineDoc = readFileSync(resolve(ROOT, 'docs/perf/baseline.md'), 'utf8');
+    const baselineDoc = readFileSync(
+      resolve(ROOT, 'docs/perf/baseline.md'),
+      'utf8',
+    );
     const baseline = JSON.parse(
       readFileSync(resolve(ROOT, 'benchmark-results.json'), 'utf8'),
     ) as {

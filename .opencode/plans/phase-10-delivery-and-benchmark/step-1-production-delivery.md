@@ -1,6 +1,6 @@
 # P10 · Step 1 — Production Delivery & Benchmark
 
-**Project:** nestjs-ddd  |  **Phase:** P10 — Delivery & Benchmark  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P10 — Delivery & Benchmark  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P10-01`, `P10-02`, `P10-03` stay in the roadmap; this file lists the final atomic split (`P10-01a` … `P10-03d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -166,12 +166,12 @@ Produce a reproducible, secret-free production delivery path: a hardened multi-s
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass; lint/format/typecheck clean.
-- [ ] Container smoke test builds/starts the image and asserts **no secrets baked into image layers**; compose config uses runtime env only.
-- [ ] Deploy workflow lints and dry-runs clean with OIDC/protected environment and no literal credentials; runbook documents deploy + rollback.
-- [ ] Benchmark runs repeatably and the baseline is recorded with reproduction steps.
-- [ ] Typed config validated; no secrets or PII committed; security audit & version sync pass; the `v1.0.0` tag from `P09-10d` is unchanged and not recreated.
-- [ ] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass; lint/format/typecheck clean.
+- [x] Container smoke test builds/starts the image and asserts **no secrets baked into image layers**; compose config uses runtime env only.
+- [x] Deploy workflow lints and dry-runs clean with OIDC/protected environment and no literal credentials; runbook documents deploy + rollback.
+- [x] Benchmark runs repeatably and the baseline is recorded with reproduction steps.
+- [x] Typed config validated; no secrets or PII committed; security audit & version sync pass; the `v1.0.0` tag from `P09-10d` is unchanged and not recreated.
+- [x] Each atomic commit pushed on its shared branch; PRs merged into `dev` (`#127` P10-01, `#129` P10-03, `#130` P10-02; all atomics delivered under their umbrella PRs):
   `P10-01a` → `P10-01b` → `P10-01c` → `P10-01d` → `P10-02a` → `P10-02b` → `P10-02c` → `P10-02d` → `P10-03a` → `P10-03b` → `P10-03c` → `P10-03d`.
-- [ ] Status for umbrella IDs `P10-01`, `P10-02`, `P10-03` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P10 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 — reproducible production deploy documented and benchmark baseline recorded — before closing the roadmap.
+- [x] Status for umbrella IDs `P10-01`, `P10-02`, `P10-03` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P10 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 — reproducible production deploy documented and benchmark baseline recorded — before closing the roadmap.

@@ -24,7 +24,9 @@ describe('benchmark workflow (P10-03b)', () => {
   });
 
   it('runs benchmark in json mode and uploads results', () => {
-    expect(workflow).toContain('npm run benchmark -- --duration 5 --json --dry-run --out benchmark-results.json');
+    expect(workflow).toContain(
+      'npm run benchmark -- --duration 5 --json --dry-run --out benchmark-results.json',
+    );
     expect(workflow).toContain('actions/upload-artifact@v4');
     expect(workflow).toContain('benchmark-results.json');
   });
