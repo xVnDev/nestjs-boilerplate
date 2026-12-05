@@ -1,5 +1,5 @@
 /**
- * @file Tests for the production deploy workflow (P10-02a).
+ * @file Tests for the production deploy workflow (P10-02a/b).
  */
 
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ function indexOfStep(name: string): number {
   return workflow.indexOf(name);
 }
 
-describe('deploy workflow (P10-02a)', () => {
+describe('deploy workflow (P10-02)', () => {
   it('uses the required runner and actions', () => {
     expect(workflow).toContain('runs-on: ubuntu-latest');
     expect(workflow).toContain('actions/checkout@v6');
@@ -22,7 +22,7 @@ describe('deploy workflow (P10-02a)', () => {
   });
 
   it('triggers on version tags and manual dispatch', () => {
-    expect(workflow).toMatch(/push:\s*\n\s*tags:\s*\n\s*-\s*'v\*'/);
+    expect(workflow).toMatch(/push:\s*\n\s*tags:\s*\n\s*-\s*'v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+'/);
     expect(workflow).toContain('workflow_dispatch:');
   });
 
@@ -63,5 +63,15 @@ describe('deploy workflow (P10-02a)', () => {
     for (const line of buildLines) {
       expect(line).not.toMatch(/SECRET|PASSWORD|TOKEN|KEY/i);
     }
+    expect(buildLines.join('\n')).toContain('APP_VERSION=${{ github.ref_name }}');
+  });
+
+  it('hardens deploy with protected environment and OIDC permissions', () => {
+    expect(workflow).toMatch(/environment:\s*\n\s*name:\s*production/);
+    expect(workflow).toMatch(/id-token:\s*write/);
+    expect(workflow).toContain('permissions:');
+    expect(workflow).toContain('role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}');
+    expect(workflow).not.toMatch(/AWS_ACCESS_KEY_ID/);
+    expect(workflow).not.toMatch(/AWS_SECRET_ACCESS_KEY/);
   });
 });
