@@ -6,7 +6,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 /** Lockout severity level. */
 export type LockoutLevel = 'temporary' | 'permanent';

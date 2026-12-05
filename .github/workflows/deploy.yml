@@ -1,0 +1,105 @@
+name: Deploy
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Coverage
+        run: npm run test:cov
+
+      - name: Security audit
+        run: npm audit --omit=dev --audit-level=high
+
+  build-and-deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    needs: validate
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Configure cloud credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to container registry
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783
+
+      - name: Build image
+        env:
+          REGISTRY: ${{ secrets.REGISTRY }}
+        run: |
+          docker build --target runtime \
+            --build-arg APP_VERSION=${{ github.ref_name }} \
+            -t "${REGISTRY}/nestjs-ddd:${{ github.sha }}" \
+            -t "${REGISTRY}/nestjs-ddd:${{ github.ref_name }}" .
+
+      - name: Push image
+        env:
+          REGISTRY: ${{ secrets.REGISTRY }}
+        run: |
+          docker push "${REGISTRY}/nestjs-ddd:${{ github.sha }}"
+          docker push "${REGISTRY}/nestjs-ddd:${{ github.ref_name }}"
+
+      - name: Deploy
+        env:
+          IMAGE_URI: ${{ secrets.REGISTRY }}/nestjs-ddd:${{ github.sha }}
+          APP_ENV: production
+        run: |
+          echo "Deploying ${IMAGE_URI} to ${APP_ENV}"
+          echo "Use runtime env/secret store for credentials; no secrets in image layers."

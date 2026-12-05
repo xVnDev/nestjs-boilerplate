@@ -1,0 +1,35 @@
+{
+  "seed": 20261205,
+  "url": "http://127.0.0.1:3456",
+  "durationSeconds": 2,
+  "connections": 5,
+  "scenarios": [
+    {
+      "name": "health",
+      "requestsPerSec": 100480,
+      "latencyP50Ms": 0,
+      "latencyP95Ms": 0,
+      "latencyP99Ms": 0,
+      "errors": 0,
+      "non2xx": 0
+    },
+    {
+      "name": "login",
+      "requestsPerSec": 90208,
+      "latencyP50Ms": 0,
+      "latencyP95Ms": 0,
+      "latencyP99Ms": 0,
+      "errors": 0,
+      "non2xx": 180378
+    },
+    {
+      "name": "users-read",
+      "requestsPerSec": 97568,
+      "latencyP50Ms": 0,
+      "latencyP95Ms": 0,
+      "latencyP99Ms": 0,
+      "errors": 0,
+      "non2xx": 0
+    }
+  ]
+}

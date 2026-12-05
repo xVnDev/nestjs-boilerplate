@@ -3,7 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 export interface EncryptionKeyConfig {
   /** Key identifier/version. */
@@ -91,25 +91,52 @@ function parseKeys(raw: string | undefined): EncryptionKeyConfig[] {
   throw new Error('ENCRYPTION_KEYS must be a JSON array or object');
 }
 
+function hasConfiguredKeyMaterial(keys: EncryptionKeyConfig[]): boolean {
+  return keys.length > 0 && keys.every((entry) => entry.key.trim().length > 0);
+}
+
 export const encryptionConfig = registerAs<EncryptionConfig>(
   'encryption',
   () => {
     const env = process.env;
-    const activeKid = env.ENCRYPTION_ACTIVE_KID ?? 'v1';
+    const nodeEnv = env.NODE_ENV?.trim();
+    const isProd = nodeEnv === 'production';
+    const isTest = nodeEnv === 'test';
+    // Non-secret local fallback so local/dev boot works without key setup.
+    // Production and test remain strict (tests inject keys via setup helpers).
+    const allowLocalDefault = !isProd && !isTest;
+    const devDefaultKey = Buffer.alloc(32, 7).toString('base64');
+    const activeKid = env.ENCRYPTION_ACTIVE_KID?.trim() || 'v1';
     const rawKeys = env.ENCRYPTION_KEYS;
-    const keys =
-      rawKeys && rawKeys.trim().length > 0
-        ? parseKeys(rawKeys)
-        : [{ kid: activeKid, key: env.ENCRYPTION_KEY ?? '' }];
-    const blindIndexKey =
-      env.ENCRYPTION_BLIND_INDEX_KEY ?? env.ENCRYPTION_KEY ?? '';
+    const parsedKeys =
+      rawKeys && rawKeys.trim().length > 0 ? parseKeys(rawKeys) : [];
+    const explicitKey = env.ENCRYPTION_KEY?.trim();
+    const keys = hasConfiguredKeyMaterial(parsedKeys)
+      ? parsedKeys
+      : explicitKey
+        ? [{ kid: activeKid, key: explicitKey }]
+        : allowLocalDefault
+          ? [{ kid: activeKid, key: devDefaultKey }]
+          : [{ kid: activeKid, key: '' }];
+
+    const explicitBlindIndexKey = env.ENCRYPTION_BLIND_INDEX_KEY?.trim();
+    const blindIndexKey = explicitBlindIndexKey
+      ? explicitBlindIndexKey
+      : explicitKey
+        ? explicitKey
+        : allowLocalDefault
+          ? devDefaultKey
+          : '';
 
     const { error, value } = encryptionConfigSchema.validate(
       { activeKid, keys, blindIndexKey },
       { abortEarly: false, allowUnknown: false },
     );
     if (error) {
-      throw new Error(`Encryption config validation error: ${error.message}`);
+      const hint = isProd
+        ? ' Set ENCRYPTION_KEYS (JSON keyring) and ENCRYPTION_BLIND_INDEX_KEY (base64 32 bytes).'
+        : '';
+      throw new Error(`Encryption config validation error: ${error.message}${hint}`);
     }
     return value as EncryptionConfig;
   },

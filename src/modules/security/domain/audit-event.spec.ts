@@ -120,6 +120,22 @@ describe('redactAuditMetadata', () => {
   it('handles omitted metadata', () => {
     expect(redactAuditMetadata()).toEqual({});
   });
+
+  it('does not redact malformed email/ip-like strings', () => {
+    const result = redactAuditMetadata({
+      dottedQuadMissingTail: '1.2.3.',
+      dottedQuadNonDigitTail: '1.2.3.x',
+      doubleAt: 'user@@example.com',
+      atStart: '@example.com',
+    });
+
+    expect(result).toEqual({
+      dottedQuadMissingTail: '1.2.3.',
+      dottedQuadNonDigitTail: '1.2.3.x',
+      doubleAt: 'user@@example.com',
+      atStart: '@example.com',
+    });
+  });
 });
 
 describe('AUDIT_LOG', () => {

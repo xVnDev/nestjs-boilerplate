@@ -3,7 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 /** Typed shape of the metrics configuration slice. */
 export interface MetricsConfig {

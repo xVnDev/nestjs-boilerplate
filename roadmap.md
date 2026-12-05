@@ -180,9 +180,9 @@ Status legend: ⬜ Planned · 🚧 In progress · ✅ Done · ⏸ Blocked · ❌
 | `P09-08` | P09 · Hardening & Observability | 2 | `feat(observability): add alerting with Telegram/Slack/Discord/email adapters` | ✅ Done |
 | `P09-09` | P09 · Hardening & Observability | 3 | `docs(sec): map controls to ISO 27001, OWASP ASVS, HIPAA and GDPR` | ✅ Done |
 | `P09-10` | P09 · Hardening & Observability | 3 | `chore(release): update version badge and tag v1.0.0` | ✅ Done |
-| `P10-01` | P10 · Delivery & Benchmark | 1 | `feat(infra): add production Docker and deploy configuration` | ⬜ Planned |
-| `P10-02` | P10 · Delivery & Benchmark | 1 | `feat(infra): add production CI/CD deploy workflow, runbook with rollback, backup/restore and DR` | ⬜ Planned |
-| `P10-03` | P10 · Delivery & Benchmark | 1 | `chore(perf): add performance benchmark and record baseline` | ⬜ Planned |
+| `P10-01` | P10 · Delivery & Benchmark | 1 | `feat(infra): add production Docker and deploy configuration` | ✅ Done |
+| `P10-02` | P10 · Delivery & Benchmark | 1 | `feat(infra): add production CI/CD deploy workflow, runbook with rollback, backup/restore and DR` | ✅ Done |
+| `P10-03` | P10 · Delivery & Benchmark | 1 | `chore(perf): add performance benchmark and record baseline` | ✅ Done |
 
 
 
