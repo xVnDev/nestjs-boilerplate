@@ -125,6 +125,26 @@ describe('compliance mapping document', () => {
     }
   });
 
+  it('cites HIPAA §164.312 and GDPR Art. 32 evidence in every row', () => {
+    const rows = docRows();
+
+    for (const row of rows) {
+      expect(row['HIPAA §164.312']).not.toBe('');
+      expect(row.GDPR).toMatch(/^Art\. 32\(1\)\([a-d]\)$/);
+      expect(row.Evidence).toContain('HIPAA/GDPR evidence:');
+      expect(row.Evidence).not.toContain('TBD');
+
+      const citedPaths = [...row.Evidence.matchAll(/`([^`]+)`/g)]
+        .map((match) => match[1])
+        .filter((token) =>
+          /^(src|test|scripts|docs)\/|^\.github\//.test(token),
+        );
+      for (const cited of citedPaths) {
+        expect(existsSync(resolve(ROOT, cited)), cited).toBe(true);
+      }
+    }
+  });
+
   it('keeps the standard references verbatim from roadmap §11', () => {
     const expected = roadmapControls();
     const actual = docRows();
