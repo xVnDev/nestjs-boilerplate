@@ -19,7 +19,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Promoted the `1.0.0-rc.0` foundation to the `1.0.0` release.
+- Promoted the release-candidate foundation to the `1.0.0` release.
 
 ### Security
 
