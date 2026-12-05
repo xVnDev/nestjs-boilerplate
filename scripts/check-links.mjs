@@ -22,7 +22,30 @@ const files = [
   ...collectMarkdownFiles(join(ROOT, '.opencode', 'plans')),
 ];
 
-const linkRegex = /\[[^\]]*\]\(([^)]+)\)/g;
+function extractLinkTargets(content) {
+  const targets = [];
+  let i = 0;
+  while (i < content.length) {
+    const openBracket = content.indexOf('[', i);
+    if (openBracket === -1) break;
+    const closeBracket = content.indexOf(']', openBracket + 1);
+    if (closeBracket === -1) break;
+    if (content[closeBracket + 1] !== '(') {
+      i = openBracket + 1;
+      continue;
+    }
+    const closeParen = content.indexOf(')', closeBracket + 2);
+    if (closeParen === -1) {
+      i = closeBracket + 1;
+      continue;
+    }
+    const target = content.slice(closeBracket + 2, closeParen).trim();
+    if (target.length > 0) targets.push(target);
+    i = closeParen + 1;
+  }
+  return targets;
+}
+
 let failed = false;
 
 for (const file of files) {
@@ -32,8 +55,7 @@ for (const file of files) {
     continue;
   }
   const content = readFileSync(file, 'utf8');
-  for (const match of content.matchAll(linkRegex)) {
-    const raw = match[1].trim();
+  for (const raw of extractLinkTargets(content)) {
     if (/^[a-z]+:/i.test(raw) || raw.startsWith('#')) continue;
     const [pathPart] = raw.split('#');
     if (!pathPart) continue;

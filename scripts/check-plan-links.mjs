@@ -18,15 +18,36 @@ for (const p of walk('.opencode/plans')) {
   if (!filesToScan.includes(p)) filesToScan.push(p);
 }
 
-const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
+function extractLinkTargets(content) {
+  const targets = [];
+  let i = 0;
+  while (i < content.length) {
+    const openBracket = content.indexOf('[', i);
+    if (openBracket === -1) break;
+    const closeBracket = content.indexOf(']', openBracket + 1);
+    if (closeBracket === -1) break;
+    if (content[closeBracket + 1] !== '(') {
+      i = openBracket + 1;
+      continue;
+    }
+    const closeParen = content.indexOf(')', closeBracket + 2);
+    if (closeParen === -1) {
+      i = closeBracket + 1;
+      continue;
+    }
+    const target = content.slice(closeBracket + 2, closeParen).trim();
+    if (target.length > 0) targets.push(target);
+    i = closeParen + 1;
+  }
+  return targets;
+}
+
 let broken = [];
 for (const rel of filesToScan) {
   const abs = resolve(ROOT, rel);
   if (!existsSync(abs)) { broken.push(`missing file: ${rel}`); continue; }
   const text = readFileSync(abs, 'utf8');
-  let m;
-  while ((m = linkRe.exec(text)) !== null) {
-    const target = m[1].trim();
+  for (const target of extractLinkTargets(text)) {
     if (!target || target.startsWith('http://') || target.startsWith('https://') || target.startsWith('mailto:') || target.startsWith('#')) continue;
     const [pathPart] = target.split('#');
     if (!pathPart) continue;
