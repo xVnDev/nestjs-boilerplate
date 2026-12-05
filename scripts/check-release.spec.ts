@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
+
+const { execFileSyncMock } = vi.hoisted(() => ({
+  execFileSyncMock: vi.fn(() => ''),
+}));
+
+vi.mock('node:child_process', () => ({ execFileSync: execFileSyncMock }));
 
 const SCRIPT_URL = new URL('./check-release.mjs', import.meta.url).href;
 const release = await import(SCRIPT_URL);
@@ -169,5 +176,94 @@ describe('release verification', () => {
     expect(release.findSecrets(slackToken)).toEqual(['Slack token']);
     expect(release.findSecrets(stripeKey)).toEqual(['Stripe live key']);
     expect(release.findSecrets('nothing sensitive')).toEqual([]);
+  });
+
+  it('fails when the changelog has no dated release section', () => {
+    const { listFilesMock, ...input } = options({
+      'CHANGELOG.md': '# Changelog\n\n## [0.9.0] - 2026-01-01\n',
+    });
+    const result = release.checkRelease(input);
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.join('\n')).toContain(
+      'missing a dated 1.0.0 section',
+    );
+    expect(listFilesMock).toHaveBeenCalled();
+  });
+
+  it('fails when a required npm script is missing', () => {
+    const pkg = JSON.parse(BASE_FILES['package.json']);
+    delete pkg.scripts['test:e2e'];
+    const { listFilesMock, ...input } = options({
+      'package.json': JSON.stringify(pkg),
+    });
+    const result = release.checkRelease(input);
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.join('\n')).toContain('npm script test:e2e is missing');
+    expect(listFilesMock).toHaveBeenCalled();
+  });
+
+  it('discovers tracked files through git and skips unscannable extensions', () => {
+    const execFile = vi.fn((_file: string, args: string[]) =>
+      args[0] === 'ls-files'
+        ? 'README.md\nassets/logo.png\nsrc/app.ts'
+        : '',
+    );
+    const readFile = makeReader({
+      'assets/logo.png': 'binary',
+      'src/app.ts': 'export {};',
+    });
+
+    const result = release.checkRelease({
+      root: ROOT,
+      readFile,
+      execFile,
+      writer: { log: vi.fn(), error: vi.fn() },
+    });
+
+    expect(result.checks).toContain(
+      'no secret patterns found in 2 tracked text files',
+    );
+    expect(readFile).not.toHaveBeenCalledWith(
+      resolve(ROOT, 'assets/logo.png'),
+      'utf8',
+    );
+  });
+
+  it('runs as a CLI entry point and honours --run-tests', async () => {
+    const originalArgv = process.argv;
+    const originalExitCode = process.exitCode;
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    execFileSyncMock.mockClear();
+
+    try {
+      vi.resetModules();
+      process.argv = [
+        process.execPath,
+        fileURLToPath(SCRIPT_URL),
+        '--run-tests',
+      ];
+      await import(SCRIPT_URL);
+
+      expect(execFileSyncMock).toHaveBeenCalledWith(
+        expect.stringContaining('npm'),
+        ['run', 'test:cov'],
+        { stdio: 'inherit' },
+      );
+      expect(execFileSyncMock).toHaveBeenCalledWith(
+        expect.stringContaining('npm'),
+        ['run', 'test:e2e'],
+        { stdio: 'inherit' },
+      );
+      expect(typeof process.exitCode).toBe('number');
+    } finally {
+      process.argv = originalArgv;
+      process.exitCode = originalExitCode;
+      log.mockRestore();
+      error.mockRestore();
+      vi.resetModules();
+    }
   });
 });
