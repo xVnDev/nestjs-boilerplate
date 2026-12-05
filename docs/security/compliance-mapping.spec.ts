@@ -1,0 +1,108 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = resolve(import.meta.dirname, '..', '..');
+const DOC_PATH = resolve(ROOT, 'docs', 'security', 'compliance-mapping.md');
+const ROADMAP_PATH = resolve(ROOT, 'roadmap.md');
+
+const REQUIRED_COLUMNS = [
+  'Control',
+  'ISO 27001:2022',
+  'OWASP ASVS 4.0 L2',
+  'HIPAA §164.312',
+  'GDPR',
+  'Code location',
+  'Evidence',
+] as const;
+
+type Row = Record<string, string>;
+
+const normalize = (value: string): string =>
+  value
+    .replace(/`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function extractSection(markdown: string, heading: RegExp): string {
+  const match = heading.exec(markdown);
+  if (!match) throw new Error(`Heading not found: ${heading}`);
+  const rest = markdown.slice(match.index);
+  const next = rest.indexOf('\n## ', match[0].length);
+  return next === -1 ? rest : rest.slice(0, next);
+}
+
+function parseTable(section: string): Row[] {
+  const lines = section
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('|'));
+  if (lines.length < 2) return [];
+
+  const headers = lines[0]
+    .slice(1, -1)
+    .split('|')
+    .map((cell) => cell.trim());
+  const rows: Row[] = [];
+  for (const line of lines.slice(2)) {
+    const cells = line
+      .slice(1, -1)
+      .split('|')
+      .map((cell) => cell.trim());
+    if (cells.length !== headers.length) continue;
+    rows.push(Object.fromEntries(headers.map((header, i) => [header, cells[i]])));
+  }
+  return rows;
+}
+
+function roadmapControls(): Row[] {
+  const roadmap = readFileSync(ROADMAP_PATH, 'utf8');
+  return parseTable(extractSection(roadmap, /^## 11\. Security & Compliance Traceability/m));
+}
+
+function docRows(): Row[] {
+  const doc = readFileSync(DOC_PATH, 'utf8');
+  return parseTable(extractSection(doc, /^## Control mapping/m));
+}
+
+describe('compliance mapping document', () => {
+  it('contains every control from roadmap §11 exactly once', () => {
+    const expected = roadmapControls().map((row) => normalize(row.Control));
+    const actual = docRows().map((row) => normalize(row.Control));
+
+    expect(expected).toHaveLength(9);
+    expect(actual).toEqual(expected);
+  });
+
+  it('exposes all required traceability columns', () => {
+    const doc = readFileSync(DOC_PATH, 'utf8');
+    const section = extractSection(doc, /^## Control mapping/m);
+    const headerLine = section
+      .split('\n')
+      .map((line) => line.trim())
+      .find((line) => line.startsWith('|'));
+    expect(headerLine).toBeDefined();
+
+    for (const column of REQUIRED_COLUMNS) {
+      expect(headerLine).toContain(column);
+    }
+  });
+
+  it('keeps the standard references verbatim from roadmap §11', () => {
+    const expected = roadmapControls();
+    const actual = docRows();
+    const standards: Array<[docColumn: string, roadmapColumn: string]> = [
+      ['ISO 27001:2022', 'ISO 27001:2022'],
+      ['OWASP ASVS 4.0 L2', 'OWASP ASVS 4.0'],
+      ['HIPAA §164.312', 'HIPAA §164.312'],
+      ['GDPR', 'GDPR'],
+      ['Code location', 'Code location'],
+    ];
+
+    for (const [docColumn, roadmapColumn] of standards) {
+      expect(actual.map((row) => row[docColumn])).toEqual(
+        expected.map((row) => row[roadmapColumn]),
+      );
+    }
+  });
+});
