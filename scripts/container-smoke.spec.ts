@@ -2,7 +2,7 @@
  * @file Unit tests for the container smoke script (P10-01d).
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const execFileSync = vi.hoisted(() => vi.fn());
 
@@ -36,6 +36,10 @@ describe('container-smoke', () => {
     execFileSync.mockReset();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('parseArgs reads supported flags', () => {
     expect(
       parseArgs([
@@ -59,6 +63,7 @@ describe('container-smoke', () => {
   it('isMainModule detects direct execution', () => {
     expect(isMainModule('/app/scripts/container-smoke.mjs')).toBe(true);
     expect(isMainModule('/app/scripts/other.mjs')).toBe(false);
+    expect(isMainModule(undefined)).toBe(false);
   });
 
   it('assertNoSecretMarkerInImage passes when marker is absent', () => {
@@ -151,5 +156,125 @@ describe('container-smoke', () => {
       return `${cmd} ${args.join(' ')}`;
     });
     expect(calls.some((c: string) => c.startsWith('docker rm -f'))).toBe(true);
+  });
+
+  it('parseArgs keeps defaults and ignores unknown flags', () => {
+    const defaults = {
+      image: 'nestjs-ddd:local',
+      envFile: '.env.production.example',
+      secretMarker: 'replace_me_',
+      port: '3000',
+    };
+    expect(parseArgs([])).toEqual(defaults);
+    expect(parseArgs(['--unknown', 'value'])).toEqual(defaults);
+  });
+
+  it('smoke retries the health probe until the container is healthy', () => {
+    const wait = vi
+      .spyOn(Atomics, 'wait')
+      .mockReturnValue('timed-out');
+    let healthChecks = 0;
+
+    execFileSync.mockImplementation((cmd: unknown, args: unknown) => {
+      const joined = [cmd as string, ...(args as string[])].join(' ');
+      if (joined.startsWith('docker build')) return 'built';
+      if (joined.startsWith('docker history')) return 'history clean';
+      if (joined.startsWith('docker inspect nestjs-ddd:local')) return 'inspect clean';
+      if (joined.startsWith('docker run')) return 'container-id';
+      if (joined.includes('{{.State.Health.Status}}')) {
+        healthChecks += 1;
+        if (healthChecks === 1) throw new Error('container not ready');
+        return 'healthy\n';
+      }
+      if (joined.startsWith('curl ')) return '{"status":"ok"}';
+      if (joined.startsWith('docker rm')) return 'removed';
+      return '';
+    });
+
+    smoke({
+      image: 'nestjs-ddd:local',
+      envFile: '.env.production.example',
+      secretMarker: 'SUPER_SECRET',
+      port: '3000',
+    });
+
+    expect(healthChecks).toBe(2);
+    expect(wait).toHaveBeenCalledTimes(1);
+  });
+
+  it('smoke fails when the container never becomes healthy', () => {
+    vi.spyOn(Atomics, 'wait').mockReturnValue('timed-out');
+    let healthChecks = 0;
+
+    execFileSync.mockImplementation((cmd: unknown, args: unknown) => {
+      const joined = [cmd as string, ...(args as string[])].join(' ');
+      if (joined.startsWith('docker build')) return 'built';
+      if (joined.startsWith('docker history')) return 'history clean';
+      if (joined.startsWith('docker inspect nestjs-ddd:local')) return 'inspect clean';
+      if (joined.startsWith('docker run')) return 'container-id';
+      if (joined.includes('{{.State.Health.Status}}')) {
+        healthChecks += 1;
+        return 'starting\n';
+      }
+      if (joined.startsWith('docker rm')) return 'removed';
+      return '';
+    });
+
+    expect(() =>
+      smoke({
+        image: 'nestjs-ddd:local',
+        envFile: '.env.production.example',
+        secretMarker: 'SUPER_SECRET',
+        port: '3000',
+      }),
+    ).toThrow(/did not become healthy/);
+
+    expect(healthChecks).toBe(30);
+  });
+
+  it('smoke fails when the health payload is unexpected', () => {
+    execFileSync.mockImplementation((cmd: unknown, args: unknown) => {
+      const joined = [cmd as string, ...(args as string[])].join(' ');
+      if (joined.startsWith('docker build')) return 'built';
+      if (joined.startsWith('docker history')) return 'history clean';
+      if (joined.startsWith('docker inspect nestjs-ddd:local')) return 'inspect clean';
+      if (joined.startsWith('docker run')) return 'container-id';
+      if (joined.includes('{{.State.Health.Status}}')) return 'healthy\n';
+      if (joined.startsWith('curl ')) return '{"status":"down"}';
+      if (joined.startsWith('docker rm')) return 'removed';
+      return '';
+    });
+
+    expect(() =>
+      smoke({
+        image: 'nestjs-ddd:local',
+        envFile: '.env.production.example',
+        secretMarker: 'SUPER_SECRET',
+        port: '3000',
+      }),
+    ).toThrow(/Unexpected health response/);
+  });
+
+  it('smoke does not mask the original error when cleanup fails', () => {
+    execFileSync.mockImplementation((cmd: unknown, args: unknown) => {
+      const joined = [cmd as string, ...(args as string[])].join(' ');
+      if (joined.startsWith('docker build')) return 'built';
+      if (joined.startsWith('docker history')) return 'history clean';
+      if (joined.startsWith('docker inspect nestjs-ddd:local')) return 'inspect clean';
+      if (joined.startsWith('docker run')) return 'container-id';
+      if (joined.includes('{{.State.Health.Status}}')) return 'healthy\n';
+      if (joined.startsWith('curl ')) throw new Error('curl failed');
+      if (joined.startsWith('docker rm')) throw new Error('rm failed');
+      return '';
+    });
+
+    expect(() =>
+      smoke({
+        image: 'nestjs-ddd:local',
+        envFile: '.env.production.example',
+        secretMarker: 'SUPER_SECRET',
+        port: '3000',
+      }),
+    ).toThrow(/curl failed/);
   });
 });

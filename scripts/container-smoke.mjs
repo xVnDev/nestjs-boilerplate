@@ -98,6 +98,8 @@ export function isMainModule(argv1) {
   return argv1?.endsWith('container-smoke.mjs') ?? false;
 }
 
+/* v8 ignore start -- process entrypoint guard */
 if (isMainModule(process.argv[1])) {
   smoke(parseArgs(process.argv.slice(2)));
 }
+/* v8 ignore stop */
