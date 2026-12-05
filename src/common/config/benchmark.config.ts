@@ -3,7 +3,7 @@
  * Thresholds are informational (non-blocking) and can be tightened later.
  */
 
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 export interface BenchmarkThresholds {
   /** Minimum acceptable requests/sec (informational). */
