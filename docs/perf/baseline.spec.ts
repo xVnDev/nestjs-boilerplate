@@ -11,6 +11,7 @@ const baselineDoc = readFileSync(resolve(ROOT, 'docs/perf/baseline.md'), 'utf8')
 const baselineJson = JSON.parse(
   readFileSync(resolve(ROOT, 'benchmark-results.json'), 'utf8'),
 ) as {
+  url: string;
   scenarios: Array<{
     name: string;
     requestsPerSec: number;
