@@ -33,6 +33,18 @@ describe('Dockerfile (production)', () => {
     expect(dockerfile).not.toMatch(/COPY[^\n]*\.env/i);
   });
 
+  it('installs packages with lifecycle scripts disabled', () => {
+    const npmCiLines = dockerfile
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => /^RUN\s+npm ci\b/.test(line));
+
+    expect(npmCiLines.length).toBeGreaterThan(0);
+    for (const line of npmCiLines) {
+      expect(line).toMatch(/--ignore-scripts\b/);
+    }
+  });
+
   it('does not bake secrets via ENV or ARG', () => {
     const lines = dockerfile.split(/\r?\n/).map((line) => line.trim());
     const secretPattern =

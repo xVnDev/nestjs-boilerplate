@@ -3,7 +3,7 @@
 FROM node:lts-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 FROM node:lts-alpine AS build
 WORKDIR /app
