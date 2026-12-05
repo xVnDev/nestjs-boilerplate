@@ -145,6 +145,16 @@ describe('compliance mapping document', () => {
     }
   });
 
+  it('records residual gaps instead of silently claiming completeness', () => {
+    const doc = readFileSync(DOC_PATH, 'utf8');
+    const section = extractSection(doc, /^## Residual gaps & waivers/m);
+
+    expect(section).toContain('| Gap | Owner | Risk | Mitigation | Status |');
+    expect(section).toContain('Accepted');
+    expect(section).toContain('Open');
+    expect(section).not.toContain('TBD');
+  });
+
   it('keeps the standard references verbatim from roadmap §11', () => {
     const expected = roadmapControls();
     const actual = docRows();

@@ -30,5 +30,16 @@ not yet reconciled and the document must not be treated as complete.
 
 ## Residual gaps & waivers
 
-Residual gaps are recorded by `P09-09e` once every standard column above has
-been reconciled.
+The controls above are implemented, but the following items remain partially
+covered or depend on operational processes outside this repository. They are
+recorded here so the mapping never silently claims completeness. The automated
+reconciler (`npm run compliance:check`) fails if a control row or any
+standards/evidence cell is missing or still unreconciled.
+
+| Gap | Owner | Risk | Mitigation | Status |
+| :-- | :---- | :--- | :--------- | :----- |
+| HSTS is only enabled when `app.nodeEnv === 'production'`; local and staging responses do not send it. | Security engineering | Low | Production deploy checklist requires production mode; verify with `test/security-headers.e2e-spec.ts` and reverse-proxy configuration. | Accepted |
+| GitHub-hosted Dependabot, CodeQL and coverage results are external to the repository and their retention follows GitHub policy. | Platform engineering | Medium | Export SARIF/coverage artefacts for release audits and review dependency alerts quarterly. | Accepted |
+| HIPAA business associate agreements, workforce training and formal risk analysis are organizational controls that cannot be expressed in code. | Compliance owner | Medium | Track them in the compliance register and review before any PHI processing. | Open |
+| GDPR data-subject access/erasure workflows and records of processing are product responsibilities beyond this identity foundation. | Data protection owner | Medium | Expose extension points through the user repository and audit ports; document them per deployment. | Open |
+| The OWASP ASVS scope is Level 2; Level 3-only requirements (for example advanced process isolation) are not claimed. | Security engineering | Low | Record L3 as out of scope for `v1.0.0` and re-assess before handling high-value data. | Accepted |
