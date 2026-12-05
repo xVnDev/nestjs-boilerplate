@@ -1,5 +1,5 @@
 /**
- * @file Tests for the production Dockerfile (P10-01a).
+ * @file Tests for the production Dockerfile (P10-01a/b).
  * Asserts multi-stage structure, non-root runtime, and absence of baked secrets.
  */
 
@@ -59,5 +59,10 @@ describe('Dockerfile (production)', () => {
 
   it('starts the compiled app', () => {
     expect(dockerfile).toMatch(/^CMD\s+\["node",\s*"dist\/main\.js"\]\s*$/im);
+  });
+
+  it('defines a HEALTHCHECK that targets the health script', () => {
+    expect(dockerfile).toMatch(/^HEALTHCHECK\b/im);
+    expect(dockerfile).toContain('scripts/docker-healthcheck.mjs');
   });
 });

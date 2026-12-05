@@ -1,0 +1,28 @@
+# Secrets / env
+.env
+.env.*
+!.env.production.example
+
+# VCS / IDE
+.git
+.github
+.idea
+.vscode
+.opencode
+
+# Dependencies / build output
+node_modules
+dist
+coverage
+
+# Tests / docs / local artifacts
+test
+docs
+scripts/*.spec.ts
+*.log
+npm-debug.log*
+
+# Keys / certs
+keys
+*.pem
+*.key
