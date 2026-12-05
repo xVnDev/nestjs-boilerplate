@@ -3,6 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
+import { readBoolean } from './env-readers.js';
 // process.env is read as a generic record for bootstrap-time access.
 
 /** Supported OTel exporter modes. */
@@ -20,14 +21,6 @@ export interface ObservabilityConfig {
   sampleRate: number;
   /** OTLP endpoint used when exporterType is otlp. */
   otlpEndpoint?: string;
-}
-
-function readBoolean(envValue: unknown, fallback: boolean): boolean {
-  if (typeof envValue !== 'string') return fallback;
-  const normalized = envValue.trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1') return true;
-  if (normalized === 'false' || normalized === '0') return false;
-  return fallback;
 }
 
 function readSampleRate(envValue: unknown, fallback: number): number {

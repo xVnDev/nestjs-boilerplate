@@ -3,6 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
+import { readBoolean, readPositiveInt } from './env-readers.js';
 
 export type AlertChannel = 'telegram' | 'slack' | 'discord' | 'email';
 export type AlertSeverity = 'info' | 'warning' | 'error' | 'critical';
@@ -17,20 +18,6 @@ export interface AlertsConfig {
 }
 
 const ALL_CHANNELS: AlertChannel[] = ['telegram', 'slack', 'discord', 'email'];
-
-function readBoolean(value: unknown, fallback: boolean): boolean {
-  if (typeof value !== 'string') return fallback;
-  const normalized = value.trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1') return true;
-  if (normalized === 'false' || normalized === '0') return false;
-  return fallback;
-}
-
-function readPositiveInt(value: unknown, fallback: number): number {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-  return Math.floor(parsed);
-}
 
 function readChannels(value: unknown): AlertChannel[] {
   if (typeof value !== 'string' || value.trim().length === 0) return ['email'];

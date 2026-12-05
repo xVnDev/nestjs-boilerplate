@@ -7,6 +7,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
+import { readBoolean, readPositiveNumber } from './env-readers.js';
 
 /** A single rate-limit window + max. */
 export interface RateLimitWindow {
@@ -38,19 +39,6 @@ export interface RateLimitConfig {
   slidingWindow: SlidingWindowRateLimit;
 }
 
-function readPositive(envValue: unknown, fallback: number): number {
-  const parsed = Number(envValue);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
-
-function readBoolean(envValue: unknown, fallback: boolean): boolean {
-  if (typeof envValue !== 'string') return fallback;
-  const normalized = envValue.trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1') return true;
-  if (normalized === 'false' || normalized === '0') return false;
-  return fallback;
-}
-
 /**
  * Typed rate-limit configuration slice.
  *
@@ -59,19 +47,19 @@ function readBoolean(envValue: unknown, fallback: boolean): boolean {
 export const rateLimitConfig = registerAs<RateLimitConfig>('rateLimit', () => {
   const env = process.env;
   // IP dimension: reuse existing P03-11 throttler keys (unchanged).
-  const ipWindowMs = readPositive(env.THROTTLE_TTL_MS, 60_000);
-  const ipLimit = readPositive(env.THROTTLE_LIMIT, 10);
+  const ipWindowMs = readPositiveNumber(env.THROTTLE_TTL_MS, 60_000);
+  const ipLimit = readPositiveNumber(env.THROTTLE_LIMIT, 10);
   // Account dimension: new keys.
-  const accountWindowSeconds = readPositive(
+  const accountWindowSeconds = readPositiveNumber(
     env.RATE_LIMIT_ACCOUNT_WINDOW_SECONDS,
     60,
   );
-  const accountLimit = readPositive(env.RATE_LIMIT_ACCOUNT_LIMIT, 10);
-  const slidingWindowMs = readPositive(
+  const accountLimit = readPositiveNumber(env.RATE_LIMIT_ACCOUNT_LIMIT, 10);
+  const slidingWindowMs = readPositiveNumber(
     env.RATE_LIMIT_SLIDING_WINDOW_MS,
     ipWindowMs,
   );
-  const slidingWindowMax = readPositive(env.RATE_LIMIT_SLIDING_MAX, ipLimit);
+  const slidingWindowMax = readPositiveNumber(env.RATE_LIMIT_SLIDING_MAX, ipLimit);
   const slidingWindowKeyPrefix =
     typeof env.RATE_LIMIT_SLIDING_KEY_PREFIX === 'string' &&
     env.RATE_LIMIT_SLIDING_KEY_PREFIX.trim().length > 0

@@ -3,6 +3,7 @@
  */
 
 import { registerAs } from '@nestjs/config';
+import { readBoolean, readPositiveInt } from './env-readers.js';
 
 export interface TelegramConfig {
   enabled: boolean;
@@ -12,18 +13,12 @@ export interface TelegramConfig {
   timeoutMs: number;
 }
 
-function readBoolean(value: unknown, fallback: boolean): boolean {
-  if (typeof value !== 'string') return fallback;
-  const normalized = value.trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1') return true;
-  if (normalized === 'false' || normalized === '0') return false;
-  return fallback;
-}
-
-function readPositiveInt(value: unknown, fallback: number): number {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-  return Math.floor(parsed);
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') {
+    end -= 1;
+  }
+  return end === value.length ? value : value.slice(0, end);
 }
 
 export const telegramConfig = registerAs<TelegramConfig>('telegram', () => {
@@ -38,7 +33,7 @@ export const telegramConfig = registerAs<TelegramConfig>('telegram', () => {
       : undefined;
   const apiBaseUrl =
     typeof env.TELEGRAM_API_BASE_URL === 'string' && env.TELEGRAM_API_BASE_URL.trim().length > 0
-      ? env.TELEGRAM_API_BASE_URL.trim().replace(/\/+$/, '')
+      ? trimTrailingSlashes(env.TELEGRAM_API_BASE_URL.trim())
       : 'https://api.telegram.org';
 
   return {
