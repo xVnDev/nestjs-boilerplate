@@ -18,14 +18,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 'lts/*'
-          cache: 'npm'
-
-      - name: Install
-        run: npm ci
+      - name: Setup project
+        uses: ./.github/actions/setup-project/
 
       - name: Run benchmark (short, non-blocking)
         run: npm run benchmark -- --duration 5 --json --dry-run --out benchmark-results.json
