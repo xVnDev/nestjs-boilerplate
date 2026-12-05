@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 const SCRIPT_URL = new URL('./check-compliance.mjs', import.meta.url).href;
@@ -26,6 +27,23 @@ function mutateRow(
         .split('|')
         .map((cell) => cell.trim());
       return `| ${mutateCells(cells).join(' | ')} |`;
+    })
+    .join('\n');
+}
+
+function dropColumn(markdown: string, column: string): string {
+  let columnIndex = -1;
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (!line.startsWith('|')) return line;
+      const cells = line
+        .slice(1, -1)
+        .split('|')
+        .map((cell) => cell.trim());
+      if (columnIndex === -1) columnIndex = cells.indexOf(column);
+      if (columnIndex === -1) return line;
+      return `| ${cells.filter((_, index) => index !== columnIndex).join(' | ')} |`;
     })
     .join('\n');
 }
@@ -81,6 +99,14 @@ describe('compliance reconciliation', () => {
 
     expect(result.ok).toBe(false);
     expect(result.errors.join('\n')).toContain('does not match roadmap §11');
+  });
+
+  it('fails when a required standards column is absent', () => {
+    const withoutCodeLocation = dropColumn(DOC, 'Code location');
+    const result = compliance.reconcileCompliance(ROADMAP, withoutCodeLocation);
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.join('\n')).toContain('missing column: Code location');
   });
 
   it('fails when the roadmap or document table is absent', () => {
@@ -139,5 +165,80 @@ describe('compliance reconciliation', () => {
     expect(writer.error).toHaveBeenCalledWith(
       'compliance:check failed: missing file',
     );
+  });
+
+  it('reports non-Error failures through the default console writer', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      const readFile = () => {
+        throw 'boom';
+      };
+      expect(compliance.main({ root: ROOT, readFile })).toBe(1);
+      expect(error).toHaveBeenCalledWith('compliance:check failed: boom');
+    } finally {
+      error.mockRestore();
+    }
+  });
+});
+
+describe('section extraction', () => {
+  it('returns empty when the heading is absent', () => {
+    expect(compliance.extractSection('no heading here', '## Control mapping')).toBe('');
+  });
+
+  it('returns empty when the heading has no trailing newline', () => {
+    expect(compliance.extractSection('## Control mapping', '## Control mapping')).toBe('');
+  });
+
+  it('returns the rest of the document when no later heading exists', () => {
+    const markdown = '## Control mapping\n| a | b |';
+    expect(compliance.extractSection(markdown, '## Control mapping')).toBe('| a | b |');
+  });
+});
+
+describe('compliance CLI entry point', () => {
+  it('runs the check and sets the exit code when executed directly', async () => {
+    const originalArgv1 = process.argv[1];
+    const originalExitCode = process.exitCode;
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    try {
+      vi.resetModules();
+      process.argv[1] = fileURLToPath(SCRIPT_URL);
+      await import(SCRIPT_URL);
+
+      expect(process.exitCode).toBe(0);
+      expect(log).toHaveBeenCalledWith(
+        'compliance:check OK — 9 controls reconciled.',
+      );
+    } finally {
+      if (originalArgv1 === undefined) Reflect.deleteProperty(process.argv, '1');
+      else process.argv[1] = originalArgv1;
+      process.exitCode = originalExitCode;
+      log.mockRestore();
+      vi.resetModules();
+    }
+  });
+
+  it('does not run when argv[1] is missing', async () => {
+    const originalArgv1 = process.argv[1];
+    const originalExitCode = process.exitCode;
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    try {
+      vi.resetModules();
+      Reflect.deleteProperty(process.argv, '1');
+      await import(SCRIPT_URL);
+
+      expect(log).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(originalExitCode);
+    } finally {
+      if (originalArgv1 === undefined) Reflect.deleteProperty(process.argv, '1');
+      else process.argv[1] = originalArgv1;
+      process.exitCode = originalExitCode;
+      log.mockRestore();
+      vi.resetModules();
+    }
   });
 });
