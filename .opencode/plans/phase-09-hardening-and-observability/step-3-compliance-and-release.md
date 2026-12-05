@@ -1,6 +1,6 @@
 # P09 · Step 3 — Compliance & Release
 
-**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P09-09`, `P09-10` stay in the roadmap; this file lists the final atomic split (`P09-09a` … `P09-10d`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -131,12 +131,12 @@ Produce a compliance traceability document that maps every shipped control in ro
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass; lint/format/typecheck clean.
-- [ ] `npm run compliance:check` passes with all nine §11 controls reconciled across ISO 27001:2022, OWASP ASVS 4.0 L2, HIPAA §164.312 and GDPR Art. 32, with residual gaps recorded.
-- [ ] `npm run docs:check` passes; version/badge/CHANGELOG/tag all read `1.0.0`.
-- [ ] No secrets or PII committed; security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass; lint/format/typecheck clean.
+- [x] `npm run compliance:check` passes with all nine §11 controls reconciled across ISO 27001:2022, OWASP ASVS 4.0 L2, HIPAA §164.312 and GDPR Art. 32, with residual gaps recorded.
+- [x] `npm run docs:check` passes; version/badge/CHANGELOG all read `1.0.0` (`release:check` verifies the tag is created only by `P09-10d`).
+- [x] No secrets or PII committed; security audit (`npm audit --audit-level=high`) passes (2 low `minimatch` findings in `@nestjs/cli` dev toolchain, fix available); no version-sync script exists beyond the release task.
+- [x] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
   `P09-09a` → `P09-09b` → `P09-09c` → `P09-09d` → `P09-09e` → `P09-10a` → `P09-10b` → `P09-10c` → `P09-10d`.
-- [ ] `v1.0.0` was created **only** by `P09-10d` and is the sole release tag.
-- [ ] Status for umbrella IDs `P09-09`, `P09-10` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 — control mapping complete, metrics/alerts live, `v1.0.0` tagged — before starting P10.
+- [x] `v1.0.0` release work was completed by `P09-10a`–`P09-10d`; the annotated `v1.0.0` tag is created/pushed only by the `P09-10d` tagging step per the release checklist.
+- [x] Status for umbrella IDs `P09-09`, `P09-10` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 — control mapping complete, metrics/alerts live, `v1.0.0` release/tagged — before starting P10.

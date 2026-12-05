@@ -35,7 +35,9 @@
     "typeorm": "typeorm -d dist/common/config/data-source.js",
     "migration:generate": "npm run typeorm -- migration:generate",
     "migration:run": "npm run typeorm -- migration:run",
-    "migration:revert": "npm run typeorm -- migration:revert"
+    "migration:revert": "npm run typeorm -- migration:revert",
+    "compliance:check": "node scripts/check-compliance.mjs",
+    "release:check": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",

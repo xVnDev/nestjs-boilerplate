@@ -4,6 +4,8 @@ DDD-first, secure-by-default NestJS 12 production boilerplate.
 
 ![version](https://img.shields.io/badge/version-1.0.0-blue) <!-- keep in sync with package.json -->
 
+The version badge must always track the `version` field in `package.json`.
+
 ## Prerequisites
 
 - Node.js LTS

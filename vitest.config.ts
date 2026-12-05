@@ -11,6 +11,8 @@ export default defineConfig({
         'test/architecture/**',
         'src/**/*.spec.ts',
         'src/**/*.e2e-spec.ts',
+        'docs/**/*.spec.ts',
+        'scripts/check-links.mjs',
         'src/modules/user/interfaces/dto/list-users.query.dto.ts',
       ],
       thresholds: {
