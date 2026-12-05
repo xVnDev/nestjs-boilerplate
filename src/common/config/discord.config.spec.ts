@@ -49,4 +49,19 @@ describe('discordConfig', () => {
       process.env = old;
     }
   });
+
+  it('accepts explicit false/0 values', () => {
+    const old = { ...process.env };
+    process.env.DISCORD_ENABLED = '0';
+    process.env.DISCORD_WEBHOOK_URL = 'https://discord.test/hook';
+    process.env.DISCORD_TIMEOUT_MS = '1500';
+    try {
+      const cfg = read();
+      expect(cfg.enabled).toBe(false);
+      expect(cfg.webhookUrl).toBe('https://discord.test/hook');
+      expect(cfg.timeoutMs).toBe(1500);
+    } finally {
+      process.env = old;
+    }
+  });
 });

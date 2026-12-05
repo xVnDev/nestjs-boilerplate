@@ -51,4 +51,19 @@ describe('slackConfig', () => {
       process.env = old;
     }
   });
+
+  it('accepts explicit false/0 values', () => {
+    const old = { ...process.env };
+    process.env.SLACK_ENABLED = 'false';
+    process.env.SLACK_WEBHOOK_URL = 'https://hooks.slack.test/x';
+    process.env.SLACK_TIMEOUT_MS = '1500';
+    try {
+      const cfg = read();
+      expect(cfg.enabled).toBe(false);
+      expect(cfg.webhookUrl).toBe('https://hooks.slack.test/x');
+      expect(cfg.timeoutMs).toBe(1500);
+    } finally {
+      process.env = old;
+    }
+  });
 });

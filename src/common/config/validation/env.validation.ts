@@ -131,19 +131,36 @@ export const envSchema = Joi.object({
   OTEL_SAMPLE_RATE: Joi.number().min(0).max(1).optional(),
   OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string().uri().allow('').optional(),
 
-  TELEGRAM_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
+  TELEGRAM_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
   TELEGRAM_BOT_TOKEN: Joi.string().allow('').optional(),
   TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
   TELEGRAM_API_BASE_URL: Joi.string().uri().allow('').optional(),
   TELEGRAM_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
 
-  SLACK_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
+  SLACK_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
   SLACK_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
   SLACK_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
 
-  DISCORD_ENABLED: Joi.string().valid('true', 'false', '1', '0').allow('').optional(),
+  DISCORD_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
   DISCORD_WEBHOOK_URL: Joi.string().uri().allow('').optional(),
   DISCORD_TIMEOUT_MS: Joi.number().integer().min(1).optional(),
+
+  ALERTS_ENABLED: Joi.string()
+    .valid('true', 'false', '1', '0')
+    .allow('')
+    .optional(),
+  ALERTS_CHANNELS: Joi.string().allow('').optional(),
+  ALERTS_DEDUPE_WINDOW_MS: Joi.number().integer().min(1).optional(),
+  ALERT_EMAIL_TO: Joi.string().allow('').optional(),
 });
 
 /** Typed environment values produced by {@link validateEnv}. */

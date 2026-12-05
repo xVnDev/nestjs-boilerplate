@@ -81,6 +81,22 @@ describe('NotifierTelegramAdapter', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('returns API-rejected result without leaking details', async () => {
+    const post = vi.fn().mockResolvedValue({ ok: false });
+    const adapter = new NotifierTelegramAdapter({ post } as any, config);
+
+    const result = await adapter.send(
+      new AlertMessage({ severity: 'error', title: 'T', body: 'B' }),
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      channel: 'telegram',
+      error: 'Telegram API rejected message',
+      retryable: true,
+    });
+  });
+
   it('truncates overlong messages', () => {
     const text = formatTelegramAlert(
       new AlertMessage({ severity: 'info', title: 'T', body: 'x'.repeat(5000) }),

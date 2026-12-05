@@ -52,6 +52,8 @@ export function runNotifierConformance(
 
     expect(message).toMatchObject(before);
     expect(isSendResult(result)).toBe(true);
+    expect(isSendResult(null)).toBe(false);
+    expect(isSendResult({ ok: 'nope' })).toBe(false);
     await ctx.cleanup?.();
   });
 
@@ -70,6 +72,7 @@ export function runNotifierConformance(
     );
 
     expect(result.ok).toBe(false);
+    expect(isSendResult(result)).toBe(true);
     if (!result.ok) {
       expect(result.channel.length).toBeGreaterThan(0);
       expect(result.error.length).toBeGreaterThan(0);
