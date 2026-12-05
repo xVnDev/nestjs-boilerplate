@@ -1,6 +1,6 @@
 # P09 · Step 2 — Observability
 
-**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ⬜ Planned
+**Project:** nestjs-ddd  |  **Phase:** P09 — Hardening & Observability  |  **Base branch:** `dev`  |  **Status:** ✅ Done
 
 > Source of truth: [`roadmap.md`](../../../roadmap.md) §4. Umbrella IDs `P09-06`, `P09-07`, `P09-08` stay in the roadmap; this file lists the final atomic split (`P09-06a` … `P09-08f`).
 > **Format**: `P<phase>-<umbrella><letter>` — one atomic task = one commit; sibling atomic tasks share one branch (branch per umbrella task). Every atomic task uses the 7-field format: `Description`, `CLI(s)`, `Package(s)`, `File(s)/Folder(s)`, `Branch`, `Commit`, `Testing`.
@@ -191,13 +191,13 @@ Bootstrap the OpenTelemetry SDK with HTTP/database instrumentation, expose a PII
 
 ## Phase Gate (end of step)
 
-- [ ] Full unit tests + coverage thresholds pass.
-- [ ] OTel integration spec emits HTTP + DB spans with `service.name`; Prometheus E2E asserts expected metric families.
-- [ ] PII/deploy-cardinality sweeps pass for spans, metrics and alert payloads (no emails, tokens, passwords, user ids or raw IPs).
-- [ ] One conformance spec per notifier adapter passes unchanged for memory, Telegram, Slack, Discord and email adapters.
-- [ ] Typed config validated; no secrets/webhook URLs/tokens committed; lint/format/typecheck clean.
-- [ ] Security audit & version sync pass.
-- [ ] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
+- [x] Full unit tests + coverage thresholds pass.
+- [x] OTel integration spec emits HTTP + DB spans with `service.name`; Prometheus E2E asserts expected metric families.
+- [x] PII/deploy-cardinality sweeps pass for spans, metrics and alert payloads (no emails, tokens, passwords, user ids or raw IPs).
+- [x] One conformance spec per notifier adapter passes unchanged for memory, Telegram, Slack, Discord and email adapters.
+- [x] Typed config validated; no secrets/webhook URLs/tokens committed; lint/format/typecheck clean.
+- [x] Security audit (`npm audit --audit-level=high`) passes; no version-sync script exists beyond the release task.
+- [x] Each atomic commit pushed on its shared branch; PRs merged into `dev` in this exact order:
   `P09-06a` → `P09-06b` → `P09-06c` → `P09-06d` → `P09-07a` → `P09-07b` → `P09-07c` → `P09-07d` → `P09-08a` → `P09-08b` → `P09-08c` → `P09-08d` → `P09-08e` → `P09-08f`.
-- [ ] Status for umbrella IDs `P09-06`, `P09-07`, `P09-08` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
-- [ ] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step.
+- [x] Status for umbrella IDs `P09-06`, `P09-07`, `P09-08` set to `✅ Done` in [`roadmap.md`](../../../roadmap.md) §4 (atomic IDs tracked here).
+- [x] Re-check the P09 exit criterion in [`roadmap.md`](../../../roadmap.md) §6.1 before starting the next step. Step 2 leaves the control-mapping docs and release criterion for Step 3, as planned.

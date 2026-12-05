@@ -4,6 +4,7 @@
 
 import { registerAs } from '@nestjs/config';
 import type { Env } from './env.interface.js';
+import { readPositiveNumber } from './env-readers.js';
 
 /** Well-known Argon2id dummy hash used for timing defence (public test vector). */
 export const SECURITY_DUMMY_HASH_DEFAULT =
@@ -40,11 +41,6 @@ export interface SecurityConfig {
   lockout: LockoutConfig;
 }
 
-function readNumber(envValue: unknown, fallback: number): number {
-  const parsed = Number(envValue);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
-
 /**
  * Typed security configuration slice.
  *
@@ -55,15 +51,15 @@ export const securityConfig = registerAs<SecurityConfig>('security', () => {
   const parsedTolerance = Number(env.SECURITY_TIMING_TOLERANCE_MS);
   const parsedSamples = Number(env.SECURITY_TIMING_SAMPLES);
 
-  const maxFailedAttempts = readNumber(
+  const maxFailedAttempts = readPositiveNumber(
     env.LOCKOUT_MAX_FAILED_ATTEMPTS ?? env.SECURITY_LOCKOUT_MAX_FAILED_ATTEMPTS,
     5,
   );
-  const windowSeconds = readNumber(
+  const windowSeconds = readPositiveNumber(
     env.LOCKOUT_WINDOW_SECONDS ?? env.SECURITY_LOCKOUT_WINDOW_SECONDS,
     900,
   );
-  const lockSeconds = readNumber(
+  const lockSeconds = readPositiveNumber(
     env.LOCKOUT_LOCK_SECONDS ?? env.SECURITY_LOCKOUT_LOCK_SECONDS,
     1800,
   );

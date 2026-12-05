@@ -105,4 +105,38 @@ describe('SlidingWindowRateLimitGuard', () => {
     const key = (store.increment.mock.calls as unknown[][])[0]?.[0];
     expect(String(key ?? '')).toContain(':account:');
   });
+
+  it('records rejection metric with route template when blocked', async () => {
+    const store = { increment: vi.fn(async () => 3), reset: vi.fn() };
+    const metrics = { recordRateLimitRejection: vi.fn() } as any;
+    const guard = new SlidingWindowRateLimitGuard(store, cfg as never, metrics);
+    const { ctx } = contextFor({
+      ip: '127.0.0.1',
+      route: { path: '/:id' },
+      baseUrl: '/users',
+    });
+
+    await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(HttpException);
+    expect(metrics.recordRateLimitRejection).toHaveBeenCalledWith('/users/:id');
+  });
+
+  it('falls back to request path when route template is missing', async () => {
+    const store = { increment: vi.fn(async () => 3), reset: vi.fn() };
+    const metrics = { recordRateLimitRejection: vi.fn() } as any;
+    const guard = new SlidingWindowRateLimitGuard(store, cfg as never, metrics);
+    const { ctx } = contextFor({ ip: '127.0.0.1', path: '/raw/path' });
+
+    await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(HttpException);
+    expect(metrics.recordRateLimitRejection).toHaveBeenCalledWith('/raw/path');
+  });
+
+  it('uses unmatched route when no path is available', async () => {
+    const store = { increment: vi.fn(async () => 3), reset: vi.fn() };
+    const metrics = { recordRateLimitRejection: vi.fn() } as any;
+    const guard = new SlidingWindowRateLimitGuard(store, cfg as never, metrics);
+    const { ctx } = contextFor({ ip: '127.0.0.1' });
+
+    await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(HttpException);
+    expect(metrics.recordRateLimitRejection).toHaveBeenCalledWith('unmatched');
+  });
 });

@@ -57,4 +57,30 @@ describe('validateEnv', () => {
       }),
     ).toThrow();
   });
+
+  it('throws on invalid OTEL_SAMPLE_RATE', () => {
+    expect(() =>
+      validateEnv({
+        PORT: 3000,
+        NODE_ENV: 'development',
+        DATABASE_URL: 'postgres://localhost:5432/db',
+        OTEL_SAMPLE_RATE: 2,
+      }),
+    ).toThrow();
+  });
+
+  it('accepts valid observability env values', () => {
+    expect(() =>
+      validateEnv({
+        PORT: 3000,
+        NODE_ENV: 'development',
+        DATABASE_URL: 'postgres://localhost:5432/db',
+        OTEL_SERVICE_NAME: 'nestjs-ddd',
+        OTEL_ENABLED: 'true',
+        OTEL_EXPORTER_TYPE: 'otlp',
+        OTEL_SAMPLE_RATE: 0.5,
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
+      }),
+    ).not.toThrow();
+  });
 });

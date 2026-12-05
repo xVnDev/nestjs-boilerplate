@@ -18,6 +18,7 @@ import {
 import type { ResilienceConfig as ResilienceConfigType } from '../../../../common/config/resilience.config.js';
 import type { CircuitBreakerPort } from '../../ports/circuit-breaker.port.js';
 import { CacheModule } from '../cache/cache.module.js';
+import { MetricsService } from '../../../../common/metrics/metrics.service.js';
 
 @Module({
   imports: [ConfigModule.forFeature(resilienceConfig), CacheModule],
@@ -40,8 +41,14 @@ import { CacheModule } from '../cache/cache.module.js';
         breaker: CircuitBreakerPort,
         cfg: ResilienceConfigType,
         cache: { get<T>(key: string): Promise<T | null> },
-      ) => new ResilienceExecutorAdapter(breaker, cfg, cache),
-      inject: [CIRCUIT_BREAKER_PORT, RESILIENCE_CONFIG, CACHE_PORT],
+        metrics?: MetricsService,
+      ) => new ResilienceExecutorAdapter(breaker, cfg, cache, {}, metrics),
+      inject: [
+        CIRCUIT_BREAKER_PORT,
+        RESILIENCE_CONFIG,
+        CACHE_PORT,
+        { token: MetricsService, optional: true },
+      ],
     },
   ],
   exports: [CIRCUIT_BREAKER_PORT, RESILIENCE_EXECUTOR],
