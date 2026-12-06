@@ -19,7 +19,11 @@ export default {
         'revert',
       ],
     ],
-    'subject-case': [2, 'never', ['sentence-case', 'start-case', 'pascal-case', 'upper-case']],
+    'subject-case': [
+      2,
+      'never',
+      ['sentence-case', 'start-case', 'pascal-case', 'upper-case'],
+    ],
     'subject-empty': [2, 'never'],
     'type-empty': [2, 'never'],
     'scope-case': [2, 'always', ['kebab-case', 'lower-case']],
