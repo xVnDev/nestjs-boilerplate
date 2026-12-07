@@ -1,0 +1,146 @@
+name: CI
+
+# Only pull requests targeting `dev` or `master` run this pipeline.
+on:
+  pull_request:
+    branches:
+      - dev
+      - master
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+# Least privilege for the whole workflow. Jobs that need more ask for it
+# explicitly, so no action warns about a missing permission.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the run that is still in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+  # Fast feedback when the PR is opened/updated: dependency and coding checks
+  # that do not need the build, with a comment on the PR when they fail.
+  precheck:
+    name: Precheck (dependencies & style)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Needed to post the dependency-review and lint comments on the PR.
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Dependency review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # --- Safety -----------------------------------------------------
+          # Block vulnerabilities in runtime *and* development dependencies;
+          # "unknown" covers manifests the dependency graph cannot classify.
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+          vulnerability-check: true
+          show-patched-versions: true
+
+          # --- Licenses ---------------------------------------------------
+          # Allow-list of permissive licenses only (the action cannot combine
+          # this with deny-licenses, which is deprecated anyway).
+          license-check: true
+          allow-licenses: >-
+            MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD,
+            CC0-1.0, Unlicense, BlueOak-1.0.0, Zlib, LGPL-3.0
+
+          # --- Maintenance / supply chain ---------------------------------
+          # Warn when a newly added dependency scores below 5/10 on the
+          # OpenSSF Scorecard (activity, review, release and CI hygiene).
+          show-openssf-scorecard: true
+          warn-on-openssf-scorecard-level: 5
+          # Wait for dependency submission workflows instead of reviewing an
+          # incomplete snapshot.
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 120
+          # Keep the gate blocking; never downgrade findings to warnings.
+          warn-only: false
+
+          # Fork PRs get a read-only token, so skip the comment there instead
+          # of failing with a permissions warning.
+          comment-summary-in-pr: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'on-failure' || 'never' }}
+
+      # Caches the npm download directory, keyed on package-lock.json, so
+      # `npm ci` only has to unpack instead of downloading every package.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      # Advisory only: the lockfile already has known issues, so this must not
+      # block a PR. Dependency review above is the blocking check.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Check formatting and lint
+        id: style
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            echo '## Prettier'
+            npx prettier --check "src/**/*.ts" "test/**/*.ts"
+            echo
+            echo '## oxlint'
+            npm run lint
+          } 2>&1 | tee style-report.log
+
+      # Posts (or updates) a single comment so coding errors are visible on the
+      # PR itself, without waiting for the build matrix. Skipped on fork PRs
+      # because their token cannot write comments.
+      - name: Comment coding errors on the PR
+        if: failure() && steps.style.outcome == 'failure' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- ci-style-report -->';
+            const log = fs.existsSync('style-report.log')
+              ? fs.readFileSync('style-report.log', 'utf8')
+              : 'No report was produced.';
+            const truncated = log.length > 6000 ? `${log.slice(0, 6000)}\n... (truncated)` : log;
+            const body = [
+              marker,
+              '## ❌ Format / lint failed',
+              '',
+              '```text',
+              truncated.trim(),
+              '```',
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find((comment) => comment.body?.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
