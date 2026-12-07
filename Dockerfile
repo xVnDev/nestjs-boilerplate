@@ -6,7 +6,7 @@ WORKDIR /app
 FROM base AS deps
 COPY --link package.json package-lock.json ./
 RUN --mount=type=cache,id=npm,target=/root/.npm \
-    npm ci --prefer-offline --no-audit --no-fund
+    npm ci --prefer-offline --no-audit --no-fund --ignore-scripts
 
 FROM base AS build
 COPY --link --from=deps /app/node_modules ./node_modules
@@ -16,7 +16,7 @@ RUN npm run build
 FROM base AS prod-deps
 COPY --link package.json package-lock.json ./
 RUN --mount=type=cache,id=npm,target=/root/.npm \
-    npm ci --omit=dev --prefer-offline --no-audit --no-fund
+    npm ci --omit=dev --prefer-offline --no-audit --no-fund --ignore-scripts
 
 FROM base AS production
 ENV NODE_ENV=production
