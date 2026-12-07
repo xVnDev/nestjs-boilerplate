@@ -1,0 +1,21 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppController } from './app.controller.js';
+import { AppModule } from './app.module.js';
+
+// The module is otherwise only bootstrapped by `main.ts` and the e2e suite, so
+// this unit test keeps its wiring in the coverage report SonarQube consumes.
+describe('AppModule', () => {
+  let app: TestingModule;
+
+  beforeEach(async () => {
+    app = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('provides the application controller', () => {
+    expect(app.get(AppController).getHello()).toBe('Hello World!');
+  });
+});
