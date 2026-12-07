@@ -144,3 +144,86 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+  # Self test: build, unit tests (with coverage) and e2e tests. The matrix runs
+  # on the minimum supported Node version (see `engines` in package.json) and
+  # on the current LTS. Only the Node 24 leg publishes the reports and the
+  # test annotations.
+  verify:
+    name: Verify (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Publishes the JUnit report as a check run, whose annotations mark the
+      # failing lines directly in the pull request.
+      checks: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node-version: 24.x
+            coverage: true
+          - node-version: 26.x
+            coverage: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        if: ${{ !matrix.coverage }}
+        run: npm test
+
+      # Produces coverage/lcov.info and the Sonar test execution report, so
+      # the quality gate reuses this test run instead of executing it again.
+      - name: Unit tests with coverage
+        if: ${{ matrix.coverage }}
+        run: npm run test:cov
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      # SonarQube Cloud imports test execution reports only for branch
+      # analysis, never for pull requests, so the same results are published
+      # here as a check run: failed tests get an inline annotation on the
+      # changed line and a summary in the Checks tab, without rerunning tests.
+      # Fork PRs get a read-only token, so skip the report there instead of
+      # failing with a permissions error.
+      - name: Publish test results on the PR
+        if: ${{ !cancelled() && matrix.coverage && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        with:
+          name: Tests (Node ${{ matrix.node-version }})
+          path: test-results/junit-*.xml
+          reporter: java-junit
+          # A build failure can happen before any test report exists; the test
+          # steps already fail the job, so an empty report must not add noise.
+          fail-on-empty: false
+          list-suites: failed
+          list-tests: failed
+          max-annotations: 50
+
+      - name: Upload quality reports
+        if: ${{ matrix.coverage }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-reports
+          path: |
+            coverage/lcov.info
+            test-results/sonar-unit.xml
+            test-results/sonar-e2e.xml
+          if-no-files-found: error
+          retention-days: 7

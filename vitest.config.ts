@@ -8,5 +8,24 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    reporters: [
+      'default',
+      // Generic execution report for SonarQube (branch analysis).
+      ['vitest-sonar-reporter', { outputFile: 'test-results/sonar-unit.xml' }],
+      // JUnit report for the GitHub test annotations on the pull request.
+      ['junit', { outputFile: 'test-results/junit-unit.xml', suiteName: 'unit', addFileAttribute: true }],
+    ],
+    coverage: {
+      provider: 'v8',
+      // `lcov` is what SonarQube reads (sonar.javascript.lcov.reportPaths).
+      reporter: ['text', 'lcov'],
+      reportsDirectory: './coverage',
+      thresholds: {
+        statements: 100,
+        branches: 80,
+        functions: 100,
+        lines: 100,
+      },
+    },
   },
 });
