@@ -1,6 +1,8 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller.js';
 import { AppModule } from './app.module.js';
+import { nodeEnvs } from './config/index.js';
 
 // The module is otherwise only bootstrapped by `main.ts` and the e2e suite, so
 // this unit test keeps its wiring in the coverage report SonarQube consumes.
@@ -17,5 +19,9 @@ describe('AppModule', () => {
 
   it('provides the application controller', () => {
     expect(app.get(AppController).getHello()).toBe('Hello World!');
+  });
+
+  it('exposes the validated app configuration globally', () => {
+    expect(nodeEnvs).toContain(app.get(ConfigService).get('app.env'));
   });
 });
