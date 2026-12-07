@@ -227,3 +227,39 @@ jobs:
             test-results/sonar-e2e.xml
           if-no-files-found: error
           retention-days: 7
+
+  # Static analysis with CodeQL. Both languages are analyzed from source, so
+  # no build step is required (build-mode: none). `actions` scans the workflow
+  # YAML itself; it must stay in the matrix because the base branch already has
+  # an `actions` configuration, otherwise GitHub warns that the PR analysis
+  # cannot determine which alerts it introduced.
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - actions
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-and-quality
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
