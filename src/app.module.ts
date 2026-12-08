@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import {
@@ -30,6 +32,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Validate request data typed with a `createZodDto` class.
+    { provide: APP_PIPE, useClass: ZodValidationPipe },
+    // Serialize responses annotated with `@ZodSerializerDto`.
+    { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+  ],
 })
 export class AppModule {}

@@ -58,7 +58,7 @@ jobs:
           allow-licenses: >-
             MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD,
             CC0-1.0, Unlicense, BlueOak-1.0.0, Zlib, LGPL-3.0,
-            Python-2.0, MPL-2.0
+            Python-2.0, MPL-2.0, PSF-2.0
           # Packages whose license metadata is non-SPDX (e.g. "SEE LICENSE IN
           # LICENSE") but are reviewed and approved out of band.
           allow-dependencies-licenses: >-
