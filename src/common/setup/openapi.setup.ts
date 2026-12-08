@@ -1,0 +1,51 @@
+import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { OpenAPIObject } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppModule } from '../../app.module.js';
+import type { AppConfig, OpenApiDocumentConfig } from '../../config/index.js';
+import { openApiDocuments } from '../../config/index.js';
+
+/** Removes the leading and trailing slashes of a URL segment. */
+function trimSlashes(segment: string): string {
+  return segment.replace(/^\/+|\/+$/g, '');
+}
+
+/** Joins URL segments with single slashes and without a leading slash. */
+export function joinUrl(...segments: string[]): string {
+  return segments.map(trimSlashes).filter(Boolean).join('/');
+}
+
+export function createOpenApiDocument(
+  app: INestApplication,
+  document: OpenApiDocumentConfig,
+): OpenAPIObject {
+  const config = new DocumentBuilder()
+    .setTitle(document.title)
+    .setDescription(document.description)
+    .setVersion(document.version)
+    .build();
+
+  return SwaggerModule.createDocument(app, config, {
+    include: document.include ?? [AppModule],
+  });
+}
+
+/**
+ * Serves one Swagger UI and one JSON definition per configured audience under
+ * `<API_PREFIX>/<document.path>` and `<API_PREFIX>/<document.path>-json`.
+ */
+export function setupOpenApi(app: INestApplication): void {
+  const apiPrefix = app
+    .get(ConfigService)
+    .getOrThrow<AppConfig['apiPrefix']>('app.apiPrefix');
+
+  for (const document of openApiDocuments) {
+    const path = joinUrl(apiPrefix, document.path);
+    const documentFactory = () => createOpenApiDocument(app, document);
+
+    SwaggerModule.setup(path, app, documentFactory, {
+      jsonDocumentUrl: `${path}-json`,
+    });
+  }
+}
