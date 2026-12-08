@@ -8,6 +8,7 @@ import { AppService } from './app.service.js';
 import {
   appConfig,
   envValidationSchema,
+  loggingConfig,
   observeConfig,
 } from './config/index.js';
 
@@ -15,12 +16,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // Typed, validated configuration (app, observe) available app-wide.
+    // Typed, validated configuration (app, logging, observe) available app-wide.
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
       expandVariables: true,
-      load: [appConfig, observeConfig],
+      load: [appConfig, loggingConfig, observeConfig],
       validationSchema: envValidationSchema,
     }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error

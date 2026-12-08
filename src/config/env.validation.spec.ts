@@ -24,6 +24,17 @@ describe('envValidationSchema', () => {
         CORS_ENABLED: true,
         CORS_ORIGINS: '*',
         SHUTDOWN_HOOKS: true,
+        LOG_LEVEL: 'info',
+        LOG_SINKS: 'stdout',
+        LOG_FILE_PATH: 'logs/app.log',
+        LOG_SEARCH_NODE: 'http://localhost:9200',
+        LOG_SEARCH_INDEX: 'app-logs',
+        LOG_SEARCH_USERNAME: '',
+        LOG_SEARCH_PASSWORD: '',
+        LOG_SEARCH_API_KEY: '',
+        LOG_SEARCH_FLUSH_BYTES: 1000,
+        LOG_SEARCH_FLUSH_INTERVAL_MS: 5000,
+        LOG_SEARCH_MAX_BUFFER_BYTES: 5_000_000,
         OBSERVE_APP_KEY: '',
         OBSERVE_APP_SECRET: '',
         OBSERVE_SERVICE_ID: 'nestjs-boilerplate',
@@ -56,6 +67,18 @@ describe('envValidationSchema', () => {
 
     it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
       expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+
+    it('rejects an unsupported LOG_LEVEL', () => {
+      expect(parseIssues({ LOG_LEVEL: 'verbose' })[0].path).toEqual([
+        'LOG_LEVEL',
+      ]);
+    });
+
+    it('rejects an invalid LOG_SEARCH_NODE', () => {
+      expect(parseIssues({ LOG_SEARCH_NODE: 'not-a-url' })[0].path).toEqual([
+        'LOG_SEARCH_NODE',
+      ]);
     });
   });
 

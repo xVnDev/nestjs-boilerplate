@@ -24,4 +24,8 @@ describe('AppModule', () => {
   it('exposes the validated app configuration globally', () => {
     expect(nodeEnvs).toContain(app.get(ConfigService).get('app.env'));
   });
+
+  it('exposes the validated logging configuration globally', () => {
+    expect(app.get(ConfigService).get('logging.level')).toBe('info');
+  });
 });

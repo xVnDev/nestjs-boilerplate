@@ -1,5 +1,6 @@
 ﻿import { z } from 'zod';
 import { nodeEnvs } from './app.config.js';
+import { logLevels } from './logging.config.js';
 
 /**
  * Schema for every environment variable the app reads. The same rules apply in
@@ -17,6 +18,26 @@ export const envValidationSchema = z.object({
   CORS_ENABLED: z.stringbool().default(true),
   CORS_ORIGINS: z.string().default('*'),
   SHUTDOWN_HOOKS: z.stringbool().default(true),
+
+  LOG_LEVEL: z.enum(logLevels).default('info'),
+  LOG_SINKS: z.string().default('stdout'),
+  LOG_FILE_PATH: z.string().default('logs/app.log'),
+  LOG_SEARCH_NODE: z.string().url().default('http://localhost:9200'),
+  LOG_SEARCH_INDEX: z.string().min(1).default('app-logs'),
+  LOG_SEARCH_USERNAME: z.string().default(''),
+  LOG_SEARCH_PASSWORD: z.string().default(''),
+  LOG_SEARCH_API_KEY: z.string().default(''),
+  LOG_SEARCH_FLUSH_BYTES: z.coerce.number().int().positive().default(1000),
+  LOG_SEARCH_FLUSH_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(5000),
+  LOG_SEARCH_MAX_BUFFER_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(5_000_000),
 
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
