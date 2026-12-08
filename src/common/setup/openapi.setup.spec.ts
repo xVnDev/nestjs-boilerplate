@@ -1,7 +1,9 @@
-import { Controller, Get, Module } from '@nestjs/common';
+import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
+import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
+import { z } from 'zod';
 import { AppModule } from '../../app.module.js';
 import { adminOpenApiDocument } from '../../config/index.js';
 import {
@@ -34,6 +36,27 @@ class UserExampleModule {}
 
 @Module({ imports: [AdminExampleModule, UserExampleModule] })
 class ExampleAppModule {}
+
+const ExampleSchema = z.object({
+  name: z.string().min(1).meta({ description: 'Example name' }),
+  age: z.number().int().positive(),
+});
+
+class ExampleDto extends createZodDto(ExampleSchema) {}
+
+@Controller('examples')
+class ZodExampleController {
+  @Post()
+  create(@Body() body: ExampleDto): ExampleDto {
+    return body;
+  }
+}
+
+@Module({ controllers: [ZodExampleController] })
+class ZodExampleModule {}
+
+@Module({ imports: [ZodExampleModule] })
+class ZodAppModule {}
 
 describe('joinUrl', () => {
   it('joins segments with single slashes', () => {
@@ -87,6 +110,33 @@ describe('createOpenApiDocument', () => {
     expect(adminDocument).not.toBe(userDocument);
     expect(Object.keys(adminDocument.paths)).toEqual(['/admin/example']);
     expect(Object.keys(userDocument.paths)).toEqual(['/example']);
+  });
+});
+
+describe('nestjs-zod openapi support', () => {
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [ZodAppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('documents the zod DTO and its request body', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [ZodExampleModule],
+    });
+
+    expect(document.openapi).toBe('3.1.0');
+    expect(document.components?.schemas?.ExampleDto).toBeDefined();
+    expect(document.paths['/examples'].post?.requestBody).toBeDefined();
   });
 });
 

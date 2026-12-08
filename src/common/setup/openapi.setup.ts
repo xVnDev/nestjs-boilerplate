@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { AppModule } from '../../app.module.js';
 import type { AppConfig, OpenApiDocumentConfig } from '../../config/index.js';
 import { openApiDocuments } from '../../config/index.js';
@@ -22,14 +23,20 @@ export function createOpenApiDocument(
   document: OpenApiDocumentConfig,
 ): OpenAPIObject {
   const config = new DocumentBuilder()
+    .setOpenAPIVersion('3.1.0')
     .setTitle(document.title)
     .setDescription(document.description)
     .setVersion(document.version)
     .build();
 
-  return SwaggerModule.createDocument(app, config, {
-    include: document.include ?? [AppModule],
-  });
+  // `nestjs-zod` emits the schemas with JSON Schema keywords, so the document
+  // goes through its cleanup pass to become valid OpenAPI.
+  return cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, config, {
+      include: document.include ?? [AppModule],
+    }),
+    { version: '3.1' },
+  );
 }
 
 /**
