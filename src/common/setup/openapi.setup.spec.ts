@@ -113,7 +113,8 @@ describe('setupOpenApi', () => {
       .expect(200);
 
     expect(response.headers['content-type']).toContain('text/html');
-    expect(response.text).toContain('swagger-ui');
+    expect(response.text).toContain('Scalar');
+    expect(response.text).toContain(`/api/docs/${audience}-json`);
   });
 
   it.each([

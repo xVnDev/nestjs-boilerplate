@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { apiReference } from '@scalar/nestjs-api-reference';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from '../../app.module.js';
@@ -32,8 +33,8 @@ export function createOpenApiDocument(
 }
 
 /**
- * Serves one Swagger UI and one JSON definition per configured audience under
- * `<API_PREFIX>/<document.path>` and `<API_PREFIX>/<document.path>-json`.
+ * Serves one Scalar reference and one JSON definition per configured audience
+ * under `<API_PREFIX>/<document.path>` and `<API_PREFIX>/<document.path>-json`.
  */
 export function setupOpenApi(app: INestApplication): void {
   const apiPrefix = app
@@ -42,10 +43,17 @@ export function setupOpenApi(app: INestApplication): void {
 
   for (const document of openApiDocuments) {
     const path = joinUrl(apiPrefix, document.path);
+    const jsonDocumentUrl = `${path}-json`;
     const documentFactory = () => createOpenApiDocument(app, document);
 
+    // Serve the document without the default Swagger UI, then mount Scalar on
+    // the reference path with the JSON definition as its source.
     SwaggerModule.setup(path, app, documentFactory, {
-      jsonDocumentUrl: `${path}-json`,
+      ui: false,
+      raw: ['json'],
+      jsonDocumentUrl,
     });
+
+    app.use(`/${path}`, apiReference({ url: `/${jsonDocumentUrl}` }));
   }
 }
