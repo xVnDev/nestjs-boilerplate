@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { setupOpenApi } from './../src/common/setup/index.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -13,6 +14,7 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    setupOpenApi(app);
     await app.init();
   });
 
@@ -21,6 +23,17 @@ describe('AppController (e2e)', () => {
       .get('/')
       .expect(200)
       .expect('Hello World!');
+  });
+
+  it.each([
+    ['admin', 'Admin API'],
+    ['user', 'User API'],
+  ])('serves the %s OpenAPI document', async (audience, title) => {
+    const response = await request(app.getHttpServer())
+      .get(`/api/docs/${audience}-json`)
+      .expect(200);
+
+    expect(response.body.info.title).toBe(title);
   });
 
   afterEach(async () => {
