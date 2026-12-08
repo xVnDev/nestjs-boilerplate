@@ -10,7 +10,18 @@ import { openApiDocuments } from '../../config/index.js';
 
 /** Removes the leading and trailing slashes of a URL segment. */
 function trimSlashes(segment: string): string {
-  return segment.replace(/^\/+|\/+$/g, '');
+  let start = 0;
+  let end = segment.length;
+
+  while (start < end && segment[start] === '/') {
+    start += 1;
+  }
+
+  while (end > start && segment[end - 1] === '/') {
+    end -= 1;
+  }
+
+  return segment.slice(start, end);
 }
 
 /** Joins URL segments with single slashes and without a leading slash. */
