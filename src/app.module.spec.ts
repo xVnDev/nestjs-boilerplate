@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller.js';
 import { AppModule } from './app.module.js';
+import { AppLogger } from './common/logging/index.js';
 import { nodeEnvs } from './config/index.js';
 
 // The module is otherwise only bootstrapped by `main.ts` and the e2e suite, so
@@ -27,5 +28,9 @@ describe('AppModule', () => {
 
   it('exposes the validated logging configuration globally', () => {
     expect(app.get(ConfigService).get('logging.level')).toBe('info');
+  });
+
+  it('provides the application logger', () => {
+    expect(app.get(AppLogger)).toBeInstanceOf(AppLogger);
   });
 });

@@ -5,6 +5,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { LoggingModule } from './common/logging/index.js';
 import {
   appConfig,
   envValidationSchema,
@@ -31,6 +32,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       ObserveModule.forRootAsync(observeConfig.asProvider()),
       (env) => !!env.OBSERVE_APP_KEY && !!env.OBSERVE_APP_SECRET,
     ),
+    // Structured logs fanned out to stdout, a file, and/or Elasticsearch or
+    // OpenSearch, available to every module through the global module.
+    LoggingModule,
   ],
   controllers: [AppController],
   providers: [
