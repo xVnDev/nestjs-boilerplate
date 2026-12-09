@@ -64,6 +64,17 @@ export const envValidationSchema = z.object({
   MAIL_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(1_000),
   MAIL_RETRY_MAX_DELAY_MS: z.coerce.number().int().min(0).default(30_000),
 
+  APP_URL: z.string().default('http://localhost:3000'),
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_ROOT: z.string().default('storage'),
+  STORAGE_SIGNING_KEY: z.string().default(''),
+  S3_ENDPOINT: z.string().default(''),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_PUBLIC_BUCKET: z.string().default(''),
+  S3_PRIVATE_BUCKET: z.string().default(''),
+  S3_PUBLIC_URL: z.string().default(''),
+  S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),

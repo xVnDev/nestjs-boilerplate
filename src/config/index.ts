@@ -11,3 +11,4 @@ export * from './observe.config.js';
 export * from './queue.config.js';
 export * from './schedule.config.js';
 export * from './security.config.js';
+export * from './storage.config.js';
