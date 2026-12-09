@@ -54,6 +54,16 @@ export const envValidationSchema = z.object({
   I18N_DEFAULT_LOCALE: z.string().default('en'),
   I18N_SUPPORTED_LOCALES: z.string().default('en,pl'),
 
+  MAIL_TRANSPORT: z.enum(['file', 'log', 'smtp', 'resend']).default('file'),
+  MAIL_FROM: z.string().default('nestjs-boilerplate <no-reply@example.com>'),
+  MAIL_DIRECTORY: z.string().default('var/mail'),
+  SMTP_URL: z.string().default(''),
+  RESEND_API_KEY: z.string().default(''),
+  MAIL_RETRY_ENABLED: z.stringbool().default(true),
+  MAIL_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  MAIL_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(1_000),
+  MAIL_RETRY_MAX_DELAY_MS: z.coerce.number().int().min(0).default(30_000),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),
