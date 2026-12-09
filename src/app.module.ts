@@ -1,3 +1,4 @@
+import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
@@ -14,6 +15,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import {
   appConfig,
+  cacheConfig,
   envValidationSchema,
   eventEmitterConfig,
   eventEmitterOptions,
@@ -55,6 +57,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       ],
       validationSchema: envValidationSchema,
     }),
+    // In-memory cache shared app-wide: inject `CACHE_MANAGER` or `Cache` to
+    // read and write entries. Entries expire after `CACHE_TTL_MS`.
+    CacheModule.registerAsync({ isGlobal: true, ...cacheConfig.asProvider() }),
     // Translations, resolved per request from `?lang`, `x-lang` or
     // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
     I18nModule.forRoot(i18nOptions()),

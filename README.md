@@ -119,6 +119,15 @@ The in-process event bus is registered globally in `src/app.module.ts` with the 
 
 Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
 
+## Caching
+
+`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store, so no service is needed to boot:
+
+- `CACHE_NAMESPACE` (default `cache`): prefix of every key the store receives.
+- `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the app restarts.
+
+Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. For a shared cache, register a Keyv store such as `@keyv/redis` in the module options. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
