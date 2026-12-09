@@ -1,11 +1,14 @@
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { setupOpenApi } from './common/setup/index.js';
-import { securityHeadersConfig } from './config/index.js';
+import { loggerConfig, securityHeadersConfig } from './config/index.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    logger: new ConsoleLogger(loggerConfig),
+    bufferLogs: true,
   });
   app.useSecurityHeaders(securityHeadersConfig);
   setupOpenApi(app);
