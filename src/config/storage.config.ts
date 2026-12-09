@@ -7,8 +7,13 @@ import { z } from 'zod';
 /** Printed in the README: development links only, never a production secret. */
 const DEVELOPMENT_SIGNING_KEY = 'development-only-storage-signing-key';
 
-const appUrl = () =>
-  (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const appUrl = () => {
+  const url = process.env.APP_URL || 'http://localhost:3000';
+  // Strip trailing slashes without a backtracking regex, so base URLs join cleanly.
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end -= 1;
+  return url.slice(0, end);
+};
 
 /**
  * The local disks' signing key.
