@@ -5,4 +5,5 @@ export * from './app.config.js';
 export * from './event-emitter.config.js';
 export * from './logger.config.js';
 export * from './observe.config.js';
+export * from './queue.config.js';
 export * from './security.config.js';
