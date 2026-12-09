@@ -166,6 +166,19 @@ Translations are JSON files under `src/i18n/<locale>/`, named after their namesp
 
 Add a locale by creating `src/i18n/<locale>/` and listing it in `I18N_SUPPORTED_LOCALES`. See the [NestJS i18n docs](https://docs.nestjs.com/application/i18n) for validation messages, plural forms and formatting.
 
+## Mail
+
+`MailModule.forRoot()` is registered in `src/app.module.ts` from `src/config/mail.config.ts`. It is global, so any provider can inject `Mailer` (send and render mails) and `MailEvents` (sent and failed events).
+
+A mail is a provider implementing `Mailable<TData>`: `render(data)` returns the subject, a template name and its context, or inline `html` built with the `html` tag. Bodies are HTML files under `src/mail/templates`, wrapped in `layout.html`, and the mail's locale picks `welcome.pl.html` before `welcome.html`. `nest-cli.json` copies the templates into `dist/mail/templates`.
+
+- `MAIL_TRANSPORT` (default `file`): `file` writes `.eml` files to `MAIL_DIRECTORY` instead of sending them, `log` logs them, `smtp` uses `SMTP_URL` (STARTTLS on 587, TLS on 465) and `resend` uses `RESEND_API_KEY`. A selected transport whose settings are missing stops the app at startup.
+- `MAIL_DIRECTORY` (default `var/mail`): where the `file` transport writes messages.
+- `MAIL_FROM` (default `nestjs-boilerplate <no-reply@example.com>`): the default sender; a mail can override it.
+- `MAIL_RETRY_ENABLED` (default `true`), `MAIL_RETRY_ATTEMPTS` (default `3`), `MAIL_RETRY_DELAY_MS` (default `1000`) and `MAIL_RETRY_MAX_DELAY_MS` (default `30000`): retries with exponential backoff for transient errors. Permanent errors, such as a refused recipient, are not retried.
+
+On shutdown the module waits for in-flight sends and closes the transport, so keep `SHUTDOWN_HOOKS=true` and `app.enableShutdownHooks()` in `src/main.ts`. See the [NestJS mail docs](https://docs.nestjs.com/application/mail) for attachments, previews, DKIM, the other providers and custom transports.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
