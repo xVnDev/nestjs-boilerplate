@@ -28,6 +28,8 @@ describe('envValidationSchema', () => {
         EVENT_EMITTER_DELIMITER: '.',
         EVENT_EMITTER_MAX_LISTENERS: 20,
         EVENT_EMITTER_VERBOSE_MEMORY_LEAK: true,
+        CACHE_NAMESPACE: 'cache',
+        CACHE_TTL_MS: 60_000,
         QUEUE_ENABLED: false,
         QUEUE_PREFIX: 'queue',
         REDIS_HOST: '127.0.0.1',

@@ -18,6 +18,9 @@ declare namespace NodeJS {
     EVENT_EMITTER_MAX_LISTENERS?: string;
     EVENT_EMITTER_VERBOSE_MEMORY_LEAK?: string;
 
+    CACHE_NAMESPACE?: string;
+    CACHE_TTL_MS?: string;
+
     QUEUE_ENABLED?: string;
     QUEUE_PREFIX?: string;
     REDIS_HOST?: string;

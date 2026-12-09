@@ -23,6 +23,9 @@ export const envValidationSchema = z.object({
   EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),
   EVENT_EMITTER_VERBOSE_MEMORY_LEAK: z.stringbool().default(true),
 
+  CACHE_NAMESPACE: z.string().default('cache'),
+  CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
+
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),
   REDIS_HOST: z.string().default('127.0.0.1'),
