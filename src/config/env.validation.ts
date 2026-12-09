@@ -40,6 +40,17 @@ export const envValidationSchema = z.object({
   SCHEDULE_INTERVALS: z.stringbool().default(true),
   SCHEDULE_TIMEOUTS: z.stringbool().default(true),
 
+  HTTP_CLIENT_USER_AGENT: z.string().default('nestjs-boilerplate'),
+  HTTP_CLIENT_TIMEOUT_MS: z.coerce.number().int().min(0).default(10_000),
+  HTTP_CLIENT_RETRY_ENABLED: z.stringbool().default(true),
+  HTTP_CLIENT_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  HTTP_CLIENT_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(200),
+  HTTP_CLIENT_RETRY_MAX_DELAY_MS: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(30_000),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),
