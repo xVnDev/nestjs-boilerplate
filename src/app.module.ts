@@ -1,28 +1,86 @@
 import { Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { HttpClientModule } from '@nestjs/http-client';
+import { I18nModule } from '@nestjs/i18n';
+import { MailModule } from '@nestjs/mail';
 import { createObserveModule } from '@nestjs/observe';
+import { ScheduleModule } from '@nestjs/schedule';
+import { StorageModule } from '@nestjs/storage';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import {
   appConfig,
   envValidationSchema,
+  eventEmitterConfig,
+  eventEmitterOptions,
+  httpClientConfig,
+  httpClientOptions,
+  i18nConfig,
+  i18nOptions,
+  isQueueEnabled,
+  mailConfig,
+  mailOptions,
   observeConfig,
+  queueConfig,
+  scheduleConfig,
+  scheduleOptions,
+  storageConfig,
+  storageOptions,
 } from './config/index.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // Typed, validated configuration (app, observe) available app-wide.
+    // Typed, validated configuration (app, events, queues, observe) available
+    // app-wide.
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
       expandVariables: true,
-      load: [appConfig, observeConfig],
+      load: [
+        appConfig,
+        eventEmitterConfig,
+        httpClientConfig,
+        i18nConfig,
+        mailConfig,
+        queueConfig,
+        scheduleConfig,
+        storageConfig,
+        observeConfig,
+      ],
       validationSchema: envValidationSchema,
     }),
+    // Translations, resolved per request from `?lang`, `x-lang` or
+    // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
+    I18nModule.forRoot(i18nOptions()),
+    // Mail delivery: inject `Mailer` and send a `Mailable` class. Development
+    // writes `.eml` files to `MAIL_DIRECTORY` instead of sending them. Bodies
+    // are HTML templates in `src/mail/templates`, wrapped in `layout.html`.
+    MailModule.forRoot(mailOptions()),
+    // Files behind named disks: `StorageDisk` resolves to `private`,
+    // `@InjectDisk('public')` to the public disk. Local in development, S3 in
+    // production with `STORAGE_DRIVER=s3`.
+    StorageModule.forRoot(storageOptions()),
+    // In-process event bus: inject `EventEmitter2` and listen with `@OnEvent()`.
+    EventEmitterModule.forRoot(eventEmitterOptions()),
+    // BullMQ job queues: registered only with a reachable Redis, so the app
+    // boots without one until `QUEUE_ENABLED=true`.
+    ConditionalModule.registerWhen(
+      BullModule.forRootAsync(queueConfig.asProvider()),
+      isQueueEnabled,
+    ),
+    // Declarative tasks: annotate providers with `@Cron()`, `@Interval()` and
+    // `@Timeout()`. Register the scheduler exactly once, in the root module.
+    ScheduleModule.forRoot(scheduleOptions()),
+    // Defaults for every outbound HTTP client (user agent, timeout, retries).
+    // Feature modules register their own client with
+    // `HttpClientModule.register({ baseUrl })` and inject `HttpClient`.
+    HttpClientModule.forRoot(httpClientOptions()),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.

@@ -108,6 +108,90 @@ The built-in NestJS console logger is configured in `src/config/logger.config.ts
 
 See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
 
+## Events
+
+The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:
+
+- `EVENT_EMITTER_WILDCARD` (default `true`): enables namespaced listener patterns such as `order.*` and `**`.
+- `EVENT_EMITTER_DELIMITER` (default `.`): separates the segments of a namespaced event name.
+- `EVENT_EMITTER_MAX_LISTENERS` (default `20`): listener limit before a memory-leak warning.
+- `EVENT_EMITTER_VERBOSE_MEMORY_LEAK` (default `true`): name the event in that warning.
+
+Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
+
+## Queues
+
+BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
+
+- `QUEUE_ENABLED` (default `false`): registers the BullMQ root configuration.
+- `QUEUE_PREFIX` (default `nestjs-boilerplate`): namespace of the keys BullMQ writes to Redis.
+- `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS` (defaults `127.0.0.1`, `6379`, empty, empty, `0`, `false`): the connection.
+- `QUEUE_JOB_ATTEMPTS` (default `3`) and `QUEUE_JOB_BACKOFF_DELAY` (default `1000` ms): retry policy for failed jobs, using exponential backoff.
+- `QUEUE_REMOVE_ON_COMPLETE` (default `1000`) and `QUEUE_REMOVE_ON_FAIL` (default `5000`): how many finished jobs to keep.
+
+Register a queue in a feature module with `BullModule.registerQueue({ name: 'mail' })`, inject it with `@InjectQueue('mail')`, and process its jobs with a `@Processor('mail')` class extending `WorkerHost`. See the [NestJS queues docs](https://docs.nestjs.com/application/queues) for details.
+
+## Scheduled tasks
+
+`ScheduleModule.forRoot()` is registered once in `src/app.module.ts` with the options from `src/config/schedule.config.ts`, which select which decorators the scheduler scans for:
+
+- `SCHEDULE_CRON_JOBS` (default `true`): `@Cron()` handlers.
+- `SCHEDULE_INTERVALS` (default `true`): `@Interval()` handlers.
+- `SCHEDULE_TIMEOUTS` (default `true`): `@Timeout()` handlers.
+
+Annotate a provider method with `@Cron('0 0 * * *')`, `@Interval(60_000)` or `@Timeout(5_000)` to run it, and inject `SchedulerRegistry` to list, pause or delete jobs at runtime. See the [NestJS task scheduling docs](https://docs.nestjs.com/techniques/task-scheduling) for details.
+
+## HTTP clients
+
+Outbound HTTP goes through `@nestjs/http-client`, built on the Node.js `fetch` API. `HttpClientModule.forRoot()` in `src/app.module.ts` sets defaults for every client, read from `src/config/http-client.config.ts`:
+
+- `HTTP_CLIENT_USER_AGENT` (default `nestjs-boilerplate`): the `user-agent` header.
+- `HTTP_CLIENT_TIMEOUT_MS` (default `10000`): per-attempt timeout in milliseconds; `0` disables it.
+- `HTTP_CLIENT_RETRY_ENABLED` (default `true`): retries idempotent requests on connection errors, timeouts and `408`, `429`, `500`, `502`, `503` and `504`.
+- `HTTP_CLIENT_RETRY_ATTEMPTS` (default `3`): total attempts, including the first one.
+- `HTTP_CLIENT_RETRY_DELAY_MS` (default `200`) and `HTTP_CLIENT_RETRY_MAX_DELAY_MS` (default `30000`): exponential backoff with full jitter between attempts.
+
+`forRoot()` registers no client by itself. A feature module adds the client it needs with `HttpClientModule.register({ baseUrl: 'https://api.example.com' })` and injects `HttpClient` (or a named client with `@InjectHttpClient('github')`). A client with a `baseUrl` only sends requests to that origin. See the [NestJS HTTP client docs](https://docs.nestjs.com/application/http-client) for details.
+
+## Internationalization
+
+`I18nModule.forRoot()` is registered in `src/app.module.ts` from `src/config/i18n.config.ts`. It is global, so any provider can inject `I18nService` (or call the `t()` helper) without importing the module.
+
+Translations are JSON files under `src/i18n/<locale>/`, named after their namespace: `src/i18n/en/common.json` holds the `common.*` keys. `nest-cli.json` copies them into `dist/i18n` on build, and they reload when edited outside production.
+
+- `I18N_DEFAULT_LOCALE` (default `en`): used when no resolver matches, and outside a request such as a cron job or a queue consumer.
+- `I18N_SUPPORTED_LOCALES` (default `en,pl`): comma-separated locale tags the app answers in. Regions resolve to their base language, so `pl-PL` becomes `pl`.
+- The locale is resolved per request, in order, from the `?lang` query parameter, the `x-lang` header and `Accept-Language`.
+- `missingKey` is `throw` outside production, so a missing translation fails the request and the tests, and `fallback` in production, where a missing key is served from the default locale with a warning.
+
+Add a locale by creating `src/i18n/<locale>/` and listing it in `I18N_SUPPORTED_LOCALES`. See the [NestJS i18n docs](https://docs.nestjs.com/application/i18n) for validation messages, plural forms and formatting.
+
+## Mail
+
+`MailModule.forRoot()` is registered in `src/app.module.ts` from `src/config/mail.config.ts`. It is global, so any provider can inject `Mailer` (send and render mails) and `MailEvents` (sent and failed events).
+
+A mail is a provider implementing `Mailable<TData>`: `render(data)` returns the subject, a template name and its context, or inline `html` built with the `html` tag. Bodies are HTML files under `src/mail/templates`, wrapped in `layout.html`, and the mail's locale picks `welcome.pl.html` before `welcome.html`. `nest-cli.json` copies the templates into `dist/mail/templates`.
+
+- `MAIL_TRANSPORT` (default `file`): `file` writes `.eml` files to `MAIL_DIRECTORY` instead of sending them, `log` logs them, `smtp` uses `SMTP_URL` (STARTTLS on 587, TLS on 465) and `resend` uses `RESEND_API_KEY`. A selected transport whose settings are missing stops the app at startup.
+- `MAIL_DIRECTORY` (default `var/mail`): where the `file` transport writes messages.
+- `MAIL_FROM` (default `nestjs-boilerplate <no-reply@example.com>`): the default sender; a mail can override it.
+- `MAIL_RETRY_ENABLED` (default `true`), `MAIL_RETRY_ATTEMPTS` (default `3`), `MAIL_RETRY_DELAY_MS` (default `1000`) and `MAIL_RETRY_MAX_DELAY_MS` (default `30000`): retries with exponential backoff for transient errors. Permanent errors, such as a refused recipient, are not retried.
+
+On shutdown the module waits for in-flight sends and closes the transport, so keep `SHUTDOWN_HOOKS=true` and `app.enableShutdownHooks()` in `src/main.ts`. See the [NestJS mail docs](https://docs.nestjs.com/application/mail) for attachments, previews, DKIM, the other providers and custom transports.
+
+## File storage
+
+`StorageModule.forRoot()` is registered in `src/app.module.ts` from `src/config/storage.config.ts`. It is global and configures two disks: `private` (the default that `StorageDisk` resolves to) and `public` (injected with `@InjectDisk('public')`). `Storage` lists every disk for code that picks one by name.
+
+- `STORAGE_DRIVER` (default `local`): `local` keeps files under `STORAGE_ROOT` (default `storage`), in `storage/public` and `storage/private`; `s3` uses AWS S3, Cloudflare R2, MinIO or another S3-compatible store.
+- `APP_URL` (default `http://localhost:3000`): builds the public URL of the `public` disk (`/storage/public/...`) and the signed-URL route of the `private` disk (`/files`).
+- `STORAGE_SIGNING_KEY`: HMAC key of at least 32 characters for signed private URLs. Production refuses to start without one; development falls back to a known constant, so set a real key before deploying.
+- `S3_REGION`, `S3_ENDPOINT` (for R2, MinIO and other compatible stores), `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_PUBLIC_URL` (a CDN in front of the public bucket) and `S3_FORCE_PATH_STYLE` configure the S3 disks. Credentials come from `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`, or instance roles.
+
+Uploads reach a disk with `uploadToDisk()`, passed as the `storage` option of `FileInterceptor()`; it detects the content type from the file's bytes and enforces the size limit before committing anything. Files are then read with `get()`, `getBuffer()` or `getText()`, and listed with `list()` or `listAll()`.
+
+Signed downloads need a route that verifies them: add a controller that calls `serveSignedUrl(privateDisk, { req, res })` at the `APP_URL/files` path, and `serveFile()` for the public disk in development. In production a CDN serves the public bucket, so only the private route stays. See the [NestJS file storage docs](https://docs.nestjs.com/application/file-storage) for signed uploads, uploads straight to S3, validation and the production checklist.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:

@@ -18,6 +18,63 @@ export const envValidationSchema = z.object({
   CORS_ORIGINS: z.string().default('*'),
   SHUTDOWN_HOOKS: z.stringbool().default(true),
 
+  EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
+  EVENT_EMITTER_DELIMITER: z.string().min(1).default('.'),
+  EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),
+  EVENT_EMITTER_VERBOSE_MEMORY_LEAK: z.stringbool().default(true),
+
+  QUEUE_ENABLED: z.stringbool().default(false),
+  QUEUE_PREFIX: z.string().default('queue'),
+  REDIS_HOST: z.string().default('127.0.0.1'),
+  REDIS_PORT: z.coerce.number().int().min(1).max(65_535).default(6379),
+  REDIS_USERNAME: z.string().default(''),
+  REDIS_PASSWORD: z.string().default(''),
+  REDIS_DB: z.coerce.number().int().min(0).default(0),
+  REDIS_TLS: z.stringbool().default(false),
+  QUEUE_JOB_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  QUEUE_JOB_BACKOFF_DELAY: z.coerce.number().int().positive().default(1_000),
+  QUEUE_REMOVE_ON_COMPLETE: z.coerce.number().int().min(0).default(1_000),
+  QUEUE_REMOVE_ON_FAIL: z.coerce.number().int().min(0).default(5_000),
+
+  SCHEDULE_CRON_JOBS: z.stringbool().default(true),
+  SCHEDULE_INTERVALS: z.stringbool().default(true),
+  SCHEDULE_TIMEOUTS: z.stringbool().default(true),
+
+  HTTP_CLIENT_USER_AGENT: z.string().default('nestjs-boilerplate'),
+  HTTP_CLIENT_TIMEOUT_MS: z.coerce.number().int().min(0).default(10_000),
+  HTTP_CLIENT_RETRY_ENABLED: z.stringbool().default(true),
+  HTTP_CLIENT_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  HTTP_CLIENT_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(200),
+  HTTP_CLIENT_RETRY_MAX_DELAY_MS: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(30_000),
+
+  I18N_DEFAULT_LOCALE: z.string().default('en'),
+  I18N_SUPPORTED_LOCALES: z.string().default('en,pl'),
+
+  MAIL_TRANSPORT: z.enum(['file', 'log', 'smtp', 'resend']).default('file'),
+  MAIL_FROM: z.string().default('nestjs-boilerplate <no-reply@example.com>'),
+  MAIL_DIRECTORY: z.string().default('var/mail'),
+  SMTP_URL: z.string().default(''),
+  RESEND_API_KEY: z.string().default(''),
+  MAIL_RETRY_ENABLED: z.stringbool().default(true),
+  MAIL_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  MAIL_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(1_000),
+  MAIL_RETRY_MAX_DELAY_MS: z.coerce.number().int().min(0).default(30_000),
+
+  APP_URL: z.string().default('http://localhost:3000'),
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_ROOT: z.string().default('storage'),
+  STORAGE_SIGNING_KEY: z.string().default(''),
+  S3_ENDPOINT: z.string().default(''),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_PUBLIC_BUCKET: z.string().default(''),
+  S3_PRIVATE_BUCKET: z.string().default(''),
+  S3_PUBLIC_URL: z.string().default(''),
+  S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),
