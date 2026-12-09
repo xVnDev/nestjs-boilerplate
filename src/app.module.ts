@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { HttpClientModule } from '@nestjs/http-client';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
@@ -13,6 +14,8 @@ import {
   envValidationSchema,
   eventEmitterConfig,
   eventEmitterOptions,
+  httpClientConfig,
+  httpClientOptions,
   isQueueEnabled,
   observeConfig,
   queueConfig,
@@ -33,6 +36,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       load: [
         appConfig,
         eventEmitterConfig,
+        httpClientConfig,
         queueConfig,
         scheduleConfig,
         observeConfig,
@@ -50,6 +54,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // Declarative tasks: annotate providers with `@Cron()`, `@Interval()` and
     // `@Timeout()`. Register the scheduler exactly once, in the root module.
     ScheduleModule.forRoot(scheduleOptions()),
+    // Defaults for every outbound HTTP client (user agent, timeout, retries).
+    // Feature modules register their own client with
+    // `HttpClientModule.register({ baseUrl })` and inject `HttpClient`.
+    HttpClientModule.forRoot(httpClientOptions()),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.

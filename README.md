@@ -141,6 +141,18 @@ Register a queue in a feature module with `BullModule.registerQueue({ name: 'mai
 
 Annotate a provider method with `@Cron('0 0 * * *')`, `@Interval(60_000)` or `@Timeout(5_000)` to run it, and inject `SchedulerRegistry` to list, pause or delete jobs at runtime. See the [NestJS task scheduling docs](https://docs.nestjs.com/techniques/task-scheduling) for details.
 
+## HTTP clients
+
+Outbound HTTP goes through `@nestjs/http-client`, built on the Node.js `fetch` API. `HttpClientModule.forRoot()` in `src/app.module.ts` sets defaults for every client, read from `src/config/http-client.config.ts`:
+
+- `HTTP_CLIENT_USER_AGENT` (default `nestjs-boilerplate`): the `user-agent` header.
+- `HTTP_CLIENT_TIMEOUT_MS` (default `10000`): per-attempt timeout in milliseconds; `0` disables it.
+- `HTTP_CLIENT_RETRY_ENABLED` (default `true`): retries idempotent requests on connection errors, timeouts and `408`, `429`, `500`, `502`, `503` and `504`.
+- `HTTP_CLIENT_RETRY_ATTEMPTS` (default `3`): total attempts, including the first one.
+- `HTTP_CLIENT_RETRY_DELAY_MS` (default `200`) and `HTTP_CLIENT_RETRY_MAX_DELAY_MS` (default `30000`): exponential backoff with full jitter between attempts.
+
+`forRoot()` registers no client by itself. A feature module adds the client it needs with `HttpClientModule.register({ baseUrl: 'https://api.example.com' })` and injects `HttpClient` (or a named client with `@InjectHttpClient('github')`). A client with a `baseUrl` only sends requests to that origin. See the [NestJS HTTP client docs](https://docs.nestjs.com/application/http-client) for details.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
