@@ -4,6 +4,7 @@ import { ConditionalModule, ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { HttpClientModule } from '@nestjs/http-client';
+import { I18nModule } from '@nestjs/i18n';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
@@ -16,6 +17,8 @@ import {
   eventEmitterOptions,
   httpClientConfig,
   httpClientOptions,
+  i18nConfig,
+  i18nOptions,
   isQueueEnabled,
   observeConfig,
   queueConfig,
@@ -37,12 +40,16 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         appConfig,
         eventEmitterConfig,
         httpClientConfig,
+        i18nConfig,
         queueConfig,
         scheduleConfig,
         observeConfig,
       ],
       validationSchema: envValidationSchema,
     }),
+    // Translations, resolved per request from `?lang`, `x-lang` or
+    // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
+    I18nModule.forRoot(i18nOptions()),
     // In-process event bus: inject `EventEmitter2` and listen with `@OnEvent()`.
     EventEmitterModule.forRoot(eventEmitterOptions()),
     // BullMQ job queues: registered only with a reachable Redis, so the app
