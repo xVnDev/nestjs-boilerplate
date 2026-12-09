@@ -153,6 +153,19 @@ Outbound HTTP goes through `@nestjs/http-client`, built on the Node.js `fetch` A
 
 `forRoot()` registers no client by itself. A feature module adds the client it needs with `HttpClientModule.register({ baseUrl: 'https://api.example.com' })` and injects `HttpClient` (or a named client with `@InjectHttpClient('github')`). A client with a `baseUrl` only sends requests to that origin. See the [NestJS HTTP client docs](https://docs.nestjs.com/application/http-client) for details.
 
+## Internationalization
+
+`I18nModule.forRoot()` is registered in `src/app.module.ts` from `src/config/i18n.config.ts`. It is global, so any provider can inject `I18nService` (or call the `t()` helper) without importing the module.
+
+Translations are JSON files under `src/i18n/<locale>/`, named after their namespace: `src/i18n/en/common.json` holds the `common.*` keys. `nest-cli.json` copies them into `dist/i18n` on build, and they reload when edited outside production.
+
+- `I18N_DEFAULT_LOCALE` (default `en`): used when no resolver matches, and outside a request such as a cron job or a queue consumer.
+- `I18N_SUPPORTED_LOCALES` (default `en,pl`): comma-separated locale tags the app answers in. Regions resolve to their base language, so `pl-PL` becomes `pl`.
+- The locale is resolved per request, in order, from the `?lang` query parameter, the `x-lang` header and `Accept-Language`.
+- `missingKey` is `throw` outside production, so a missing translation fails the request and the tests, and `fallback` in production, where a missing key is served from the default locale with a warning.
+
+Add a locale by creating `src/i18n/<locale>/` and listing it in `I18N_SUPPORTED_LOCALES`. See the [NestJS i18n docs](https://docs.nestjs.com/application/i18n) for validation messages, plural forms and formatting.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:

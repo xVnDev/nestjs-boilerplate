@@ -51,6 +51,9 @@ export const envValidationSchema = z.object({
     .min(0)
     .default(30_000),
 
+  I18N_DEFAULT_LOCALE: z.string().default('en'),
+  I18N_SUPPORTED_LOCALES: z.string().default('en,pl'),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),
