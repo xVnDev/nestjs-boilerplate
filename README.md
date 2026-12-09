@@ -119,6 +119,18 @@ The in-process event bus is registered globally in `src/app.module.ts` with the 
 
 Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
 
+## Queues
+
+BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
+
+- `QUEUE_ENABLED` (default `false`): registers the BullMQ root configuration.
+- `QUEUE_PREFIX` (default `nestjs-boilerplate`): namespace of the keys BullMQ writes to Redis.
+- `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS` (defaults `127.0.0.1`, `6379`, empty, empty, `0`, `false`): the connection.
+- `QUEUE_JOB_ATTEMPTS` (default `3`) and `QUEUE_JOB_BACKOFF_DELAY` (default `1000` ms): retry policy for failed jobs, using exponential backoff.
+- `QUEUE_REMOVE_ON_COMPLETE` (default `1000`) and `QUEUE_REMOVE_ON_FAIL` (default `5000`): how many finished jobs to keep.
+
+Register a queue in a feature module with `BullModule.registerQueue({ name: 'mail' })`, inject it with `@InjectQueue('mail')`, and process its jobs with a `@Processor('mail')` class extending `WorkerHost`. See the [NestJS queues docs](https://docs.nestjs.com/application/queues) for details.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
