@@ -131,6 +131,16 @@ BullMQ runs background jobs on Redis. The root configuration is registered globa
 
 Register a queue in a feature module with `BullModule.registerQueue({ name: 'mail' })`, inject it with `@InjectQueue('mail')`, and process its jobs with a `@Processor('mail')` class extending `WorkerHost`. See the [NestJS queues docs](https://docs.nestjs.com/application/queues) for details.
 
+## Scheduled tasks
+
+`ScheduleModule.forRoot()` is registered once in `src/app.module.ts` with the options from `src/config/schedule.config.ts`, which select which decorators the scheduler scans for:
+
+- `SCHEDULE_CRON_JOBS` (default `true`): `@Cron()` handlers.
+- `SCHEDULE_INTERVALS` (default `true`): `@Interval()` handlers.
+- `SCHEDULE_TIMEOUTS` (default `true`): `@Timeout()` handlers.
+
+Annotate a provider method with `@Cron('0 0 * * *')`, `@Interval(60_000)` or `@Timeout(5_000)` to run it, and inject `SchedulerRegistry` to list, pause or delete jobs at runtime. See the [NestJS task scheduling docs](https://docs.nestjs.com/techniques/task-scheduling) for details.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:

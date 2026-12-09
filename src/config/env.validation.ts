@@ -36,6 +36,10 @@ export const envValidationSchema = z.object({
   QUEUE_REMOVE_ON_COMPLETE: z.coerce.number().int().min(0).default(1_000),
   QUEUE_REMOVE_ON_FAIL: z.coerce.number().int().min(0).default(5_000),
 
+  SCHEDULE_CRON_JOBS: z.stringbool().default(true),
+  SCHEDULE_INTERVALS: z.stringbool().default(true),
+  SCHEDULE_TIMEOUTS: z.stringbool().default(true),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),
