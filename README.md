@@ -97,6 +97,17 @@ Or do it by hand: create an application and an API key at [observe.nestjs.com](h
 
 The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
 
+## Logging
+
+The built-in NestJS console logger is configured in `src/config/logger.config.ts` and enabled in `src/main.ts`:
+
+- **Development/test (default):** colored text logs with timestamps for readability.
+- **Production (`NODE_ENV=production`):** structured JSON logs (`json: true`) for log collectors such as AWS ECS, which natively ingests JSON logs. `colors` and `timestamp` stay at their defaults (`true`) in config but are ignored when JSON is enabled (JSON records carry their own timestamp).
+- **Defaults:** `forceConsole: false`, `compact: false`, `maxArrayLength: 100`, `maxStringLength: 10000`, `sorted: false`, `depth: 5`, `showHidden: false`, `breakLength: Infinity`, `structuredParams: true`, `flattenParams: false`.
+- **Redaction:** sensitive fields are masked at any depth by default (`password`, `secret`, `token`, `authorization`, `cookie`).
+
+See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
