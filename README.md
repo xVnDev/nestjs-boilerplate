@@ -121,12 +121,13 @@ Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent(
 
 ## Caching
 
-`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store, so no service is needed to boot:
+`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store by default, so no service is needed to boot, and switches to Redis when `CACHE_REDIS_URL` is set:
 
 - `CACHE_NAMESPACE` (default `cache`): prefix of every key the store receives.
-- `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the app restarts.
+- `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the store restarts.
+- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance: every app instance reads from it, and every write goes to that single instance. Leave it empty for a per-instance in-memory cache.
 
-Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. For a shared cache, register a Keyv store such as `@keyv/redis` in the module options. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
+Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
 
 ## Queues
 

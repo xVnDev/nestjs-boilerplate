@@ -30,6 +30,7 @@ describe('envValidationSchema', () => {
         EVENT_EMITTER_VERBOSE_MEMORY_LEAK: true,
         CACHE_NAMESPACE: 'cache',
         CACHE_TTL_MS: 60_000,
+        CACHE_REDIS_URL: '',
         QUEUE_ENABLED: false,
         QUEUE_PREFIX: 'queue',
         REDIS_HOST: '127.0.0.1',
@@ -104,6 +105,12 @@ describe('envValidationSchema', () => {
 
     it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
       expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+
+    it('rejects an invalid CACHE_REDIS_URL', () => {
+      expect(parseIssues({ CACHE_REDIS_URL: 'not-a-url' })[0].path).toEqual([
+        'CACHE_REDIS_URL',
+      ]);
     });
   });
 

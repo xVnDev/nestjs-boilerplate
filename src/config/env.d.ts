@@ -20,6 +20,7 @@ declare namespace NodeJS {
 
     CACHE_NAMESPACE?: string;
     CACHE_TTL_MS?: string;
+    CACHE_REDIS_URL?: string;
 
     QUEUE_ENABLED?: string;
     QUEUE_PREFIX?: string;

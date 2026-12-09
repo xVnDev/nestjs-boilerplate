@@ -25,6 +25,7 @@ export const envValidationSchema = z.object({
 
   CACHE_NAMESPACE: z.string().default('cache'),
   CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
+  CACHE_REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
 
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),
