@@ -151,6 +151,20 @@ Concurrent calls for the same key share one in-flight factory call, so a hot key
 
 The single flight is per process: with several app instances, each process runs the factory once. Pair it with jittered TTLs, or a distributed lock, when exactly one instance may compute the value.
 
+## Database
+
+`TypeOrmModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/typeorm.config.ts`, but stays off until `DATABASE_ENABLED=true` so the app boots - and the tests run - without a PostgreSQL instance:
+
+- `DATABASE_ENABLED` (default `false`): registers the TypeORM data source.
+- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` and `DATABASE_SCHEMA` (defaults `127.0.0.1`, `5432`, `postgres`, `postgres`, `nestjs_boilerplate`, `public`): the PostgreSQL connection.
+- `DATABASE_SSL` (default `false`): connects with TLS, accepting the server certificate.
+- `DATABASE_POOL_SIZE` (default `10`): maximum connections in the pool.
+- `DATABASE_SYNCHRONIZE` (default `false`): lets TypeORM alter the schema on boot. Only enable it in development; use migrations in production.
+- `DATABASE_LOGGING` (default `false`): logs the SQL TypeORM runs.
+- `DATABASE_RETRY_ATTEMPTS` (default `10`) and `DATABASE_RETRY_DELAY_MS` (default `3000`): connection retry policy.
+
+Entities registered with `TypeOrmModule.forFeature([Entity])` are loaded automatically, and repositories are injected with `@InjectRepository(Entity)`. Inject `DataSource` or `EntityManager` for transactions and queries that bypass a repository. See the [NestJS TypeORM docs](https://docs.nestjs.com/data/typeorm) for entities, relations and migrations.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
