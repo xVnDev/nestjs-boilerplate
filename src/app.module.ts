@@ -8,6 +8,7 @@ import { I18nModule } from '@nestjs/i18n';
 import { MailModule } from '@nestjs/mail';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
+import { StorageModule } from '@nestjs/storage';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -27,6 +28,8 @@ import {
   queueConfig,
   scheduleConfig,
   scheduleOptions,
+  storageConfig,
+  storageOptions,
 } from './config/index.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -47,6 +50,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         mailConfig,
         queueConfig,
         scheduleConfig,
+        storageConfig,
         observeConfig,
       ],
       validationSchema: envValidationSchema,
@@ -58,6 +62,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // writes `.eml` files to `MAIL_DIRECTORY` instead of sending them. Bodies
     // are HTML templates in `src/mail/templates`, wrapped in `layout.html`.
     MailModule.forRoot(mailOptions()),
+    // Files behind named disks: `StorageDisk` resolves to `private`,
+    // `@InjectDisk('public')` to the public disk. Local in development, S3 in
+    // production with `STORAGE_DRIVER=s3`.
+    StorageModule.forRoot(storageOptions()),
     // In-process event bus: inject `EventEmitter2` and listen with `@OnEvent()`.
     EventEmitterModule.forRoot(eventEmitterOptions()),
     // BullMQ job queues: registered only with a reachable Redis, so the app

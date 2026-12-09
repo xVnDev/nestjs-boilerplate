@@ -179,6 +179,19 @@ A mail is a provider implementing `Mailable<TData>`: `render(data)` returns the 
 
 On shutdown the module waits for in-flight sends and closes the transport, so keep `SHUTDOWN_HOOKS=true` and `app.enableShutdownHooks()` in `src/main.ts`. See the [NestJS mail docs](https://docs.nestjs.com/application/mail) for attachments, previews, DKIM, the other providers and custom transports.
 
+## File storage
+
+`StorageModule.forRoot()` is registered in `src/app.module.ts` from `src/config/storage.config.ts`. It is global and configures two disks: `private` (the default that `StorageDisk` resolves to) and `public` (injected with `@InjectDisk('public')`). `Storage` lists every disk for code that picks one by name.
+
+- `STORAGE_DRIVER` (default `local`): `local` keeps files under `STORAGE_ROOT` (default `storage`), in `storage/public` and `storage/private`; `s3` uses AWS S3, Cloudflare R2, MinIO or another S3-compatible store.
+- `APP_URL` (default `http://localhost:3000`): builds the public URL of the `public` disk (`/storage/public/...`) and the signed-URL route of the `private` disk (`/files`).
+- `STORAGE_SIGNING_KEY`: HMAC key of at least 32 characters for signed private URLs. Production refuses to start without one; development falls back to a known constant, so set a real key before deploying.
+- `S3_REGION`, `S3_ENDPOINT` (for R2, MinIO and other compatible stores), `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_PUBLIC_URL` (a CDN in front of the public bucket) and `S3_FORCE_PATH_STYLE` configure the S3 disks. Credentials come from `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`, or instance roles.
+
+Uploads reach a disk with `uploadToDisk()`, passed as the `storage` option of `FileInterceptor()`; it detects the content type from the file's bytes and enforces the size limit before committing anything. Files are then read with `get()`, `getBuffer()` or `getText()`, and listed with `list()` or `listAll()`.
+
+Signed downloads need a route that verifies them: add a controller that calls `serveSignedUrl(privateDisk, { req, res })` at the `APP_URL/files` path, and `serveFile()` for the public disk in development. In production a CDN serves the public bucket, so only the private route stays. See the [NestJS file storage docs](https://docs.nestjs.com/application/file-storage) for signed uploads, uploads straight to S3, validation and the production checklist.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
