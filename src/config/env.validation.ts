@@ -18,6 +18,11 @@ export const envValidationSchema = z.object({
   CORS_ORIGINS: z.string().default('*'),
   SHUTDOWN_HOOKS: z.stringbool().default(true),
 
+  EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
+  EVENT_EMITTER_DELIMITER: z.string().min(1).default('.'),
+  EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),
+  EVENT_EMITTER_VERBOSE_MEMORY_LEAK: z.stringbool().default(true),
+
   OBSERVE_APP_KEY: z.string().default(''),
   OBSERVE_APP_SECRET: z.string().default(''),
   OBSERVE_SERVICE_ID: z.string().default('nestjs-boilerplate'),

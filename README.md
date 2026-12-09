@@ -108,6 +108,17 @@ The built-in NestJS console logger is configured in `src/config/logger.config.ts
 
 See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
 
+## Events
+
+The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:
+
+- `EVENT_EMITTER_WILDCARD` (default `true`): enables namespaced listener patterns such as `order.*` and `**`.
+- `EVENT_EMITTER_DELIMITER` (default `.`): separates the segments of a namespaced event name.
+- `EVENT_EMITTER_MAX_LISTENERS` (default `20`): listener limit before a memory-leak warning.
+- `EVENT_EMITTER_VERBOSE_MEMORY_LEAK` (default `true`): name the event in that warning.
+
+Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
+
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
