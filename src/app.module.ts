@@ -5,6 +5,7 @@ import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { HttpClientModule } from '@nestjs/http-client';
 import { I18nModule } from '@nestjs/i18n';
+import { MailModule } from '@nestjs/mail';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
@@ -20,6 +21,8 @@ import {
   i18nConfig,
   i18nOptions,
   isQueueEnabled,
+  mailConfig,
+  mailOptions,
   observeConfig,
   queueConfig,
   scheduleConfig,
@@ -41,6 +44,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         eventEmitterConfig,
         httpClientConfig,
         i18nConfig,
+        mailConfig,
         queueConfig,
         scheduleConfig,
         observeConfig,
@@ -50,6 +54,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // Translations, resolved per request from `?lang`, `x-lang` or
     // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
     I18nModule.forRoot(i18nOptions()),
+    // Mail delivery: inject `Mailer` and send a `Mailable` class. Development
+    // writes `.eml` files to `MAIL_DIRECTORY` instead of sending them. Bodies
+    // are HTML templates in `src/mail/templates`, wrapped in `layout.html`.
+    MailModule.forRoot(mailOptions()),
     // In-process event bus: inject `EventEmitter2` and listen with `@OnEvent()`.
     EventEmitterModule.forRoot(eventEmitterOptions()),
     // BullMQ job queues: registered only with a reachable Redis, so the app
