@@ -49,6 +49,8 @@ describe('envValidationSchema', () => {
         HTTP_CLIENT_RETRY_ATTEMPTS: 3,
         HTTP_CLIENT_RETRY_DELAY_MS: 200,
         HTTP_CLIENT_RETRY_MAX_DELAY_MS: 30_000,
+        I18N_DEFAULT_LOCALE: 'en',
+        I18N_SUPPORTED_LOCALES: 'en,pl',
         OBSERVE_APP_KEY: '',
         OBSERVE_APP_SECRET: '',
         OBSERVE_SERVICE_ID: 'nestjs-boilerplate',
