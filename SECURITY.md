@@ -4,10 +4,10 @@
 
 Security fixes are applied to the latest code on the default branch.
 
-| Version | Supported |
-| ------- | --------- |
-| Latest  | Yes       |
-| Older releases | No |
+| Version        | Supported |
+| -------------- | --------- |
+| Latest         | Yes       |
+| Older releases | No        |
 
 ## Reporting a Vulnerability
 

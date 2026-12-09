@@ -1,0 +1,69 @@
+import { envValidationSchema } from './env.validation.js';
+
+const parseOk = (input: Record<string, string>) => {
+  const result = envValidationSchema.safeParse(input);
+  if (!result.success) throw new Error(result.error.message);
+  return result.data;
+};
+
+const parseIssues = (input: Record<string, string>) => {
+  const result = envValidationSchema.safeParse(input);
+  if (result.success) throw new Error('expected the parse to fail');
+  return result.error.issues;
+};
+
+describe('envValidationSchema', () => {
+  describe('defaults', () => {
+    it('fills in every optional variable', () => {
+      expect(parseOk({})).toEqual({
+        NODE_ENV: 'development',
+        APP_NAME: 'nestjs-boilerplate',
+        PORT: 3000,
+        HOST: '0.0.0.0',
+        API_PREFIX: 'api',
+        CORS_ENABLED: true,
+        CORS_ORIGINS: '*',
+        SHUTDOWN_HOOKS: true,
+        OBSERVE_APP_KEY: '',
+        OBSERVE_APP_SECRET: '',
+        OBSERVE_SERVICE_ID: 'nestjs-boilerplate',
+      });
+    });
+
+    it('leaves variables outside the schema untouched', () => {
+      expect(parseOk({ PATH: '/usr/bin' })).not.toHaveProperty('PATH');
+    });
+  });
+
+  describe('coercion', () => {
+    it('reads numbers from their string form', () => {
+      expect(parseOk({ PORT: '8080' }).PORT).toBe(8080);
+    });
+
+    it('reads booleans from their string form', () => {
+      expect(
+        parseOk({ CORS_ENABLED: 'off', SHUTDOWN_HOOKS: 'yes' }),
+      ).toMatchObject({ CORS_ENABLED: false, SHUTDOWN_HOOKS: true });
+    });
+  });
+
+  describe('validation', () => {
+    it('rejects an unsupported NODE_ENV', () => {
+      expect(parseIssues({ NODE_ENV: 'staging' })[0].path).toEqual([
+        'NODE_ENV',
+      ]);
+    });
+
+    it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
+      expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+  });
+
+  it('validates through the Standard Schema interface', async () => {
+    const result = await envValidationSchema['~standard'].validate({});
+
+    expect('issues' in result).toBe(false);
+    if ('issues' in result) throw new Error('unexpected issues');
+    expect(result.value).toMatchObject({ NODE_ENV: 'development', PORT: 3000 });
+  });
+});
