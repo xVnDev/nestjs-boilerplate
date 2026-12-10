@@ -1,0 +1,107 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { normalizeEmail } from '../../common/utils/account-email.util.js';
+import { UserEntity } from './entities/user.entity.js';
+import type { Role, User, UserCredentials } from './users.types.js';
+
+/** Removes the password hash from a row before it leaves the module. */
+const toUser = (entity: UserEntity): User => ({
+  id: entity.id,
+  email: entity.email,
+  emailVerified: entity.emailVerified,
+  roles: entity.roles,
+  createdAt: entity.createdAt,
+  updatedAt: entity.updatedAt,
+});
+
+/**
+ * The users table. Addresses are normalized here, so every write and lookup
+ * compares the same form regardless of what a caller typed.
+ *
+ * A duplicate address makes PostgreSQL refuse the write; the service turns
+ * that into a `409`, which also keeps registration from telling an attacker
+ * whether an address exists.
+ */
+@Injectable()
+export class UsersRepository {
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly users: Repository<UserEntity>,
+  ) {}
+
+  async create(input: {
+    email: string;
+    passwordHash: string | null;
+    roles?: Role[];
+  }): Promise<User> {
+    const entity = this.users.create({
+      email: normalizeEmail(input.email),
+      passwordHash: input.passwordHash,
+      roles: input.roles ?? ['customer'],
+    });
+
+    return toUser(await this.users.save(entity));
+  }
+
+  async findById(id: string): Promise<User | undefined> {
+    return this.findOne({ id });
+  }
+
+  async findByEmail(email: string): Promise<User | undefined> {
+    return this.findOne({ email: normalizeEmail(email) });
+  }
+
+  async findCredentials(email: string): Promise<UserCredentials | undefined> {
+    const entity = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email: normalizeEmail(email) })
+      .getOne();
+
+    return entity
+      ? {
+          id: entity.id,
+          email: entity.email,
+          passwordHash: entity.passwordHash,
+        }
+      : undefined;
+  }
+
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    await this.users.update({ id }, { passwordHash });
+  }
+
+  /** A changed address is unverified until the new one proves itself. */
+  async updateEmail(id: string, email: string): Promise<void> {
+    await this.users.update(
+      { id },
+      { email: normalizeEmail(email), emailVerified: false },
+    );
+  }
+
+  /**
+   * One conditional update, so a link works only while the account still
+   * holds the address it was sent to.
+   */
+  async markEmailVerified(id: string, email: string): Promise<boolean> {
+    const result = await this.users.update(
+      { id, email: normalizeEmail(email) },
+      { emailVerified: true },
+    );
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async updateRoles(id: string, roles: Role[]): Promise<void> {
+    await this.users.update({ id }, { roles });
+  }
+
+  private async findOne(
+    where: { id: string } | { email: string },
+  ): Promise<User | undefined> {
+    const entity = await this.users.findOneBy(where);
+
+    return entity ? toUser(entity) : undefined;
+  }
+}
