@@ -2,6 +2,7 @@ export * from './env.validation.js';
 export * from './openapi.config.js';
 
 export * from './app.config.js';
+export * from './cache.config.js';
 export * from './event-emitter.config.js';
 export * from './http-client.config.js';
 export * from './i18n.config.js';

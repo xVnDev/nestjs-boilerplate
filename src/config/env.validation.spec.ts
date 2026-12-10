@@ -28,6 +28,11 @@ describe('envValidationSchema', () => {
         EVENT_EMITTER_DELIMITER: '.',
         EVENT_EMITTER_MAX_LISTENERS: 20,
         EVENT_EMITTER_VERBOSE_MEMORY_LEAK: true,
+        CACHE_NAMESPACE: 'cache',
+        CACHE_TTL_MS: 60_000,
+        CACHE_REDIS_URL: '',
+        CACHE_REDIS_READ_URLS: '',
+        REDIS_URL: '',
         QUEUE_ENABLED: false,
         QUEUE_PREFIX: 'queue',
         REDIS_HOST: '127.0.0.1',
@@ -102,6 +107,27 @@ describe('envValidationSchema', () => {
 
     it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
       expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+
+    it('rejects an invalid CACHE_REDIS_URL', () => {
+      expect(parseIssues({ CACHE_REDIS_URL: 'not-a-url' })[0].path).toEqual([
+        'CACHE_REDIS_URL',
+      ]);
+    });
+
+    it('rejects an invalid REDIS_URL', () => {
+      expect(parseIssues({ REDIS_URL: 'not-a-url' })[0].path).toEqual([
+        'REDIS_URL',
+      ]);
+    });
+
+    it('rejects an invalid CACHE_REDIS_READ_URLS entry', () => {
+      expect(
+        parseIssues({
+          CACHE_REDIS_URL: 'redis://localhost:6379',
+          CACHE_REDIS_READ_URLS: 'redis://replica-1:6379,not-a-url',
+        })[0].path,
+      ).toEqual(['CACHE_REDIS_READ_URLS']);
     });
   });
 

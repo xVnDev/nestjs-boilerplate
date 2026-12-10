@@ -23,6 +23,23 @@ export const envValidationSchema = z.object({
   EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),
   EVENT_EMITTER_VERBOSE_MEMORY_LEAK: z.stringbool().default(true),
 
+  CACHE_NAMESPACE: z.string().default('cache'),
+  CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
+  CACHE_REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
+  CACHE_REDIS_READ_URLS: z
+    .string()
+    .default('')
+    .refine(
+      (value) =>
+        value
+          .split(',')
+          .map((url) => url.trim())
+          .filter((url) => url.length > 0)
+          .every((url) => z.url().safeParse(url).success),
+      { message: 'Every CACHE_REDIS_READ_URLS entry must be a URL' },
+    ),
+  REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
+
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),
   REDIS_HOST: z.string().default('127.0.0.1'),
