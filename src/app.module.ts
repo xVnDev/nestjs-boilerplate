@@ -18,6 +18,7 @@ import { AppCacheModule } from './common/cache/cache.module.js';
 import {
   appConfig,
   cacheConfig,
+  corsConfig,
   envValidationSchema,
   eventEmitterConfig,
   eventEmitterOptions,
@@ -50,6 +51,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       expandVariables: true,
       load: [
         appConfig,
+        corsConfig,
         eventEmitterConfig,
         httpClientConfig,
         i18nConfig,

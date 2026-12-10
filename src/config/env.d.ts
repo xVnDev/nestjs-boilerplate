@@ -11,6 +11,11 @@ declare namespace NodeJS {
     API_PREFIX?: string;
     CORS_ENABLED?: string;
     CORS_ORIGINS?: string;
+    CORS_METHODS?: string;
+    CORS_ALLOWED_HEADERS?: string;
+    CORS_EXPOSED_HEADERS?: string;
+    CORS_CREDENTIALS?: string;
+    CORS_MAX_AGE?: string;
     SHUTDOWN_HOOKS?: string;
 
     EVENT_EMITTER_WILDCARD?: string;

@@ -16,6 +16,11 @@ export const envValidationSchema = z.object({
   API_PREFIX: z.string().default('api'),
   CORS_ENABLED: z.stringbool().default(true),
   CORS_ORIGINS: z.string().default('*'),
+  CORS_METHODS: z.string().default('GET,HEAD,PUT,PATCH,POST,DELETE'),
+  CORS_ALLOWED_HEADERS: z.string().default(''),
+  CORS_EXPOSED_HEADERS: z.string().default(''),
+  CORS_CREDENTIALS: z.stringbool().default(false),
+  CORS_MAX_AGE: z.coerce.number().int().min(0).default(86_400),
   SHUTDOWN_HOOKS: z.stringbool().default(true),
 
   EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
