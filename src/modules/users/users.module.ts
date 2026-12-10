@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UserEntity } from './entities/user.entity.js';
+import { UsersRepository } from './users.repository.js';
+
+/**
+ * Accounts and the queries over them. The auth stack imports this module;
+ * nothing else reaches the users table directly.
+ */
+@Module({
+  imports: [TypeOrmModule.forFeature([UserEntity])],
+  providers: [UsersRepository],
+  exports: [UsersRepository],
+})
+export class UsersModule {}

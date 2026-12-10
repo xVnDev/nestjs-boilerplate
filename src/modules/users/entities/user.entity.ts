@@ -7,9 +7,7 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-/** The roles a user can hold. Policies read them to make decisions. */
-export type Role = 'customer' | 'staff' | 'admin';
+import type { Role } from '../users.types.js';
 
 /**
  * An account. The password hash lives here but never travels through the
@@ -40,6 +38,7 @@ export class UserEntity {
     type: 'varchar',
     length: 255,
     nullable: true,
+    select: false,
   })
   passwordHash!: string | null;
 
