@@ -108,6 +108,29 @@ The built-in NestJS console logger is configured in `src/config/logger.config.ts
 
 See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
 
+## CORS
+
+Cross-origin requests are answered by `app.enableCors()` in `src/main.ts`, with the options from `src/config/cors.config.ts`, loaded in `src/app.module.ts`:
+
+- `CORS_ENABLED` (default `true`): applies the policy; `false` answers without CORS headers.
+- `CORS_ORIGINS` (default `*`): comma-separated origins allowed to call the API. Every entry must be a serialized origin such as `https://app.example.com`; an empty value allows none, and mixing `*` with explicit origins stops the app at startup.
+- `CORS_CREDENTIALS` (default `false`): lets browsers send cookies and authorization headers on cross-origin requests. The wildcard cannot carry credentials, so it requires explicit `CORS_ORIGINS`.
+- `CORS_METHODS` (default `GET,HEAD,PUT,PATCH,POST,DELETE`): methods advertised in the preflight response.
+- `CORS_ALLOWED_HEADERS` and `CORS_EXPOSED_HEADERS` (empty by default): comma-separated header lists. Without an allow list, the middleware echoes the headers the browser asks for.
+- `CORS_MAX_AGE` (default `86400`): seconds a browser may cache the preflight response.
+
+CORS is a browser policy: other clients are not blocked by it. See the [NestJS CORS docs](https://docs.nestjs.com/security/cors) for the complete option list.
+
+## CSRF protection
+
+`app.enableCsrfProtection()` is called in `src/main.ts` with the options from `src/config/csrf.config.ts`, loaded in `src/app.module.ts`. A state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`, ...) that a browser reports as cross-origin is rejected with a `403`; the check runs before middleware, body parsing, guards and handlers:
+
+- `CSRF_ENABLED` (default `true`): turns the check on; `false` answers without it.
+- `CSRF_TRUSTED_ORIGINS`: comma-separated origins that may send state-changing cross-origin requests, such as a separate admin front end. Each entry is a serialized origin like `https://admin.example.com`. Origins allowed by CORS are not trusted implicitly.
+- `CSRF_EXCLUDE`: comma-separated routes that skip the check, such as `webhooks/github` for a webhook sender that sets an `Origin` header. Routes are matched exactly and declared without the global API prefix.
+
+`GET`, `HEAD` and `OPTIONS` requests always pass, and clients that send neither `Sec-Fetch-Site` nor `Origin` - curl, servers, tests - are allowed. Behind a proxy that rewrites `Host`, preserve the original header or list the public origin in `CSRF_TRUSTED_ORIGINS`. See the [NestJS CSRF docs](https://docs.nestjs.com/security/csrf) for exclusions by method, trusted origins and token-based protection.
+
 ## Rate limiting
 
 `ThrottlerModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/throttler.config.ts`, and `ThrottlerGuard` is bound app-wide as an `APP_GUARD`, so every route is limited per client:

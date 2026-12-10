@@ -23,7 +23,15 @@ describe('envValidationSchema', () => {
         API_PREFIX: 'api',
         CORS_ENABLED: true,
         CORS_ORIGINS: '*',
+        CORS_METHODS: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+        CORS_ALLOWED_HEADERS: '',
+        CORS_EXPOSED_HEADERS: '',
+        CORS_CREDENTIALS: false,
+        CORS_MAX_AGE: 86_400,
         SHUTDOWN_HOOKS: true,
+        CSRF_ENABLED: true,
+        CSRF_TRUSTED_ORIGINS: '',
+        CSRF_EXCLUDE: '',
         THROTTLE_TTL_MS: 60_000,
         THROTTLE_LIMIT: 100,
         THROTTLE_BLOCK_DURATION_MS: 60_000,
@@ -125,6 +133,12 @@ describe('envValidationSchema', () => {
 
     it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
       expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+
+    it('rejects a negative CORS_MAX_AGE', () => {
+      expect(parseIssues({ CORS_MAX_AGE: '-1' })[0].path).toEqual([
+        'CORS_MAX_AGE',
+      ]);
     });
 
     it('rejects a non-positive THROTTLE_LIMIT', () => {

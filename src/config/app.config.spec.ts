@@ -10,8 +10,6 @@ const envKeys = [
   'PORT',
   'HOST',
   'API_PREFIX',
-  'CORS_ENABLED',
-  'CORS_ORIGINS',
   'SHUTDOWN_HOOKS',
 ] as const;
 
@@ -51,8 +49,6 @@ describe('appConfig', () => {
         port: 3000,
         host: '0.0.0.0',
         apiPrefix: 'api',
-        corsEnabled: true,
-        corsOrigins: ['*'],
         shutdownHooks: true,
       });
     });
@@ -65,8 +61,6 @@ describe('appConfig', () => {
       process.env.PORT = '8080';
       process.env.HOST = '127.0.0.1';
       process.env.API_PREFIX = 'v1';
-      process.env.CORS_ENABLED = 'false';
-      process.env.CORS_ORIGINS = 'https://a.test, https://b.test';
       process.env.SHUTDOWN_HOOKS = 'no';
 
       expect(loadConfig()).toEqual({
@@ -75,8 +69,6 @@ describe('appConfig', () => {
         port: 8080,
         host: '127.0.0.1',
         apiPrefix: 'v1',
-        corsEnabled: false,
-        corsOrigins: ['https://a.test', 'https://b.test'],
         shutdownHooks: false,
       });
     });
@@ -84,41 +76,19 @@ describe('appConfig', () => {
 
   describe('booleans', () => {
     it.each(['1', 'true', 'yes', 'on'])('parses %s as enabled', (value) => {
-      process.env.CORS_ENABLED = value;
       process.env.SHUTDOWN_HOOKS = value;
 
-      const config = loadConfig();
-      expect(config.corsEnabled).toBe(true);
-      expect(config.shutdownHooks).toBe(true);
+      expect(loadConfig().shutdownHooks).toBe(true);
     });
 
     it.each(['0', 'false', 'no', 'off'])('parses %s as disabled', (value) => {
-      process.env.CORS_ENABLED = value;
       process.env.SHUTDOWN_HOOKS = value;
 
-      const config = loadConfig();
-      expect(config.corsEnabled).toBe(false);
-      expect(config.shutdownHooks).toBe(false);
+      expect(loadConfig().shutdownHooks).toBe(false);
     });
 
-    it('defaults CORS and shutdown hooks to enabled', () => {
-      const config = loadConfig();
-      expect(config.corsEnabled).toBe(true);
-      expect(config.shutdownHooks).toBe(true);
-    });
-  });
-
-  describe('corsOrigins', () => {
-    it('defaults to a wildcard', () => {
-      expect(loadConfig().corsOrigins).toEqual(['*']);
-    });
-
-    it('splits and trims a comma separated list', () => {
-      process.env.CORS_ORIGINS = 'https://a.test, https://b.test';
-      expect(loadConfig().corsOrigins).toEqual([
-        'https://a.test',
-        'https://b.test',
-      ]);
+    it('defaults shutdown hooks to enabled', () => {
+      expect(loadConfig().shutdownHooks).toBe(true);
     });
   });
 });
