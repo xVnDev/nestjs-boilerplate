@@ -119,6 +119,56 @@ The in-process event bus is registered globally in `src/app.module.ts` with the 
 
 Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
 
+## Caching
+
+`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store by default, so no service is needed to boot, and switches to Redis when `CACHE_REDIS_URL`, `REDIS_URL` or the shared `REDIS_*` settings are configured:
+
+- `CACHE_NAMESPACE` (default `cache`): prefix of every key the store receives.
+- `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the store restarts.
+- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance that receives every write. Leave it empty to fall through to the URLs below, or use none of them for a per-instance in-memory cache.
+- `REDIS_URL`: optional shared fallback. When `CACHE_REDIS_URL` is empty, the cache uses this URL instead.
+- `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Without it, reads use the primary. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
+
+The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those variables is non-empty, so leaving them unset keeps the in-memory default; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
+
+Configuring `CACHE_REDIS_READ_URLS` without any of those primary settings is a startup error, because there would be nowhere to send writes.
+
+When Redis is unreachable, a read is logged and treated as a cache miss: the caller gets `undefined` instead of an exception, so the app keeps serving requests and repopulates the cache once Redis returns. Writes are dropped (and logged) in the same way. Point `CACHE_REDIS_URL` at the primary and `CACHE_REDIS_READ_URLS` at replicas so reads are spread without splitting writes.
+
+Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
+
+### Single flight
+
+For read-through caching, inject `CacheService` from `src/common/cache/cache.service.ts` and call `getOrSet()` instead of checking the cache yourself:
+
+```ts
+const user = await this.cache.getOrSet(`user:${id}`, () =>
+  this.users.findById(id),
+);
+```
+
+Concurrent calls for the same key share one in-flight factory call, so a hot key that expires sends one query instead of one per request; all callers wait for the same result. Pass a third argument to override `CACHE_TTL_MS` for that entry. A failed factory rejects every waiter and is not cached, so the next call retries.
+
+The single flight is per process: with several app instances, each process runs the factory once. Pair it with jittered TTLs, or a distributed lock, when exactly one instance may compute the value.
+
+## Database
+
+`TypeOrmModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/typeorm.config.ts`, but stays off until `DATABASE_ENABLED=true` so the app boots - and the tests run - without a PostgreSQL instance:
+
+- `DATABASE_ENABLED` (default `false`): registers the TypeORM data source.
+- `DATABASE_URL`: optional full primary connection URL. When set, it replaces the discrete connection settings below, which is the easiest way to pass credentials with characters that need escaping. A `sslmode` in the URL configures TLS for that connection.
+- `DATABASE_READ_URLS`: optional comma-separated list of read replica URLs. With it, TypeORM opens a pool on the primary and one on every replica: ordinary `SELECT`s go to a replica picked at random, while writes, transactions and `master` query runners use the primary. Without it, every query uses the primary. Replicas are read-only copies of the primary, so replication lag can make a fresh write briefly invisible to reads.
+- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` and `DATABASE_SCHEMA` (defaults `127.0.0.1`, `5432`, `postgres`, `postgres`, `nestjs_boilerplate`, `public`): the PostgreSQL connection, used when `DATABASE_URL` is empty.
+- `DATABASE_SSL` (default `false`): connects with TLS, accepting the server certificate. With `DATABASE_READ_URLS` it applies to the primary and every replica.
+- `DATABASE_POOL_SIZE` (default `10`): maximum connections in each pool, so the app can open `(1 + number of replicas) ×` this value in total.
+- `DATABASE_SYNCHRONIZE` (default `false`): lets TypeORM alter the schema on boot. Only enable it in development; use migrations in production.
+- `DATABASE_LOGGING` (default `false`): logs the SQL TypeORM runs.
+- `DATABASE_RETRY_ATTEMPTS` (default `10`) and `DATABASE_RETRY_DELAY_MS` (default `3000`): connection retry policy.
+
+The primary is resolved from `DATABASE_URL` first, then from the discrete settings, so read replicas work with either form. TypeORM picks a replica at random for each read query instead of round-robin, and it does not fall back to the primary when that replica fails: remove a failing replica from `DATABASE_READ_URLS`, or use a `master` query runner for the reads that must not fail.
+
+Entities registered with `TypeOrmModule.forFeature([Entity])` are loaded automatically, and repositories are injected with `@InjectRepository(Entity)`. Inject `DataSource` or `EntityManager` for transactions and queries that bypass a repository. See the [NestJS TypeORM docs](https://docs.nestjs.com/data/typeorm) for entities, relations and migrations.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
