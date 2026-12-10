@@ -2,7 +2,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { HttpClientModule } from '@nestjs/http-client';
 import { I18nModule } from '@nestjs/i18n';
@@ -11,6 +11,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -18,6 +19,8 @@ import { AppCacheModule } from './common/cache/cache.module.js';
 import {
   appConfig,
   cacheConfig,
+  corsConfig,
+  csrfConfig,
   envValidationSchema,
   eventEmitterConfig,
   eventEmitterOptions,
@@ -35,6 +38,7 @@ import {
   scheduleOptions,
   storageConfig,
   storageOptions,
+  throttlerConfig,
   typeormConfig,
 } from './config/index.js';
 
@@ -50,6 +54,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       expandVariables: true,
       load: [
         appConfig,
+        corsConfig,
+        csrfConfig,
         eventEmitterConfig,
         httpClientConfig,
         i18nConfig,
@@ -68,6 +74,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // Inject `CacheService` to load entries with single-flight protection:
     // concurrent misses for one key share a single factory call.
     AppCacheModule,
+    // Per-client rate limits: `THROTTLE_LIMIT` requests per
+    // `THROTTLE_TTL_MS` window, then a block for
+    // `THROTTLE_BLOCK_DURATION_MS`. Override a route with `@Throttle()` and
+    // skip it with `@SkipThrottle()`.
+    ThrottlerModule.forRootAsync(throttlerConfig.asProvider()),
     // PostgreSQL through TypeORM: registered only with a reachable database, so
     // the app boots - and the tests run - until `DATABASE_ENABLED=true`.
     ConditionalModule.registerWhen(
@@ -115,6 +126,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     // Serialize responses annotated with `@ZodSerializerDto`.
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+    // Count every request of a client and reject the ones over the limit.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}

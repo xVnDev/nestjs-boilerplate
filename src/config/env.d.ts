@@ -11,7 +11,20 @@ declare namespace NodeJS {
     API_PREFIX?: string;
     CORS_ENABLED?: string;
     CORS_ORIGINS?: string;
+    CORS_METHODS?: string;
+    CORS_ALLOWED_HEADERS?: string;
+    CORS_EXPOSED_HEADERS?: string;
+    CORS_CREDENTIALS?: string;
+    CORS_MAX_AGE?: string;
     SHUTDOWN_HOOKS?: string;
+
+    CSRF_ENABLED?: string;
+    CSRF_TRUSTED_ORIGINS?: string;
+    CSRF_EXCLUDE?: string;
+
+    THROTTLE_TTL_MS?: string;
+    THROTTLE_LIMIT?: string;
+    THROTTLE_BLOCK_DURATION_MS?: string;
 
     EVENT_EMITTER_WILDCARD?: string;
     EVENT_EMITTER_DELIMITER?: string;
