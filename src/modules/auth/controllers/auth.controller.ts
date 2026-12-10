@@ -2,19 +2,27 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  Param,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
+  CurrentSession,
   CurrentUser,
   EmailVerificationService,
   Public,
+  SessionService,
   SignInService,
   TokenService,
+  type SessionRecord,
   type TokenPair,
 } from '@nestjs/authentication';
+import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
 import type { User } from '../../users/users.types.js';
 import { EmailVerificationDto } from '../dto/email-verification.dto.js';
 import { PasswordForgotDto } from '../dto/password-forgot.dto.js';
@@ -31,9 +39,29 @@ interface UserResponse {
   user: User;
 }
 
+/** One row of the "your sessions" list. */
+interface SessionResponse {
+  id: string;
+  createdAt: Date;
+  expiresAt: Date;
+  lastActiveAt: Date;
+  mfa?: SessionRecord['mfa'];
+  metadata?: Record<string, unknown>;
+  current: boolean;
+}
+
 /** One answer for a wrong address and a wrong password: neither reveals which. */
 const invalidCredentials = (): UnauthorizedException =>
   new UnauthorizedException('Invalid email or password');
+
+/**
+ * The browser session a request came with, when it came with one. A bearer
+ * client has JWT claims in the same place, and none of its own sessions.
+ */
+const sessionOf = (session: unknown): SessionRecord | undefined =>
+  session !== null && typeof session === 'object' && 'expiresAt' in session
+    ? (session as SessionRecord)
+    : undefined;
 
 /**
  * Signing in and out, the tokens mobile and API clients sign in with, and the
@@ -54,12 +82,15 @@ export class AuthController {
     private readonly credentials: CredentialsService,
     private readonly signInService: SignInService,
     private readonly tokens: TokenService,
+    private readonly sessions: SessionService,
     private readonly verification: EmailVerificationService,
     private readonly accountMail: AccountMailService,
   ) {}
 
   /** Creates an account, signs the browser in, and mails a verification link. */
   @Public()
+  @Throttle({ default: { limit: 10, ttl: hours(1) } })
+  @SkipThrottle({ account: true })
   @Post('sign-up')
   async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
     const user = await this.credentials.register(body);
@@ -71,6 +102,10 @@ export class AuthController {
 
   /** Signs the browser in, replacing any previous session. */
   @Public()
+  @Throttle({
+    default: { limit: 30, ttl: minutes(15) },
+    account: { limit: 5, ttl: minutes(15) },
+  })
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
   async signIn(@Body() body: SignInDto): Promise<UserResponse> {
@@ -100,8 +135,49 @@ export class AuthController {
     await this.signInService.signOutEverywhere(user.id);
   }
 
+  /** Lists the signed-in user's sessions, marking the one this request used. */
+  @Get('sessions')
+  async listSessions(
+    @CurrentUser() user: User,
+    @CurrentSession() session: unknown,
+  ): Promise<{ sessions: SessionResponse[] }> {
+    const currentId = sessionOf(session)?.id;
+    const sessions = await this.sessions.list(user.id);
+
+    return {
+      sessions: sessions.map((record) => ({
+        id: record.id,
+        createdAt: record.createdAt,
+        expiresAt: record.expiresAt,
+        lastActiveAt: record.lastActiveAt,
+        mfa: record.mfa,
+        metadata: record.metadata,
+        current: record.id === currentId,
+      })),
+    };
+  }
+
+  /**
+   * Ends one of the signed-in user's sessions. An id that belongs to someone
+   * else, or to no live session, answers 404.
+   */
+  @Delete('sessions/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async revokeSession(
+    @Param('id') id: string,
+    @CurrentUser() user: User,
+  ): Promise<void> {
+    if (!(await this.sessions.revoke(id, { userId: user.id }))) {
+      throw new NotFoundException('Session not found');
+    }
+  }
+
   /** Signs a token client in: an access token and a refresh token. */
   @Public()
+  @Throttle({
+    default: { limit: 30, ttl: minutes(15) },
+    account: { limit: 5, ttl: minutes(15) },
+  })
   @Post('token')
   @HttpCode(HttpStatus.OK)
   async issueTokens(@Body() body: SignInDto): Promise<TokenPair> {
@@ -117,8 +193,17 @@ export class AuthController {
     });
   }
 
-  /** Spends a refresh token: a new access token, and a new refresh token. */
+  /**
+   * Spends a refresh token: a new access token, and a new refresh token.
+   *
+   * The body carries no address, so the account window's `skipIf` counts
+   * these attempts by IP only.
+   */
   @Public()
+  @Throttle({
+    default: { limit: 10, ttl: minutes(15) },
+    account: { limit: 3, ttl: minutes(15) },
+  })
   @Post('token/refresh')
   @HttpCode(HttpStatus.OK)
   refreshTokens(@Body() body: RefreshTokenDto): Promise<TokenPair> {
@@ -162,6 +247,10 @@ export class AuthController {
    * route does not reveal which ones have accounts.
    */
   @Public()
+  @Throttle({
+    default: { limit: 10, ttl: minutes(15) },
+    account: { limit: 3, ttl: minutes(15) },
+  })
   @Post('password/forgot')
   @HttpCode(HttpStatus.ACCEPTED)
   forgotPassword(@Body() body: PasswordForgotDto): void {

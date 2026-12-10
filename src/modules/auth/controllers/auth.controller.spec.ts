@@ -1,7 +1,13 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type {
   EmailVerificationService,
   PasswordResetResult,
+  SessionRecord,
+  SessionService,
   SignInService,
   TokenPair,
   TokenService,
@@ -28,6 +34,16 @@ const pair: TokenPair = {
 
 const resetResult: PasswordResetResult = { userId: 'user' };
 
+const sessionRecord: SessionRecord = {
+  id: 'session',
+  userId: 'user',
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  expiresAt: new Date('2026-01-08T00:00:00.000Z'),
+  lastActiveAt: new Date('2026-01-02T00:00:00.000Z'),
+  mfa: 'verified',
+  metadata: { userAgent: 'vitest' },
+};
+
 const createController = () => {
   const credentials = { register: vi.fn(), verify: vi.fn() };
   const signInService = {
@@ -36,6 +52,7 @@ const createController = () => {
     signOutEverywhere: vi.fn(),
   };
   const tokens = { issue: vi.fn(), refresh: vi.fn(), revoke: vi.fn() };
+  const sessions = { list: vi.fn(), revoke: vi.fn() };
   const verification = { verify: vi.fn() };
   const accountMail = {
     sendVerification: vi.fn(),
@@ -46,6 +63,7 @@ const createController = () => {
     credentials as unknown as CredentialsService,
     signInService as unknown as SignInService,
     tokens as unknown as TokenService,
+    sessions as unknown as SessionService,
     verification as unknown as EmailVerificationService,
     accountMail as unknown as AccountMailService,
   );
@@ -55,6 +73,7 @@ const createController = () => {
     credentials,
     signInService,
     tokens,
+    sessions,
     verification,
     accountMail,
   };
@@ -122,6 +141,79 @@ describe('AuthController', () => {
 
     await expect(controller.signOutEverywhere(user)).resolves.toBeUndefined();
     expect(signInService.signOutEverywhere).toHaveBeenCalledWith('user');
+  });
+
+  it('lists the sessions, marking the current one', async () => {
+    const { controller, sessions } = createController();
+    sessions.list.mockResolvedValue([
+      sessionRecord,
+      { ...sessionRecord, id: 'other' },
+    ]);
+
+    await expect(controller.listSessions(user, sessionRecord)).resolves.toEqual(
+      {
+        sessions: [
+          {
+            id: 'session',
+            createdAt: sessionRecord.createdAt,
+            expiresAt: sessionRecord.expiresAt,
+            lastActiveAt: sessionRecord.lastActiveAt,
+            mfa: 'verified',
+            metadata: { userAgent: 'vitest' },
+            current: true,
+          },
+          {
+            id: 'other',
+            createdAt: sessionRecord.createdAt,
+            expiresAt: sessionRecord.expiresAt,
+            lastActiveAt: sessionRecord.lastActiveAt,
+            mfa: 'verified',
+            metadata: { userAgent: 'vitest' },
+            current: false,
+          },
+        ],
+      },
+    );
+    expect(sessions.list).toHaveBeenCalledWith('user');
+  });
+
+  it('marks no session when the request used a bearer token', async () => {
+    const { controller, sessions } = createController();
+    sessions.list.mockResolvedValue([sessionRecord]);
+
+    const { sessions: listed } = await controller.listSessions(user, {
+      sub: 'user',
+    });
+
+    expect(listed[0]?.current).toBe(false);
+  });
+
+  it('marks no session when the request had none', async () => {
+    const { controller, sessions } = createController();
+    sessions.list.mockResolvedValue([sessionRecord]);
+
+    const { sessions: listed } = await controller.listSessions(user, null);
+
+    expect(listed[0]?.current).toBe(false);
+  });
+
+  it('ends one of the user sessions', async () => {
+    const { controller, sessions } = createController();
+    sessions.revoke.mockResolvedValue(true);
+
+    await expect(
+      controller.revokeSession('session', user),
+    ).resolves.toBeUndefined();
+    expect(sessions.revoke).toHaveBeenCalledWith('session', { userId: 'user' });
+  });
+
+  it('answers 404 for a session that is not the user one', async () => {
+    const { controller, sessions } = createController();
+    sessions.revoke.mockResolvedValue(false);
+
+    await expect(
+      controller.revokeSession('missing', user),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('issues a token pair to a token client', async () => {
