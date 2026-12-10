@@ -24,6 +24,22 @@ declare namespace NodeJS {
     CACHE_REDIS_READ_URLS?: string;
     REDIS_URL?: string;
 
+    DATABASE_ENABLED?: string;
+    DATABASE_URL?: string;
+    DATABASE_READ_URLS?: string;
+    DATABASE_HOST?: string;
+    DATABASE_PORT?: string;
+    DATABASE_USERNAME?: string;
+    DATABASE_PASSWORD?: string;
+    DATABASE_NAME?: string;
+    DATABASE_SCHEMA?: string;
+    DATABASE_SSL?: string;
+    DATABASE_POOL_SIZE?: string;
+    DATABASE_SYNCHRONIZE?: string;
+    DATABASE_LOGGING?: string;
+    DATABASE_RETRY_ATTEMPTS?: string;
+    DATABASE_RETRY_DELAY_MS?: string;
+
     QUEUE_ENABLED?: string;
     QUEUE_PREFIX?: string;
     REDIS_HOST?: string;

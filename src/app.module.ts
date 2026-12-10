@@ -10,6 +10,7 @@ import { MailModule } from '@nestjs/mail';
 import { createObserveModule } from '@nestjs/observe';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -25,6 +26,7 @@ import {
   i18nConfig,
   i18nOptions,
   isQueueEnabled,
+  isTypeormEnabled,
   mailConfig,
   mailOptions,
   observeConfig,
@@ -33,6 +35,7 @@ import {
   scheduleOptions,
   storageConfig,
   storageOptions,
+  typeormConfig,
 } from './config/index.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -65,6 +68,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // Inject `CacheService` to load entries with single-flight protection:
     // concurrent misses for one key share a single factory call.
     AppCacheModule,
+    // PostgreSQL through TypeORM: registered only with a reachable database, so
+    // the app boots - and the tests run - until `DATABASE_ENABLED=true`.
+    ConditionalModule.registerWhen(
+      TypeOrmModule.forRootAsync(typeormConfig.asProvider()),
+      isTypeormEnabled,
+    ),
     // Translations, resolved per request from `?lang`, `x-lang` or
     // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
     I18nModule.forRoot(i18nOptions()),

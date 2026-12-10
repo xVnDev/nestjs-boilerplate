@@ -151,6 +151,24 @@ Concurrent calls for the same key share one in-flight factory call, so a hot key
 
 The single flight is per process: with several app instances, each process runs the factory once. Pair it with jittered TTLs, or a distributed lock, when exactly one instance may compute the value.
 
+## Database
+
+`TypeOrmModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/typeorm.config.ts`, but stays off until `DATABASE_ENABLED=true` so the app boots - and the tests run - without a PostgreSQL instance:
+
+- `DATABASE_ENABLED` (default `false`): registers the TypeORM data source.
+- `DATABASE_URL`: optional full primary connection URL. When set, it replaces the discrete connection settings below, which is the easiest way to pass credentials with characters that need escaping. A `sslmode` in the URL configures TLS for that connection.
+- `DATABASE_READ_URLS`: optional comma-separated list of read replica URLs. With it, TypeORM opens a pool on the primary and one on every replica: ordinary `SELECT`s go to a replica picked at random, while writes, transactions and `master` query runners use the primary. Without it, every query uses the primary. Replicas are read-only copies of the primary, so replication lag can make a fresh write briefly invisible to reads.
+- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` and `DATABASE_SCHEMA` (defaults `127.0.0.1`, `5432`, `postgres`, `postgres`, `nestjs_boilerplate`, `public`): the PostgreSQL connection, used when `DATABASE_URL` is empty.
+- `DATABASE_SSL` (default `false`): connects with TLS, accepting the server certificate. With `DATABASE_READ_URLS` it applies to the primary and every replica.
+- `DATABASE_POOL_SIZE` (default `10`): maximum connections in each pool, so the app can open `(1 + number of replicas) ×` this value in total.
+- `DATABASE_SYNCHRONIZE` (default `false`): lets TypeORM alter the schema on boot. Only enable it in development; use migrations in production.
+- `DATABASE_LOGGING` (default `false`): logs the SQL TypeORM runs.
+- `DATABASE_RETRY_ATTEMPTS` (default `10`) and `DATABASE_RETRY_DELAY_MS` (default `3000`): connection retry policy.
+
+The primary is resolved from `DATABASE_URL` first, then from the discrete settings, so read replicas work with either form. TypeORM picks a replica at random for each read query instead of round-robin, and it does not fall back to the primary when that replica fails: remove a failing replica from `DATABASE_READ_URLS`, or use a `master` query runner for the reads that must not fail.
+
+Entities registered with `TypeOrmModule.forFeature([Entity])` are loaded automatically, and repositories are injected with `@InjectRepository(Entity)`. Inject `DataSource` or `EntityManager` for transactions and queries that bypass a repository. See the [NestJS TypeORM docs](https://docs.nestjs.com/data/typeorm) for entities, relations and migrations.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:

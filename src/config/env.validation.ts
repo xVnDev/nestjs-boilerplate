@@ -40,6 +40,33 @@ export const envValidationSchema = z.object({
     ),
   REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
 
+  DATABASE_ENABLED: z.stringbool().default(false),
+  DATABASE_URL: z.union([z.url(), z.literal('')]).default(''),
+  DATABASE_READ_URLS: z
+    .string()
+    .default('')
+    .refine(
+      (value) =>
+        value
+          .split(',')
+          .map((url) => url.trim())
+          .filter((url) => url.length > 0)
+          .every((url) => z.url().safeParse(url).success),
+      { message: 'Every DATABASE_READ_URLS entry must be a URL' },
+    ),
+  DATABASE_HOST: z.string().default('127.0.0.1'),
+  DATABASE_PORT: z.coerce.number().int().min(1).max(65_535).default(5432),
+  DATABASE_USERNAME: z.string().default('postgres'),
+  DATABASE_PASSWORD: z.string().default('postgres'),
+  DATABASE_NAME: z.string().default('nestjs_boilerplate'),
+  DATABASE_SCHEMA: z.string().default('public'),
+  DATABASE_SSL: z.stringbool().default(false),
+  DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
+  DATABASE_SYNCHRONIZE: z.stringbool().default(false),
+  DATABASE_LOGGING: z.stringbool().default(false),
+  DATABASE_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(10),
+  DATABASE_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(3_000),
+
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),
   REDIS_HOST: z.string().default('127.0.0.1'),
