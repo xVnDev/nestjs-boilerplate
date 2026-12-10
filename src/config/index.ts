@@ -15,4 +15,5 @@ export * from './queue.config.js';
 export * from './schedule.config.js';
 export * from './security.config.js';
 export * from './storage.config.js';
+export * from './throttler.config.js';
 export * from './typeorm.config.js';

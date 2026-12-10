@@ -22,6 +22,10 @@ declare namespace NodeJS {
     CSRF_TRUSTED_ORIGINS?: string;
     CSRF_EXCLUDE?: string;
 
+    THROTTLE_TTL_MS?: string;
+    THROTTLE_LIMIT?: string;
+    THROTTLE_BLOCK_DURATION_MS?: string;
+
     EVENT_EMITTER_WILDCARD?: string;
     EVENT_EMITTER_DELIMITER?: string;
     EVENT_EMITTER_MAX_LISTENERS?: string;

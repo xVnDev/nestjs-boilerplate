@@ -131,6 +131,18 @@ CORS is a browser policy: other clients are not blocked by it. See the [NestJS C
 
 `GET`, `HEAD` and `OPTIONS` requests always pass, and clients that send neither `Sec-Fetch-Site` nor `Origin` - curl, servers, tests - are allowed. Behind a proxy that rewrites `Host`, preserve the original header or list the public origin in `CSRF_TRUSTED_ORIGINS`. See the [NestJS CSRF docs](https://docs.nestjs.com/security/csrf) for exclusions by method, trusted origins and token-based protection.
 
+## Rate limiting
+
+`ThrottlerModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/throttler.config.ts`, and `ThrottlerGuard` is bound app-wide as an `APP_GUARD`, so every route is limited per client:
+
+- `THROTTLE_TTL_MS` (default `60000`): length of the window in milliseconds.
+- `THROTTLE_LIMIT` (default `100`): requests a client may send per window.
+- `THROTTLE_BLOCK_DURATION_MS` (default `60000`): how long a client stays blocked after exceeding the limit; `0` blocks only until the window ends.
+
+A client over the limit gets `429 Too Many Requests`, with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` on every response and a `Retry-After` header once blocked. Override the limits on a controller or handler with `@Throttle({ default: { limit: 5, ttl: 60000 } })`, and skip one with `@SkipThrottle()`.
+
+The default storage counts in memory, per process: with several instances each one keeps its own counters, so pass a shared `storage` (Redis, for example) to count them together. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
+
 ## Events
 
 The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:

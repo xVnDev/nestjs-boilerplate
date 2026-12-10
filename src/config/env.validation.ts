@@ -27,6 +27,10 @@ export const envValidationSchema = z.object({
   CSRF_TRUSTED_ORIGINS: z.string().default(''),
   CSRF_EXCLUDE: z.string().default(''),
 
+  THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
+  THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+  THROTTLE_BLOCK_DURATION_MS: z.coerce.number().int().min(0).default(60_000),
+
   EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
   EVENT_EMITTER_DELIMITER: z.string().min(1).default('.'),
   EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),

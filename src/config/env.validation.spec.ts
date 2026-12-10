@@ -32,6 +32,9 @@ describe('envValidationSchema', () => {
         CSRF_ENABLED: true,
         CSRF_TRUSTED_ORIGINS: '',
         CSRF_EXCLUDE: '',
+        THROTTLE_TTL_MS: 60_000,
+        THROTTLE_LIMIT: 100,
+        THROTTLE_BLOCK_DURATION_MS: 60_000,
         EVENT_EMITTER_WILDCARD: true,
         EVENT_EMITTER_DELIMITER: '.',
         EVENT_EMITTER_MAX_LISTENERS: 20,
@@ -135,6 +138,12 @@ describe('envValidationSchema', () => {
     it('rejects a negative CORS_MAX_AGE', () => {
       expect(parseIssues({ CORS_MAX_AGE: '-1' })[0].path).toEqual([
         'CORS_MAX_AGE',
+      ]);
+    });
+
+    it('rejects a non-positive THROTTLE_LIMIT', () => {
+      expect(parseIssues({ THROTTLE_LIMIT: '0' })[0].path).toEqual([
+        'THROTTLE_LIMIT',
       ]);
     });
 
