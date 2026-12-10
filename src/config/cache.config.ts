@@ -1,28 +1,60 @@
 import type { CacheOptions } from '@nestjs/cache-manager';
 import { Logger } from '@nestjs/common';
 import { registerAs } from '@nestjs/config';
-import { createKeyv } from '@keyv/redis';
+import KeyvRedis from '@keyv/redis';
+import { Keyv } from 'keyv';
 import { z } from 'zod';
+import { ReadWriteRedisStore } from '../common/cache/read-write-redis-store.js';
 
 export type CacheConfig = CacheOptions;
 
 const logger = new Logger('CacheConfig');
 
 /**
- * A single Redis cache shared by every app instance: they all read from it, and
- * every write lands on that one instance.
- *
- * The error listener is required: Keyv throws on an unhandled `error` event, so
- * a dropped Redis connection would crash the app instead of failing the cache
- * call.
+ * One Redis connection. Reads on a replica-facing URL, everything else on the
+ * primary URL.
  */
-const redisStore = (url: string, namespace: string) => {
-  const store = createKeyv(url, { namespace });
-  store.on('error', (error: Error) => {
+const redisConnection = (url: string, namespace: string) =>
+  new KeyvRedis(url, { namespace });
+
+/**
+ * A single Redis cache shared by every app instance: all writes land on
+ * `CACHE_REDIS_URL`, while reads are spread round-robin over the read-only
+ * replicas in `CACHE_REDIS_READ_URLS` and fall back to the primary on a miss.
+ *
+ * The error listener is required: a dropped Redis connection emits `error`,
+ * and without a listener it would crash the app. With this listener a failed
+ * read is logged and served as a cache miss instead.
+ */
+const redisStore = (url: string, readUrls: string[], namespace: string) => {
+  const primary = redisConnection(url, namespace);
+  const store =
+    readUrls.length === 0
+      ? primary
+      : new ReadWriteRedisStore(
+          primary,
+          readUrls.map((readUrl) => redisConnection(readUrl, namespace)),
+        );
+
+  const keyv = new Keyv(store, { namespace, useKeyPrefix: false });
+  keyv.on('error', (error: Error) => {
     logger.error(`Redis cache error: ${error.message}`, error.stack);
   });
-  return store;
+  return keyv;
 };
+
+const parseUrl = (value: string | undefined) =>
+  z
+    .url()
+    .optional()
+    .parse(value || undefined);
+
+const parseUrlList = (value: string | undefined) =>
+  (value ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter((url) => url.length > 0)
+    .map((url) => z.url().parse(url));
 
 /**
  * Defaults for the cache.
@@ -37,10 +69,14 @@ const redisStore = (url: string, namespace: string) => {
 export const cacheConfig = registerAs<CacheConfig>('cache', () => {
   // Namespace every key the cache store receives.
   const namespace = process.env.CACHE_NAMESPACE || 'cache';
-  const redisUrl = z
-    .url()
-    .optional()
-    .parse(process.env.CACHE_REDIS_URL || undefined);
+  const redisUrl = parseUrl(process.env.CACHE_REDIS_URL);
+  const readUrls = parseUrlList(process.env.CACHE_REDIS_READ_URLS);
+
+  if (readUrls.length > 0 && !redisUrl) {
+    throw new Error(
+      'CACHE_REDIS_READ_URLS requires CACHE_REDIS_URL to route writes.',
+    );
+  }
 
   return {
     namespace,
@@ -51,6 +87,6 @@ export const cacheConfig = registerAs<CacheConfig>('cache', () => {
       .min(0)
       .default(60_000)
       .parse(process.env.CACHE_TTL_MS),
-    ...(redisUrl && { stores: [redisStore(redisUrl, namespace)] }),
+    ...(redisUrl && { stores: [redisStore(redisUrl, readUrls, namespace)] }),
   };
 });

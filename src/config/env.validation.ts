@@ -26,6 +26,18 @@ export const envValidationSchema = z.object({
   CACHE_NAMESPACE: z.string().default('cache'),
   CACHE_TTL_MS: z.coerce.number().int().min(0).default(60_000),
   CACHE_REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
+  CACHE_REDIS_READ_URLS: z
+    .string()
+    .default('')
+    .refine(
+      (value) =>
+        value
+          .split(',')
+          .map((url) => url.trim())
+          .filter((url) => url.length > 0)
+          .every((url) => z.url().safeParse(url).success),
+      { message: 'Every CACHE_REDIS_READ_URLS entry must be a URL' },
+    ),
 
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),

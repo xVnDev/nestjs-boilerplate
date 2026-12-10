@@ -125,7 +125,10 @@ Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent(
 
 - `CACHE_NAMESPACE` (default `cache`): prefix of every key the store receives.
 - `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the store restarts.
-- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance: every app instance reads from it, and every write goes to that single instance. Leave it empty for a per-instance in-memory cache.
+- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance that receives every write. Leave it empty for a per-instance in-memory cache.
+- `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
+
+When Redis is unreachable, a read is logged and treated as a cache miss: the caller gets `undefined` instead of an exception, so the app keeps serving requests and repopulates the cache once Redis returns. Writes are dropped (and logged) in the same way. Point `CACHE_REDIS_URL` at the primary and `CACHE_REDIS_READ_URLS` at replicas so reads are spread without splitting writes.
 
 Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
 

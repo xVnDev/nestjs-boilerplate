@@ -31,6 +31,7 @@ describe('envValidationSchema', () => {
         CACHE_NAMESPACE: 'cache',
         CACHE_TTL_MS: 60_000,
         CACHE_REDIS_URL: '',
+        CACHE_REDIS_READ_URLS: '',
         QUEUE_ENABLED: false,
         QUEUE_PREFIX: 'queue',
         REDIS_HOST: '127.0.0.1',
@@ -111,6 +112,15 @@ describe('envValidationSchema', () => {
       expect(parseIssues({ CACHE_REDIS_URL: 'not-a-url' })[0].path).toEqual([
         'CACHE_REDIS_URL',
       ]);
+    });
+
+    it('rejects an invalid CACHE_REDIS_READ_URLS entry', () => {
+      expect(
+        parseIssues({
+          CACHE_REDIS_URL: 'redis://localhost:6379',
+          CACHE_REDIS_READ_URLS: 'redis://replica-1:6379,not-a-url',
+        })[0].path,
+      ).toEqual(['CACHE_REDIS_READ_URLS']);
     });
   });
 
