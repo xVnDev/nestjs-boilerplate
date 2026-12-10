@@ -38,6 +38,7 @@ export const envValidationSchema = z.object({
           .every((url) => z.url().safeParse(url).success),
       { message: 'Every CACHE_REDIS_READ_URLS entry must be a URL' },
     ),
+  REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
 
   QUEUE_ENABLED: z.stringbool().default(false),
   QUEUE_PREFIX: z.string().default('queue'),

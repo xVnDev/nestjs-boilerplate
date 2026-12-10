@@ -22,6 +22,7 @@ declare namespace NodeJS {
     CACHE_TTL_MS?: string;
     CACHE_REDIS_URL?: string;
     CACHE_REDIS_READ_URLS?: string;
+    REDIS_URL?: string;
 
     QUEUE_ENABLED?: string;
     QUEUE_PREFIX?: string;

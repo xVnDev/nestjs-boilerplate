@@ -5,6 +5,11 @@ import KeyvRedis from '@keyv/redis';
 import { Keyv } from 'keyv';
 import { z } from 'zod';
 import { ReadWriteRedisStore } from '../common/cache/read-write-redis-store.js';
+import {
+  hasRedisConnectionConfig,
+  redisConnectionOptions,
+  redisUrlFromConnectionOptions,
+} from '../common/utils/redis.util.js';
 
 export type CacheConfig = CacheOptions;
 
@@ -19,8 +24,10 @@ const redisConnection = (url: string, namespace: string) =>
 
 /**
  * A single Redis cache shared by every app instance: all writes land on
- * `CACHE_REDIS_URL`, while reads are spread round-robin over the read-only
- * replicas in `CACHE_REDIS_READ_URLS` and fall back to the primary on a miss.
+ * `CACHE_REDIS_URL`, on `REDIS_URL` when it is empty, or on the Redis
+ * connection built from the shared `REDIS_*` settings, while reads are spread
+ * round-robin over the read-only replicas in `CACHE_REDIS_READ_URLS` and fall
+ * back to the primary on a miss. Without read URLs, reads use the primary.
  *
  * The error listener is required: a dropped Redis connection emits `error`,
  * and without a listener it would crash the app. With this listener a failed
@@ -57,24 +64,41 @@ const parseUrlList = (value: string | undefined) =>
     .map((url) => z.url().parse(url));
 
 /**
+ * A `redis://` URL built from the shared `REDIS_*` settings, used when neither
+ * `CACHE_REDIS_URL` nor `REDIS_URL` is set. Returns undefined until one of the
+ * settings is present, so the cache stays in memory by default.
+ */
+const redisUrlFromEnv = (): string | undefined =>
+  hasRedisConnectionConfig()
+    ? redisUrlFromConnectionOptions(redisConnectionOptions())
+    : undefined;
+
+/**
  * Defaults for the cache.
  *
- * With `CACHE_REDIS_URL`, the in-memory store is replaced by Redis so several
- * app instances share one cache; without it, each instance keeps its own
- * in-memory store. A TTL of `0` keeps entries until they are removed or the
- * store restarts.
+ * With `CACHE_REDIS_URL`, `REDIS_URL` or the shared `REDIS_*` settings, the
+ * in-memory store is replaced by Redis so several app instances share one
+ * cache; without them, each instance keeps its own in-memory store. Read URLs
+ * are optional: without them, reads use the primary as well. A TTL of `0`
+ * keeps entries until they are removed or the store restarts.
  *
  * @see https://docs.nestjs.com/data/caching
  */
 export const cacheConfig = registerAs<CacheConfig>('cache', () => {
   // Namespace every key the cache store receives.
   const namespace = process.env.CACHE_NAMESPACE || 'cache';
-  const redisUrl = parseUrl(process.env.CACHE_REDIS_URL);
+  // The primary receives every write and serves reads on its own when no read
+  // replica is configured. An explicit cache URL wins over the shared one,
+  // which wins over the shared Redis settings.
+  const primaryUrl =
+    parseUrl(process.env.CACHE_REDIS_URL) ??
+    parseUrl(process.env.REDIS_URL) ??
+    redisUrlFromEnv();
   const readUrls = parseUrlList(process.env.CACHE_REDIS_READ_URLS);
 
-  if (readUrls.length > 0 && !redisUrl) {
+  if (readUrls.length > 0 && !primaryUrl) {
     throw new Error(
-      'CACHE_REDIS_READ_URLS requires CACHE_REDIS_URL to route writes.',
+      'CACHE_REDIS_READ_URLS requires CACHE_REDIS_URL, REDIS_URL or REDIS_* connection settings to route writes.',
     );
   }
 
@@ -87,6 +111,8 @@ export const cacheConfig = registerAs<CacheConfig>('cache', () => {
       .min(0)
       .default(60_000)
       .parse(process.env.CACHE_TTL_MS),
-    ...(redisUrl && { stores: [redisStore(redisUrl, readUrls, namespace)] }),
+    ...(primaryUrl && {
+      stores: [redisStore(primaryUrl, readUrls, namespace)],
+    }),
   };
 });

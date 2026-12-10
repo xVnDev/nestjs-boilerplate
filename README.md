@@ -121,12 +121,17 @@ Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent(
 
 ## Caching
 
-`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store by default, so no service is needed to boot, and switches to Redis when `CACHE_REDIS_URL` is set:
+`CacheModule.registerAsync()` is registered globally in `src/app.module.ts` from `src/config/cache.config.ts`. It uses the in-memory store by default, so no service is needed to boot, and switches to Redis when `CACHE_REDIS_URL`, `REDIS_URL` or the shared `REDIS_*` settings are configured:
 
 - `CACHE_NAMESPACE` (default `cache`): prefix of every key the store receives.
 - `CACHE_TTL_MS` (default `60000`): default time to live in milliseconds; `0` keeps entries until they are removed or the store restarts.
-- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance that receives every write. Leave it empty for a per-instance in-memory cache.
-- `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
+- `CACHE_REDIS_URL`: optional Redis URL. When set, the in-memory store is replaced by one shared Redis instance that receives every write. Leave it empty to fall through to the URLs below, or use none of them for a per-instance in-memory cache.
+- `REDIS_URL`: optional shared fallback. When `CACHE_REDIS_URL` is empty, the cache uses this URL instead.
+- `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Without it, reads use the primary. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
+
+The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those variables is non-empty, so leaving them unset keeps the in-memory default; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
+
+Configuring `CACHE_REDIS_READ_URLS` without any of those primary settings is a startup error, because there would be nowhere to send writes.
 
 When Redis is unreachable, a read is logged and treated as a cache miss: the caller gets `undefined` instead of an exception, so the app keeps serving requests and repopulates the cache once Redis returns. Writes are dropped (and logged) in the same way. Point `CACHE_REDIS_URL` at the primary and `CACHE_REDIS_READ_URLS` at replicas so reads are spread without splitting writes.
 
