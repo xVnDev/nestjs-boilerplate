@@ -18,6 +18,10 @@ export const envValidationSchema = z.object({
   CORS_ORIGINS: z.string().default('*'),
   SHUTDOWN_HOOKS: z.stringbool().default(true),
 
+  CSRF_ENABLED: z.stringbool().default(true),
+  CSRF_TRUSTED_ORIGINS: z.string().default(''),
+  CSRF_EXCLUDE: z.string().default(''),
+
   EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
   EVENT_EMITTER_DELIMITER: z.string().min(1).default('.'),
   EVENT_EMITTER_MAX_LISTENERS: z.coerce.number().int().positive().default(20),
