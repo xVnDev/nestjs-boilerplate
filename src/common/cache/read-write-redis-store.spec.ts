@@ -1,7 +1,8 @@
 import type { KeyvStoreAdapter, StoredData } from 'keyv';
+import { EventEmitter } from 'node:events';
 import { ReadWriteRedisStore } from './read-write-redis-store.js';
 
-class FakeStore implements KeyvStoreAdapter {
+class FakeStore extends EventEmitter implements KeyvStoreAdapter {
   opts = {};
 
   namespace?: string;
@@ -13,6 +14,7 @@ class FakeStore implements KeyvStoreAdapter {
   failing = false;
 
   constructor(entries: Record<string, unknown> = {}, failing = false) {
+    super();
     this.failing = failing;
     for (const [key, value] of Object.entries(entries)) {
       this.data.set(key, value);
@@ -45,13 +47,24 @@ class FakeStore implements KeyvStoreAdapter {
   async disconnect(): Promise<void> {
     this.calls.push('disconnect');
   }
-
-  on(): this {
-    return this;
-  }
 }
 
 describe('ReadWriteRedisStore', () => {
+  it('re-emits errors from the primary and every replica', () => {
+    const primary = new FakeStore();
+    const replica = new FakeStore();
+    const store = new ReadWriteRedisStore(primary, [replica]);
+    const listener = vi.fn();
+    store.on('error', listener);
+    const error = new Error('redis is down');
+
+    primary.emit('error', error);
+    replica.emit('error', error);
+
+    expect(listener).toHaveBeenNthCalledWith(1, error);
+    expect(listener).toHaveBeenNthCalledWith(2, error);
+  });
+
   it('writes, deletes and clears only on the primary', async () => {
     const primary = new FakeStore();
     const replica = new FakeStore();
@@ -145,6 +158,20 @@ describe('ReadWriteRedisStore', () => {
     expect(await store.get('key')).toEqual({ value: 'primary' });
     expect(first.calls).toEqual(['get key']);
     expect(second.calls).toEqual(['get key']);
+    expect(primary.calls).toEqual(['get key']);
+
+    // While both replicas cool down, no replica is attempted at all.
+    expect(await store.get('key')).toEqual({ value: 'primary' });
+    expect(first.calls).toEqual(['get key']);
+    expect(second.calls).toEqual(['get key']);
+    expect(primary.calls).toEqual(['get key', 'get key']);
+  });
+
+  it('serves a miss when the primary cannot be reached', async () => {
+    const primary = new FakeStore({}, true);
+    const store = new ReadWriteRedisStore(primary);
+
+    await expect(store.get('key')).resolves.toBeUndefined();
     expect(primary.calls).toEqual(['get key']);
   });
 
