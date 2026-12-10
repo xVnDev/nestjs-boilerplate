@@ -13,6 +13,10 @@ declare namespace NodeJS {
     CORS_ORIGINS?: string;
     SHUTDOWN_HOOKS?: string;
 
+    THROTTLE_TTL_MS?: string;
+    THROTTLE_LIMIT?: string;
+    THROTTLE_BLOCK_DURATION_MS?: string;
+
     EVENT_EMITTER_WILDCARD?: string;
     EVENT_EMITTER_DELIMITER?: string;
     EVENT_EMITTER_MAX_LISTENERS?: string;

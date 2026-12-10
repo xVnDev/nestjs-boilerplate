@@ -24,6 +24,9 @@ describe('envValidationSchema', () => {
         CORS_ENABLED: true,
         CORS_ORIGINS: '*',
         SHUTDOWN_HOOKS: true,
+        THROTTLE_TTL_MS: 60_000,
+        THROTTLE_LIMIT: 100,
+        THROTTLE_BLOCK_DURATION_MS: 60_000,
         EVENT_EMITTER_WILDCARD: true,
         EVENT_EMITTER_DELIMITER: '.',
         EVENT_EMITTER_MAX_LISTENERS: 20,
@@ -122,6 +125,12 @@ describe('envValidationSchema', () => {
 
     it.each(['abc', '0', '70000'])('rejects the invalid PORT %s', (port) => {
       expect(parseIssues({ PORT: port })[0].path).toEqual(['PORT']);
+    });
+
+    it('rejects a non-positive THROTTLE_LIMIT', () => {
+      expect(parseIssues({ THROTTLE_LIMIT: '0' })[0].path).toEqual([
+        'THROTTLE_LIMIT',
+      ]);
     });
 
     it('rejects an invalid CACHE_REDIS_URL', () => {
