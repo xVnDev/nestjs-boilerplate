@@ -1,0 +1,43 @@
+import { getMetadataArgsStorage } from 'typeorm';
+import { UserEntity } from './user.entity.js';
+
+describe('UserEntity', () => {
+  const metadata = getMetadataArgsStorage();
+
+  it('maps to the users table', () => {
+    const table = metadata.tables.find((t) => t.target === UserEntity);
+
+    expect(table?.name).toBe('users');
+  });
+
+  it('uses a uuidv7 primary key', () => {
+    const column = metadata.columns.find(
+      (c) => c.target === UserEntity && c.propertyName === 'id',
+    );
+
+    expect(column?.options.type).toBe('uuid');
+    expect(column?.options.primary).toBe(true);
+    expect(column?.options.default).toEqual(expect.any(Function));
+    expect((column?.options.default as () => string)()).toBe('uuidv7()');
+  });
+
+  it('enforces email uniqueness only for non-deleted users', () => {
+    const index = metadata.indices.find(
+      (i) => i.target === UserEntity && i.name === 'users_email_key',
+    );
+
+    expect(index?.columns).toEqual(['email']);
+    expect(index?.unique).toBe(true);
+    expect(index?.where).toBe('"deleted_at" IS NULL');
+  });
+
+  it('stores the soft-delete marker', () => {
+    const column = metadata.columns.find(
+      (c) => c.target === UserEntity && c.propertyName === 'deletedAt',
+    );
+
+    expect(column?.options.name).toBe('deleted_at');
+    expect(column?.options.nullable).toBe(true);
+    expect(column?.mode).toBe('deleteDate');
+  });
+});

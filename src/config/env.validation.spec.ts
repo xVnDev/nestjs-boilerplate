@@ -58,6 +58,7 @@ describe('envValidationSchema', () => {
         DATABASE_SSL: false,
         DATABASE_POOL_SIZE: 10,
         DATABASE_SYNCHRONIZE: false,
+        DATABASE_MIGRATIONS_RUN: false,
         DATABASE_LOGGING: false,
         DATABASE_RETRY_ATTEMPTS: 10,
         DATABASE_RETRY_DELAY_MS: 3_000,

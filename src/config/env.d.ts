@@ -51,6 +51,7 @@ declare namespace NodeJS {
     DATABASE_SSL?: string;
     DATABASE_POOL_SIZE?: string;
     DATABASE_SYNCHRONIZE?: string;
+    DATABASE_MIGRATIONS_RUN?: string;
     DATABASE_LOGGING?: string;
     DATABASE_RETRY_ATTEMPTS?: string;
     DATABASE_RETRY_DELAY_MS?: string;

@@ -1,0 +1,52 @@
+import 'reflect-metadata';
+import { DataSource, type DataSourceOptions } from 'typeorm';
+import {
+  migrationFiles,
+  typeormConfig,
+  type TypeOrmConfig,
+} from '../config/typeorm.config.js';
+import { EmailTokenEntity } from '../modules/auth/entities/email-token.entity.js';
+import {
+  RefreshTokenEntity,
+  RefreshTokenFamilyEntity,
+} from '../modules/auth/entities/refresh-token.entity.js';
+import { SessionEntity } from '../modules/auth/entities/session.entity.js';
+import { UserEntity } from '../modules/users/entities/user.entity.js';
+
+/**
+ * The options the TypeORM CLI and the migration tests connect with.
+ *
+ * The app registers `TypeOrmModule` instead, with `autoLoadEntities` on so
+ * `forFeature()` finds every entity without a list. The CLI has no module, so
+ * the entities and migrations are named here; add a new entity to this list
+ * so `migration:generate` sees it.
+ */
+export const dataSourceOptions = (): DataSourceOptions => {
+  const config = typeormConfig() as unknown as TypeOrmConfig;
+  const {
+    autoLoadEntities: _autoLoadEntities,
+    retryAttempts: _retryAttempts,
+    retryDelay: _retryDelay,
+    ...options
+  } = config;
+
+  return {
+    ...options,
+    entities: [
+      UserEntity,
+      SessionEntity,
+      RefreshTokenFamilyEntity,
+      RefreshTokenEntity,
+      EmailTokenEntity,
+    ],
+    migrations: [migrationFiles],
+    // The CLI decides when to migrate; never on an ad-hoc connection.
+    migrationsRun: false,
+    synchronize: false,
+  } as DataSourceOptions;
+};
+
+/** The connection `typeorm` commands (`-d src/typeorm/data-source.ts`) load. */
+export const AppDataSource = new DataSource(dataSourceOptions());
+
+export default AppDataSource;

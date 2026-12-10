@@ -1,8 +1,18 @@
 import { registerAs } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 export type TypeOrmConfig = TypeOrmModuleOptions;
+
+/** The compiled or source directory the migration files are globbed from. */
+export const migrationsDirectory = fileURLToPath(
+  new URL('../typeorm/migrations', import.meta.url),
+);
+
+/** The migration files `TypeOrmModule` and the TypeORM CLI load. */
+export const migrationFiles = join(migrationsDirectory, '*.{ts,js}');
 
 /**
  * Whether the database module should be registered.
@@ -102,6 +112,12 @@ export const typeormConfig = registerAs<TypeOrmConfig>('typeorm', () => {
       .stringbool()
       .default(false)
       .parse(process.env.DATABASE_SYNCHRONIZE),
+    // Applied at startup only when asked: a deploy runs the CLI first.
+    migrations: [migrationFiles],
+    migrationsRun: z
+      .stringbool()
+      .default(false)
+      .parse(process.env.DATABASE_MIGRATIONS_RUN),
     logging: z.stringbool().default(false).parse(process.env.DATABASE_LOGGING),
     // Entities registered with `TypeOrmModule.forFeature()` are loaded
     // automatically, without listing them here.
