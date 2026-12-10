@@ -108,6 +108,19 @@ The built-in NestJS console logger is configured in `src/config/logger.config.ts
 
 See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
 
+## CORS
+
+Cross-origin requests are answered by `app.enableCors()` in `src/main.ts`, with the options from `src/config/cors.config.ts`, loaded in `src/app.module.ts`:
+
+- `CORS_ENABLED` (default `true`): applies the policy; `false` answers without CORS headers.
+- `CORS_ORIGINS` (default `*`): comma-separated origins allowed to call the API. Every entry must be a serialized origin such as `https://app.example.com`; an empty value allows none, and mixing `*` with explicit origins stops the app at startup.
+- `CORS_CREDENTIALS` (default `false`): lets browsers send cookies and authorization headers on cross-origin requests. The wildcard cannot carry credentials, so it requires explicit `CORS_ORIGINS`.
+- `CORS_METHODS` (default `GET,HEAD,PUT,PATCH,POST,DELETE`): methods advertised in the preflight response.
+- `CORS_ALLOWED_HEADERS` and `CORS_EXPOSED_HEADERS` (empty by default): comma-separated header lists. Without an allow list, the middleware echoes the headers the browser asks for.
+- `CORS_MAX_AGE` (default `86400`): seconds a browser may cache the preflight response.
+
+CORS is a browser policy: other clients are not blocked by it. See the [NestJS CORS docs](https://docs.nestjs.com/security/cors) for the complete option list.
+
 ## Events
 
 The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:
