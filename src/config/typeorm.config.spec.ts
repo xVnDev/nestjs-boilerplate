@@ -18,6 +18,7 @@ const envKeys = [
   'DATABASE_SSL',
   'DATABASE_POOL_SIZE',
   'DATABASE_SYNCHRONIZE',
+  'DATABASE_MIGRATIONS_RUN',
   'DATABASE_LOGGING',
   'DATABASE_RETRY_ATTEMPTS',
   'DATABASE_RETRY_DELAY_MS',
@@ -46,6 +47,8 @@ describe('typeormConfig', () => {
       ssl: false,
       extra: { max: 10 },
       synchronize: false,
+      migrations: [expect.stringMatching(/[\\/]migrations[\\/]\*\.\{ts,js\}$/)],
+      migrationsRun: false,
       logging: false,
       autoLoadEntities: true,
       retryAttempts: 10,
@@ -64,6 +67,7 @@ describe('typeormConfig', () => {
     process.env.DATABASE_SSL = 'true';
     process.env.DATABASE_POOL_SIZE = '20';
     process.env.DATABASE_SYNCHRONIZE = 'true';
+    process.env.DATABASE_MIGRATIONS_RUN = 'true';
     process.env.DATABASE_LOGGING = 'true';
     process.env.DATABASE_RETRY_ATTEMPTS = '5';
     process.env.DATABASE_RETRY_DELAY_MS = '1000';
@@ -79,6 +83,7 @@ describe('typeormConfig', () => {
       ssl: { rejectUnauthorized: false },
       extra: { max: 20 },
       synchronize: true,
+      migrationsRun: true,
       logging: true,
       retryAttempts: 5,
       retryDelay: 1_000,

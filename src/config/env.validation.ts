@@ -81,6 +81,7 @@ export const envValidationSchema = z.object({
   DATABASE_SSL: z.stringbool().default(false),
   DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
   DATABASE_SYNCHRONIZE: z.stringbool().default(false),
+  DATABASE_MIGRATIONS_RUN: z.stringbool().default(false),
   DATABASE_LOGGING: z.stringbool().default(false),
   DATABASE_RETRY_ATTEMPTS: z.coerce.number().int().positive().default(10),
   DATABASE_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(3_000),
