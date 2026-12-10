@@ -132,6 +132,20 @@ When Redis is unreachable, a read is logged and treated as a cache miss: the cal
 
 Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
 
+### Single flight
+
+For read-through caching, inject `CacheService` from `src/common/cache/cache.service.ts` and call `getOrSet()` instead of checking the cache yourself:
+
+```ts
+const user = await this.cache.getOrSet(`user:${id}`, () =>
+  this.users.findById(id),
+);
+```
+
+Concurrent calls for the same key share one in-flight factory call, so a hot key that expires sends one query instead of one per request; all callers wait for the same result. Pass a third argument to override `CACHE_TTL_MS` for that entry. A failed factory rejects every waiter and is not cached, so the next call retries.
+
+The single flight is per process: with several app instances, each process runs the factory once. Pair it with jittered TTLs, or a distributed lock, when exactly one instance may compute the value.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:

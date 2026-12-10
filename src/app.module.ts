@@ -13,6 +13,7 @@ import { StorageModule } from '@nestjs/storage';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AppCacheModule } from './common/cache/cache.module.js';
 import {
   appConfig,
   cacheConfig,
@@ -57,9 +58,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       ],
       validationSchema: envValidationSchema,
     }),
-    // In-memory cache shared app-wide: inject `CACHE_MANAGER` or `Cache` to
-    // read and write entries. Entries expire after `CACHE_TTL_MS`.
+    // Cache shared app-wide, in-memory or Redis with `CACHE_REDIS_URL`:
+    // inject `CACHE_MANAGER` or `Cache` to read and write entries. Entries
+    // expire after `CACHE_TTL_MS`.
     CacheModule.registerAsync({ isGlobal: true, ...cacheConfig.asProvider() }),
+    // Inject `CacheService` to load entries with single-flight protection:
+    // concurrent misses for one key share a single factory call.
+    AppCacheModule,
     // Translations, resolved per request from `?lang`, `x-lang` or
     // `Accept-Language`; catalogs live in `src/i18n/<locale>/*.json`.
     I18nModule.forRoot(i18nOptions()),
