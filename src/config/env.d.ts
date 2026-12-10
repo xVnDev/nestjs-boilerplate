@@ -18,6 +18,10 @@ declare namespace NodeJS {
     CORS_MAX_AGE?: string;
     SHUTDOWN_HOOKS?: string;
 
+    CSRF_ENABLED?: string;
+    CSRF_TRUSTED_ORIGINS?: string;
+    CSRF_EXCLUDE?: string;
+
     EVENT_EMITTER_WILDCARD?: string;
     EVENT_EMITTER_DELIMITER?: string;
     EVENT_EMITTER_MAX_LISTENERS?: string;

@@ -1,7 +1,7 @@
 import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
-import { setupCors, setupOpenApi } from './common/setup/index.js';
+import { setupCsrf, setupCors, setupOpenApi } from './common/setup/index.js';
 import { loggerConfig, securityHeadersConfig } from './config/index.js';
 
 async function bootstrap() {
@@ -12,6 +12,7 @@ async function bootstrap() {
   });
   app.useSecurityHeaders(securityHeadersConfig);
   setupCors(app);
+  setupCsrf(app);
   setupOpenApi(app);
   await app.listen(process.env.PORT ?? 3000);
 }

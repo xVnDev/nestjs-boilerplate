@@ -19,6 +19,7 @@ import {
   appConfig,
   cacheConfig,
   corsConfig,
+  csrfConfig,
   envValidationSchema,
   eventEmitterConfig,
   eventEmitterOptions,
@@ -52,6 +53,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       load: [
         appConfig,
         corsConfig,
+        csrfConfig,
         eventEmitterConfig,
         httpClientConfig,
         i18nConfig,
