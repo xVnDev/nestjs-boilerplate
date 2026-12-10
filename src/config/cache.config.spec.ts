@@ -1,4 +1,5 @@
 import KeyvRedis from '@keyv/redis';
+import { Logger } from '@nestjs/common';
 import { Keyv } from 'keyv';
 import { ReadWriteRedisStore } from '../common/cache/read-write-redis-store.js';
 import { cacheConfig } from './cache.config.js';
@@ -84,6 +85,27 @@ describe('cacheConfig', () => {
     expect(store).toBeInstanceOf(Keyv);
     expect(store.namespace).toBe('sessions');
     expect(store.store).not.toBeInstanceOf(ReadWriteRedisStore);
+  });
+
+  it('logs Redis errors instead of letting them crash the app', () => {
+    const loggerError = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+
+    try {
+      process.env.CACHE_REDIS_URL = 'redis://localhost:6379';
+      const store = onlyStore(loadConfig());
+      const error = new Error('connection lost');
+
+      store.emit('error', error);
+
+      expect(loggerError).toHaveBeenCalledWith(
+        'Redis cache error: connection lost',
+        error.stack,
+      );
+    } finally {
+      loggerError.mockRestore();
+    }
   });
 
   it('falls back to REDIS_URL when CACHE_REDIS_URL is empty', () => {
