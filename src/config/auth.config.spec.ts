@@ -1,0 +1,166 @@
+import { authConfig, type AuthConfig } from './auth.config.js';
+
+const loadConfig = () => authConfig() as AuthConfig;
+
+const originalEnv = process.env;
+
+const envKeys = [
+  'APP_URL',
+  'JWT_SECRET',
+  'AUTH_JWT_ISSUER',
+  'AUTH_JWT_AUDIENCE',
+  'AUTH_ACCESS_TOKEN_TTL',
+  'AUTH_REFRESH_TOKEN_TTL',
+  'AUTH_REFRESH_TOKEN_ABSOLUTE_TTL',
+  'AUTH_SESSION_ABSOLUTE_TTL',
+  'AUTH_SESSION_IDLE_TTL',
+  'AUTH_SESSION_TOUCH_INTERVAL',
+  'AUTH_SESSION_COOKIE_NAME',
+  'AUTH_SESSION_COOKIE_SECURE',
+  'AUTH_SESSION_COOKIE_SAME_SITE',
+  'AUTH_EMAIL_VERIFICATION_PATH',
+  'AUTH_PASSWORD_RESET_PATH',
+  'AUTH_PASSWORD_LOG_N',
+  'AUTH_ALLOW_IN_MEMORY_STORAGE',
+  'CSRF_TRUSTED_ORIGINS',
+] as const;
+
+describe('authConfig', () => {
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    for (const key of envKeys) delete process.env[key];
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
+  describe('defaults', () => {
+    it('signs in with a secure week-long session cookie', () => {
+      const config = loadConfig();
+
+      expect(config.session).toMatchObject({
+        absoluteTtl: '7d',
+        idleTtl: '1d',
+        touchInterval: '1m',
+        cookieName: undefined,
+        cookie: { secure: true, sameSite: 'lax' },
+        trustedOrigins: [],
+      });
+    });
+
+    it('issues short-lived access tokens and long-lived refresh tokens', () => {
+      expect(loadConfig()).toMatchObject({
+        accessToken: {
+          key: '',
+          issuer: 'http://localhost:3000',
+          audience: 'nestjs-boilerplate',
+          ttl: '15m',
+        },
+        refreshToken: { ttl: '30d', absoluteTtl: '90d' },
+        password: { logN: 17 },
+        allowInMemoryStorage: false,
+      });
+    });
+
+    it('points the mailed links at the app URL', () => {
+      expect(loadConfig()).toMatchObject({
+        emailVerification: {
+          url: 'http://localhost:3000/verify-email',
+        },
+        passwordReset: { url: 'http://localhost:3000/reset-password' },
+      });
+    });
+
+    it('records the browser of each new session', () => {
+      const metadata = loadConfig().session?.metadata;
+
+      expect(
+        metadata?.({
+          headers: { 'user-agent': 'vitest' },
+          ip: '127.0.0.1',
+        }),
+      ).toEqual({ userAgent: 'vitest', ip: '127.0.0.1' });
+    });
+  });
+
+  describe('overrides', () => {
+    it('reads the tokens, lifetimes and links from the environment', () => {
+      process.env.APP_URL = 'https://api.example.com';
+      process.env.JWT_SECRET = 'a'.repeat(32);
+      process.env.AUTH_JWT_ISSUER = 'https://issuer.example.com';
+      process.env.AUTH_JWT_AUDIENCE = 'mobile-app';
+      process.env.AUTH_ACCESS_TOKEN_TTL = '5m';
+      process.env.AUTH_REFRESH_TOKEN_TTL = '7d';
+      process.env.AUTH_REFRESH_TOKEN_ABSOLUTE_TTL = '30d';
+      process.env.AUTH_SESSION_ABSOLUTE_TTL = '14d';
+      process.env.AUTH_SESSION_IDLE_TTL = '3h';
+      process.env.AUTH_SESSION_TOUCH_INTERVAL = '30s';
+      process.env.AUTH_SESSION_COOKIE_NAME = 'session';
+      process.env.AUTH_SESSION_COOKIE_SECURE = 'false';
+      process.env.AUTH_SESSION_COOKIE_SAME_SITE = 'strict';
+      process.env.AUTH_EMAIL_VERIFICATION_PATH = '/account/verify';
+      process.env.AUTH_PASSWORD_RESET_PATH = '/account/reset';
+      process.env.AUTH_PASSWORD_LOG_N = '10';
+      process.env.AUTH_ALLOW_IN_MEMORY_STORAGE = 'true';
+
+      expect(loadConfig()).toEqual({
+        allowInMemoryStorage: true,
+        session: {
+          absoluteTtl: '14d',
+          idleTtl: '3h',
+          touchInterval: '30s',
+          cookieName: 'session',
+          cookie: { secure: false, sameSite: 'strict' },
+          trustedOrigins: [],
+          metadata: expect.any(Function),
+        },
+        password: { logN: 10 },
+        accessToken: {
+          key: 'a'.repeat(32),
+          issuer: 'https://issuer.example.com',
+          audience: 'mobile-app',
+          ttl: '5m',
+        },
+        refreshToken: { ttl: '7d', absoluteTtl: '30d' },
+        emailVerification: {
+          url: 'https://api.example.com/account/verify',
+        },
+        passwordReset: { url: 'https://api.example.com/account/reset' },
+      });
+    });
+
+    it('accepts the origins the CSRF protection trusts', () => {
+      process.env.CSRF_TRUSTED_ORIGINS =
+        'https://app.example.com, https://admin.example.com ,';
+
+      expect(loadConfig().session?.trustedOrigins).toEqual([
+        'https://app.example.com',
+        'https://admin.example.com',
+      ]);
+    });
+  });
+
+  describe('validation', () => {
+    it.each(['soon', '15', '15 minutes'])(
+      'rejects the invalid duration %s',
+      (value) => {
+        process.env.AUTH_ACCESS_TOKEN_TTL = value;
+
+        expect(() => loadConfig()).toThrow(/Invalid duration/);
+      },
+    );
+
+    it('rejects a scrypt cost outside the supported range', () => {
+      process.env.AUTH_PASSWORD_LOG_N = '9';
+
+      expect(() => loadConfig()).toThrow();
+    });
+
+    it('rejects an unknown cookie same-site policy', () => {
+      process.env.AUTH_SESSION_COOKIE_SAME_SITE = 'always';
+
+      expect(() => loadConfig()).toThrow();
+    });
+  });
+});

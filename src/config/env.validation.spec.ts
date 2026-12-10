@@ -35,6 +35,8 @@ describe('envValidationSchema', () => {
         THROTTLE_TTL_MS: 60_000,
         THROTTLE_LIMIT: 100,
         THROTTLE_BLOCK_DURATION_MS: 60_000,
+        THROTTLE_ACCOUNT_TTL_MS: 900_000,
+        THROTTLE_ACCOUNT_LIMIT: 5,
         EVENT_EMITTER_WILDCARD: true,
         EVENT_EMITTER_DELIMITER: '.',
         EVENT_EMITTER_MAX_LISTENERS: 20,
@@ -92,6 +94,22 @@ describe('envValidationSchema', () => {
         MAIL_RETRY_DELAY_MS: 1_000,
         MAIL_RETRY_MAX_DELAY_MS: 30_000,
         APP_URL: 'http://localhost:3000',
+        JWT_SECRET: '',
+        AUTH_JWT_ISSUER: '',
+        AUTH_JWT_AUDIENCE: 'nestjs-boilerplate',
+        AUTH_ACCESS_TOKEN_TTL: '15m',
+        AUTH_REFRESH_TOKEN_TTL: '30d',
+        AUTH_REFRESH_TOKEN_ABSOLUTE_TTL: '90d',
+        AUTH_SESSION_ABSOLUTE_TTL: '7d',
+        AUTH_SESSION_IDLE_TTL: '1d',
+        AUTH_SESSION_TOUCH_INTERVAL: '1m',
+        AUTH_SESSION_COOKIE_NAME: '',
+        AUTH_SESSION_COOKIE_SECURE: true,
+        AUTH_SESSION_COOKIE_SAME_SITE: 'lax',
+        AUTH_EMAIL_VERIFICATION_PATH: '/verify-email',
+        AUTH_PASSWORD_RESET_PATH: '/reset-password',
+        AUTH_PASSWORD_LOG_N: 17,
+        AUTH_ALLOW_IN_MEMORY_STORAGE: false,
         STORAGE_DRIVER: 'local',
         STORAGE_ROOT: 'storage',
         STORAGE_SIGNING_KEY: '',
@@ -180,6 +198,18 @@ describe('envValidationSchema', () => {
           DATABASE_READ_URLS: 'postgres://replica:5432/app,not-a-url',
         })[0].path,
       ).toEqual(['DATABASE_READ_URLS']);
+    });
+
+    it('rejects an invalid authentication duration', () => {
+      expect(parseIssues({ AUTH_ACCESS_TOKEN_TTL: '15' })[0].path).toEqual([
+        'AUTH_ACCESS_TOKEN_TTL',
+      ]);
+    });
+
+    it('rejects a scrypt cost outside the supported range', () => {
+      expect(parseIssues({ AUTH_PASSWORD_LOG_N: '9' })[0].path).toEqual([
+        'AUTH_PASSWORD_LOG_N',
+      ]);
     });
   });
 
