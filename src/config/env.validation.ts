@@ -1,6 +1,9 @@
 ﻿import { z } from 'zod';
 import { nodeEnvs } from './app.config.js';
 
+/** A duration the authentication package accepts, such as `15m` or `7d`. */
+const durationPattern = /^\d+(?:ms|s|m|h|d|w)$/;
+
 /**
  * Schema for every environment variable the app reads. The same rules apply in
  * every environment: variables with a default are optional, and variables
@@ -30,6 +33,8 @@ export const envValidationSchema = z.object({
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   THROTTLE_BLOCK_DURATION_MS: z.coerce.number().int().min(0).default(60_000),
+  THROTTLE_ACCOUNT_TTL_MS: z.coerce.number().int().positive().default(900_000),
+  THROTTLE_ACCOUNT_LIMIT: z.coerce.number().int().positive().default(5),
 
   EVENT_EMITTER_WILDCARD: z.stringbool().default(true),
   EVENT_EMITTER_DELIMITER: z.string().min(1).default('.'),
@@ -122,6 +127,29 @@ export const envValidationSchema = z.object({
   MAIL_RETRY_MAX_DELAY_MS: z.coerce.number().int().min(0).default(30_000),
 
   APP_URL: z.string().default('http://localhost:3000'),
+
+  JWT_SECRET: z.string().default(''),
+  AUTH_JWT_ISSUER: z.string().default(''),
+  AUTH_JWT_AUDIENCE: z.string().default('nestjs-boilerplate'),
+  AUTH_ACCESS_TOKEN_TTL: z.string().regex(durationPattern).default('15m'),
+  AUTH_REFRESH_TOKEN_TTL: z.string().regex(durationPattern).default('30d'),
+  AUTH_REFRESH_TOKEN_ABSOLUTE_TTL: z
+    .string()
+    .regex(durationPattern)
+    .default('90d'),
+  AUTH_SESSION_ABSOLUTE_TTL: z.string().regex(durationPattern).default('7d'),
+  AUTH_SESSION_IDLE_TTL: z.string().regex(durationPattern).default('1d'),
+  AUTH_SESSION_TOUCH_INTERVAL: z.string().regex(durationPattern).default('1m'),
+  AUTH_SESSION_COOKIE_NAME: z.string().default(''),
+  AUTH_SESSION_COOKIE_SECURE: z.stringbool().default(true),
+  AUTH_SESSION_COOKIE_SAME_SITE: z
+    .enum(['lax', 'strict', 'none'])
+    .default('lax'),
+  AUTH_EMAIL_VERIFICATION_PATH: z.string().default('/verify-email'),
+  AUTH_PASSWORD_RESET_PATH: z.string().default('/reset-password'),
+  AUTH_PASSWORD_LOG_N: z.coerce.number().int().min(10).max(22).default(17),
+  AUTH_ALLOW_IN_MEMORY_STORAGE: z.stringbool().default(false),
+
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   STORAGE_ROOT: z.string().default('storage'),
   STORAGE_SIGNING_KEY: z.string().default(''),
