@@ -3,6 +3,7 @@ export * from './openapi.config.js';
 
 export * from './app.config.js';
 export * from './cache.config.js';
+export * from './cors.config.js';
 export * from './csrf.config.js';
 export * from './event-emitter.config.js';
 export * from './http-client.config.js';
