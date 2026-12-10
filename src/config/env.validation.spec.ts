@@ -34,6 +34,8 @@ describe('envValidationSchema', () => {
         CACHE_REDIS_READ_URLS: '',
         REDIS_URL: '',
         DATABASE_ENABLED: false,
+        DATABASE_URL: '',
+        DATABASE_READ_URLS: '',
         DATABASE_HOST: '127.0.0.1',
         DATABASE_PORT: 5432,
         DATABASE_USERNAME: 'postgres',
@@ -141,6 +143,20 @@ describe('envValidationSchema', () => {
           CACHE_REDIS_READ_URLS: 'redis://replica-1:6379,not-a-url',
         })[0].path,
       ).toEqual(['CACHE_REDIS_READ_URLS']);
+    });
+
+    it('rejects an invalid DATABASE_URL', () => {
+      expect(parseIssues({ DATABASE_URL: 'not-a-url' })[0].path).toEqual([
+        'DATABASE_URL',
+      ]);
+    });
+
+    it('rejects an invalid DATABASE_READ_URLS entry', () => {
+      expect(
+        parseIssues({
+          DATABASE_READ_URLS: 'postgres://replica:5432/app,not-a-url',
+        })[0].path,
+      ).toEqual(['DATABASE_READ_URLS']);
     });
   });
 

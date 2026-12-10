@@ -41,6 +41,19 @@ export const envValidationSchema = z.object({
   REDIS_URL: z.union([z.url(), z.literal('')]).default(''),
 
   DATABASE_ENABLED: z.stringbool().default(false),
+  DATABASE_URL: z.union([z.url(), z.literal('')]).default(''),
+  DATABASE_READ_URLS: z
+    .string()
+    .default('')
+    .refine(
+      (value) =>
+        value
+          .split(',')
+          .map((url) => url.trim())
+          .filter((url) => url.length > 0)
+          .every((url) => z.url().safeParse(url).success),
+      { message: 'Every DATABASE_READ_URLS entry must be a URL' },
+    ),
   DATABASE_HOST: z.string().default('127.0.0.1'),
   DATABASE_PORT: z.coerce.number().int().min(1).max(65_535).default(5432),
   DATABASE_USERNAME: z.string().default('postgres'),

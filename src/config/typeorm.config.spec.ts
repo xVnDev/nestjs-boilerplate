@@ -7,6 +7,8 @@ const originalEnv = process.env;
 
 const envKeys = [
   'DATABASE_ENABLED',
+  'DATABASE_URL',
+  'DATABASE_READ_URLS',
   'DATABASE_HOST',
   'DATABASE_PORT',
   'DATABASE_USERNAME',
@@ -84,6 +86,7 @@ describe('typeormConfig', () => {
   });
 
   it('treats empty connection values as unset', () => {
+    process.env.DATABASE_URL = '';
     process.env.DATABASE_HOST = '';
     process.env.DATABASE_USERNAME = '';
     process.env.DATABASE_PASSWORD = '';
@@ -97,6 +100,99 @@ describe('typeormConfig', () => {
       database: 'nestjs_boilerplate',
       schema: 'public',
     });
+  });
+
+  it('uses DATABASE_URL as the whole primary connection', () => {
+    process.env.DATABASE_URL = 'postgres://app:secret@db.internal:5433/app';
+    process.env.DATABASE_HOST = 'ignored.internal';
+
+    const config = loadConfig();
+
+    expect(config).toMatchObject({
+      url: 'postgres://app:secret@db.internal:5433/app',
+      ssl: false,
+    });
+    expect(config).not.toHaveProperty('host');
+  });
+
+  it('keeps the primary when DATABASE_READ_URLS is unset', () => {
+    process.env.DATABASE_URL = 'postgres://primary:5432/app';
+
+    expect(loadConfig()).not.toHaveProperty('replication');
+  });
+
+  it('sends reads to the replicas in DATABASE_READ_URLS', () => {
+    process.env.DATABASE_URL = 'postgres://primary:5432/app';
+    process.env.DATABASE_READ_URLS =
+      ' postgres://replica-1:5432/app , postgres://replica-2:5432/app ';
+
+    const config = loadConfig();
+
+    expect(config).toMatchObject({
+      replication: {
+        master: { url: 'postgres://primary:5432/app', ssl: false },
+        slaves: [
+          { url: 'postgres://replica-1:5432/app', ssl: false },
+          { url: 'postgres://replica-2:5432/app', ssl: false },
+        ],
+        defaultMode: 'slave',
+      },
+    });
+    expect(config).not.toHaveProperty('host');
+  });
+
+  it('builds the master from the discrete settings without DATABASE_URL', () => {
+    process.env.DATABASE_HOST = 'primary.internal';
+    process.env.DATABASE_PORT = '5433';
+    process.env.DATABASE_USERNAME = 'app';
+    process.env.DATABASE_PASSWORD = 'secret';
+    process.env.DATABASE_NAME = 'app';
+    process.env.DATABASE_READ_URLS = 'postgres://replica:5432/app';
+
+    expect(loadConfig()).toMatchObject({
+      replication: {
+        master: {
+          host: 'primary.internal',
+          port: 5433,
+          username: 'app',
+          password: 'secret',
+          database: 'app',
+          ssl: false,
+        },
+        slaves: [{ url: 'postgres://replica:5432/app', ssl: false }],
+      },
+    });
+  });
+
+  it('applies the TLS options to the master and every replica', () => {
+    process.env.DATABASE_SSL = 'true';
+    process.env.DATABASE_URL = 'postgres://primary:5432/app';
+    process.env.DATABASE_READ_URLS = 'postgres://replica:5432/app';
+
+    expect(loadConfig()).toMatchObject({
+      replication: {
+        master: { ssl: { rejectUnauthorized: false } },
+        slaves: [{ ssl: { rejectUnauthorized: false } }],
+      },
+    });
+  });
+
+  it('ignores empty entries in DATABASE_READ_URLS', () => {
+    process.env.DATABASE_READ_URLS = ' , ';
+
+    expect(loadConfig()).not.toHaveProperty('replication');
+  });
+
+  it('rejects an invalid DATABASE_URL', () => {
+    process.env.DATABASE_URL = 'not-a-url';
+
+    expect(() => loadConfig()).toThrow();
+  });
+
+  it('rejects an invalid DATABASE_READ_URLS entry', () => {
+    process.env.DATABASE_READ_URLS = 'postgres://replica:5432/app,not-a-url';
+
+    expect(() => loadConfig()).toThrow();
   });
 
   it('rejects an invalid port', () => {

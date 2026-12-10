@@ -25,6 +25,8 @@ declare namespace NodeJS {
     REDIS_URL?: string;
 
     DATABASE_ENABLED?: string;
+    DATABASE_URL?: string;
+    DATABASE_READ_URLS?: string;
     DATABASE_HOST?: string;
     DATABASE_PORT?: string;
     DATABASE_USERNAME?: string;
