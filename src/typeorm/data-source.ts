@@ -6,6 +6,9 @@ import {
   type TypeOrmConfig,
 } from '../config/typeorm.config.js';
 import { EmailTokenEntity } from '../modules/auth/entities/email-token.entity.js';
+import { MfaAuthenticatorEntity } from '../modules/auth/entities/mfa-authenticator.entity.js';
+import { MfaFailureEntity } from '../modules/auth/entities/mfa-failure.entity.js';
+import { MfaRecoveryCodeEntity } from '../modules/auth/entities/mfa-recovery-code.entity.js';
 import {
   RefreshTokenEntity,
   RefreshTokenFamilyEntity,
@@ -38,6 +41,9 @@ export const dataSourceOptions = (): DataSourceOptions => {
       RefreshTokenFamilyEntity,
       RefreshTokenEntity,
       EmailTokenEntity,
+      MfaAuthenticatorEntity,
+      MfaRecoveryCodeEntity,
+      MfaFailureEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.
