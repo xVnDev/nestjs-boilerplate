@@ -25,8 +25,12 @@ const pair: TokenPair = {
 
 const createController = () => {
   const credentials = { register: vi.fn(), verify: vi.fn() };
-  const signInService = { signIn: vi.fn() };
-  const tokens = { issue: vi.fn(), refresh: vi.fn() };
+  const signInService = {
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+    signOutEverywhere: vi.fn(),
+  };
+  const tokens = { issue: vi.fn(), refresh: vi.fn(), revoke: vi.fn() };
   const controller = new AuthController(
     credentials as unknown as CredentialsService,
     signInService as unknown as SignInService,
@@ -84,6 +88,20 @@ describe('AuthController', () => {
     expect(signInService.signIn).not.toHaveBeenCalled();
   });
 
+  it('ends the browser session', async () => {
+    const { controller, signInService } = createController();
+
+    await expect(controller.signOut()).resolves.toBeUndefined();
+    expect(signInService.signOut).toHaveBeenCalledOnce();
+  });
+
+  it('ends every session of the signed-in user', async () => {
+    const { controller, signInService } = createController();
+
+    await expect(controller.signOutEverywhere(user)).resolves.toBeUndefined();
+    expect(signInService.signOutEverywhere).toHaveBeenCalledWith('user');
+  });
+
   it('issues a token pair to a token client', async () => {
     const { controller, credentials, tokens } = createController();
     credentials.verify.mockResolvedValue(user);
@@ -122,5 +140,14 @@ describe('AuthController', () => {
       controller.refreshTokens({ refreshToken: 'refresh' }),
     ).resolves.toBe(pair);
     expect(tokens.refresh).toHaveBeenCalledWith('refresh');
+  });
+
+  it('revokes a refresh token', async () => {
+    const { controller, tokens } = createController();
+
+    await expect(
+      controller.revokeTokens({ refreshToken: 'refresh' }),
+    ).resolves.toBeUndefined();
+    expect(tokens.revoke).toHaveBeenCalledWith('refresh');
   });
 });
