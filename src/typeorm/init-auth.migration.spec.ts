@@ -1,5 +1,5 @@
 import type { QueryRunner } from 'typeorm';
-import { InitAuth1796880798000 } from './1796880798000-InitAuth.js';
+import { InitAuth1796880798000 } from './migrations/1796880798000-InitAuth.js';
 
 const statements = async () => {
   const query = vi.fn().mockResolvedValue(undefined);
