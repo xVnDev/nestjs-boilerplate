@@ -48,6 +48,13 @@ export class UsersRepository {
     return this.findOne({ id });
   }
 
+  /** Every account, oldest first: the staff listing. */
+  async list(): Promise<User[]> {
+    const entities = await this.users.find({ order: { createdAt: 'ASC' } });
+
+    return entities.map(toUser);
+  }
+
   async findByEmail(email: string): Promise<User | undefined> {
     return this.findOne({ email: normalizeEmail(email) });
   }
@@ -93,8 +100,11 @@ export class UsersRepository {
     return (result.affected ?? 0) > 0;
   }
 
-  async updateRoles(id: string, roles: Role[]): Promise<void> {
-    await this.users.update({ id }, { roles });
+  /** Resolves `false` when the user is gone, so a route can answer 404. */
+  async updateRoles(id: string, roles: Role[]): Promise<boolean> {
+    const result = await this.users.update({ id }, { roles });
+
+    return (result.affected ?? 0) > 0;
   }
 
   private async findOne(
