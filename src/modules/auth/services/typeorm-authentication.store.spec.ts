@@ -383,7 +383,9 @@ describe('TypeOrmAuthenticationStore', () => {
       });
 
       expect(query.mock.calls[2][1]).toEqual([3]);
-      expect(query.mock.calls[2][0]).toContain('ORDER BY expires_at');
+      expect(query.mock.calls[2][0]).toContain(
+        'ORDER BY expires_at DESC, created_at DESC',
+      );
     });
 
     it('stores the fingerprint of a reset token', async () => {

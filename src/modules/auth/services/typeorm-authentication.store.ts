@@ -307,7 +307,7 @@ export class TypeOrmAuthenticationStore
       `DELETE FROM email_tokens
         WHERE id IN (
           SELECT id FROM email_tokens
-           ORDER BY expires_at, created_at
+           ORDER BY expires_at DESC, created_at DESC, id DESC
            OFFSET $1
         )`,
       [this.maxPendingEmailTokens],
