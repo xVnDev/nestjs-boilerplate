@@ -44,6 +44,7 @@
     "migration:show": "npm run typeorm -- migration:show -d src/typeorm/data-source.ts"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@keyv/redis": "^5.1.6",
     "@nestjs/authentication": "^1.0.0",
     "@nestjs/authorization": "^1.0.0",
