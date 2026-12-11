@@ -23,8 +23,27 @@ import {
   type TokenPair,
 } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import {
+  ApiAcceptedResponse,
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiTooManyRequestsResponse,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
+import { openApiExamples } from '../../../common/openapi/examples.js';
 import type { User } from '../../users/users.types.js';
+import {
+  EmailVerificationSentDto,
+  SessionsResponseDto,
+  TokenPairDto,
+  UserResponseDto,
+} from '../dto/auth-response.dto.js';
 import { EmailVerificationDto } from '../dto/email-verification.dto.js';
 import { PasswordForgotDto } from '../dto/password-forgot.dto.js';
 import { PasswordResetDto } from '../dto/password-reset.dto.js';
@@ -92,6 +111,20 @@ export class AuthController {
   @Public()
   @Throttle({ default: { limit: 10, ttl: hours(1) } })
   @SkipThrottle({ account: true })
+  @ApiCreatedResponse({
+    type: UserResponseDto.Output,
+    description:
+      'The new account. The response also sets the `HttpOnly` session cookie.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body has no valid email address or password.',
+  })
+  @ApiConflictResponse({
+    description: 'An account with this email address already exists.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many sign-up attempts from this client.',
+  })
   @Post('sign-up')
   async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
     const user = await this.credentials.register(body);
@@ -109,6 +142,20 @@ export class AuthController {
   })
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: UserResponseDto.Output,
+    description:
+      'The signed-in account. The response also sets the `HttpOnly` session cookie.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body has no valid email address or password.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The email address and password do not match an account.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many sign-in attempts from this client.',
+  })
   async signIn(@Body() body: SignInDto): Promise<UserResponse> {
     const user = await this.credentials.verify(body.email, body.password);
 
@@ -125,6 +172,10 @@ export class AuthController {
   @Public()
   @Post('sign-out')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description:
+      'The session is gone and its cookie is cleared. Without a session, it still answers 204.',
+  })
   async signOut(): Promise<void> {
     await this.signInService.signOut();
   }
@@ -133,6 +184,13 @@ export class AuthController {
   @Can.Anyone()
   @Post('sign-out-everywhere')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description:
+      'Every session and refresh-token family of the account is gone.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie or access token.',
+  })
   async signOutEverywhere(@CurrentUser() user: User): Promise<void> {
     await this.signInService.signOutEverywhere(user.id);
   }
@@ -140,6 +198,14 @@ export class AuthController {
   /** Lists the signed-in user's sessions, marking the one this request used. */
   @Can.Anyone()
   @Get('sessions')
+  @ApiOkResponse({
+    type: SessionsResponseDto.Output,
+    description:
+      'The account sessions, oldest first. The one this request used is marked `current`.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie or access token.',
+  })
   async listSessions(
     @CurrentUser() user: User,
     @CurrentSession() session: unknown,
@@ -167,6 +233,19 @@ export class AuthController {
   @Can.Anyone()
   @Delete('sessions/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiParam({
+    name: 'id',
+    description: 'The unique identifier of the session to end.',
+    example: openApiExamples.sessionId,
+    format: 'uuid',
+  })
+  @ApiNoContentResponse({ description: 'The session is gone.' })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie or access token.',
+  })
+  @ApiNotFoundResponse({
+    description: 'No live session with this id belongs to the account.',
+  })
   async revokeSession(
     @Param('id') id: string,
     @CurrentUser() user: User,
@@ -184,6 +263,19 @@ export class AuthController {
   })
   @Post('token')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: TokenPairDto.Output,
+    description: 'An access token and the refresh token that replaces it.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body has no valid email address or password.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The email address and password do not match an account.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many token requests from this client.',
+  })
   async issueTokens(@Body() body: SignInDto): Promise<TokenPair> {
     const user = await this.credentials.verify(body.email, body.password);
 
@@ -210,6 +302,20 @@ export class AuthController {
   })
   @Post('token/refresh')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: TokenPairDto.Output,
+    description:
+      'A new access token and a new refresh token. The spent refresh token no longer works.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body does not carry a refresh token.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The refresh token is unknown, expired, or already spent.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many refresh attempts from this client.',
+  })
   refreshTokens(@Body() body: RefreshTokenDto): Promise<TokenPair> {
     return this.tokens.refresh(body.refreshToken);
   }
@@ -221,6 +327,13 @@ export class AuthController {
   @Public()
   @Post('token/revoke')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description:
+      'The refresh token is gone. An unknown token answers 204 too, so the route does not reveal which tokens exist.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body does not carry a refresh token.',
+  })
   async revokeTokens(@Body() body: RevokeTokenDto): Promise<void> {
     await this.tokens.revoke(body.refreshToken);
   }
@@ -229,6 +342,12 @@ export class AuthController {
   @Public()
   @Post('email/verify')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description: 'The link was valid and the email address is now verified.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The verification token is unknown, used, or expired.',
+  })
   async verifyEmail(@Body() body: EmailVerificationDto): Promise<void> {
     const verified = await this.verification.verify(body.token);
 
@@ -241,6 +360,14 @@ export class AuthController {
   @Can.Anyone()
   @Post('email/verification')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiAcceptedResponse({
+    type: EmailVerificationSentDto.Output,
+    description:
+      'Whether the verification mail went out. A second request within a minute answers `sent: false`.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie or access token.',
+  })
   resendEmailVerification(
     @CurrentUser() user: User,
   ): Promise<{ sent: boolean }> {
@@ -258,6 +385,16 @@ export class AuthController {
   })
   @Post('password/forgot')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiAcceptedResponse({
+    description:
+      'The request is accepted whether or not the address has an account, so the route cannot be used to find out which ones do.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The body has no valid email address.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many reset requests from this client.',
+  })
   forgotPassword(@Body() body: PasswordForgotDto): void {
     this.accountMail.requestPasswordReset(body.email);
   }
@@ -266,6 +403,13 @@ export class AuthController {
   @Public()
   @Post('password/reset')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description:
+      'The password changed and the account sessions ended. Sign in again with the new password.',
+  })
+  @ApiBadRequestResponse({
+    description: 'The reset token is unknown, used, or expired.',
+  })
   async resetPassword(@Body() body: PasswordResetDto): Promise<void> {
     const result = await this.accountMail.resetPassword(
       body.token,
