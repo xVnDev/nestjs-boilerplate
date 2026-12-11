@@ -12,6 +12,7 @@ describe('MeController', () => {
       updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     };
 
-    expect(new MeController().find(user)).toBe(user);
+    const users = { updateEmail: vi.fn(), findById: vi.fn() };
+    expect(new MeController(users as never).find(user)).toBe(user);
   });
 });
