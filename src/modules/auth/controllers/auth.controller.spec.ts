@@ -1,5 +1,9 @@
 import { UnauthorizedException } from '@nestjs/common';
-import type { SignInService } from '@nestjs/authentication';
+import type {
+  SignInService,
+  TokenPair,
+  TokenService,
+} from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
 import { AuthController } from './auth.controller.js';
 import type { CredentialsService } from '../services/credentials.service.js';
@@ -13,15 +17,23 @@ const user: User = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
+const pair: TokenPair = {
+  accessToken: 'access',
+  expiresIn: 900,
+  refreshToken: 'refresh',
+};
+
 const createController = () => {
   const credentials = { register: vi.fn(), verify: vi.fn() };
   const signInService = { signIn: vi.fn() };
+  const tokens = { issue: vi.fn(), refresh: vi.fn() };
   const controller = new AuthController(
     credentials as unknown as CredentialsService,
     signInService as unknown as SignInService,
+    tokens as unknown as TokenService,
   );
 
-  return { controller, credentials, signInService };
+  return { controller, credentials, signInService, tokens };
 };
 
 describe('AuthController', () => {
@@ -70,5 +82,45 @@ describe('AuthController', () => {
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(signInService.signIn).not.toHaveBeenCalled();
+  });
+
+  it('issues a token pair to a token client', async () => {
+    const { controller, credentials, tokens } = createController();
+    credentials.verify.mockResolvedValue(user);
+    tokens.issue.mockResolvedValue(pair);
+
+    await expect(
+      controller.issueTokens({
+        email: 'ada@example.com',
+        password: 'correct horse',
+      }),
+    ).resolves.toBe(pair);
+    expect(tokens.issue).toHaveBeenCalledWith('user', {
+      method: 'password',
+      claims: { amr: ['pwd'] },
+    });
+  });
+
+  it('rejects a token request with a wrong password', async () => {
+    const { controller, credentials, tokens } = createController();
+    credentials.verify.mockResolvedValue(undefined);
+
+    await expect(
+      controller.issueTokens({
+        email: 'ada@example.com',
+        password: 'wrong password',
+      }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(tokens.issue).not.toHaveBeenCalled();
+  });
+
+  it('rotates a refresh token', async () => {
+    const { controller, tokens } = createController();
+    tokens.refresh.mockResolvedValue(pair);
+
+    await expect(
+      controller.refreshTokens({ refreshToken: 'refresh' }),
+    ).resolves.toBe(pair);
+    expect(tokens.refresh).toHaveBeenCalledWith('refresh');
   });
 });

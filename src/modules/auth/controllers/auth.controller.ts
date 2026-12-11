@@ -6,8 +6,14 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Public, SignInService } from '@nestjs/authentication';
+import {
+  Public,
+  SignInService,
+  TokenService,
+  type TokenPair,
+} from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
+import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { SignInDto } from '../dto/sign-in.dto.js';
 import { SignUpDto } from '../dto/sign-up.dto.js';
 import { CredentialsService } from '../services/credentials.service.js';
@@ -22,16 +28,20 @@ const invalidCredentials = (): UnauthorizedException =>
   new UnauthorizedException('Invalid email or password');
 
 /**
- * Signing up and signing in with an email address and a password.
+ * Signing in, and the tokens mobile and API clients sign in with.
  *
  * Browsers get an `HttpOnly` session cookie, set by `SignInService` on this
- * response. Every route here is `@Public()`: signing in is what a guest does.
+ * response. Clients that keep tokens post to `/auth/token` and exchange the
+ * refresh token they get for a new pair at `/auth/token/refresh`.
+ *
+ * Every route here is `@Public()`: signing in is what a guest does.
  */
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly credentials: CredentialsService,
     private readonly signInService: SignInService,
+    private readonly tokens: TokenService,
   ) {}
 
   /** Creates an account and signs the browser in. */
@@ -58,5 +68,30 @@ export class AuthController {
     await this.signInService.signIn(user.id, { method: 'password' });
 
     return { user };
+  }
+
+  /** Signs a token client in: an access token and a refresh token. */
+  @Public()
+  @Post('token')
+  @HttpCode(HttpStatus.OK)
+  async issueTokens(@Body() body: SignInDto): Promise<TokenPair> {
+    const user = await this.credentials.verify(body.email, body.password);
+
+    if (!user) {
+      throw invalidCredentials();
+    }
+
+    return this.tokens.issue(user.id, {
+      method: 'password',
+      claims: { amr: ['pwd'] },
+    });
+  }
+
+  /** Spends a refresh token: a new access token, and a new refresh token. */
+  @Public()
+  @Post('token/refresh')
+  @HttpCode(HttpStatus.OK)
+  refreshTokens(@Body() body: RefreshTokenDto): Promise<TokenPair> {
+    return this.tokens.refresh(body.refreshToken);
   }
 }
