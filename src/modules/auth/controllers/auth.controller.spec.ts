@@ -1,11 +1,14 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import type {
+  EmailVerificationService,
+  PasswordResetResult,
   SignInService,
   TokenPair,
   TokenService,
 } from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
 import { AuthController } from './auth.controller.js';
+import type { AccountMailService } from '../services/account-mail.service.js';
 import type { CredentialsService } from '../services/credentials.service.js';
 
 const user: User = {
@@ -23,6 +26,8 @@ const pair: TokenPair = {
   refreshToken: 'refresh',
 };
 
+const resetResult: PasswordResetResult = { userId: 'user' };
+
 const createController = () => {
   const credentials = { register: vi.fn(), verify: vi.fn() };
   const signInService = {
@@ -31,18 +36,34 @@ const createController = () => {
     signOutEverywhere: vi.fn(),
   };
   const tokens = { issue: vi.fn(), refresh: vi.fn(), revoke: vi.fn() };
+  const verification = { verify: vi.fn() };
+  const accountMail = {
+    sendVerification: vi.fn(),
+    requestPasswordReset: vi.fn(),
+    resetPassword: vi.fn(),
+  };
   const controller = new AuthController(
     credentials as unknown as CredentialsService,
     signInService as unknown as SignInService,
     tokens as unknown as TokenService,
+    verification as unknown as EmailVerificationService,
+    accountMail as unknown as AccountMailService,
   );
 
-  return { controller, credentials, signInService, tokens };
+  return {
+    controller,
+    credentials,
+    signInService,
+    tokens,
+    verification,
+    accountMail,
+  };
 };
 
 describe('AuthController', () => {
   it('creates an account and signs the browser in', async () => {
-    const { controller, credentials, signInService } = createController();
+    const { controller, credentials, signInService, accountMail } =
+      createController();
     credentials.register.mockResolvedValue(user);
 
     await expect(
@@ -58,6 +79,7 @@ describe('AuthController', () => {
     expect(signInService.signIn).toHaveBeenCalledWith('user', {
       method: 'password',
     });
+    expect(accountMail.sendVerification).toHaveBeenCalledWith(user);
   });
 
   it('signs the browser in with a correct password', async () => {
@@ -149,5 +171,70 @@ describe('AuthController', () => {
       controller.revokeTokens({ refreshToken: 'refresh' }),
     ).resolves.toBeUndefined();
     expect(tokens.revoke).toHaveBeenCalledWith('refresh');
+  });
+
+  it('burns a verification link', async () => {
+    const { controller, verification } = createController();
+    verification.verify.mockResolvedValue({
+      userId: 'user',
+      email: 'ada@example.com',
+    });
+
+    await expect(
+      controller.verifyEmail({ token: 'verify' }),
+    ).resolves.toBeUndefined();
+    expect(verification.verify).toHaveBeenCalledWith('verify');
+  });
+
+  it('rejects an unknown or expired verification link', async () => {
+    const { controller, verification } = createController();
+    verification.verify.mockResolvedValue(null);
+
+    await expect(
+      controller.verifyEmail({ token: 'used' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('mails a new verification link', async () => {
+    const { controller, accountMail } = createController();
+    accountMail.sendVerification.mockResolvedValue({ sent: true });
+
+    await expect(controller.resendEmailVerification(user)).resolves.toEqual({
+      sent: true,
+    });
+    expect(accountMail.sendVerification).toHaveBeenCalledWith(user);
+  });
+
+  it('starts a password reset for any address', () => {
+    const { controller, accountMail } = createController();
+
+    expect(() =>
+      controller.forgotPassword({ email: 'ada@example.com' }),
+    ).not.toThrow();
+    expect(accountMail.requestPasswordReset).toHaveBeenCalledWith(
+      'ada@example.com',
+    );
+  });
+
+  it('sets a new password from a reset link', async () => {
+    const { controller, accountMail } = createController();
+    accountMail.resetPassword.mockResolvedValue(resetResult);
+
+    await expect(
+      controller.resetPassword({ token: 'reset', password: 'new password' }),
+    ).resolves.toBeUndefined();
+    expect(accountMail.resetPassword).toHaveBeenCalledWith(
+      'reset',
+      'new password',
+    );
+  });
+
+  it('rejects an unknown or expired reset link', async () => {
+    const { controller, accountMail } = createController();
+    accountMail.resetPassword.mockResolvedValue(null);
+
+    await expect(
+      controller.resetPassword({ token: 'used', password: 'new password' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
