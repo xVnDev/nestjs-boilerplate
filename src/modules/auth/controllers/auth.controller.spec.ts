@@ -84,13 +84,14 @@ describe('AuthController', () => {
     const { controller, credentials, signInService, accountMail } =
       createController();
     credentials.register.mockResolvedValue(user);
+    signInService.signIn.mockResolvedValue({ session: { mfa: undefined } });
 
     await expect(
       controller.signUp({
         email: 'ada@example.com',
         password: 'correct horse',
       }),
-    ).resolves.toEqual({ user });
+    ).resolves.toEqual({ user, mfaRequired: undefined });
     expect(credentials.register).toHaveBeenCalledWith({
       email: 'ada@example.com',
       password: 'correct horse',
@@ -104,13 +105,14 @@ describe('AuthController', () => {
   it('signs the browser in with a correct password', async () => {
     const { controller, credentials, signInService } = createController();
     credentials.verify.mockResolvedValue(user);
+    signInService.signIn.mockResolvedValue({ session: { mfa: undefined } });
 
     await expect(
       controller.signIn({
         email: 'ada@example.com',
         password: 'correct horse',
       }),
-    ).resolves.toEqual({ user });
+    ).resolves.toEqual({ user, mfaRequired: undefined });
     expect(signInService.signIn).toHaveBeenCalledWith('user', {
       method: 'password',
     });
@@ -216,6 +218,19 @@ describe('AuthController', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it('returns mfaRequired when session sign-in is pending MFA', async () => {
+    const { controller, credentials, signInService } = createController();
+    credentials.verify.mockResolvedValue(user);
+    signInService.signIn.mockResolvedValue({ session: { mfa: 'pending' } });
+
+    await expect(
+      controller.signIn({
+        email: 'ada@example.com',
+        password: 'correct horse',
+      }),
+    ).resolves.toEqual({ user, mfaRequired: true });
+  });
+
   it('issues a token pair to a token client', async () => {
     const { controller, credentials, tokens } = createController();
     credentials.verify.mockResolvedValue(user);
@@ -225,11 +240,28 @@ describe('AuthController', () => {
       controller.issueTokens({
         email: 'ada@example.com',
         password: 'correct horse',
-      }),
+      } as never),
     ).resolves.toBe(pair);
     expect(tokens.issue).toHaveBeenCalledWith('user', {
       method: 'password',
       claims: { amr: ['pwd'] },
+      secondFactor: undefined,
+    });
+  });
+
+  it('returns mfaRequired for token clients when MFA is needed', async () => {
+    const { controller, credentials, tokens } = createController();
+    credentials.verify.mockResolvedValue(user);
+    tokens.issue.mockRejectedValue({ code: 'mfa_required' });
+
+    await expect(
+      controller.issueTokens({
+        email: 'ada@example.com',
+        password: 'correct horse',
+      } as never),
+    ).resolves.toEqual({
+      mfaRequired: true,
+      methods: ['totp', 'recovery-code'],
     });
   });
 

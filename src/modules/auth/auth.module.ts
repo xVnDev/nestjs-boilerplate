@@ -1,6 +1,7 @@
 ﻿import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './controllers/auth.controller.js';
+import { MfaController } from './controllers/mfa.controller.js';
 import { AuthEmailVerificationHandler } from './handlers/email-verification.handler.js';
 import { AuthPasswordResetHandler } from './handlers/password-reset.handler.js';
 import { JwtAuth } from './providers/jwt-auth.provider.js';
@@ -18,7 +19,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
  */
 @Module({
   imports: [UsersModule],
-  controllers: [AuthController],
+  controllers: [AuthController, MfaController],
   providers: [
     CredentialsService,
     AccountMailService,
