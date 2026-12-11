@@ -3,6 +3,8 @@ import type { DataSource } from 'typeorm';
 import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
 
 const createStore = (maxPendingEmailTokens?: number) => {
+  // A SELECT answers its rows; a DELETE or UPDATE with RETURNING answers
+  // `[rows, rowCount]`, so the tests of those say so.
   const query = vi.fn().mockResolvedValue([]);
   const registerSource = vi.fn();
   const dataSource = { query } as unknown as DataSource;
@@ -139,10 +141,10 @@ describe('TypeOrmAuthenticationStore', () => {
 
     it('reports whether the delete removed the session', async () => {
       const { store, query } = createStore();
-      query.mockResolvedValueOnce([{ id: 'session' }]);
+      query.mockResolvedValueOnce([[{ id: 'session' }], 1]);
       await expect(store.deleteSession('session')).resolves.toBe(true);
 
-      query.mockResolvedValueOnce([]);
+      query.mockResolvedValueOnce([[], 0]);
       await expect(store.deleteSession('session')).resolves.toBe(false);
     });
 
@@ -275,12 +277,12 @@ describe('TypeOrmAuthenticationStore', () => {
 
     it('marks a token used only once', async () => {
       const { store, query } = createStore();
-      query.mockResolvedValueOnce([{ id: 'token' }]);
+      query.mockResolvedValueOnce([[{ id: 'token' }], 1]);
       await expect(store.markRefreshTokenUsed('token', usedAt)).resolves.toBe(
         true,
       );
 
-      query.mockResolvedValueOnce([]);
+      query.mockResolvedValueOnce([[], 0]);
       await expect(store.markRefreshTokenUsed('token', usedAt)).resolves.toBe(
         false,
       );
@@ -410,7 +412,7 @@ describe('TypeOrmAuthenticationStore', () => {
 
     it('consumes a token of the asked purpose', async () => {
       const { store, query } = createStore();
-      query.mockResolvedValueOnce([row]);
+      query.mockResolvedValueOnce([[row], 1]);
 
       await expect(
         store.consumeEmailToken('token', 'password-reset'),
@@ -428,7 +430,7 @@ describe('TypeOrmAuthenticationStore', () => {
 
     it('leaves a consumed token without fingerprint bare', async () => {
       const { store, query } = createStore();
-      query.mockResolvedValueOnce([{ ...row, fingerprint: null }]);
+      query.mockResolvedValueOnce([[{ ...row, fingerprint: null }], 1]);
 
       await expect(
         store.consumeEmailToken('token', 'email-verification'),
@@ -443,7 +445,8 @@ describe('TypeOrmAuthenticationStore', () => {
     });
 
     it('reports an unknown token', async () => {
-      const { store } = createStore();
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[], 0]);
 
       await expect(
         store.consumeEmailToken('token', 'password-reset'),

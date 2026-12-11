@@ -155,7 +155,8 @@ export class TypeOrmAuthenticationStore
   }
 
   async deleteSession(id: string): Promise<boolean> {
-    const rows = await this.dataSource.query<IdRow[]>(
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
       `DELETE FROM sessions WHERE id = $1 RETURNING id`,
       [id],
     );
@@ -231,7 +232,8 @@ export class TypeOrmAuthenticationStore
   }
 
   async markRefreshTokenUsed(id: string, at: Date): Promise<boolean> {
-    const rows = await this.dataSource.query<IdRow[]>(
+    // TypeORM answers an UPDATE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
       `UPDATE refresh_tokens
           SET used_at = $2
         WHERE id = $1 AND used_at IS NULL
@@ -316,7 +318,8 @@ export class TypeOrmAuthenticationStore
     id: string,
     purpose: EmailTokenPurpose,
   ): Promise<EmailTokenRecord | undefined> {
-    const rows = await this.dataSource.query<EmailTokenRow[]>(
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[EmailTokenRow[], number]>(
       `DELETE FROM email_tokens
         WHERE id = $1 AND purpose = $2
         RETURNING id, purpose, user_id, email, fingerprint, created_at, expires_at`,
