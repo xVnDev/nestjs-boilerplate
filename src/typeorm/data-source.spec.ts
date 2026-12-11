@@ -1,5 +1,5 @@
 import { migrationFiles } from '../config/typeorm.config.js';
-import { AppDataSource, dataSourceOptions } from './data-source.js';
+import dataSource, { dataSourceOptions } from './data-source.js';
 
 describe('data source', () => {
   it('lists every entity for the CLI to generate against', () => {
@@ -26,6 +26,6 @@ describe('data source', () => {
   });
 
   it('exposes the connected data source the CLI loads', () => {
-    expect(AppDataSource.options.entities).toHaveLength(5);
+    expect(dataSource.options.entities).toHaveLength(5);
   });
 });
