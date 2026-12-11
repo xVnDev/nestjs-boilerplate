@@ -15,7 +15,10 @@ import {
   ApiParam,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { openApiExamples } from '../../../common/openapi/examples.js';
+import {
+  openApiExamples,
+  openApiResponseExamples,
+} from '../../../common/openapi/examples.js';
 import type { User } from '../users.types.js';
 import { UpdateRolesDto } from '../dto/update-roles.dto.js';
 import { UserDto, UsersResponseDto } from '../dto/user.dto.js';
@@ -43,6 +46,7 @@ export class UsersController {
   @ApiOkResponse({
     type: UsersResponseDto.Output,
     description: 'Every account, oldest first.',
+    example: openApiResponseExamples.usersResponse,
   })
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
@@ -60,6 +64,7 @@ export class UsersController {
   @ApiOkResponse({
     type: UserDto.Output,
     description: 'The account with this id.',
+    example: openApiResponseExamples.user,
   })
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
@@ -78,6 +83,7 @@ export class UsersController {
   @ApiOkResponse({
     type: UserDto.Output,
     description: 'The account, with the roles it now holds.',
+    example: openApiResponseExamples.user,
   })
   @ApiBadRequestResponse({
     description: 'The body does not name at least one known role.',
