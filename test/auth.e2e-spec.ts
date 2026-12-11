@@ -421,4 +421,80 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('authorization', () => {
+    it('keeps a customer out, and lets an admin through', async () => {
+      const customerAddress = email('customer');
+      const otherAddress = email('other');
+      const { user: customer, cookie } = await signUp(customerAddress);
+      const { user: other, cookie: otherCookie } = await signUp(otherAddress);
+
+      await request(http()).get('/users').set('Cookie', cookie).expect(403);
+      await request(http())
+        .get(`/users/${customer.id}`)
+        .set('Cookie', cookie)
+        .expect(200);
+      await request(http())
+        .get(`/users/${other.id}`)
+        .set('Cookie', cookie)
+        .expect(403);
+      await request(http())
+        .patch(`/users/${customer.id}/roles`)
+        .set('Cookie', cookie)
+        .send({ roles: ['admin'] })
+        .expect(403);
+
+      await dataSource.query(
+        `UPDATE "users" SET roles = ARRAY['admin'] WHERE id = $1`,
+        [customer.id],
+      );
+
+      const listed = await request(http())
+        .get('/users')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(listed.body.users.map((user: User) => user.id)).toEqual(
+        expect.arrayContaining([customer.id, other.id]),
+      );
+
+      const me = await request(http())
+        .get('/me')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(me.body.roles).toEqual(['admin']);
+
+      await request(http())
+        .get(`/users/${other.id}`)
+        .set('Cookie', cookie)
+        .expect(200);
+
+      const promoted = await request(http())
+        .patch(`/users/${other.id}/roles`)
+        .set('Cookie', cookie)
+        .send({ roles: ['staff'] })
+        .expect(200);
+      expect(promoted.body.roles).toEqual(['staff']);
+
+      await request(http())
+        .patch(`/users/${randomUUID()}/roles`)
+        .set('Cookie', cookie)
+        .send({ roles: ['staff'] })
+        .expect(404);
+
+      // Staff read the listing and any account, but do not change roles.
+      await request(http())
+        .get('/users')
+        .set('Cookie', otherCookie)
+        .expect(200);
+      await request(http())
+        .get(`/users/${customer.id}`)
+        .set('Cookie', otherCookie)
+        .expect(200);
+      await request(http())
+        .patch(`/users/${customer.id}/roles`)
+        .set('Cookie', otherCookie)
+        .send({ roles: ['customer'] })
+        .expect(403);
+    });
+  });
 });
