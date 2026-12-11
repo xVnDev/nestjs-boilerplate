@@ -1,4 +1,6 @@
 import type { Type } from '@nestjs/common';
+import { AuthModule } from '../modules/auth/auth.module.js';
+import { UsersModule } from '../modules/users/users.module.js';
 
 /**
  * One independently generated OpenAPI document.
@@ -24,6 +26,7 @@ export const adminOpenApiDocument: OpenApiDocumentConfig = {
   description:
     'Endpoints reserved for administrators. Every operation requires an elevated access token.',
   version: '1.0.0',
+  include: [AuthModule, UsersModule],
 };
 
 export const userOpenApiDocument: OpenApiDocumentConfig = {
@@ -32,6 +35,7 @@ export const userOpenApiDocument: OpenApiDocumentConfig = {
   title: 'User API',
   description: 'Endpoints available to every signed-in user.',
   version: '1.0.0',
+  include: [AuthModule, UsersModule],
 };
 
 /** Every document the application serves, one per audience. */

@@ -16,8 +16,10 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AppCacheModule } from './common/cache/cache.module.js';
+import { AuthStackModule } from './modules/auth/auth-stack.module.js';
 import {
   appConfig,
+  authConfig,
   cacheConfig,
   corsConfig,
   csrfConfig,
@@ -54,6 +56,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       expandVariables: true,
       load: [
         appConfig,
+        authConfig,
         corsConfig,
         csrfConfig,
         eventEmitterConfig,
@@ -92,6 +95,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // writes `.eml` files to `MAIL_DIRECTORY` instead of sending them. Bodies
     // are HTML templates in `src/mail/templates`, wrapped in `layout.html`.
     MailModule.forRoot(mailOptions()),
+    // Sign-in, sessions and permissions, registered under the same condition:
+    // the auth stack stores sessions, refresh tokens and emailed tokens in
+    // PostgreSQL. Once loaded it guards every route by default, so a handler
+    // needs `@Can*()` or `@Public()`.
+    ConditionalModule.registerWhen(AuthStackModule, isTypeormEnabled),
     // Files behind named disks: `StorageDisk` resolves to `private`,
     // `@InjectDisk('public')` to the public disk. Local in development, S3 in
     // production with `STORAGE_DRIVER=s3`.

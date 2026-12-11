@@ -7,11 +7,11 @@ import {
   Patch,
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
-import type { User } from './users.types.js';
-import { UpdateRolesDto } from './dto/update-roles.dto.js';
-import { routeParam } from '../../common/utils/route-param.util.js';
-import { UserPolicy } from './users.policy.js';
-import { UsersRepository } from './users.repository.js';
+import type { User } from '../users.types.js';
+import { UpdateRolesDto } from '../dto/update-roles.dto.js';
+import { routeParam } from '../../../common/utils/route-param.util.js';
+import { UserPolicy } from '../users.policy.js';
+import { UsersRepository } from '../users.repository.js';
 
 /**
  * Accounts for the staff pages. The policy decides who sees the listing, who

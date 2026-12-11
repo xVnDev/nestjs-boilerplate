@@ -111,6 +111,23 @@ describe('createOpenApiDocument', () => {
     expect(Object.keys(adminDocument.paths)).toEqual(['/admin/example']);
     expect(Object.keys(userDocument.paths)).toEqual(['/example']);
   });
+
+  it('offers the session cookie and the bearer token', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [AdminExampleModule],
+    });
+
+    expect(document.components?.securitySchemes).toMatchObject({
+      cookie: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: expect.stringMatching(/^(__Host-)?sid$/),
+      },
+      bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+    });
+    expect(document.security).toEqual([{ cookie: [] }, { bearer: [] }]);
+  });
 });
 
 describe('nestjs-zod openapi support', () => {

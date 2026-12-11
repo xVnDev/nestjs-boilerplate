@@ -1,4 +1,4 @@
-import type { User } from './users.types.js';
+import type { User } from '../users.types.js';
 import { MeController } from './me.controller.js';
 
 describe('MeController', () => {
