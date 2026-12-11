@@ -1,4 +1,5 @@
 import { Faker, base, en } from '@faker-js/faker';
+import type { HeaderObject } from '@nestjs/swagger';
 
 /**
  * One seeded faker for every example the OpenAPI documents show, so a schema
@@ -43,4 +44,64 @@ export const openApiExamples = {
   userAgent: faker.internet.userAgent(),
   ipAddress: faker.internet.ipv4(),
   sent: true,
+};
+
+const user = {
+  id: openApiExamples.userId,
+  email: openApiExamples.email,
+  emailVerified: false,
+  roles: openApiExamples.roles,
+  createdAt: openApiExamples.createdAt,
+  updatedAt: openApiExamples.updatedAt,
+};
+
+const session = {
+  id: openApiExamples.sessionId,
+  createdAt: openApiExamples.sessionCreatedAt,
+  expiresAt: openApiExamples.sessionExpiresAt,
+  lastActiveAt: openApiExamples.sessionLastActiveAt,
+  mfa: 'verified',
+  metadata: {
+    userAgent: openApiExamples.userAgent,
+    ipAddress: openApiExamples.ipAddress,
+  },
+  current: true,
+};
+
+/** The concrete bodies the response decorators show in the reference. */
+export const openApiResponseExamples = {
+  user,
+  userResponse: { user },
+  usersResponse: { users: [user] },
+  sessionsResponse: { sessions: [session] },
+  tokenPair: {
+    accessToken: openApiExamples.accessToken,
+    expiresIn: openApiExamples.expiresIn,
+    refreshToken: openApiExamples.refreshToken,
+  },
+  emailVerificationSent: { sent: openApiExamples.sent },
+};
+
+const sessionToken = faker.string.alphanumeric(43);
+const sessionCookie = `__Host-sid=${sessionToken}; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax`;
+const clearedSessionCookie = `__Host-sid=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
+
+/** The response headers a sign-in, a sign-out and a rate limit add. */
+export const openApiHeaders = {
+  sessionCookie: {
+    description:
+      'The `HttpOnly` session cookie. Browsers store it and send it on later requests.',
+    schema: { type: 'string' },
+    example: sessionCookie,
+  } satisfies HeaderObject,
+  clearedSessionCookie: {
+    description:
+      'Clears the session cookie. Only sent when the request carried one.',
+    schema: { type: 'string' },
+    example: clearedSessionCookie,
+  } satisfies HeaderObject,
+  retryAfter: {
+    description: 'How many seconds the client waits before it tries again.',
+    schema: { type: 'integer', example: 60 },
+  } satisfies HeaderObject,
 };
