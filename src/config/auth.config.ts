@@ -36,6 +36,23 @@ const pageUrl = (base: string, path: string): string =>
   new URL(path, base).toString();
 
 /**
+ * The session cookie name the package resolves from these options: the
+ * configured name, or `__Host-sid` when the cookie is secure with `Path=/`
+ * and no domain, `sid` otherwise.
+ */
+export const sessionCookieName = (
+  config: Pick<AuthConfig, 'session'>,
+): string => {
+  const session = config.session;
+
+  if (session?.cookieName) {
+    return session.cookieName;
+  }
+
+  return (session?.cookie?.secure ?? true) ? '__Host-sid' : 'sid';
+};
+
+/**
  * Sign-in, sessions and the emailed links that prove an address.
  *
  * Web clients sign in with an `HttpOnly` session cookie; mobile and API

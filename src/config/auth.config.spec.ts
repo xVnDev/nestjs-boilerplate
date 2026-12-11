@@ -1,4 +1,8 @@
-import { authConfig, type AuthConfig } from './auth.config.js';
+import {
+  authConfig,
+  sessionCookieName,
+  type AuthConfig,
+} from './auth.config.js';
 
 const loadConfig = () => authConfig() as AuthConfig;
 
@@ -161,6 +165,28 @@ describe('authConfig', () => {
       process.env.AUTH_SESSION_COOKIE_SAME_SITE = 'always';
 
       expect(() => loadConfig()).toThrow();
+    });
+  });
+
+  describe('sessionCookieName', () => {
+    it('uses the configured cookie name', () => {
+      process.env.AUTH_SESSION_COOKIE_NAME = 'session';
+
+      expect(sessionCookieName(loadConfig())).toBe('session');
+    });
+
+    it('prefixes the default cookie with __Host- when it is secure', () => {
+      expect(sessionCookieName(loadConfig())).toBe('__Host-sid');
+    });
+
+    it('keeps the unprefixed name when the cookie is not secure', () => {
+      process.env.AUTH_SESSION_COOKIE_SECURE = 'false';
+
+      expect(sessionCookieName(loadConfig())).toBe('sid');
+    });
+
+    it('defaults to the secure name without session options', () => {
+      expect(sessionCookieName({})).toBe('__Host-sid');
     });
   });
 });
