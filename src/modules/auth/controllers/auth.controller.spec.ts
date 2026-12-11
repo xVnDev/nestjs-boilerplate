@@ -1,6 +1,7 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import type {
   EmailVerificationService,
+  PasswordResetResult,
   SignInService,
   TokenPair,
   TokenService,
@@ -25,6 +26,8 @@ const pair: TokenPair = {
   refreshToken: 'refresh',
 };
 
+const resetResult: PasswordResetResult = { userId: 'user' };
+
 const createController = () => {
   const credentials = { register: vi.fn(), verify: vi.fn() };
   const signInService = {
@@ -36,6 +39,8 @@ const createController = () => {
   const verification = { verify: vi.fn() };
   const accountMail = {
     sendVerification: vi.fn(),
+    requestPasswordReset: vi.fn(),
+    resetPassword: vi.fn(),
   };
   const controller = new AuthController(
     credentials as unknown as CredentialsService,
@@ -198,5 +203,38 @@ describe('AuthController', () => {
       sent: true,
     });
     expect(accountMail.sendVerification).toHaveBeenCalledWith(user);
+  });
+
+  it('starts a password reset for any address', () => {
+    const { controller, accountMail } = createController();
+
+    expect(() =>
+      controller.forgotPassword({ email: 'ada@example.com' }),
+    ).not.toThrow();
+    expect(accountMail.requestPasswordReset).toHaveBeenCalledWith(
+      'ada@example.com',
+    );
+  });
+
+  it('sets a new password from a reset link', async () => {
+    const { controller, accountMail } = createController();
+    accountMail.resetPassword.mockResolvedValue(resetResult);
+
+    await expect(
+      controller.resetPassword({ token: 'reset', password: 'new password' }),
+    ).resolves.toBeUndefined();
+    expect(accountMail.resetPassword).toHaveBeenCalledWith(
+      'reset',
+      'new password',
+    );
+  });
+
+  it('rejects an unknown or expired reset link', async () => {
+    const { controller, accountMail } = createController();
+    accountMail.resetPassword.mockResolvedValue(null);
+
+    await expect(
+      controller.resetPassword({ token: 'used', password: 'new password' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

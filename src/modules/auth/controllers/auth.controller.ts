@@ -17,6 +17,8 @@ import {
 } from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
 import { EmailVerificationDto } from '../dto/email-verification.dto.js';
+import { PasswordForgotDto } from '../dto/password-forgot.dto.js';
+import { PasswordResetDto } from '../dto/password-reset.dto.js';
 import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { RevokeTokenDto } from '../dto/revoke-token.dto.js';
 import { SignInDto } from '../dto/sign-in.dto.js';
@@ -35,7 +37,7 @@ const invalidCredentials = (): UnauthorizedException =>
 
 /**
  * Signing in and out, the tokens mobile and API clients sign in with, and the
- * flow that proves an address.
+ * flows that prove an address and choose a new password.
  *
  * Browsers get an `HttpOnly` session cookie, set by `SignInService` on this
  * response. Clients that keep tokens post to `/auth/token` and exchange the
@@ -153,5 +155,31 @@ export class AuthController {
     @CurrentUser() user: User,
   ): Promise<{ sent: boolean }> {
     return this.accountMail.sendVerification(user);
+  }
+
+  /**
+   * Starts a password reset. Answers `202` at once for every address, so the
+   * route does not reveal which ones have accounts.
+   */
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  forgotPassword(@Body() body: PasswordForgotDto): void {
+    this.accountMail.requestPasswordReset(body.email);
+  }
+
+  /** Sets a new password from a reset link, and ends the account's sessions. */
+  @Public()
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(@Body() body: PasswordResetDto): Promise<void> {
+    const result = await this.accountMail.resetPassword(
+      body.token,
+      body.password,
+    );
+
+    if (!result) {
+      throw new BadRequestException('Invalid or expired reset link');
+    }
   }
 }

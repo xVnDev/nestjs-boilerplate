@@ -12,9 +12,9 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
 /**
  * The app's side of authentication: the two credential providers, the
  * password checks, the account mail flows, and the routes that sign in, sign
- * out and verify an address. The auth stack module imports it next to
- * `AuthenticationModule`, whose global registry and services these providers
- * use.
+ * out, verify an address and reset a password. The auth stack module imports
+ * it next to `AuthenticationModule`, whose global registry and services these
+ * providers use.
  */
 @Module({
   imports: [UsersModule],
