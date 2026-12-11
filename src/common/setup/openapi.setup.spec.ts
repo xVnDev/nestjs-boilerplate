@@ -208,6 +208,11 @@ describe('setupOpenApi', () => {
     expect(signIn.responses['200'].content['application/json'].schema).toEqual({
       $ref: '#/components/schemas/UserResponseDto_Output',
     });
+    expect(
+      signIn.responses['200'].content['application/json'].example,
+    ).toBeDefined();
+    expect(signIn.responses['200'].headers['Set-Cookie'].example).toBeDefined();
+    expect(paths['/users/{id}'].get.parameters[0].schema.example).toBeDefined();
     expect(signIn.responses['401'].description).toBeDefined();
     expect(user.email.description).toBeDefined();
     expect(user.email.example).toBeDefined();
