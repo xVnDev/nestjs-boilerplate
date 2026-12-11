@@ -36,7 +36,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
-import { openApiExamples } from '../../../common/openapi/examples.js';
+import {
+  openApiExamples,
+  openApiHeaders,
+  openApiResponseExamples,
+} from '../../../common/openapi/examples.js';
 import type { User } from '../../users/users.types.js';
 import {
   EmailVerificationSentDto,
@@ -115,6 +119,8 @@ export class AuthController {
     type: UserResponseDto.Output,
     description:
       'The new account. The response also sets the `HttpOnly` session cookie.',
+    example: openApiResponseExamples.userResponse,
+    headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
   @ApiBadRequestResponse({
     description: 'The body has no valid email address or password.',
@@ -124,6 +130,7 @@ export class AuthController {
   })
   @ApiTooManyRequestsResponse({
     description: 'Too many sign-up attempts from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   @Post('sign-up')
   async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
@@ -146,6 +153,8 @@ export class AuthController {
     type: UserResponseDto.Output,
     description:
       'The signed-in account. The response also sets the `HttpOnly` session cookie.',
+    example: openApiResponseExamples.userResponse,
+    headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
   @ApiBadRequestResponse({
     description: 'The body has no valid email address or password.',
@@ -155,6 +164,7 @@ export class AuthController {
   })
   @ApiTooManyRequestsResponse({
     description: 'Too many sign-in attempts from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   async signIn(@Body() body: SignInDto): Promise<UserResponse> {
     const user = await this.credentials.verify(body.email, body.password);
@@ -175,6 +185,7 @@ export class AuthController {
   @ApiNoContentResponse({
     description:
       'The session is gone and its cookie is cleared. Without a session, it still answers 204.',
+    headers: { 'Set-Cookie': openApiHeaders.clearedSessionCookie },
   })
   async signOut(): Promise<void> {
     await this.signInService.signOut();
@@ -187,6 +198,7 @@ export class AuthController {
   @ApiNoContentResponse({
     description:
       'Every session and refresh-token family of the account is gone.',
+    headers: { 'Set-Cookie': openApiHeaders.clearedSessionCookie },
   })
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
@@ -202,6 +214,7 @@ export class AuthController {
     type: SessionsResponseDto.Output,
     description:
       'The account sessions, oldest first. The one this request used is marked `current`.',
+    example: openApiResponseExamples.sessionsResponse,
   })
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
@@ -266,6 +279,7 @@ export class AuthController {
   @ApiOkResponse({
     type: TokenPairDto.Output,
     description: 'An access token and the refresh token that replaces it.',
+    example: openApiResponseExamples.tokenPair,
   })
   @ApiBadRequestResponse({
     description: 'The body has no valid email address or password.',
@@ -275,6 +289,7 @@ export class AuthController {
   })
   @ApiTooManyRequestsResponse({
     description: 'Too many token requests from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   async issueTokens(@Body() body: SignInDto): Promise<TokenPair> {
     const user = await this.credentials.verify(body.email, body.password);
@@ -306,6 +321,7 @@ export class AuthController {
     type: TokenPairDto.Output,
     description:
       'A new access token and a new refresh token. The spent refresh token no longer works.',
+    example: openApiResponseExamples.tokenPair,
   })
   @ApiBadRequestResponse({
     description: 'The body does not carry a refresh token.',
@@ -315,6 +331,7 @@ export class AuthController {
   })
   @ApiTooManyRequestsResponse({
     description: 'Too many refresh attempts from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   refreshTokens(@Body() body: RefreshTokenDto): Promise<TokenPair> {
     return this.tokens.refresh(body.refreshToken);
@@ -364,6 +381,7 @@ export class AuthController {
     type: EmailVerificationSentDto.Output,
     description:
       'Whether the verification mail went out. A second request within a minute answers `sent: false`.',
+    example: openApiResponseExamples.emailVerificationSent,
   })
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
@@ -394,6 +412,7 @@ export class AuthController {
   })
   @ApiTooManyRequestsResponse({
     description: 'Too many reset requests from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   forgotPassword(@Body() body: PasswordForgotDto): void {
     this.accountMail.requestPasswordReset(body.email);
