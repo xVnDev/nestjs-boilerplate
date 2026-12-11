@@ -1,4 +1,8 @@
-import type { EmailVerificationService } from '@nestjs/authentication';
+import type {
+  EmailVerificationService,
+  PasswordResetResult,
+  PasswordResetService,
+} from '@nestjs/authentication';
 import type { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountMailService } from './account-mail.service.js';
 
@@ -6,9 +10,11 @@ const user = { id: 'user', email: 'ada@example.com' };
 
 const createService = () => {
   const verification = { send: vi.fn() };
+  const passwordReset = { request: vi.fn(), reset: vi.fn() };
   const cache = { get: vi.fn(), set: vi.fn() };
   const service = new AccountMailService(
     verification as unknown as EmailVerificationService,
+    passwordReset as unknown as PasswordResetService,
     cache as unknown as CacheService,
   );
   const logger = (
@@ -16,7 +22,7 @@ const createService = () => {
   ).logger;
   const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 
-  return { service, verification, cache, error };
+  return { service, verification, passwordReset, cache, error };
 };
 
 describe('AccountMailService', () => {
@@ -77,6 +83,38 @@ describe('AccountMailService', () => {
         'Could not send a verification mail to user user',
         'smtp down',
       );
+    });
+  });
+
+  describe('requestPasswordReset', () => {
+    it('starts a reset for the address', () => {
+      const { service, passwordReset } = createService();
+
+      service.requestPasswordReset('ada@example.com');
+
+      expect(passwordReset.request).toHaveBeenCalledWith('ada@example.com');
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('sets the new password from the link', async () => {
+      const { service, passwordReset } = createService();
+      const result: PasswordResetResult = { userId: 'user' };
+      passwordReset.reset.mockResolvedValue(result);
+
+      await expect(
+        service.resetPassword('reset', 'new password'),
+      ).resolves.toBe(result);
+      expect(passwordReset.reset).toHaveBeenCalledWith('reset', 'new password');
+    });
+
+    it('reports an unknown or expired link', async () => {
+      const { service, passwordReset } = createService();
+      passwordReset.reset.mockResolvedValue(null);
+
+      await expect(
+        service.resetPassword('used', 'new password'),
+      ).resolves.toBeNull();
     });
   });
 });

@@ -1,12 +1,17 @@
 import { Logger, Injectable } from '@nestjs/common';
-import { EmailVerificationService } from '@nestjs/authentication';
+import {
+  EmailVerificationService,
+  PasswordResetService,
+  type PasswordResetResult,
+} from '@nestjs/authentication';
 import { CacheService } from '../../../common/cache/cache.service.js';
 
 /** One verification link per account per minute. */
 const VERIFICATION_COOLDOWN_MS = 60_000;
 
 /**
- * The account flows that send mail: proving an address.
+ * The account flows that send mail: proving an address, and choosing a new
+ * password.
  *
  * A verification mail is sent at most once a minute per account. The
  * cooldown is set only after the transport accepted the message, so a failed
@@ -19,6 +24,7 @@ export class AccountMailService {
 
   constructor(
     private readonly verification: EmailVerificationService,
+    private readonly passwordReset: PasswordResetService,
     private readonly cache: CacheService,
   ) {}
 
@@ -47,5 +53,21 @@ export class AccountMailService {
     await this.cache.set(key, true, VERIFICATION_COOLDOWN_MS);
 
     return { sent: true };
+  }
+
+  /**
+   * Starts a reset for the address. Answers at once for every address, so
+   * the route cannot be used to find out which ones have accounts.
+   */
+  requestPasswordReset(email: string): void {
+    this.passwordReset.request(email);
+  }
+
+  /** `null` for an unknown, used or expired link. */
+  resetPassword(
+    token: string,
+    password: string,
+  ): Promise<PasswordResetResult | null> {
+    return this.passwordReset.reset(token, password);
   }
 }
