@@ -131,5 +131,36 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
         process.env.AUTH_PASSWORD_RESET_PATH || '/reset-password',
       ),
     },
+    ...(list(process.env.TOTP_ENCRYPTION_KEYS).length > 0
+      ? {
+          mfa: {
+            encryption: {
+              keys: list(process.env.TOTP_ENCRYPTION_KEYS),
+            },
+            issuer: process.env.AUTH_MFA_ISSUER || 'nestjs-boilerplate',
+            window: z.coerce
+              .number()
+              .int()
+              .min(0)
+              .max(10)
+              .default(1)
+              .parse(process.env.AUTH_MFA_WINDOW),
+            maxAttempts: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(5)
+              .parse(process.env.AUTH_MFA_MAX_ATTEMPTS),
+            lockoutWindow: duration(process.env.AUTH_MFA_LOCKOUT_WINDOW, '15m'),
+            recoveryCodes: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(10)
+              .parse(process.env.AUTH_MFA_RECOVERY_CODES),
+            pendingTtl: duration(process.env.AUTH_MFA_PENDING_TTL, '10m'),
+          },
+        }
+      : {}),
   };
 });
