@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import type { User } from './users.types.js';
+import type { User } from '../users.types.js';
 import { UsersController } from './users.controller.js';
-import type { UsersRepository } from './users.repository.js';
+import type { UsersRepository } from '../users.repository.js';
 
 const user: User = {
   id: 'user',
