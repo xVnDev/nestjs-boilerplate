@@ -22,6 +22,7 @@ import {
   type SessionRecord,
   type TokenPair,
 } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
 import type { User } from '../../users/users.types.js';
 import { EmailVerificationDto } from '../dto/email-verification.dto.js';
@@ -129,6 +130,7 @@ export class AuthController {
   }
 
   /** Ends every session and refresh-token family of the signed-in user. */
+  @Can.Anyone()
   @Post('sign-out-everywhere')
   @HttpCode(HttpStatus.NO_CONTENT)
   async signOutEverywhere(@CurrentUser() user: User): Promise<void> {
@@ -136,6 +138,7 @@ export class AuthController {
   }
 
   /** Lists the signed-in user's sessions, marking the one this request used. */
+  @Can.Anyone()
   @Get('sessions')
   async listSessions(
     @CurrentUser() user: User,
@@ -161,6 +164,7 @@ export class AuthController {
    * Ends one of the signed-in user's sessions. An id that belongs to someone
    * else, or to no live session, answers 404.
    */
+  @Can.Anyone()
   @Delete('sessions/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async revokeSession(
@@ -234,6 +238,7 @@ export class AuthController {
   }
 
   /** Mails a new verification link, at most one a minute per account. */
+  @Can.Anyone()
   @Post('email/verification')
   @HttpCode(HttpStatus.ACCEPTED)
   resendEmailVerification(

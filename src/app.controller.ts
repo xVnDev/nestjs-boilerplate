@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { AppService } from './app.service.js';
 
 // The decorator metadata emitted by the test transform contains a
@@ -10,6 +11,7 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
   /* v8 ignore stop */
 
+  @Public()
   @Get()
   getHello(): string {
     return this.appService.getHello();
