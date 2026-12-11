@@ -31,6 +31,7 @@ describe('TypeOrmAuthenticationStore', () => {
       sessions: store,
       refreshTokens: store,
       emailTokens: store,
+      mfa: store,
     });
   });
 
@@ -330,6 +331,86 @@ describe('TypeOrmAuthenticationStore', () => {
       await store.revokeUserRefreshTokens('user');
 
       expect(query.mock.calls[0][1]).toEqual(['user']);
+    });
+  });
+
+  describe('mfa', () => {
+    it('reads and stores a totp record', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([
+        {
+          user_id: 'user',
+          secret: 'enc-secret',
+          confirmed: true,
+          pending_secret: null,
+          last_used_step: 7,
+        },
+      ]);
+
+      await expect(store.getTotp('user')).resolves.toEqual({
+        secret: 'enc-secret',
+        confirmed: true,
+        lastUsedStep: 7,
+      });
+
+      query.mockClear();
+      await store.saveTotp('user', {
+        secret: 'enc-secret',
+        confirmed: false,
+        pendingSecret: 'pending',
+        lastUsedStep: 1,
+      });
+      expect(query.mock.calls[0][0]).toContain('GREATEST');
+      expect(query.mock.calls[0][1]).toEqual([
+        'user',
+        'enc-secret',
+        false,
+        'pending',
+        1,
+      ]);
+    });
+
+    it('claims a totp step only once', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ id: 'user' }], 1]);
+      await expect(store.claimTotpStep('user', 42)).resolves.toBe(true);
+      query.mockResolvedValueOnce([[], 0]);
+      await expect(store.claimTotpStep('user', 42)).resolves.toBe(false);
+    });
+
+    it('consumes a recovery code only once', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ id: 'user' }], 1]);
+      await expect(
+        store.consumeRecoveryCode('user', 'code_hash'),
+      ).resolves.toBe(true);
+      query.mockResolvedValueOnce([[], 0]);
+      await expect(
+        store.consumeRecoveryCode('user', 'code_hash'),
+      ).resolves.toBe(false);
+    });
+
+    it('records and counts MFA failures in the lockout window', async () => {
+      const { store, query } = createStore();
+      query
+        .mockResolvedValueOnce([]) // insert
+        .mockResolvedValueOnce([{ count: '5' }]) // count
+        .mockResolvedValueOnce([]); // cleanup
+
+      await expect(store.recordMfaFailure('user', 900000, 1000)).resolves.toBe(
+        5,
+      );
+      expect(query.mock.calls[0][0]).toContain('INSERT INTO mfa_failures');
+      expect(query.mock.calls[1][1]).toEqual(['user', String(1000 - 900000)]);
+    });
+
+    it('clears failures', async () => {
+      const { store, query } = createStore();
+      await store.clearMfaFailures('user');
+      expect(query).toHaveBeenCalledWith(
+        expect.stringContaining('DELETE FROM mfa_failures'),
+        ['user'],
+      );
     });
   });
 

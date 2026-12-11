@@ -4,10 +4,12 @@ import {
   type EmailTokenPurpose,
   type EmailTokenRecord,
   type EmailTokenStore,
+  type MfaStore,
   type RefreshTokenRecord,
   type RefreshTokenStore,
   type SessionRecord,
   type SessionStore,
+  type TotpRecord,
 } from '@nestjs/authentication';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -50,6 +52,18 @@ interface IdRow {
   id: string;
 }
 
+interface MfaAuthenticatorRow {
+  user_id: string;
+  secret: string;
+  confirmed: boolean;
+  pending_secret: string | null;
+  last_used_step: number | null;
+}
+
+interface CountRow {
+  count: string | number;
+}
+
 /** Optional columns come back absent (`undefined`), never `null`. */
 const sessionFrom = (row: SessionRow): SessionRecord => ({
   id: row.id,
@@ -82,6 +96,13 @@ const emailTokenFrom = (row: EmailTokenRow): EmailTokenRecord => ({
   ...(row.fingerprint ? { fingerprint: row.fingerprint } : {}),
 });
 
+const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
+  secret: row.secret,
+  confirmed: row.confirmed,
+  ...(row.pending_secret ? { pendingSecret: row.pending_secret } : {}),
+  ...(row.last_used_step !== null ? { lastUsedStep: row.last_used_step } : {}),
+});
+
 /**
  * Sessions, refresh-token families and emailed tokens in PostgreSQL.
  *
@@ -97,7 +118,7 @@ const emailTokenFrom = (row: EmailTokenRow): EmailTokenRecord => ({
  */
 @Injectable()
 export class TypeOrmAuthenticationStore
-  implements SessionStore, RefreshTokenStore, EmailTokenStore
+  implements SessionStore, RefreshTokenStore, EmailTokenStore, MfaStore
 {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -109,6 +130,7 @@ export class TypeOrmAuthenticationStore
       sessions: this,
       refreshTokens: this,
       emailTokens: this,
+      mfa: this,
     });
   }
 
@@ -337,5 +359,147 @@ export class TypeOrmAuthenticationStore
       `DELETE FROM email_tokens WHERE user_id = $1 AND purpose = $2`,
       [userId, purpose],
     );
+  }
+  // MFA
+
+  async getTotp(userId: string): Promise<TotpRecord | undefined> {
+    const rows = await this.dataSource.query<MfaAuthenticatorRow[]>(
+      `SELECT user_id, secret, confirmed, pending_secret, last_used_step
+         FROM mfa_authenticators
+        WHERE user_id = $1`,
+      [userId],
+    );
+
+    return rows[0] ? totpFrom(rows[0]) : undefined;
+  }
+
+  async saveTotp(userId: string, record: TotpRecord | null): Promise<void> {
+    if (record === null) {
+      await this.dataSource.query(
+        `DELETE FROM mfa_authenticators WHERE user_id = $1`,
+        [userId],
+      );
+      return;
+    }
+
+    await this.dataSource.query(
+      `INSERT INTO mfa_authenticators
+         (user_id, secret, confirmed, pending_secret, last_used_step)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (user_id) DO UPDATE SET
+         secret = EXCLUDED.secret,
+         confirmed = EXCLUDED.confirmed,
+         pending_secret = EXCLUDED.pending_secret,
+         last_used_step = GREATEST(mfa_authenticators.last_used_step, EXCLUDED.last_used_step)`,
+      [
+        userId,
+        record.secret,
+        record.confirmed,
+        record.pendingSecret ?? null,
+        record.lastUsedStep ?? null,
+      ],
+    );
+  }
+
+  async claimTotpStep(userId: string, step: number): Promise<boolean> {
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
+      `UPDATE mfa_authenticators
+          SET last_used_step = $2
+        WHERE user_id = $1
+          AND (last_used_step IS NULL OR last_used_step < $2)
+        RETURNING user_id AS id`,
+      [userId, step],
+    );
+
+    return rows.length > 0;
+  }
+
+  async saveRecoveryCodes(userId: string, hashes: string[]): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      await manager.query(`DELETE FROM mfa_recovery_codes WHERE user_id = $1`, [
+        userId,
+      ]);
+      for (const code_hash of hashes) {
+        await manager.query(
+          `INSERT INTO mfa_recovery_codes (user_id, code_hash)
+           VALUES ($1, $2)
+           ON CONFLICT (user_id, code_hash) DO NOTHING`,
+          [userId, code_hash],
+        );
+      }
+    });
+  }
+
+  async consumeRecoveryCode(userId: string, hash: string): Promise<boolean> {
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
+      `DELETE FROM mfa_recovery_codes
+        WHERE user_id = $1 AND code_hash = $2
+        RETURNING user_id AS id`,
+      [userId, hash],
+    );
+
+    return rows.length > 0;
+  }
+
+  async countRecoveryCodes(userId: string): Promise<number> {
+    const rows = await this.dataSource.query<CountRow[]>(
+      `SELECT COUNT(*)::text AS count
+         FROM mfa_recovery_codes
+        WHERE user_id = $1`,
+      [userId],
+    );
+
+    return Number(rows[0]?.count ?? 0);
+  }
+
+  async recordMfaFailure(
+    userId: string,
+    windowMs: number,
+    now: number,
+  ): Promise<number> {
+    // Insert then count in sequence; both run against the same DB clock
+    // boundary (now/windowMs provided by the caller) so the result is
+    // deterministic for the contract's window.
+    await this.dataSource.query(
+      `INSERT INTO mfa_failures (user_id, failed_at)
+       VALUES ($1, $2)`,
+      [userId, String(now)],
+    );
+
+    const rows = await this.dataSource.query<CountRow[]>(
+      `SELECT COUNT(*)::text AS count
+         FROM mfa_failures
+        WHERE user_id = $1 AND failed_at > $2`,
+      [userId, String(now - windowMs)],
+    );
+
+    // Opportunistic cleanup of stale rows for this user.
+    await this.dataSource.query(
+      `DELETE FROM mfa_failures WHERE user_id = $1 AND failed_at <= $2`,
+      [userId, String(now - windowMs)],
+    );
+
+    return Number(rows[0]?.count ?? 0);
+  }
+
+  async countMfaFailures(
+    userId: string,
+    windowMs: number,
+    now: number,
+  ): Promise<number> {
+    const rows = await this.dataSource.query<CountRow[]>(
+      `SELECT COUNT(*)::text AS count
+         FROM mfa_failures
+        WHERE user_id = $1 AND failed_at > $2`,
+      [userId, String(now - windowMs)],
+    );
+
+    return Number(rows[0]?.count ?? 0);
+  }
+
+  async clearMfaFailures(userId: string): Promise<void> {
+    await this.dataSource.query(`DELETE FROM mfa_failures WHERE user_id = $1`, [
+      userId,
+    ]);
   }
 }
