@@ -194,4 +194,24 @@ describe('setupOpenApi', () => {
 
     expect(response.body.info.title).toBe(title);
   });
+
+  it('documents request and response fields with descriptions and examples', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/docs/admin-json')
+      .expect(200);
+
+    const { paths, components } = response.body;
+    const signIn = paths['/auth/sign-in'].post;
+    const user = components.schemas.User_Output.properties;
+    const signInBody = components.schemas.SignInDto.properties;
+
+    expect(signIn.responses['200'].content['application/json'].schema).toEqual({
+      $ref: '#/components/schemas/UserResponseDto_Output',
+    });
+    expect(signIn.responses['401'].description).toBeDefined();
+    expect(user.email.description).toBeDefined();
+    expect(user.email.example).toBeDefined();
+    expect(signInBody.email.description).toBeDefined();
+    expect(signInBody.email.example).toBeDefined();
+  });
 });
