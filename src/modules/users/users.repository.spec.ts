@@ -22,6 +22,7 @@ const createRepository = () => {
   const repository = {
     create: vi.fn((input: Partial<UserEntity>) => input),
     save: vi.fn(async (entity: Partial<UserEntity>) => row(entity)),
+    find: vi.fn(),
     findOneBy: vi.fn(),
     update: vi.fn(),
     createQueryBuilder: vi.fn(() => qb),
@@ -109,6 +110,19 @@ describe('UsersRepository', () => {
       );
     });
 
+    it('lists the accounts oldest first, without the hashes', async () => {
+      const { users, repository } = createRepository();
+      repository.find.mockResolvedValue([row(), row({ id: 'other' })]);
+
+      await expect(users.list()).resolves.toEqual([
+        expect.objectContaining({ id: 'user' }),
+        expect.objectContaining({ id: 'other' }),
+      ]);
+      expect(repository.find).toHaveBeenCalledWith({
+        order: { createdAt: 'ASC' },
+      });
+    });
+
     it('reads credentials with the stored hash', async () => {
       const { users, repository, qb } = createRepository();
       qb.getOne.mockResolvedValue(row());
@@ -192,12 +206,23 @@ describe('UsersRepository', () => {
 
     it('replaces the roles of a user', async () => {
       const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
 
-      await users.updateRoles('user', ['staff', 'admin']);
-
+      await expect(users.updateRoles('user', ['staff', 'admin'])).resolves.toBe(
+        true,
+      );
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user' },
         { roles: ['staff', 'admin'] },
+      );
+    });
+
+    it('reports a user whose roles could not be replaced', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.updateRoles('missing', ['staff'])).resolves.toBe(
+        false,
       );
     });
   });
