@@ -5,19 +5,23 @@ import { AuthEmailVerificationHandler } from './handlers/email-verification.hand
 import { AuthPasswordResetHandler } from './handlers/password-reset.handler.js';
 import { JwtAuth } from './providers/jwt-auth.provider.js';
 import { SessionAuth } from './providers/session-auth.provider.js';
+import { AccountMailService } from './services/account-mail.service.js';
 import { CredentialsService } from './services/credentials.service.js';
 import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.store.js';
 
 /**
- * Sign-in for the web app and the mobile/API clients. Its providers register
- * themselves with the authentication registry in their constructors, so the
- * module stays plain data.
+ * The app's side of authentication: the two credential providers, the
+ * password checks, the account mail flows, and the routes that sign in, sign
+ * out and verify an address. The auth stack module imports it next to
+ * `AuthenticationModule`, whose global registry and services these providers
+ * use.
  */
 @Module({
   imports: [UsersModule],
   controllers: [AuthController],
   providers: [
     CredentialsService,
+    AccountMailService,
     SessionAuth,
     JwtAuth,
     TypeOrmAuthenticationStore,
