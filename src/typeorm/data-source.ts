@@ -46,7 +46,11 @@ export const dataSourceOptions = (): DataSourceOptions => {
   } as DataSourceOptions;
 };
 
-/** The connection `typeorm` commands (`-d src/typeorm/data-source.ts`) load. */
-export const AppDataSource = new DataSource(dataSourceOptions());
-
-export default AppDataSource;
+/**
+ * The connection `typeorm` commands (`-d src/typeorm/data-source.ts`) load.
+ *
+ * Exported only as the default: TypeORM counts every DataSource among the
+ * module's exports and refuses a file that exports two, even when both names
+ * point at the same instance.
+ */
+export default new DataSource(dataSourceOptions());
