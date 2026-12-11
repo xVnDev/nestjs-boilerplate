@@ -1,3 +1,9 @@
+import {
+  EmailVerificationService,
+  SessionService,
+  SignInService,
+  TokenService,
+} from '@nestjs/authentication';
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -6,6 +12,12 @@ import request from 'supertest';
 import { z } from 'zod';
 import { AppModule } from '../../app.module.js';
 import { adminOpenApiDocument } from '../../config/index.js';
+import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
+import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
+import { CredentialsService } from '../../modules/auth/services/credentials.service.js';
+import { MeController } from '../../modules/users/controllers/me.controller.js';
+import { UsersController } from '../../modules/users/controllers/users.controller.js';
+import { UsersRepository } from '../../modules/users/users.repository.js';
 import {
   createOpenApiDocument,
   joinUrl,
@@ -57,6 +69,25 @@ class ZodExampleModule {}
 
 @Module({ imports: [ZodExampleModule] })
 class ZodAppModule {}
+
+/**
+ * The documented controllers without the database-backed auth stack. The
+ * decorators that build the document are what the tests check; the stubs only
+ * let Nest instantiate the controllers when no database is configured.
+ */
+@Module({
+  controllers: [AuthController, MeController, UsersController],
+  providers: [
+    { provide: CredentialsService, useValue: {} },
+    { provide: SignInService, useValue: {} },
+    { provide: TokenService, useValue: {} },
+    { provide: SessionService, useValue: {} },
+    { provide: EmailVerificationService, useValue: {} },
+    { provide: AccountMailService, useValue: {} },
+    { provide: UsersRepository, useValue: {} },
+  ],
+})
+class DocumentedControllersModule {}
 
 describe('joinUrl', () => {
   it('joins segments with single slashes', () => {
@@ -194,25 +225,66 @@ describe('setupOpenApi', () => {
 
     expect(response.body.info.title).toBe(title);
   });
+});
 
-  it('documents request and response fields with descriptions and examples', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/api/docs/admin-json')
-      .expect(200);
+describe('documented controllers', () => {
+  let app: INestApplication;
 
-    const { paths, components } = response.body;
-    const signIn = paths['/auth/sign-in'].post;
-    const user = components.schemas.User_Output.properties;
-    const signInBody = components.schemas.SignInDto.properties;
+  interface ResponseDoc {
+    description?: string;
+    content?: Record<string, { schema?: unknown; example?: unknown }>;
+    headers?: Record<string, { example?: unknown }>;
+  }
 
-    expect(signIn.responses['200'].content['application/json'].schema).toEqual({
+  interface SchemaDoc {
+    properties?: Record<string, { description?: string; example?: unknown }>;
+  }
+
+  interface OperationDoc {
+    parameters?: { schema?: { example?: unknown } }[];
+    responses: Record<string, ResponseDoc>;
+  }
+
+  beforeEach(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [DocumentedControllersModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('documents request and response fields with descriptions and examples', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [DocumentedControllersModule],
+    });
+
+    const paths = document.paths as unknown as Record<
+      string,
+      Record<string, OperationDoc | undefined>
+    >;
+    const schemas = document.components!.schemas as unknown as Record<
+      string,
+      SchemaDoc
+    >;
+
+    const signIn = paths['/auth/sign-in'].post!;
+    const signedIn = signIn.responses['200'];
+    const user = schemas.User_Output.properties!;
+    const signInBody = schemas.SignInDto.properties!;
+
+    expect(signedIn.content?.['application/json'].schema).toEqual({
       $ref: '#/components/schemas/UserResponseDto_Output',
     });
+    expect(signedIn.content?.['application/json'].example).toBeDefined();
+    expect(signedIn.headers?.['Set-Cookie'].example).toBeDefined();
     expect(
-      signIn.responses['200'].content['application/json'].example,
+      paths['/users/{id}'].get?.parameters?.[0].schema?.example,
     ).toBeDefined();
-    expect(signIn.responses['200'].headers['Set-Cookie'].example).toBeDefined();
-    expect(paths['/users/{id}'].get.parameters[0].schema.example).toBeDefined();
     expect(signIn.responses['401'].description).toBeDefined();
     expect(user.email.description).toBeDefined();
     expect(user.email.example).toBeDefined();
