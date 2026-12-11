@@ -34,6 +34,7 @@ export class MeController {
   /** Changes the account email. Requires a verified second factor (MFA). */
   @Patch('email')
   @Authenticate({ mfa: true })
+  @Can.Anyone()
   @ApiOkResponse({
     type: UserDto.Output,
     description: 'The account with its new (unverified) email address.',
