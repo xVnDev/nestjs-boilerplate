@@ -25,6 +25,8 @@ declare namespace NodeJS {
     THROTTLE_TTL_MS?: string;
     THROTTLE_LIMIT?: string;
     THROTTLE_BLOCK_DURATION_MS?: string;
+    THROTTLE_ACCOUNT_TTL_MS?: string;
+    THROTTLE_ACCOUNT_LIMIT?: string;
 
     EVENT_EMITTER_WILDCARD?: string;
     EVENT_EMITTER_DELIMITER?: string;
@@ -49,6 +51,7 @@ declare namespace NodeJS {
     DATABASE_SSL?: string;
     DATABASE_POOL_SIZE?: string;
     DATABASE_SYNCHRONIZE?: string;
+    DATABASE_MIGRATIONS_RUN?: string;
     DATABASE_LOGGING?: string;
     DATABASE_RETRY_ATTEMPTS?: string;
     DATABASE_RETRY_DELAY_MS?: string;
@@ -91,6 +94,24 @@ declare namespace NodeJS {
     MAIL_RETRY_MAX_DELAY_MS?: string;
 
     APP_URL?: string;
+
+    JWT_SECRET?: string;
+    AUTH_JWT_ISSUER?: string;
+    AUTH_JWT_AUDIENCE?: string;
+    AUTH_ACCESS_TOKEN_TTL?: string;
+    AUTH_REFRESH_TOKEN_TTL?: string;
+    AUTH_REFRESH_TOKEN_ABSOLUTE_TTL?: string;
+    AUTH_SESSION_ABSOLUTE_TTL?: string;
+    AUTH_SESSION_IDLE_TTL?: string;
+    AUTH_SESSION_TOUCH_INTERVAL?: string;
+    AUTH_SESSION_COOKIE_NAME?: string;
+    AUTH_SESSION_COOKIE_SECURE?: string;
+    AUTH_SESSION_COOKIE_SAME_SITE?: string;
+    AUTH_EMAIL_VERIFICATION_PATH?: string;
+    AUTH_PASSWORD_RESET_PATH?: string;
+    AUTH_PASSWORD_LOG_N?: string;
+    AUTH_ALLOW_IN_MEMORY_STORAGE?: string;
+
     STORAGE_DRIVER?: string;
     STORAGE_ROOT?: string;
     STORAGE_SIGNING_KEY?: string;

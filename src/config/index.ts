@@ -2,6 +2,7 @@ export * from './env.validation.js';
 export * from './openapi.config.js';
 
 export * from './app.config.js';
+export * from './auth.config.js';
 export * from './cache.config.js';
 export * from './cors.config.js';
 export * from './csrf.config.js';

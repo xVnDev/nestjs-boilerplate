@@ -1,0 +1,204 @@
+import { ConflictException } from '@nestjs/common';
+import type { PasswordHasher } from '@nestjs/authentication';
+import { QueryFailedError } from 'typeorm';
+import type { User } from '../../users/users.types.js';
+import type { UsersRepository } from '../../users/users.repository.js';
+import { CredentialsService } from './credentials.service.js';
+
+const user: User = {
+  id: 'user',
+  email: 'ada@example.com',
+  emailVerified: false,
+  roles: ['customer'],
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+const uniqueViolation = (code = '23505') =>
+  new QueryFailedError(
+    'INSERT INTO users',
+    [],
+    Object.assign(new Error(), { code }),
+  );
+
+const createService = () => {
+  const users = {
+    create: vi.fn(),
+    findCredentials: vi.fn(),
+    updatePasswordHash: vi.fn(),
+    findById: vi.fn(),
+  };
+  const hasher = {
+    hash: vi.fn(),
+    verify: vi.fn(),
+    needsRehash: vi.fn(),
+  };
+  const service = new CredentialsService(
+    users as unknown as UsersRepository,
+    hasher as unknown as PasswordHasher,
+  );
+
+  return { service, users, hasher };
+};
+
+describe('CredentialsService', () => {
+  describe('register', () => {
+    it('hashes the password and creates the account', async () => {
+      const { service, users, hasher } = createService();
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockResolvedValue(user);
+
+      await expect(
+        service.register({
+          email: 'ada@example.com',
+          password: 'correct horse',
+        }),
+      ).resolves.toBe(user);
+      expect(hasher.hash).toHaveBeenCalledWith('correct horse');
+      expect(users.create).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+    });
+
+    it('answers 409 when the address already exists', async () => {
+      const { service, users, hasher } = createService();
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockRejectedValue(uniqueViolation());
+
+      await expect(
+        service.register({
+          email: 'ada@example.com',
+          password: 'correct horse',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('lets a unique violation of another constraint through', async () => {
+      const { service, users, hasher } = createService();
+      const error = uniqueViolation('23503');
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockRejectedValue(error);
+
+      await expect(
+        service.register({
+          email: 'ada@example.com',
+          password: 'correct horse',
+        }),
+      ).rejects.toBe(error);
+    });
+
+    it('lets errors that are not database errors through', async () => {
+      const { service, users, hasher } = createService();
+      const error = new Error('connection lost');
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockRejectedValue(error);
+
+      await expect(
+        service.register({
+          email: 'ada@example.com',
+          password: 'correct horse',
+        }),
+      ).rejects.toBe(error);
+    });
+  });
+
+  describe('verify', () => {
+    it('checks the dummy hash for an unknown address and rejects', async () => {
+      const { service, users, hasher } = createService();
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.verify('missing@example.com', 'wrong password'),
+      ).resolves.toBeUndefined();
+      expect(hasher.verify).toHaveBeenCalledWith('wrong password', undefined);
+      expect(users.findById).not.toHaveBeenCalled();
+    });
+
+    it('rejects a wrong password without reading the user again', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.verify('ada@example.com', 'wrong password'),
+      ).resolves.toBeUndefined();
+      expect(users.findById).not.toHaveBeenCalled();
+    });
+
+    it('returns the user for a correct password', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      users.findById.mockResolvedValue(user);
+      hasher.verify.mockResolvedValue(true);
+      hasher.needsRehash.mockReturnValue(false);
+
+      await expect(
+        service.verify('ada@example.com', 'correct horse'),
+      ).resolves.toBe(user);
+      expect(hasher.needsRehash).toHaveBeenCalledWith('scrypt$hash');
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+    });
+
+    it('reports a user deleted between the two reads', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      hasher.verify.mockResolvedValue(true);
+      hasher.needsRehash.mockReturnValue(false);
+
+      await expect(
+        service.verify('ada@example.com', 'correct horse'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('upgrades a hash stored with weaker parameters', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$old',
+      });
+      users.findById.mockResolvedValue(user);
+      hasher.verify.mockResolvedValue(true);
+      hasher.needsRehash.mockReturnValue(true);
+      hasher.hash.mockResolvedValue('scrypt$new');
+
+      await expect(
+        service.verify('ada@example.com', 'correct horse'),
+      ).resolves.toBe(user);
+      expect(users.updatePasswordHash).toHaveBeenCalledWith(
+        'user',
+        'scrypt$new',
+      );
+    });
+
+    it('handles an account without a password', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: null,
+      });
+      users.findById.mockResolvedValue(user);
+      hasher.verify.mockResolvedValue(true);
+      hasher.needsRehash.mockReturnValue(false);
+
+      await expect(
+        service.verify('ada@example.com', 'correct horse'),
+      ).resolves.toBe(user);
+      expect(hasher.needsRehash).toHaveBeenCalledWith('');
+    });
+  });
+});

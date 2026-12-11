@@ -1,0 +1,229 @@
+import { UserEntity } from './entities/user.entity.js';
+import { UsersRepository } from './users.repository.js';
+
+const row = (overrides: Partial<UserEntity> = {}): UserEntity =>
+  ({
+    id: 'user',
+    email: 'ada@example.com',
+    emailVerified: false,
+    roles: ['customer'],
+    passwordHash: 'scrypt$hash',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    ...overrides,
+  }) as UserEntity;
+
+const createRepository = () => {
+  const qb = {
+    addSelect: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    getOne: vi.fn(),
+  };
+  const repository = {
+    create: vi.fn((input: Partial<UserEntity>) => input),
+    save: vi.fn(async (entity: Partial<UserEntity>) => row(entity)),
+    find: vi.fn(),
+    findOneBy: vi.fn(),
+    update: vi.fn(),
+    createQueryBuilder: vi.fn(() => qb),
+  };
+  const users = new UsersRepository(
+    repository as unknown as ConstructorParameters<typeof UsersRepository>[0],
+  );
+
+  return { users, repository, qb };
+};
+
+describe('UsersRepository', () => {
+  describe('create', () => {
+    it('stores the address normalized, as a customer, without leaking the hash', async () => {
+      const { users, repository } = createRepository();
+
+      const user = await users.create({
+        email: '  Ada@Example.com ',
+        passwordHash: 'scrypt$hash',
+      });
+
+      expect(repository.create).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+        roles: ['customer'],
+      });
+      expect(user).toEqual({
+        id: 'user',
+        email: 'ada@example.com',
+        emailVerified: false,
+        roles: ['customer'],
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      expect(user).not.toHaveProperty('passwordHash');
+    });
+
+    it('keeps the roles and the empty hash a caller passes', async () => {
+      const { users, repository } = createRepository();
+
+      await users.create({
+        email: 'ada@example.com',
+        passwordHash: null,
+        roles: ['staff'],
+      });
+
+      expect(repository.create).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        passwordHash: null,
+        roles: ['staff'],
+      });
+    });
+  });
+
+  describe('reads', () => {
+    it('finds a user by id', async () => {
+      const { users, repository } = createRepository();
+      repository.findOneBy.mockResolvedValue(row());
+
+      await expect(users.findById('user')).resolves.toMatchObject({
+        id: 'user',
+        email: 'ada@example.com',
+      });
+      expect(repository.findOneBy).toHaveBeenCalledWith({ id: 'user' });
+    });
+
+    it('finds a user by the normalized address', async () => {
+      const { users, repository } = createRepository();
+      repository.findOneBy.mockResolvedValue(row());
+
+      await expect(
+        users.findByEmail(' Ada@Example.com'),
+      ).resolves.toMatchObject({ id: 'user' });
+      expect(repository.findOneBy).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+      });
+    });
+
+    it('reports a user that does not exist', async () => {
+      const { users } = createRepository();
+
+      await expect(users.findById('missing')).resolves.toBeUndefined();
+      await expect(users.findByEmail('missing@example.com')).resolves.toBe(
+        undefined,
+      );
+    });
+
+    it('lists the accounts oldest first, without the hashes', async () => {
+      const { users, repository } = createRepository();
+      repository.find.mockResolvedValue([row(), row({ id: 'other' })]);
+
+      await expect(users.list()).resolves.toEqual([
+        expect.objectContaining({ id: 'user' }),
+        expect.objectContaining({ id: 'other' }),
+      ]);
+      expect(repository.find).toHaveBeenCalledWith({
+        order: { createdAt: 'ASC' },
+      });
+    });
+
+    it('reads credentials with the stored hash', async () => {
+      const { users, repository, qb } = createRepository();
+      qb.getOne.mockResolvedValue(row());
+
+      await expect(users.findCredentials('Ada@Example.com')).resolves.toEqual({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      expect(repository.createQueryBuilder).toHaveBeenCalledWith('user');
+      expect(qb.addSelect).toHaveBeenCalledWith('user.passwordHash');
+      expect(qb.where).toHaveBeenCalledWith('user.email = :email', {
+        email: 'ada@example.com',
+      });
+      expect(repository.findOneBy).not.toHaveBeenCalled();
+    });
+
+    it('reports credentials that do not exist', async () => {
+      const { users, qb } = createRepository();
+      qb.getOne.mockResolvedValue(null);
+
+      await expect(
+        users.findCredentials('missing@example.com'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('writes', () => {
+    it('stores a new password hash', async () => {
+      const { users, repository } = createRepository();
+
+      await users.updatePasswordHash('user', 'scrypt$new');
+
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { passwordHash: 'scrypt$new' },
+      );
+    });
+
+    it('stores a normalized address and marks it unverified', async () => {
+      const { users, repository } = createRepository();
+
+      await users.updateEmail('user', ' New@Example.com ');
+
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { email: 'new@example.com', emailVerified: false },
+      );
+    });
+
+    it('marks an address verified only while the account still holds it', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+
+      await expect(
+        users.markEmailVerified('user', ' Ada@Example.com '),
+      ).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user', email: 'ada@example.com' },
+        { emailVerified: true },
+      );
+    });
+
+    it('reports an address that changed since the link was sent', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(
+        users.markEmailVerified('user', 'ada@example.com'),
+      ).resolves.toBe(false);
+    });
+
+    it('reports a driver that omits the affected count', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({});
+
+      await expect(
+        users.markEmailVerified('user', 'ada@example.com'),
+      ).resolves.toBe(false);
+    });
+
+    it('replaces the roles of a user', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+
+      await expect(users.updateRoles('user', ['staff', 'admin'])).resolves.toBe(
+        true,
+      );
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { roles: ['staff', 'admin'] },
+      );
+    });
+
+    it('reports a user whose roles could not be replaced', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.updateRoles('missing', ['staff'])).resolves.toBe(
+        false,
+      );
+    });
+  });
+});

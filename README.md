@@ -204,6 +204,47 @@ The primary is resolved from `DATABASE_URL` first, then from the discrete settin
 
 Entities registered with `TypeOrmModule.forFeature([Entity])` are loaded automatically, and repositories are injected with `@InjectRepository(Entity)`. Inject `DataSource` or `EntityManager` for transactions and queries that bypass a repository. See the [NestJS TypeORM docs](https://docs.nestjs.com/data/typeorm) for entities, relations and migrations.
 
+## Authentication and authorization
+
+Sign-in, sessions, emailed links and permissions come from `@nestjs/authentication` and `@nestjs/authorization`. `AuthStackModule` in `src/modules/auth/auth-stack.module.ts` registers them, and `src/app.module.ts` loads it with `ConditionalModule.registerWhen()` under the same `DATABASE_ENABLED` condition as TypeORM, so the app and its tests boot without a database. With it on, sessions, refresh tokens, email tokens and accounts live in PostgreSQL, through the entities in `src/modules/auth/entities` and the migration in `src/typeorm/migrations`; run `npm run migration:run` before starting the app and `npm run migration:generate -- src/typeorm/migrations/Name` after changing an entity.
+
+Web clients sign in with an `HttpOnly` session cookie, `__Host-sid` on HTTPS and `sid` otherwise; mobile and API clients exchange credentials for a JWT access token and a rotating refresh token. The package sets both credential providers, at order 0 (`SessionAuth`) and 1 (`JwtAuth`). Verification and reset mail link to `APP_URL` plus the configured page path, and that page posts the token back to the API.
+
+| Method | Path                        | Access        |
+| ------ | --------------------------- | ------------- |
+| POST   | `/auth/sign-up`             | public        |
+| POST   | `/auth/sign-in`             | public        |
+| POST   | `/auth/sign-out`            | public        |
+| POST   | `/auth/sign-out-everywhere` | authenticated |
+| GET    | `/auth/sessions`            | authenticated |
+| DELETE | `/auth/sessions/:id`        | authenticated |
+| POST   | `/auth/token`               | public        |
+| POST   | `/auth/token/refresh`       | public        |
+| POST   | `/auth/token/revoke`        | public        |
+| POST   | `/auth/email/verify`        | public        |
+| POST   | `/auth/email/verification`  | authenticated |
+| POST   | `/auth/password/forgot`     | public        |
+| POST   | `/auth/password/reset`      | public        |
+| GET    | `/me`                       | authenticated |
+| GET    | `/users`                    | staff, admin  |
+| GET    | `/users/:id`                | owner, staff  |
+| PATCH  | `/users/:id/roles`          | admin         |
+
+Authorization is default-deny: every handler needs `@Can(Policy, 'ability')` from `@nestjs/authorization`, `@Can.Anyone()` for a signed-in user without a specific permission, or `@Public()` for a guest route. `UserPolicy` in `src/modules/users/users.policy.ts` answers the account checks, and its `before()` lets an administrator through every one of them.
+
+The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. The default storage counts in memory, per process.
+
+- `JWT_SECRET`: signing key for access tokens, at least 32 bytes (`openssl rand -base64 32`). Required once the stack loads.
+- `AUTH_JWT_ISSUER` (default `APP_URL`), `AUTH_JWT_AUDIENCE` (default `nestjs-boilerplate`): access-token claims.
+- `AUTH_ACCESS_TOKEN_TTL` (default `15m`), `AUTH_REFRESH_TOKEN_TTL` (default `30d`), `AUTH_REFRESH_TOKEN_ABSOLUTE_TTL` (default `90d`): token lifetimes.
+- `AUTH_SESSION_ABSOLUTE_TTL` (default `7d`), `AUTH_SESSION_IDLE_TTL` (default `1d`), `AUTH_SESSION_TOUCH_INTERVAL` (default `1m`): session lifetimes and how often activity is written.
+- `AUTH_SESSION_COOKIE_NAME` (default `__Host-sid` or `sid`), `AUTH_SESSION_COOKIE_SECURE` (default `true`), `AUTH_SESSION_COOKIE_SAME_SITE` (default `lax`): session cookie. Set `secure` to `false` only for plain HTTP on a host other than localhost.
+- `AUTH_EMAIL_VERIFICATION_PATH` (default `/verify-email`), `AUTH_PASSWORD_RESET_PATH` (default `/reset-password`): pages the mailed links point at.
+- `AUTH_PASSWORD_LOG_N` (default `17`): scrypt cost, log2 of N. Lower it only in tests.
+- `AUTH_ALLOW_IN_MEMORY_STORAGE` (default `false`): lets production boot on in-memory auth storage. Never enable it there.
+
+Templates for the two mails live in `src/mail/templates`, and `CSRF_TRUSTED_ORIGINS` also decides which origins may use the session cookie. See the [NestJS authentication](https://docs.nestjs.com/security/authentication) and [authorization](https://docs.nestjs.com/security/authorization) docs for the package API.
+
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:

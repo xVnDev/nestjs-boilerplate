@@ -5,8 +5,16 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { AppModule } from '../../app.module.js';
-import type { AppConfig, OpenApiDocumentConfig } from '../../config/index.js';
-import { openApiDocuments } from '../../config/index.js';
+import type {
+  AppConfig,
+  AuthConfig,
+  OpenApiDocumentConfig,
+} from '../../config/index.js';
+import {
+  authConfig,
+  openApiDocuments,
+  sessionCookieName,
+} from '../../config/index.js';
 
 /** Removes the leading and trailing slashes of a URL segment. */
 function trimSlashes(segment: string): string {
@@ -33,11 +41,32 @@ export function createOpenApiDocument(
   app: INestApplication,
   document: OpenApiDocumentConfig,
 ): OpenAPIObject {
+  // The factory is synchronous; `registerAs` only types its result as possibly
+  // asynchronous because `ConfigFactory` also accepts async factories.
+  const cookieName = sessionCookieName(authConfig() as AuthConfig);
   const config = new DocumentBuilder()
     .setOpenAPIVersion('3.1.0')
     .setTitle(document.title)
     .setDescription(document.description)
     .setVersion(document.version)
+    // Web clients send the `HttpOnly` session cookie set at sign-in; mobile
+    // and API clients send `Authorization: Bearer <access token>`. Either one
+    // authenticates a request, so the document offers both.
+    .addCookieAuth(cookieName, {
+      type: 'apiKey',
+      description: 'Session cookie set by `POST /auth/sign-in`.',
+    })
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Access token issued by `POST /auth/token`.',
+      },
+      'bearer',
+    )
+    .addSecurityRequirements('cookie')
+    .addSecurityRequirements('bearer')
     .build();
 
   // `nestjs-zod` emits the schemas with JSON Schema keywords, so the document
@@ -45,6 +74,7 @@ export function createOpenApiDocument(
   return cleanupOpenApiDoc(
     SwaggerModule.createDocument(app, config, {
       include: document.include ?? [AppModule],
+      deepScanRoutes: true,
     }),
     { version: '3.1' },
   );

@@ -1,0 +1,22 @@
+import { z } from 'zod';
+import { openApiExamples } from '../../../common/openapi/examples.js';
+
+/**
+ * The address an account signs up or signs in with. It is trimmed here and
+ * normalized again by the users repository, the single place every read and
+ * write compares.
+ */
+export const emailSchema = z.string().trim().pipe(z.email().max(320)).meta({
+  description:
+    'Account email address. It is trimmed and compared case-insensitively.',
+  example: openApiExamples.email,
+});
+
+/**
+ * The password as typed: long enough to matter, short enough that the hash
+ * stays cheap. Strength rules belong to the product, not the transport.
+ */
+export const passwordSchema = z.string().min(8).max(128).meta({
+  description: 'Password between 8 and 128 characters long.',
+  example: openApiExamples.password,
+});
