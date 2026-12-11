@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   HttpCode,
@@ -8,16 +9,19 @@ import {
 } from '@nestjs/common';
 import {
   CurrentUser,
+  EmailVerificationService,
   Public,
   SignInService,
   TokenService,
   type TokenPair,
 } from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
+import { EmailVerificationDto } from '../dto/email-verification.dto.js';
 import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { RevokeTokenDto } from '../dto/revoke-token.dto.js';
 import { SignInDto } from '../dto/sign-in.dto.js';
 import { SignUpDto } from '../dto/sign-up.dto.js';
+import { AccountMailService } from '../services/account-mail.service.js';
 import { CredentialsService } from '../services/credentials.service.js';
 
 /** What every route that answers with an account returns. */
@@ -30,14 +34,17 @@ const invalidCredentials = (): UnauthorizedException =>
   new UnauthorizedException('Invalid email or password');
 
 /**
- * Signing in and out, and the tokens mobile and API clients sign in with.
+ * Signing in and out, the tokens mobile and API clients sign in with, and the
+ * flow that proves an address.
  *
  * Browsers get an `HttpOnly` session cookie, set by `SignInService` on this
  * response. Clients that keep tokens post to `/auth/token` and exchange the
  * refresh token they get for a new pair at `/auth/token/refresh`.
  *
- * Every route here is `@Public()`: signing in is what a guest does, and a
- * stale cookie must not keep a browser from signing out.
+ * Guest routes are `@Public()`: signing in is what a guest does, and a stale
+ * cookie must not keep a browser from signing out. The two routes that act on
+ * the signed-in account, signing out everywhere and resending a verification
+ * mail, are not.
  */
 @Controller('auth')
 export class AuthController {
@@ -45,14 +52,17 @@ export class AuthController {
     private readonly credentials: CredentialsService,
     private readonly signInService: SignInService,
     private readonly tokens: TokenService,
+    private readonly verification: EmailVerificationService,
+    private readonly accountMail: AccountMailService,
   ) {}
 
-  /** Creates an account and signs the browser in. */
+  /** Creates an account, signs the browser in, and mails a verification link. */
   @Public()
   @Post('sign-up')
   async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
     const user = await this.credentials.register(body);
     await this.signInService.signIn(user.id, { method: 'password' });
+    await this.accountMail.sendVerification(user);
 
     return { user };
   }
@@ -122,5 +132,26 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async revokeTokens(@Body() body: RevokeTokenDto): Promise<void> {
     await this.tokens.revoke(body.refreshToken);
+  }
+
+  /** Burns a verification link and marks the address it names. */
+  @Public()
+  @Post('email/verify')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async verifyEmail(@Body() body: EmailVerificationDto): Promise<void> {
+    const verified = await this.verification.verify(body.token);
+
+    if (!verified) {
+      throw new BadRequestException('Invalid or expired verification link');
+    }
+  }
+
+  /** Mails a new verification link, at most one a minute per account. */
+  @Post('email/verification')
+  @HttpCode(HttpStatus.ACCEPTED)
+  resendEmailVerification(
+    @CurrentUser() user: User,
+  ): Promise<{ sent: boolean }> {
+    return this.accountMail.sendVerification(user);
   }
 }
