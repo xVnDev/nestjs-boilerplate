@@ -9,6 +9,9 @@ import { EmailTokenEntity } from '../modules/auth/entities/email-token.entity.js
 import { MfaAuthenticatorEntity } from '../modules/auth/entities/mfa-authenticator.entity.js';
 import { MfaFailureEntity } from '../modules/auth/entities/mfa-failure.entity.js';
 import { MfaRecoveryCodeEntity } from '../modules/auth/entities/mfa-recovery-code.entity.js';
+import { HandoffEntity } from '../modules/auth/entities/handoff.entity.js';
+import { MagicLinkCodeEntity } from '../modules/auth/entities/magic-link-code.entity.js';
+import { MagicLinkEntity } from '../modules/auth/entities/magic-link.entity.js';
 import {
   RefreshTokenEntity,
   RefreshTokenFamilyEntity,
@@ -44,6 +47,9 @@ export const dataSourceOptions = (): DataSourceOptions => {
       MfaAuthenticatorEntity,
       MfaRecoveryCodeEntity,
       MfaFailureEntity,
+      MagicLinkEntity,
+      MagicLinkCodeEntity,
+      HandoffEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.
