@@ -6,6 +6,10 @@ import { userSchema } from '../../users/dto/user.dto.js';
 /** What every route that answers with an account returns. */
 const userResponseSchema = z.object({
   user: userSchema,
+  mfaRequired: z.boolean().optional().meta({
+    description:
+      'True when the account has MFA enabled and the session is waiting for a second factor.',
+  }),
 });
 
 /** The signed-in account. */

@@ -27,6 +27,13 @@ const envKeys = [
   'AUTH_PASSWORD_LOG_N',
   'AUTH_ALLOW_IN_MEMORY_STORAGE',
   'CSRF_TRUSTED_ORIGINS',
+  'TOTP_ENCRYPTION_KEYS',
+  'AUTH_MFA_ISSUER',
+  'AUTH_MFA_WINDOW',
+  'AUTH_MFA_MAX_ATTEMPTS',
+  'AUTH_MFA_LOCKOUT_WINDOW',
+  'AUTH_MFA_RECOVERY_CODES',
+  'AUTH_MFA_PENDING_TTL',
 ] as const;
 
 describe('authConfig', () => {
@@ -89,6 +96,30 @@ describe('authConfig', () => {
   });
 
   describe('overrides', () => {
+    it('omits MFA config when no encryption keys are configured', () => {
+      expect(loadConfig().mfa).toBeUndefined();
+    });
+
+    it('reads MFA settings from the environment', () => {
+      process.env.TOTP_ENCRYPTION_KEYS = 'a'.repeat(32) + ', ' + 'b'.repeat(32);
+      process.env.AUTH_MFA_ISSUER = 'My App';
+      process.env.AUTH_MFA_WINDOW = '2';
+      process.env.AUTH_MFA_MAX_ATTEMPTS = '7';
+      process.env.AUTH_MFA_LOCKOUT_WINDOW = '30m';
+      process.env.AUTH_MFA_RECOVERY_CODES = '8';
+      process.env.AUTH_MFA_PENDING_TTL = '5m';
+
+      expect(loadConfig().mfa).toEqual({
+        encryption: { keys: ['a'.repeat(32), 'b'.repeat(32)] },
+        issuer: 'My App',
+        window: 2,
+        maxAttempts: 7,
+        lockoutWindow: '30m',
+        recoveryCodes: 8,
+        pendingTtl: '5m',
+      });
+    });
+
     it('reads the tokens, lifetimes and links from the environment', () => {
       process.env.APP_URL = 'https://api.example.com';
       process.env.JWT_SECRET = 'a'.repeat(32);

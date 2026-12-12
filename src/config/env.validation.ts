@@ -151,6 +151,14 @@ export const envValidationSchema = z.object({
   AUTH_PASSWORD_LOG_N: z.coerce.number().int().min(10).max(22).default(17),
   AUTH_ALLOW_IN_MEMORY_STORAGE: z.stringbool().default(false),
 
+  TOTP_ENCRYPTION_KEYS: z.string().default(''),
+  AUTH_MFA_ISSUER: z.string().default('nestjs-boilerplate'),
+  AUTH_MFA_WINDOW: z.coerce.number().int().min(0).max(10).default(1),
+  AUTH_MFA_MAX_ATTEMPTS: z.coerce.number().int().min(1).default(5),
+  AUTH_MFA_LOCKOUT_WINDOW: z.string().regex(durationPattern).default('15m'),
+  AUTH_MFA_RECOVERY_CODES: z.coerce.number().int().min(1).default(10),
+  AUTH_MFA_PENDING_TTL: z.string().regex(durationPattern).default('10m'),
+
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   STORAGE_ROOT: z.string().default('storage'),
   STORAGE_SIGNING_KEY: z.string().default(''),
