@@ -5,6 +5,7 @@ import {
   typeormConfig,
   type TypeOrmConfig,
 } from '../config/typeorm.config.js';
+import { ApiKeyEntity } from '../modules/auth/entities/api-key.entity.js';
 import { EmailTokenEntity } from '../modules/auth/entities/email-token.entity.js';
 import { MfaAuthenticatorEntity } from '../modules/auth/entities/mfa-authenticator.entity.js';
 import { MfaFailureEntity } from '../modules/auth/entities/mfa-failure.entity.js';
@@ -58,6 +59,7 @@ export const dataSourceOptions = (): DataSourceOptions => {
       OidcLoginEntity,
       PasskeyEntity,
       PasskeyChallengeEntity,
+      ApiKeyEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.
