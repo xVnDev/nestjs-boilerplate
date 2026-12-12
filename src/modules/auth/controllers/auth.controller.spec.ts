@@ -249,6 +249,24 @@ describe('AuthController', () => {
     });
   });
 
+  it('passes a second factor when the token client includes one', async () => {
+    const { controller, credentials, tokens } = createController();
+    credentials.verify.mockResolvedValue(user);
+    tokens.issue.mockResolvedValue(pair);
+
+    await controller.issueTokens({
+      email: 'ada@example.com',
+      password: 'correct horse',
+      code: '123456',
+    } as never);
+
+    expect(tokens.issue).toHaveBeenCalledWith('user', {
+      method: 'password',
+      claims: { amr: ['pwd'] },
+      secondFactor: { code: '123456', recoveryCode: undefined },
+    });
+  });
+
   it('returns mfaRequired for token clients when MFA is needed', async () => {
     const { controller, credentials, tokens } = createController();
     credentials.verify.mockResolvedValue(user);
@@ -263,6 +281,19 @@ describe('AuthController', () => {
       mfaRequired: true,
       methods: ['totp', 'recovery-code'],
     });
+  });
+
+  it('rethrows unexpected token issuance errors', async () => {
+    const { controller, credentials, tokens } = createController();
+    credentials.verify.mockResolvedValue(user);
+    tokens.issue.mockRejectedValue(new Error('boom'));
+
+    await expect(
+      controller.issueTokens({
+        email: 'ada@example.com',
+        password: 'correct horse',
+      } as never),
+    ).rejects.toThrow('boom');
   });
 
   it('rejects a token request with a wrong password', async () => {

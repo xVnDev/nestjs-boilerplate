@@ -370,6 +370,49 @@ describe('TypeOrmAuthenticationStore', () => {
       ]);
     });
 
+    it('returns undefined for a missing totp record and deletes on null save', async () => {
+      const { store, query } = createStore();
+
+      await expect(store.getTotp('missing')).resolves.toBeUndefined();
+
+      query.mockClear();
+      await store.saveTotp('user', null);
+      expect(query).toHaveBeenCalledWith(
+        expect.stringContaining('DELETE FROM mfa_authenticators'),
+        ['user'],
+      );
+    });
+
+    it('replaces recovery codes and counts them', async () => {
+      const query = vi.fn().mockResolvedValue([]);
+      const registerSource = vi.fn();
+      const manager = { query: vi.fn().mockResolvedValue([]) };
+      const dataSource = {
+        query,
+        transaction: vi.fn(async (cb: (m: typeof manager) => Promise<void>) =>
+          cb(manager),
+        ),
+      } as unknown as DataSource;
+      const storage = { registerSource } as unknown as AuthenticationStorage;
+      const store = new TypeOrmAuthenticationStore(dataSource, storage);
+
+      await store.saveRecoveryCodes('user', ['h1', 'h2']);
+      expect(manager.query).toHaveBeenNthCalledWith(
+        1,
+        expect.stringContaining('DELETE FROM mfa_recovery_codes'),
+        ['user'],
+      );
+      expect(manager.query).toHaveBeenCalledWith(
+        expect.stringContaining('INSERT INTO mfa_recovery_codes'),
+        ['user', 'h1'],
+      );
+
+      query.mockResolvedValueOnce([{ count: '3' }]);
+      await expect(store.countRecoveryCodes('user')).resolves.toBe(3);
+      query.mockResolvedValueOnce([]);
+      await expect(store.countRecoveryCodes('user')).resolves.toBe(0);
+    });
+
     it('claims a totp step only once', async () => {
       const { store, query } = createStore();
       query.mockResolvedValueOnce([[{ id: 'user' }], 1]);
@@ -402,6 +445,16 @@ describe('TypeOrmAuthenticationStore', () => {
       );
       expect(query.mock.calls[0][0]).toContain('INSERT INTO mfa_failures');
       expect(query.mock.calls[1][1]).toEqual(['user', String(1000 - 900000)]);
+
+      query.mockReset();
+      query.mockResolvedValueOnce([{ count: '2' }]);
+      await expect(store.countMfaFailures('user', 900000, 1000)).resolves.toBe(
+        2,
+      );
+      query.mockResolvedValueOnce([]);
+      await expect(store.countMfaFailures('user', 900000, 1000)).resolves.toBe(
+        0,
+      );
     });
 
     it('clears failures', async () => {

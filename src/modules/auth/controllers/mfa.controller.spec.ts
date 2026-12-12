@@ -36,14 +36,37 @@ describe('MfaController', () => {
     expect(mfa.enroll).toHaveBeenCalledWith('u1', 'a@b.com');
   });
 
+  it('starts replacement enrollment for a verified session', async () => {
+    const { controller, mfa } = make();
+    mfa.enroll.mockResolvedValue({ secret: 'N', uri: 'otpauth://new' });
+
+    await expect(controller.replace(user)).resolves.toEqual({
+      secret: 'N',
+      uri: 'otpauth://new',
+    });
+    expect(mfa.enroll).toHaveBeenCalledWith('u1', 'a@b.com', {
+      replace: true,
+    });
+  });
+
   it('confirms enrollment, rotates/revokes others, returns recovery codes', async () => {
     const { controller, mfa, signInService, sessions, tokens } = make();
     signInService.confirmMfa.mockResolvedValue(true);
     sessions.list.mockResolvedValue([
       {
+        id: 'old',
+        mfa: 'verified',
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+      },
+      {
         id: 's2',
         mfa: 'verified',
         createdAt: new Date('2026-01-02T00:00:00Z'),
+      },
+      {
+        id: 'pending',
+        mfa: 'pending',
+        createdAt: new Date('2026-01-03T00:00:00Z'),
       },
     ]);
     mfa.generateRecoveryCodes.mockResolvedValue(['code-1']);
@@ -53,6 +76,20 @@ describe('MfaController', () => {
     ).resolves.toEqual({ recoveryCodes: ['code-1'] });
     expect(signInService.confirmMfa).toHaveBeenCalledWith('u1', '123456');
     expect(sessions.revokeAll).toHaveBeenCalledWith('u1', { except: 's2' });
+    expect(tokens.revokeAll).toHaveBeenCalledWith('u1');
+  });
+
+  it('revokes all sessions when no verified current session exists', async () => {
+    const { controller, mfa, signInService, sessions, tokens } = make();
+    signInService.confirmMfa.mockResolvedValue(true);
+    sessions.list.mockResolvedValue([
+      { id: 'p', mfa: 'pending', createdAt: new Date() },
+    ]);
+    mfa.generateRecoveryCodes.mockResolvedValue(['code-1']);
+
+    await controller.confirm(user, { code: '123456' } as any);
+
+    expect(sessions.revokeAll).toHaveBeenCalledWith('u1', undefined);
     expect(tokens.revokeAll).toHaveBeenCalledWith('u1');
   });
 
@@ -86,6 +123,17 @@ describe('MfaController', () => {
     await expect(controller.disable(user)).resolves.toEqual({ disabled: true });
     expect(mfa.disable).toHaveBeenCalledWith('u1');
     expect(sessions.revokeAll).toHaveBeenCalledWith('u1', { except: 's2' });
+    expect(tokens.revokeAll).toHaveBeenCalledWith('u1');
+  });
+
+  it('disables MFA when no rotated session is returned', async () => {
+    const { controller, mfa, signInService, sessions, tokens } = make();
+    signInService.rotateSession.mockResolvedValue(null);
+
+    await expect(controller.disable(user)).resolves.toEqual({ disabled: true });
+
+    expect(mfa.disable).toHaveBeenCalledWith('u1');
+    expect(sessions.revokeAll).toHaveBeenCalledWith('u1', undefined);
     expect(tokens.revokeAll).toHaveBeenCalledWith('u1');
   });
 });
