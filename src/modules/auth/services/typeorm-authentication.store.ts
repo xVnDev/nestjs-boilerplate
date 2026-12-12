@@ -4,6 +4,12 @@ import {
   type EmailTokenPurpose,
   type EmailTokenRecord,
   type EmailTokenStore,
+  type HandoffRecord,
+  type HandoffStore,
+  type MagicLinkCodeRecord,
+  type MagicLinkCodeStore,
+  type MagicLinkRecord,
+  type MagicLinkStore,
   type MfaStore,
   type RefreshTokenRecord,
   type RefreshTokenStore,
@@ -14,8 +20,8 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-/** How many pending emailed tokens the store keeps in total. */
-const MAX_PENDING_EMAIL_TOKENS = 10_000;
+/** How many pending records each table keeps in total. */
+const MAX_PENDING_TOKENS = 10_000;
 
 interface SessionRow {
   id: string;
@@ -44,6 +50,34 @@ interface EmailTokenRow {
   user_id: string;
   email: string;
   fingerprint: string | null;
+  created_at: Date;
+  expires_at: Date;
+}
+
+interface MagicLinkRow {
+  id: string;
+  email: string;
+  created_at: Date;
+  expires_at: Date;
+  redirect_to: string | null;
+}
+
+interface MagicLinkCodeRow {
+  id: string;
+  key: string;
+  hash: string;
+  link_id: string;
+  email: string;
+  attempts: number;
+  created_at: Date;
+  expires_at: Date;
+}
+
+interface HandoffRow {
+  id: string;
+  user_id: string;
+  code_challenge: string;
+  method: string | null;
   created_at: Date;
   expires_at: Date;
 }
@@ -96,6 +130,34 @@ const emailTokenFrom = (row: EmailTokenRow): EmailTokenRecord => ({
   ...(row.fingerprint ? { fingerprint: row.fingerprint } : {}),
 });
 
+const magicLinkFrom = (row: MagicLinkRow): MagicLinkRecord => ({
+  id: row.id,
+  email: row.email,
+  createdAt: row.created_at,
+  expiresAt: row.expires_at,
+  ...(row.redirect_to ? { redirectTo: row.redirect_to } : {}),
+});
+
+const magicLinkCodeFrom = (row: MagicLinkCodeRow): MagicLinkCodeRecord => ({
+  id: row.id,
+  key: row.key,
+  hash: row.hash,
+  linkId: row.link_id,
+  email: row.email,
+  attempts: row.attempts,
+  createdAt: row.created_at,
+  expiresAt: row.expires_at,
+});
+
+const handoffFrom = (row: HandoffRow): HandoffRecord => ({
+  id: row.id,
+  userId: row.user_id,
+  codeChallenge: row.code_challenge,
+  createdAt: row.created_at,
+  expiresAt: row.expires_at,
+  ...(row.method ? { method: row.method } : {}),
+});
+
 const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
   secret: row.secret,
   confirmed: row.confirmed,
@@ -104,33 +166,45 @@ const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
 });
 
 /**
- * Sessions, refresh-token families and emailed tokens in PostgreSQL.
+ * Sessions, refresh-token families, emailed tokens and the pending state of
+ * magic-link and handoff sign-ins in PostgreSQL.
  *
  * Every method is one statement where the package contract requires
  * atomicity: `markRefreshTokenUsed()` is a conditional update,
  * `deleteSession()` reads the row count of its delete, and
- * `consumeEmailToken()` is `DELETE ... RETURNING`. A refresh-token family has
- * its own row, so `revokeRefreshTokenFamily()` still covers tokens saved
- * after it: their family reads as revoked when the next refresh checks.
+ * `consumeEmailToken()`, `consumeMagicLink()` and `consumeHandoff()` are
+ * `DELETE ... RETURNING`. A refresh-token family has its own row, so
+ * `revokeRefreshTokenFamily()` still covers tokens saved after it: their
+ * family reads as revoked when the next refresh checks.
  *
- * Expired sessions, tokens and families are dropped as new ones are saved, so
- * the tables stay bounded without a scheduled job.
+ * Expired sessions, tokens, links and handoffs are dropped as new ones are
+ * saved, so the tables stay bounded without a scheduled job.
  */
 @Injectable()
 export class TypeOrmAuthenticationStore
-  implements SessionStore, RefreshTokenStore, EmailTokenStore, MfaStore
+  implements
+    SessionStore,
+    RefreshTokenStore,
+    EmailTokenStore,
+    MfaStore,
+    MagicLinkStore,
+    MagicLinkCodeStore,
+    HandoffStore
 {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     storage: AuthenticationStorage,
     @Optional()
-    private readonly maxPendingEmailTokens = MAX_PENDING_EMAIL_TOKENS,
+    private readonly maxPendingTokens = MAX_PENDING_TOKENS,
   ) {
     storage.registerSource({
       sessions: this,
       refreshTokens: this,
       emailTokens: this,
       mfa: this,
+      magicLinks: this,
+      magicLinkCodes: this,
+      handoffs: this,
     });
   }
 
@@ -321,19 +395,7 @@ export class TypeOrmAuthenticationStore
         record.expiresAt,
       ],
     );
-    await this.dataSource.query(
-      `DELETE FROM email_tokens WHERE expires_at <= $1`,
-      [record.createdAt],
-    );
-    await this.dataSource.query(
-      `DELETE FROM email_tokens
-        WHERE id IN (
-          SELECT id FROM email_tokens
-           ORDER BY expires_at DESC, created_at DESC, id DESC
-           OFFSET $1
-        )`,
-      [this.maxPendingEmailTokens],
-    );
+    await this.trimPending('email_tokens', record.createdAt);
   }
 
   async consumeEmailToken(
@@ -360,6 +422,137 @@ export class TypeOrmAuthenticationStore
       [userId, purpose],
     );
   }
+
+  // Magic links
+
+  async saveMagicLink(record: MagicLinkRecord): Promise<void> {
+    await this.dataSource.query(
+      `INSERT INTO magic_links (id, email, created_at, expires_at, redirect_to)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        record.id,
+        record.email,
+        record.createdAt,
+        record.expiresAt,
+        record.redirectTo ?? null,
+      ],
+    );
+    await this.trimPending('magic_links', record.createdAt);
+  }
+
+  async consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[MagicLinkRow[], number]>(
+      `DELETE FROM magic_links WHERE id = $1
+        RETURNING id, email, created_at, expires_at, redirect_to`,
+      [id],
+    );
+
+    return rows[0] ? magicLinkFrom(rows[0]) : undefined;
+  }
+
+  async saveMagicLinkCode(
+    record: MagicLinkCodeRecord,
+    maxPerEmail: number,
+  ): Promise<boolean> {
+    await this.dataSource.query(
+      `INSERT INTO magic_link_codes
+         (id, key, hash, link_id, email, attempts, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        record.id,
+        record.key,
+        record.hash,
+        record.linkId,
+        record.email,
+        record.attempts,
+        record.createdAt,
+        record.expiresAt,
+      ],
+    );
+    await this.trimPending('magic_link_codes', record.createdAt);
+
+    // Counted after the insert: every parallel save sees the others' rows as
+    // soon as they commit, so they cannot all slip under the cap.
+    const rows = await this.dataSource.query<CountRow[]>(
+      `SELECT COUNT(*)::text AS count
+         FROM magic_link_codes
+        WHERE email = $1`,
+      [record.email],
+    );
+
+    if (Number(rows[0]?.count ?? 0) <= maxPerEmail) {
+      return true;
+    }
+
+    await this.dataSource.query(`DELETE FROM magic_link_codes WHERE id = $1`, [
+      record.id,
+    ]);
+
+    return false;
+  }
+
+  async attemptMagicLinkCodes(key: string): Promise<MagicLinkCodeRecord[]> {
+    // One UPDATE per key: row locks serialize concurrent guesses, so each
+    // caller gets its own count. TypeORM answers it as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[MagicLinkCodeRow[], number]>(
+      `UPDATE magic_link_codes
+          SET attempts = attempts + 1
+        WHERE key = $1
+        RETURNING id, key, hash, link_id, email, attempts, created_at, expires_at`,
+      [key],
+    );
+
+    return rows.map(magicLinkCodeFrom);
+  }
+
+  async deleteMagicLinkCode(id: string): Promise<void> {
+    await this.dataSource.query(`DELETE FROM magic_link_codes WHERE id = $1`, [
+      id,
+    ]);
+  }
+
+  // Handoffs
+
+  async saveHandoff(record: HandoffRecord): Promise<void> {
+    await this.dataSource.query(
+      `INSERT INTO handoffs
+         (id, user_id, code_challenge, method, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        record.id,
+        record.userId,
+        record.codeChallenge,
+        record.method ?? null,
+        record.createdAt,
+        record.expiresAt,
+      ],
+    );
+    await this.trimPending('handoffs', record.createdAt);
+  }
+
+  async getHandoff(id: string): Promise<HandoffRecord | undefined> {
+    const rows = await this.dataSource.query<HandoffRow[]>(
+      `SELECT id, user_id, code_challenge, method, created_at, expires_at
+         FROM handoffs
+        WHERE id = $1`,
+      [id],
+    );
+
+    return rows[0] ? handoffFrom(rows[0]) : undefined;
+  }
+
+  async consumeHandoff(id: string): Promise<HandoffRecord | undefined> {
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[HandoffRow[], number]>(
+      `DELETE FROM handoffs WHERE id = $1
+        RETURNING id, user_id, code_challenge, method, created_at, expires_at`,
+      [id],
+    );
+
+    return rows[0] ? handoffFrom(rows[0]) : undefined;
+  }
+
   // MFA
 
   async getTotp(userId: string): Promise<TotpRecord | undefined> {
@@ -501,5 +694,27 @@ export class TypeOrmAuthenticationStore
     await this.dataSource.query(`DELETE FROM mfa_failures WHERE user_id = $1`, [
       userId,
     ]);
+  }
+
+  /**
+   * Deletes what expired by `now`, and past `maxPendingTokens`, what expires
+   * first: the cap every pending-state table shares.
+   */
+  private async trimPending(
+    table: 'email_tokens' | 'magic_links' | 'magic_link_codes' | 'handoffs',
+    now: Date,
+  ): Promise<void> {
+    await this.dataSource.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [
+      now,
+    ]);
+    await this.dataSource.query(
+      `DELETE FROM ${table}
+        WHERE id IN (
+          SELECT id FROM ${table}
+           ORDER BY expires_at DESC, created_at DESC, id DESC
+           OFFSET $1
+        )`,
+      [this.maxPendingTokens],
+    );
   }
 }
