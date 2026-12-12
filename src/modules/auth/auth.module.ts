@@ -1,6 +1,7 @@
 ﻿import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
+import { ApiKeysController } from './controllers/api-keys.controller.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { MfaController } from './controllers/mfa.controller.js';
 import { MagicLinkController } from './controllers/magic-link.controller.js';
@@ -32,6 +33,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     MfaController,
     MagicLinkController,
     PasskeyController,
+    ApiKeysController,
   ],
   providers: [
     CredentialsService,
