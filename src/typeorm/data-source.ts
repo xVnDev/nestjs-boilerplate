@@ -12,12 +12,14 @@ import { MfaRecoveryCodeEntity } from '../modules/auth/entities/mfa-recovery-cod
 import { HandoffEntity } from '../modules/auth/entities/handoff.entity.js';
 import { MagicLinkCodeEntity } from '../modules/auth/entities/magic-link-code.entity.js';
 import { MagicLinkEntity } from '../modules/auth/entities/magic-link.entity.js';
+import { OidcLoginEntity } from '../modules/auth/entities/oidc-login.entity.js';
 import {
   RefreshTokenEntity,
   RefreshTokenFamilyEntity,
 } from '../modules/auth/entities/refresh-token.entity.js';
 import { SessionEntity } from '../modules/auth/entities/session.entity.js';
 import { UserEntity } from '../modules/users/entities/user.entity.js';
+import { UserIdentityEntity } from '../modules/users/entities/user-identity.entity.js';
 
 /**
  * The options the TypeORM CLI and the migration tests connect with.
@@ -50,6 +52,8 @@ export const dataSourceOptions = (): DataSourceOptions => {
       MagicLinkEntity,
       MagicLinkCodeEntity,
       HandoffEntity,
+      UserIdentityEntity,
+      OidcLoginEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.
