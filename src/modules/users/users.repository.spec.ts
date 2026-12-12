@@ -27,11 +27,16 @@ const createRepository = () => {
     update: vi.fn(),
     createQueryBuilder: vi.fn(() => qb),
   };
+  const identities = {
+    findOneBy: vi.fn(),
+    upsert: vi.fn().mockResolvedValue({}),
+  };
   const users = new UsersRepository(
     repository as unknown as ConstructorParameters<typeof UsersRepository>[0],
+    identities as unknown as ConstructorParameters<typeof UsersRepository>[1],
   );
 
-  return { users, repository, qb };
+  return { users, repository, identities, qb };
 };
 
 describe('UsersRepository', () => {
@@ -47,6 +52,7 @@ describe('UsersRepository', () => {
       expect(repository.create).toHaveBeenCalledWith({
         email: 'ada@example.com',
         passwordHash: 'scrypt$hash',
+        emailVerified: false,
         roles: ['customer'],
       });
       expect(user).toEqual({
@@ -72,7 +78,25 @@ describe('UsersRepository', () => {
       expect(repository.create).toHaveBeenCalledWith({
         email: 'ada@example.com',
         passwordHash: null,
+        emailVerified: false,
         roles: ['staff'],
+      });
+    });
+
+    it('stores an already verified address for an account without a password', async () => {
+      const { users, repository } = createRepository();
+
+      await users.create({
+        email: 'ada@example.com',
+        passwordHash: null,
+        emailVerified: true,
+      });
+
+      expect(repository.create).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        passwordHash: null,
+        emailVerified: true,
+        roles: ['customer'],
       });
     });
   });
@@ -224,6 +248,67 @@ describe('UsersRepository', () => {
       await expect(users.updateRoles('missing', ['staff'])).resolves.toBe(
         false,
       );
+    });
+  });
+
+  describe('identities', () => {
+    it('finds the account an external identity is linked to', async () => {
+      const { users, repository, identities } = createRepository();
+      identities.findOneBy.mockResolvedValue({
+        provider: 'google',
+        subject: '1098',
+        userId: 'user',
+      });
+      repository.findOneBy.mockResolvedValue(row());
+
+      await expect(
+        users.findByIdentity('google', '1098'),
+      ).resolves.toMatchObject({ id: 'user' });
+      expect(identities.findOneBy).toHaveBeenCalledWith({
+        provider: 'google',
+        subject: '1098',
+      });
+      expect(repository.findOneBy).toHaveBeenCalledWith({ id: 'user' });
+    });
+
+    it('reports an identity nobody linked, without reading a user', async () => {
+      const { users, repository } = createRepository();
+
+      await expect(
+        users.findByIdentity('google', 'missing'),
+      ).resolves.toBeUndefined();
+      expect(repository.findOneBy).not.toHaveBeenCalled();
+    });
+
+    it('links an identity, keeping the first owner of the pair', async () => {
+      const { users, repository, identities } = createRepository();
+      identities.findOneBy.mockResolvedValue({
+        provider: 'google',
+        subject: '1098',
+        userId: 'user',
+      });
+      repository.findOneBy.mockResolvedValue(row());
+
+      await expect(
+        users.linkIdentity('user', 'google', '1098'),
+      ).resolves.toMatchObject({ id: 'user' });
+      expect(identities.upsert).toHaveBeenCalledWith(
+        { provider: 'google', subject: '1098', userId: 'user' },
+        ['provider', 'subject'],
+      );
+    });
+
+    it('reports an account that disappeared before the link was read', async () => {
+      const { users, identities } = createRepository();
+      identities.findOneBy.mockResolvedValue({
+        provider: 'google',
+        subject: '1098',
+        userId: 'gone',
+      });
+
+      await expect(
+        users.linkIdentity('gone', 'google', '1098'),
+      ).resolves.toBeUndefined();
     });
   });
 });

@@ -121,6 +121,20 @@ const createTables = async (dataSource: DataSource): Promise<void> => {
       CONSTRAINT "handoffs_pkey" PRIMARY KEY ("id")
     )
   `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."oidc_logins" (
+      "state" character varying(64) NOT NULL,
+      "provider" character varying(64) NOT NULL,
+      "code_verifier" character varying(128) NOT NULL,
+      "nonce" character varying(255),
+      "redirect_to" text,
+      "link_user_id" text,
+      "link_session_id" character varying(64),
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "oidc_logins_pkey" PRIMARY KEY ("state")
+    )
+  `);
 };
 
 describe.skipIf(!isTypeormEnabled())(
@@ -138,7 +152,8 @@ describe.skipIf(!isTypeormEnabled())(
            "${SCHEMA}"."email_tokens",
            "${SCHEMA}"."magic_links",
            "${SCHEMA}"."magic_link_codes",
-           "${SCHEMA}"."handoffs"`,
+           "${SCHEMA}"."handoffs",
+           "${SCHEMA}"."oidc_logins"`,
       );
 
       const storage = {
@@ -157,6 +172,7 @@ describe.skipIf(!isTypeormEnabled())(
         magicLinks: store,
         magicLinkCodes: store,
         handoffs: store,
+        oidcStates: store,
       };
     };
 
@@ -168,6 +184,7 @@ describe.skipIf(!isTypeormEnabled())(
         'magicLinks',
         'magicLinkCodes',
         'handoffs',
+        'oidcStates',
       ],
       concurrent: true,
       maxPending: MAX_PENDING,

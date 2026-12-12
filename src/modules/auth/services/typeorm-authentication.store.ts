@@ -11,6 +11,8 @@ import {
   type MagicLinkRecord,
   type MagicLinkStore,
   type MfaStore,
+  type OidcStateStore,
+  type OidcTransaction,
   type RefreshTokenRecord,
   type RefreshTokenStore,
   type SessionRecord,
@@ -78,6 +80,18 @@ interface HandoffRow {
   user_id: string;
   code_challenge: string;
   method: string | null;
+  created_at: Date;
+  expires_at: Date;
+}
+
+interface OidcLoginRow {
+  state: string;
+  provider: string;
+  code_verifier: string;
+  nonce: string | null;
+  redirect_to: string | null;
+  link_user_id: string | null;
+  link_session_id: string | null;
   created_at: Date;
   expires_at: Date;
 }
@@ -158,6 +172,24 @@ const handoffFrom = (row: HandoffRow): HandoffRecord => ({
   ...(row.method ? { method: row.method } : {}),
 });
 
+const oidcLoginFrom = (row: OidcLoginRow): OidcTransaction => ({
+  state: row.state,
+  provider: row.provider,
+  codeVerifier: row.code_verifier,
+  createdAt: row.created_at,
+  expiresAt: row.expires_at,
+  ...(row.nonce ? { nonce: row.nonce } : {}),
+  ...(row.redirect_to ? { redirectTo: row.redirect_to } : {}),
+  ...(row.link_user_id && row.link_session_id
+    ? {
+        link: {
+          userId: row.link_user_id,
+          sessionId: row.link_session_id,
+        },
+      }
+    : {}),
+});
+
 const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
   secret: row.secret,
   confirmed: row.confirmed,
@@ -167,18 +199,18 @@ const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
 
 /**
  * Sessions, refresh-token families, emailed tokens and the pending state of
- * magic-link and handoff sign-ins in PostgreSQL.
+ * magic-link, handoff and OIDC sign-ins in PostgreSQL.
  *
  * Every method is one statement where the package contract requires
  * atomicity: `markRefreshTokenUsed()` is a conditional update,
  * `deleteSession()` reads the row count of its delete, and
- * `consumeEmailToken()`, `consumeMagicLink()` and `consumeHandoff()` are
- * `DELETE ... RETURNING`. A refresh-token family has its own row, so
- * `revokeRefreshTokenFamily()` still covers tokens saved after it: their
- * family reads as revoked when the next refresh checks.
+ * `consumeEmailToken()`, `consumeMagicLink()`, `consumeHandoff()` and
+ * `consumeOidcState()` are `DELETE ... RETURNING`. A refresh-token family has
+ * its own row, so `revokeRefreshTokenFamily()` still covers tokens saved
+ * after it: their family reads as revoked when the next refresh checks.
  *
- * Expired sessions, tokens, links and handoffs are dropped as new ones are
- * saved, so the tables stay bounded without a scheduled job.
+ * Expired sessions, tokens, links, handoffs and logins are dropped as new
+ * ones are saved, so the tables stay bounded without a scheduled job.
  */
 @Injectable()
 export class TypeOrmAuthenticationStore
@@ -189,7 +221,8 @@ export class TypeOrmAuthenticationStore
     MfaStore,
     MagicLinkStore,
     MagicLinkCodeStore,
-    HandoffStore
+    HandoffStore,
+    OidcStateStore
 {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -205,6 +238,7 @@ export class TypeOrmAuthenticationStore
       magicLinks: this,
       magicLinkCodes: this,
       handoffs: this,
+      oidcStates: this,
     });
   }
 
@@ -553,6 +587,41 @@ export class TypeOrmAuthenticationStore
     return rows[0] ? handoffFrom(rows[0]) : undefined;
   }
 
+  // Sign-ins with an OIDC provider
+
+  async saveOidcState(transaction: OidcTransaction): Promise<void> {
+    await this.dataSource.query(
+      `INSERT INTO oidc_logins
+         (state, provider, code_verifier, nonce, redirect_to, link_user_id,
+          link_session_id, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        transaction.state,
+        transaction.provider,
+        transaction.codeVerifier,
+        transaction.nonce ?? null,
+        transaction.redirectTo ?? null,
+        transaction.link?.userId ?? null,
+        transaction.link?.sessionId ?? null,
+        transaction.createdAt,
+        transaction.expiresAt,
+      ],
+    );
+    await this.trimPending('oidc_logins', transaction.createdAt);
+  }
+
+  async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[OidcLoginRow[], number]>(
+      `DELETE FROM oidc_logins WHERE state = $1
+        RETURNING state, provider, code_verifier, nonce, redirect_to,
+                  link_user_id, link_session_id, created_at, expires_at`,
+      [state],
+    );
+
+    return rows[0] ? oidcLoginFrom(rows[0]) : undefined;
+  }
+
   // MFA
 
   async getTotp(userId: string): Promise<TotpRecord | undefined> {
@@ -701,7 +770,12 @@ export class TypeOrmAuthenticationStore
    * first: the cap every pending-state table shares.
    */
   private async trimPending(
-    table: 'email_tokens' | 'magic_links' | 'magic_link_codes' | 'handoffs',
+    table:
+      | 'email_tokens'
+      | 'magic_links'
+      | 'magic_link_codes'
+      | 'handoffs'
+      | 'oidc_logins',
     now: Date,
   ): Promise<void> {
     await this.dataSource.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [

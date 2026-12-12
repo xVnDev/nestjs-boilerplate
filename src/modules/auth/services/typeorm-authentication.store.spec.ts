@@ -35,6 +35,7 @@ describe('TypeOrmAuthenticationStore', () => {
       magicLinks: store,
       magicLinkCodes: store,
       handoffs: store,
+      oidcStates: store,
     });
   });
 
@@ -815,6 +816,112 @@ describe('TypeOrmAuthenticationStore', () => {
       query.mockResolvedValueOnce([[], 0]);
 
       await expect(store.consumeHandoff('handoff')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('OIDC logins', () => {
+    const transaction = {
+      state: 'state',
+      provider: 'google',
+      codeVerifier: 'verifier',
+      nonce: 'nonce',
+      redirectTo: '/orders',
+      createdAt,
+      expiresAt,
+      link: { userId: 'user', sessionId: 'session' },
+    };
+    const row = {
+      state: 'state',
+      provider: 'google',
+      code_verifier: 'verifier',
+      nonce: 'nonce',
+      redirect_to: '/orders',
+      link_user_id: 'user',
+      link_session_id: 'session',
+      created_at: createdAt,
+      expires_at: expiresAt,
+    };
+
+    it('stores a login, then drops the expired and the over-cap ones', async () => {
+      const { store, query } = createStore(4);
+
+      await store.saveOidcState(transaction);
+
+      expect(query).toHaveBeenCalledTimes(3);
+      expect(query.mock.calls[0][1]).toEqual([
+        'state',
+        'google',
+        'verifier',
+        'nonce',
+        '/orders',
+        'user',
+        'session',
+        createdAt,
+        expiresAt,
+      ]);
+      expect(query.mock.calls[1][1]).toEqual([createdAt]);
+      expect(query.mock.calls[2][1]).toEqual([4]);
+    });
+
+    it('stores a sign-in login without the optional columns', async () => {
+      const { store, query } = createStore();
+
+      await store.saveOidcState({
+        state: 'state',
+        provider: 'google',
+        codeVerifier: 'verifier',
+        createdAt,
+        expiresAt,
+      });
+
+      expect(query.mock.calls[0][1]).toEqual([
+        'state',
+        'google',
+        'verifier',
+        null,
+        null,
+        null,
+        null,
+        createdAt,
+        expiresAt,
+      ]);
+    });
+
+    it('consumes a login with its link flow', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[row], 1]);
+
+      await expect(store.consumeOidcState('state')).resolves.toEqual(
+        transaction,
+      );
+    });
+
+    it('leaves a login without its optional columns bare, and reports an unknown state', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([
+        [
+          {
+            ...row,
+            nonce: null,
+            redirect_to: null,
+            link_user_id: null,
+            link_session_id: null,
+          },
+        ],
+        1,
+      ]);
+
+      await expect(store.consumeOidcState('state')).resolves.toEqual({
+        state: 'state',
+        provider: 'google',
+        codeVerifier: 'verifier',
+        createdAt,
+        expiresAt,
+      });
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.consumeOidcState('missing')).resolves.toBeUndefined();
     });
   });
 });
