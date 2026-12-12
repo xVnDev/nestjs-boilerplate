@@ -34,6 +34,17 @@ const envKeys = [
   'AUTH_MFA_LOCKOUT_WINDOW',
   'AUTH_MFA_RECOVERY_CODES',
   'AUTH_MFA_PENDING_TTL',
+  'AUTH_MAGIC_LINK_PATH',
+  'AUTH_MAGIC_LINK_TTL',
+  'AUTH_MAGIC_LINK_BIND_TO_BROWSER',
+  'AUTH_MAGIC_LINK_CODE_ENABLED',
+  'AUTH_MAGIC_LINK_CODE_LENGTH',
+  'AUTH_MAGIC_LINK_CODE_MAX_ATTEMPTS',
+  'AUTH_MAGIC_LINK_CODE_MAX_PER_EMAIL',
+  'AUTH_MAGIC_LINK_CODE_TTL',
+  'AUTH_HANDOFF_ALLOWED_REDIRECT_URIS',
+  'AUTH_HANDOFF_TTL',
+  'AUTH_HANDOFF_MAX_PENDING_PER_USER',
 ] as const;
 
 describe('authConfig', () => {
@@ -80,6 +91,17 @@ describe('authConfig', () => {
           url: 'http://localhost:3000/verify-email',
         },
         passwordReset: { url: 'http://localhost:3000/reset-password' },
+        magicLink: {
+          url: 'http://localhost:3000/magic-link',
+          ttl: '15m',
+          bindToBrowser: true,
+          code: {
+            length: 6,
+            maxAttempts: 5,
+            maxPerEmail: 3,
+            ttl: '15m',
+          },
+        },
       });
     });
 
@@ -162,6 +184,17 @@ describe('authConfig', () => {
           url: 'https://api.example.com/account/verify',
         },
         passwordReset: { url: 'https://api.example.com/account/reset' },
+        magicLink: {
+          url: 'https://api.example.com/magic-link',
+          ttl: '15m',
+          bindToBrowser: true,
+          code: {
+            length: 6,
+            maxAttempts: 5,
+            maxPerEmail: 3,
+            ttl: '15m',
+          },
+        },
       });
     });
 
