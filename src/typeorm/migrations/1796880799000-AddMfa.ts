@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
  * Creates the tables that hold MFA state: enrolled authenticators, recovery
@@ -41,12 +41,14 @@ export class AddMfa1796880799000 implements MigrationInterface {
           FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE
       )
     `);
-    await queryRunner.query(
-      `CREATE INDEX "mfa_failures_user_id_failed_at_idx" ON "mfa_failures" ("user_id", "failed_at")`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "mfa_failures_failed_at_idx" ON "mfa_failures" ("failed_at")`,
-    );
+    for (const [name, columns] of [
+      ['mfa_failures_user_id_failed_at_idx', '"user_id", "failed_at"'],
+      ['mfa_failures_failed_at_idx', '"failed_at"'],
+    ]) {
+      await queryRunner.query(
+        `CREATE INDEX "${name}" ON "mfa_failures" (${columns})`,
+      );
+    }
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
