@@ -32,9 +32,6 @@ describe('TypeOrmAuthenticationStore', () => {
       refreshTokens: store,
       emailTokens: store,
       mfa: store,
-      magicLinks: store,
-      magicLinkCodes: store,
-      handoffs: store,
     });
   });
 
