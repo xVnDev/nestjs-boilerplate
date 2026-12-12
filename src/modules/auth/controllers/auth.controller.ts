@@ -61,6 +61,7 @@ import { CredentialsService } from '../services/credentials.service.js';
 /** What every route that answers with an account returns. */
 interface UserResponse {
   user: User;
+  mfaRequired?: boolean;
 }
 
 /** One row of the "your sessions" list. */
@@ -135,10 +136,15 @@ export class AuthController {
   @Post('sign-up')
   async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
     const user = await this.credentials.register(body);
-    await this.signInService.signIn(user.id, { method: 'password' });
+    const issued = await this.signInService.signIn(user.id, {
+      method: 'password',
+    });
     await this.accountMail.sendVerification(user);
 
-    return { user };
+    return {
+      user,
+      mfaRequired: issued.session.mfa === 'pending' ? true : undefined,
+    };
   }
 
   /** Signs the browser in, replacing any previous session. */
@@ -173,9 +179,14 @@ export class AuthController {
       throw invalidCredentials();
     }
 
-    await this.signInService.signIn(user.id, { method: 'password' });
+    const issued = await this.signInService.signIn(user.id, {
+      method: 'password',
+    });
 
-    return { user };
+    return {
+      user,
+      mfaRequired: issued.session.mfa === 'pending' ? true : undefined,
+    };
   }
 
   /** Ends this browser's session. Without one, it still answers 204. */
@@ -291,17 +302,35 @@ export class AuthController {
     description: 'Too many token requests from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
-  async issueTokens(@Body() body: SignInDto): Promise<TokenPair> {
+  async issueTokens(
+    @Body() body: SignInDto,
+  ): Promise<TokenPair | { mfaRequired: true; methods: string[] }> {
     const user = await this.credentials.verify(body.email, body.password);
 
     if (!user) {
       throw invalidCredentials();
     }
 
-    return this.tokens.issue(user.id, {
-      method: 'password',
-      claims: { amr: ['pwd'] },
-    });
+    try {
+      return await this.tokens.issue(user.id, {
+        method: 'password',
+        claims: { amr: ['pwd'] },
+        secondFactor:
+          body.code || body.recoveryCode
+            ? { code: body.code, recoveryCode: body.recoveryCode }
+            : undefined,
+      });
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code?: unknown }).code === 'mfa_required'
+      ) {
+        return { mfaRequired: true, methods: ['totp', 'recovery-code'] };
+      }
+      throw error;
+    }
   }
 
   /**

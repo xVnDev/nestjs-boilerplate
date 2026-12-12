@@ -131,5 +131,79 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
         process.env.AUTH_PASSWORD_RESET_PATH || '/reset-password',
       ),
     },
+    magicLink: {
+      url: pageUrl(appUrl, process.env.AUTH_MAGIC_LINK_PATH || '/magic-link'),
+      ttl: duration(process.env.AUTH_MAGIC_LINK_TTL, '15m'),
+      bindToBrowser: z
+        .stringbool()
+        .default(true)
+        .parse(process.env.AUTH_MAGIC_LINK_BIND_TO_BROWSER),
+      code: z
+        .stringbool()
+        .default(true)
+        .parse(process.env.AUTH_MAGIC_LINK_CODE_ENABLED)
+        ? {
+            length: z.coerce
+              .number()
+              .int()
+              .min(6)
+              .max(10)
+              .default(6)
+              .parse(process.env.AUTH_MAGIC_LINK_CODE_LENGTH),
+            maxAttempts: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(5)
+              .parse(process.env.AUTH_MAGIC_LINK_CODE_MAX_ATTEMPTS),
+            maxPerEmail: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(3)
+              .parse(process.env.AUTH_MAGIC_LINK_CODE_MAX_PER_EMAIL),
+            ttl: duration(process.env.AUTH_MAGIC_LINK_CODE_TTL, '15m'),
+          }
+        : false,
+    },
+    ...(list(process.env.AUTH_HANDOFF_ALLOWED_REDIRECT_URIS).length > 0
+      ? {
+          handoff: {
+            redirectUris: list(process.env.AUTH_HANDOFF_ALLOWED_REDIRECT_URIS),
+            ttl: duration(process.env.AUTH_HANDOFF_TTL, '2m'),
+          },
+        }
+      : {}),
+    ...(list(process.env.TOTP_ENCRYPTION_KEYS).length > 0
+      ? {
+          mfa: {
+            encryption: {
+              keys: list(process.env.TOTP_ENCRYPTION_KEYS),
+            },
+            issuer: process.env.AUTH_MFA_ISSUER || 'nestjs-boilerplate',
+            window: z.coerce
+              .number()
+              .int()
+              .min(0)
+              .max(10)
+              .default(1)
+              .parse(process.env.AUTH_MFA_WINDOW),
+            maxAttempts: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(5)
+              .parse(process.env.AUTH_MFA_MAX_ATTEMPTS),
+            lockoutWindow: duration(process.env.AUTH_MFA_LOCKOUT_WINDOW, '15m'),
+            recoveryCodes: z.coerce
+              .number()
+              .int()
+              .min(1)
+              .default(10)
+              .parse(process.env.AUTH_MFA_RECOVERY_CODES),
+            pendingTtl: duration(process.env.AUTH_MFA_PENDING_TTL, '10m'),
+          },
+        }
+      : {}),
   };
 });
