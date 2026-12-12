@@ -5,8 +5,8 @@ export class AddUserIdentities1796880801000 implements MigrationInterface {
   name = 'AddUserIdentities1796880801000';
 
   async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`
-      CREATE TABLE "user_identities" (
+    for (const statement of [
+      `CREATE TABLE "user_identities" (
         "provider" character varying(64) NOT NULL,
         "subject" character varying(255) NOT NULL,
         "user_id" uuid NOT NULL,
@@ -14,11 +14,11 @@ export class AddUserIdentities1796880801000 implements MigrationInterface {
         CONSTRAINT "user_identities_pkey" PRIMARY KEY ("provider", "subject"),
         CONSTRAINT "user_identities_user_id_fkey"
           FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE
-      )
-    `);
-    await queryRunner.query(
+      )`,
       `CREATE INDEX "user_identities_user_id_idx" ON "user_identities" ("user_id")`,
-    );
+    ]) {
+      await queryRunner.query(statement);
+    }
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {

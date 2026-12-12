@@ -5,8 +5,8 @@ export class AddOidcLogin1796880802000 implements MigrationInterface {
   name = 'AddOidcLogin1796880802000';
 
   async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`
-      CREATE TABLE "oidc_logins" (
+    for (const statement of [
+      `CREATE TABLE "oidc_logins" (
         "state" character varying(64) NOT NULL,
         "provider" character varying(64) NOT NULL,
         "code_verifier" character varying(128) NOT NULL,
@@ -17,11 +17,11 @@ export class AddOidcLogin1796880802000 implements MigrationInterface {
         "created_at" timestamptz NOT NULL,
         "expires_at" timestamptz NOT NULL,
         CONSTRAINT "oidc_logins_pkey" PRIMARY KEY ("state")
-      )
-    `);
-    await queryRunner.query(
+      )`,
       `CREATE INDEX "oidc_logins_expires_at_idx" ON "oidc_logins" ("expires_at")`,
-    );
+    ]) {
+      await queryRunner.query(statement);
+    }
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
