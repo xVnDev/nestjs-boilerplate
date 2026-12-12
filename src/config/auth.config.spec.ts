@@ -1,5 +1,6 @@
 import {
   authConfig,
+  isOidcEnabled,
   sessionCookieName,
   type AuthConfig,
 } from './auth.config.js';
@@ -45,6 +46,8 @@ const envKeys = [
   'AUTH_HANDOFF_ALLOWED_REDIRECT_URIS',
   'AUTH_HANDOFF_TTL',
   'AUTH_HANDOFF_MAX_PENDING_PER_USER',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
 ] as const;
 
 describe('authConfig', () => {
@@ -120,6 +123,43 @@ describe('authConfig', () => {
   describe('overrides', () => {
     it('omits MFA config when no encryption keys are configured', () => {
       expect(loadConfig().mfa).toBeUndefined();
+    });
+
+    it('keeps Google sign-in off without its client credentials', () => {
+      expect(loadConfig().oidc).toBeUndefined();
+
+      process.env.GOOGLE_CLIENT_ID = 'client';
+
+      expect(loadConfig().oidc).toBeUndefined();
+    });
+
+    it('reports whether Google sign-in is configured', () => {
+      expect(isOidcEnabled()).toBe(false);
+
+      process.env.GOOGLE_CLIENT_ID = 'client';
+
+      expect(isOidcEnabled()).toBe(false);
+
+      process.env.GOOGLE_CLIENT_SECRET = 'secret';
+
+      expect(isOidcEnabled()).toBe(true);
+    });
+
+    it('enables Google sign-in when its client credentials are configured', () => {
+      process.env.APP_URL = 'https://api.example.com';
+      process.env.GOOGLE_CLIENT_ID = 'client';
+      process.env.GOOGLE_CLIENT_SECRET = 'secret';
+
+      expect(loadConfig().oidc).toEqual({
+        callbackUrl: 'https://api.example.com/auth/oidc/:provider/callback',
+        providers: {
+          google: {
+            issuer: 'https://accounts.google.com',
+            clientId: 'client',
+            clientSecret: 'secret',
+          },
+        },
+      });
     });
 
     it('reads MFA settings from the environment', () => {

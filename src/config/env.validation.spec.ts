@@ -129,6 +129,8 @@ describe('envValidationSchema', () => {
         AUTH_HANDOFF_ALLOWED_REDIRECT_URIS: '',
         AUTH_HANDOFF_TTL: '2m',
         AUTH_HANDOFF_MAX_PENDING_PER_USER: 5,
+        GOOGLE_CLIENT_ID: '',
+        GOOGLE_CLIENT_SECRET: '',
         STORAGE_DRIVER: 'local',
         STORAGE_ROOT: 'storage',
         STORAGE_SIGNING_KEY: '',

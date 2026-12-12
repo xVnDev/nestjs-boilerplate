@@ -112,6 +112,9 @@ declare namespace NodeJS {
     AUTH_PASSWORD_LOG_N?: string;
     AUTH_ALLOW_IN_MEMORY_STORAGE?: string;
 
+    GOOGLE_CLIENT_ID?: string;
+    GOOGLE_CLIENT_SECRET?: string;
+
     STORAGE_DRIVER?: string;
     STORAGE_ROOT?: string;
     STORAGE_SIGNING_KEY?: string;

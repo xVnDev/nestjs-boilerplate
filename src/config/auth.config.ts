@@ -1,4 +1,7 @@
-import type { AuthenticationModuleOptions } from '@nestjs/authentication';
+import {
+  google,
+  type AuthenticationModuleOptions,
+} from '@nestjs/authentication';
 import { registerAs } from '@nestjs/config';
 import { z } from 'zod';
 
@@ -36,6 +39,14 @@ const pageUrl = (base: string, path: string): string =>
   new URL(path, base).toString();
 
 /**
+ * Whether sign-in with Google is configured: both of its client fields set.
+ * The `oidc` block, the OIDC routes and the account linker only exist then,
+ * because the package refuses a handler without its options.
+ */
+export const isOidcEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+/**
  * The session cookie name the package resolves from these options: the
  * configured name, or `__Host-sid` when the cookie is secure with `Path=/`
  * and no domain, `sid` otherwise.
@@ -63,10 +74,16 @@ export const sessionCookieName = (
  * The links in verification and reset mail point at `APP_URL`, because the
  * token has to come back to a page that posts it to this API.
  *
+ * Sign-in with Google is enabled by `GOOGLE_CLIENT_ID` and
+ * `GOOGLE_CLIENT_SECRET`; without them the `oidc` block is left out and only
+ * the app's own sign-in methods stay on.
+ *
  * @see https://docs.nestjs.com/security/authentication
  */
 export const authConfig = registerAs<AuthConfig>('auth', () => {
   const appUrl = process.env.APP_URL || 'http://localhost:3000';
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   return {
     allowInMemoryStorage: z
@@ -171,6 +188,21 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
           handoff: {
             redirectUris: list(process.env.AUTH_HANDOFF_ALLOWED_REDIRECT_URIS),
             ttl: duration(process.env.AUTH_HANDOFF_TTL, '2m'),
+          },
+        }
+      : {}),
+    // Sign-in with Google stays off until its client is configured.
+    ...(googleClientId && googleClientSecret
+      ? {
+          oidc: {
+            // The callback route of OidcController, registered with Google.
+            callbackUrl: `${appUrl}/auth/oidc/:provider/callback`,
+            providers: {
+              google: google({
+                clientId: googleClientId,
+                clientSecret: googleClientSecret,
+              }),
+            },
           },
         }
       : {}),
