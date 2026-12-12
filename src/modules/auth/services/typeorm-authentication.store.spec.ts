@@ -36,6 +36,7 @@ describe('TypeOrmAuthenticationStore', () => {
       magicLinkCodes: store,
       handoffs: store,
       oidcStates: store,
+      passkeys: store,
     });
   });
 
@@ -922,6 +923,204 @@ describe('TypeOrmAuthenticationStore', () => {
       query.mockResolvedValueOnce([[], 0]);
 
       await expect(store.consumeOidcState('missing')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('passkeys', () => {
+    const passkey = {
+      id: 'credential',
+      userId: 'user',
+      userHandle: 'handle',
+      publicKey: 'public-key',
+      algorithm: 'ES256' as const,
+      counter: 3,
+      transports: ['internal'],
+      createdAt,
+      lastUsedAt: usedAt,
+    };
+    const passkeyRow = {
+      id: 'credential',
+      user_id: 'user',
+      user_handle: 'handle',
+      public_key: 'public-key',
+      algorithm: 'ES256' as const,
+      counter: '3',
+      transports: ['internal'],
+      created_at: createdAt,
+      last_used_at: usedAt,
+    };
+    const challenge = {
+      id: 'challenge',
+      type: 'registration' as const,
+      userId: 'user',
+      userHandle: 'handle',
+      createdAt,
+      expiresAt,
+    };
+    const challengeRow = {
+      id: 'challenge',
+      type: 'registration' as const,
+      user_id: 'user',
+      user_handle: 'handle',
+      created_at: createdAt,
+      expires_at: expiresAt,
+    };
+
+    it('stores a challenge, then drops the expired and the over-cap ones', async () => {
+      const { store, query } = createStore(2);
+
+      await store.savePasskeyChallenge(challenge);
+
+      expect(query).toHaveBeenCalledTimes(3);
+      expect(query.mock.calls[0][1]).toEqual([
+        'challenge',
+        'registration',
+        'user',
+        'handle',
+        createdAt,
+        expiresAt,
+      ]);
+      expect(query.mock.calls[2][1]).toEqual([2]);
+    });
+
+    it('stores an authentication challenge without a user', async () => {
+      const { store, query } = createStore();
+
+      await store.savePasskeyChallenge({
+        id: 'challenge',
+        type: 'authentication',
+        createdAt,
+        expiresAt,
+      });
+
+      expect(query.mock.calls[0][1]).toEqual([
+        'challenge',
+        'authentication',
+        null,
+        null,
+        createdAt,
+        expiresAt,
+      ]);
+    });
+
+    it('consumes a challenge with its user, and reports an unknown one', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[challengeRow], 1]);
+
+      await expect(store.consumePasskeyChallenge('challenge')).resolves.toEqual(
+        challenge,
+      );
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(
+        store.consumePasskeyChallenge('missing'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('leaves a challenge without a user bare', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([
+        [
+          {
+            ...challengeRow,
+            type: 'authentication',
+            user_id: null,
+            user_handle: null,
+          },
+        ],
+        1,
+      ]);
+
+      await expect(store.consumePasskeyChallenge('challenge')).resolves.toEqual(
+        {
+          id: 'challenge',
+          type: 'authentication',
+          createdAt,
+          expiresAt,
+        },
+      );
+    });
+
+    it('stores a passkey with its transports and counter', async () => {
+      const { store, query } = createStore();
+
+      await store.savePasskey(passkey);
+
+      expect(query.mock.calls[0][1]).toEqual([
+        'credential',
+        'user',
+        'handle',
+        'public-key',
+        'ES256',
+        3,
+        ['internal'],
+        createdAt,
+        usedAt,
+      ]);
+    });
+
+    it('reads a passkey, turning the bigint counter back into a number', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([passkeyRow]);
+
+      await expect(store.getPasskey('credential')).resolves.toEqual(passkey);
+    });
+
+    it('leaves a passkey without transports and last use bare', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([
+        { ...passkeyRow, transports: null, last_used_at: null },
+      ]);
+
+      await expect(store.getPasskey('credential')).resolves.toEqual({
+        id: 'credential',
+        userId: 'user',
+        userHandle: 'handle',
+        publicKey: 'public-key',
+        algorithm: 'ES256',
+        counter: 3,
+        createdAt,
+      });
+    });
+
+    it("lists a user's passkeys", async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([passkeyRow]);
+
+      await expect(store.listUserPasskeys('user')).resolves.toEqual([passkey]);
+    });
+
+    it('touches a passkey only when its counter goes up', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ id: 'credential' }], 1]);
+
+      await expect(store.touchPasskey('credential', 4, usedAt)).resolves.toBe(
+        true,
+      );
+      expect(query.mock.calls[0][1]).toEqual(['credential', 4, usedAt]);
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.touchPasskey('credential', 4, usedAt)).resolves.toBe(
+        false,
+      );
+    });
+
+    it("deletes only the owner's passkey", async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ id: 'credential' }], 1]);
+
+      await expect(store.deletePasskey('credential', 'user')).resolves.toBe(
+        true,
+      );
+      expect(query.mock.calls[0][1]).toEqual(['credential', 'user']);
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.deletePasskey('credential', 'other')).resolves.toBe(
+        false,
+      );
     });
   });
 });
