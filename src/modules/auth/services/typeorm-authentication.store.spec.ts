@@ -32,6 +32,9 @@ describe('TypeOrmAuthenticationStore', () => {
       refreshTokens: store,
       emailTokens: store,
       mfa: store,
+      magicLinks: store,
+      magicLinkCodes: store,
+      handoffs: store,
     });
   });
 
@@ -595,6 +598,223 @@ describe('TypeOrmAuthenticationStore', () => {
       await store.deleteUserEmailTokens('user', 'password-reset');
 
       expect(query.mock.calls[0][1]).toEqual(['user', 'password-reset']);
+    });
+  });
+
+  describe('magic links', () => {
+    const row = {
+      id: 'link',
+      email: 'ada@example.com',
+      created_at: createdAt,
+      expires_at: expiresAt,
+      redirect_to: '/orders',
+    };
+
+    it('stores a link, then drops the expired and the over-cap ones', async () => {
+      const { store, query } = createStore(5);
+
+      await store.saveMagicLink({
+        id: 'link',
+        email: 'ada@example.com',
+        createdAt,
+        expiresAt,
+        redirectTo: '/orders',
+      });
+
+      expect(query).toHaveBeenCalledTimes(3);
+      expect(query.mock.calls[0][1]).toEqual([
+        'link',
+        'ada@example.com',
+        createdAt,
+        expiresAt,
+        '/orders',
+      ]);
+      expect(query.mock.calls[1][1]).toEqual([createdAt]);
+      expect(query.mock.calls[2][1]).toEqual([5]);
+    });
+
+    it('stores a link without a redirect path', async () => {
+      const { store, query } = createStore();
+
+      await store.saveMagicLink({
+        id: 'link',
+        email: 'ada@example.com',
+        createdAt,
+        expiresAt,
+      });
+
+      expect(query.mock.calls[0][1]).toEqual([
+        'link',
+        'ada@example.com',
+        createdAt,
+        expiresAt,
+        null,
+      ]);
+    });
+
+    it('consumes a link with its redirect path', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[row], 1]);
+
+      await expect(store.consumeMagicLink('link')).resolves.toEqual({
+        id: 'link',
+        email: 'ada@example.com',
+        createdAt,
+        expiresAt,
+        redirectTo: '/orders',
+      });
+    });
+
+    it('leaves a consumed link without redirect bare, and reports an unknown one', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ ...row, redirect_to: null }], 1]);
+
+      await expect(store.consumeMagicLink('link')).resolves.toEqual({
+        id: 'link',
+        email: 'ada@example.com',
+        createdAt,
+        expiresAt,
+      });
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.consumeMagicLink('missing')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('magic link codes', () => {
+    const record = {
+      id: 'code',
+      key: 'key',
+      hash: 'hash',
+      linkId: 'link',
+      email: 'ada@example.com',
+      attempts: 0,
+      createdAt,
+      expiresAt,
+    };
+    const row = {
+      id: 'code',
+      key: 'key',
+      hash: 'hash',
+      link_id: 'link',
+      email: 'ada@example.com',
+      attempts: 0,
+      created_at: createdAt,
+      expires_at: expiresAt,
+    };
+
+    it('stores a code under the address cap, after trimming the table', async () => {
+      const { store, query } = createStore(5);
+      query.mockResolvedValue([{ count: '1' }]);
+
+      await expect(store.saveMagicLinkCode(record, 3)).resolves.toBe(true);
+
+      expect(query).toHaveBeenCalledTimes(4);
+      expect(query.mock.calls[0][1]).toEqual([
+        'code',
+        'key',
+        'hash',
+        'link',
+        'ada@example.com',
+        0,
+        createdAt,
+        expiresAt,
+      ]);
+      expect(query.mock.calls[2][1]).toEqual([5]);
+      expect(query.mock.calls[3][1]).toEqual(['ada@example.com']);
+    });
+
+    it('deletes a code past the address cap and reports it', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValue([{ count: '3' }]);
+
+      await expect(store.saveMagicLinkCode(record, 2)).resolves.toBe(false);
+
+      expect(query).toHaveBeenCalledTimes(5);
+      expect(query.mock.calls[4][1]).toEqual(['code']);
+    });
+
+    it('counts a guess on every code of the key', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ ...row, attempts: 2 }], 1]);
+
+      await expect(store.attemptMagicLinkCodes('key')).resolves.toEqual([
+        { ...record, attempts: 2 },
+      ]);
+      expect(query.mock.calls[0][0]).toContain('SET attempts = attempts + 1');
+      expect(query.mock.calls[0][1]).toEqual(['key']);
+    });
+
+    it('reports a key without codes, and deletes a code by id', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.attemptMagicLinkCodes('key')).resolves.toEqual([]);
+
+      await store.deleteMagicLinkCode('code');
+
+      expect(query.mock.calls[1][1]).toEqual(['code']);
+    });
+  });
+
+  describe('handoffs', () => {
+    const record = {
+      id: 'handoff',
+      userId: 'user',
+      codeChallenge: 'challenge',
+      method: 'magic-link',
+      createdAt,
+      expiresAt,
+    };
+    const row = {
+      id: 'handoff',
+      user_id: 'user',
+      code_challenge: 'challenge',
+      method: 'magic-link',
+      created_at: createdAt,
+      expires_at: expiresAt,
+    };
+
+    it('stores a handoff, then drops the expired and the over-cap ones', async () => {
+      const { store, query } = createStore(2);
+
+      await store.saveHandoff(record);
+
+      expect(query).toHaveBeenCalledTimes(3);
+      expect(query.mock.calls[0][1]).toEqual([
+        'handoff',
+        'user',
+        'challenge',
+        'magic-link',
+        createdAt,
+        expiresAt,
+      ]);
+      expect(query.mock.calls[2][1]).toEqual([2]);
+    });
+
+    it('reads a handoff without taking it', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([row]);
+
+      await expect(store.getHandoff('handoff')).resolves.toEqual(record);
+    });
+
+    it('consumes a handoff once, and leaves its missing method out', async () => {
+      const { store, query } = createStore();
+      query.mockResolvedValueOnce([[{ ...row, method: null }], 1]);
+
+      await expect(store.consumeHandoff('handoff')).resolves.toEqual({
+        id: 'handoff',
+        userId: 'user',
+        codeChallenge: 'challenge',
+        createdAt,
+        expiresAt,
+      });
+
+      query.mockResolvedValueOnce([[], 0]);
+
+      await expect(store.consumeHandoff('handoff')).resolves.toBeUndefined();
     });
   });
 });

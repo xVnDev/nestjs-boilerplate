@@ -87,6 +87,40 @@ const createTables = async (dataSource: DataSource): Promise<void> => {
       CONSTRAINT "email_tokens_pkey" PRIMARY KEY ("id")
     )
   `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."magic_links" (
+      "id" character varying(64) NOT NULL,
+      "email" character varying(320) NOT NULL,
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      "redirect_to" text,
+      CONSTRAINT "magic_links_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."magic_link_codes" (
+      "id" character varying(64) NOT NULL,
+      "key" character varying(64) NOT NULL,
+      "hash" character varying(64) NOT NULL,
+      "link_id" character varying(64) NOT NULL,
+      "email" character varying(320) NOT NULL,
+      "attempts" integer NOT NULL DEFAULT 0,
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "magic_link_codes_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."handoffs" (
+      "id" character varying(64) NOT NULL,
+      "user_id" text NOT NULL,
+      "code_challenge" character varying(255) NOT NULL,
+      "method" character varying(64),
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "handoffs_pkey" PRIMARY KEY ("id")
+    )
+  `);
 };
 
 describe.skipIf(!isTypeormEnabled())(
@@ -101,7 +135,10 @@ describe.skipIf(!isTypeormEnabled())(
            "${SCHEMA}"."sessions",
            "${SCHEMA}"."refresh_tokens",
            "${SCHEMA}"."refresh_token_families",
-           "${SCHEMA}"."email_tokens"`,
+           "${SCHEMA}"."email_tokens",
+           "${SCHEMA}"."magic_links",
+           "${SCHEMA}"."magic_link_codes",
+           "${SCHEMA}"."handoffs"`,
       );
 
       const storage = {
@@ -117,11 +154,21 @@ describe.skipIf(!isTypeormEnabled())(
         sessions: store,
         refreshTokens: store,
         emailTokens: store,
+        magicLinks: store,
+        magicLinkCodes: store,
+        handoffs: store,
       };
     };
 
     const cases = authenticationStoreContract(create, {
-      contracts: ['sessions', 'refreshTokens', 'emailTokens'],
+      contracts: [
+        'sessions',
+        'refreshTokens',
+        'emailTokens',
+        'magicLinks',
+        'magicLinkCodes',
+        'handoffs',
+      ],
       concurrent: true,
       maxPending: MAX_PENDING,
     });
