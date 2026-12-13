@@ -114,9 +114,9 @@
 - [x] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index. — ✅ 2026-12-13, `feat/security-events-entity`
   - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/1796880806000-SecurityEvents.ts`, specs
   - Done: `security_events` với FK `ON DELETE SET NULL` (giữ audit khi xoá account), index `(user_id, created_at)` và `(created_at)`; `migration:run` rồi `migration:revert` sạch trên database trống, sau revert `to_regclass('public.security_events')` là `NULL`.
-- [ ] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`.
-  - Files: `src/modules/auth/services/security-events.service.ts`, `.spec.ts`
-  - Done: spec ghi/đọc/purge, metadata không chứa secret.
+- [x] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`. — ✅ 2026-12-13, `feat/security-events-service`
+  - Files: `src/modules/auth/services/security-events.service.ts`, `security-events.repository.ts`, specs
+  - Done: `record()` mặc định `NULL` cho cột tuỳ chọn; `redactMetadata()` thay mọi giá trị dưới key chứa `password|secret|token|hash|authorization|cookie|credential|api-key|session` bằng `[redacted]`, đệ quy object/array, Date → ISO, không sửa object gốc; spec ghi/đọc (limit mặc định 50)/purge và purge trả 0 khi `affected` null.
 - [ ] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete.
   - Files: `src/modules/auth/events/security-events.ts`, các controller/service liên quan
   - Done: mỗi luồng có 1 event type ổn định, có spec.
