@@ -26,6 +26,22 @@ export const ErrorCode = {
   passwordBreached: 'password_breached',
   /** The breach service could not answer and the policy fails closed. */
   passwordCheckUnavailable: 'password_check_unavailable',
+  /** A request the app cannot make sense of. */
+  badRequest: 'bad_request',
+  /** The request carries no usable credentials. */
+  unauthorized: 'unauthorized',
+  /** The caller may not do this, signed in or not. */
+  forbidden: 'forbidden',
+  /** The address names nothing the caller may see. */
+  notFound: 'not_found',
+  /** The change would collide with the current state. */
+  conflict: 'conflict',
+  /** The body is well-formed but the app cannot process it. */
+  unprocessableEntity: 'unprocessable_entity',
+  /** The app failed while handling the request. */
+  internalError: 'internal_error',
+  /** A dependency the request needs is down or out of budget. */
+  serviceUnavailable: 'service_unavailable',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

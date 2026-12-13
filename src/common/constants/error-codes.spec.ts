@@ -11,6 +11,14 @@ describe('ErrorCode', () => {
       passwordPolicyViolation: 'password_policy_violation',
       passwordBreached: 'password_breached',
       passwordCheckUnavailable: 'password_check_unavailable',
+      badRequest: 'bad_request',
+      unauthorized: 'unauthorized',
+      forbidden: 'forbidden',
+      notFound: 'not_found',
+      conflict: 'conflict',
+      unprocessableEntity: 'unprocessable_entity',
+      internalError: 'internal_error',
+      serviceUnavailable: 'service_unavailable',
     });
   });
 

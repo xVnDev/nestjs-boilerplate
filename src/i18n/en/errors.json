@@ -1,1 +1,14 @@
-{}
+{
+  "http": {
+    "400": "The request could not be understood",
+    "401": "Sign in to continue",
+    "403": "You are not allowed to do that",
+    "404": "The resource was not found",
+    "409": "The request conflicts with the current state",
+    "422": "The request is well-formed but cannot be processed",
+    "429": "Too many requests, try again later",
+    "500": "Something went wrong on our side",
+    "503": "The service is unavailable, try again later",
+    "unknown": "The request failed"
+  }
+}

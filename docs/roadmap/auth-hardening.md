@@ -165,7 +165,7 @@
   - Done: không còn câu tiếng Anh trong schema; unit snapshot lỗi.
 - [x] **2.8** Chuyển message Zod của DTO users sang key. — ✅ 2026-12-13, `feat/users-zod-keys` (`validation.too_small.array` cho danh sách role)
   - Files: `src/modules/users/dto/*.ts`
-- [ ] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`.
+- [x] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`. — ✅ 2026-12-13, `feat/i18n-http-filter` (thêm mã lỗi HTTP chung vào `ErrorCode`; filter wire ở 2.12)
   - Files: `src/common/filters/i18n-exception.filter.ts`, `.spec.ts`
   - Done: 400/401/403/404/409/429 đều có message dịch.
 - [ ] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc.
