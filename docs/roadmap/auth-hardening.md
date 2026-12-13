@@ -154,9 +154,9 @@
 - [x] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`. — ✅ 2026-12-13, `feat/api-error-dto`
   - Files: `src/common/dto/api-error.dto.ts` (+ spec), `src/common/openapi/examples.ts`, `src/common/setup/openapi.setup.ts` (+ spec)
   - Done: Zod schema `ApiError` gồm `statusCode` (400–599), `errorCode`, `message`, `details?` (mảng `{ field, code, params? }`) và `requestId`; class `ApiErrorDto` export `schema`/`Output`. `extraModels` đưa schema vào cả document admin/user ngay cả khi chưa route nào khai báo, kèm example `validationError` (có `details`) trong `openApiResponseExamples`. Spec: parse envelope có/không `details`, từ chối thiếu `requestId`, status ngoài 400–599 hoặc không nguyên, detail thiếu `field`/`code`; document sinh ra có `schemas.ApiError` đúng example.
-- [ ] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`.
-  - Files: `src/common/middleware/request-id.middleware.ts`, `src/main.ts`, specs
-  - Done: header có trên mọi response, id khớp log.
+- [x] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`. — ✅ 2026-12-13, `feat/request-id`
+  - Files: `src/common/middleware/request-id.middleware.ts` (+ spec), `src/main.ts`, `test/request-id.e2e-spec.ts`
+  - Done: middleware giữ `x-request-id` của client khi là một token ngắn hợp lệ (dùng đúng `REQUEST_ID_PATTERN` của Observe), ngược lại sinh UUID; id do `TracerService.currentTraceId()` đã gán được ưu tiên nên header trùng trace id trong log Observe. Id gắn vào `req.requestId` và response header, `Vary` được merge thêm `Accept-Language, x-lang` mà không mất header của lớp trước (ví dụ `Origin`). Đăng ký trong `main.ts` trước security headers/CORS nên mọi response (kể cả 404/preflight) đều có. Unit spec: token hợp lệ, header lặp, token sai/thiếu, tracer ưu tiên và fallback, merge `Vary`; e2e: 200/404 có id, echo id client, thay id không hợp lệ.
 - [ ] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key.
   - Files: `src/common/pipes/localized-zod-validation.pipe.ts`, `.spec.ts`
   - Done: `Accept-Language: vi` → message tiếng Việt, `details[].path` đúng.
