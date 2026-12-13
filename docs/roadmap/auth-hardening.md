@@ -181,8 +181,9 @@
 - [x] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5). — ✅ 2026-12-13, `feat/user-locale` (cột `locale` + migration `AddUserLocale` để sign-up lưu được ngay; 5.1 lo các cột còn lại)
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, DTO
   - Done: sign-up lấy `I18nContext.locale` của request và ghi vào `users.locale`; tài khoản tạo không kèm locale mặc định `en`; spec migration chạy `up`/`down` trên database trống.
-- [ ] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`.
+- [x] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`. — ✅ 2026-12-13, `feat/i18n-e2e` (parity spec sẵn có từ 2.13; thêm smoke e2e DB-free cho 400/401/429)
   - Files: `src/i18n/i18n-keys.spec.ts`, `test/i18n.e2e-spec.ts`
+  - Done: `test/i18n.e2e-spec.ts` gửi body bị từ chối, request không credential (guard ném `AuthenticationError` như auth guard thật) và request vượt rate limit với `x-lang: vi`/`pl`, so khớp message lấy từ `I18nService`; parity spec thêm `auth.errors.missing_credentials` vào danh sách key bắt buộc.
 - [ ] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README.
   - Files: controllers, `README.md`
 

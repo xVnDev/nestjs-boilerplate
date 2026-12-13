@@ -82,3 +82,9 @@ breaks over a translation.
 up in. An account created without a request locale, and a row written before
 the column existed, fall back to `en`; Phase 5 backfills the column and makes
 it required.
+
+`test/i18n.e2e-spec.ts` sends the same refused body, unauthenticated request
+and over-limit request in `vi` and `pl`, and expects the translated message of
+each envelope (`validation.failed`, `auth.errors.missing_credentials`,
+`errors.http.429`). A key that stops resolving, or a layer that falls back to
+English, fails there.
