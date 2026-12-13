@@ -3,6 +3,7 @@ import {
   ConflictException,
   HttpException,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import type { PasswordHasher } from '@nestjs/authentication';
 import { QueryFailedError } from 'typeorm';
@@ -44,6 +45,7 @@ const createService = () => {
   const users = {
     create: vi.fn(),
     findCredentials: vi.fn(),
+    findCredentialsById: vi.fn(),
     updatePasswordHash: vi.fn(),
     findById: vi.fn(),
   };
@@ -333,6 +335,158 @@ describe('CredentialsService', () => {
         service.verify('ada@example.com', 'correct horse'),
       ).resolves.toBe(user);
       expect(hasher.needsRehash).toHaveBeenCalledWith('');
+    });
+  });
+
+  describe('changePassword', () => {
+    const credentials = {
+      id: 'user',
+      email: 'ada@example.com',
+      passwordHash: 'scrypt$old',
+    };
+
+    it('stores the hash of the new password', async () => {
+      const { service, users, hasher, breach } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+      hasher.hash.mockResolvedValue('scrypt$new');
+
+      await expect(
+        service.changePassword(
+          'user',
+          'correct horse',
+          'correct horse battery staple',
+        ),
+      ).resolves.toBeUndefined();
+
+      expect(users.findCredentialsById).toHaveBeenCalledWith('user');
+      expect(hasher.verify).toHaveBeenCalledWith('correct horse', 'scrypt$old');
+      expect(breach.check).toHaveBeenCalledWith('correct horse battery staple');
+      expect(users.updatePasswordHash).toHaveBeenCalledWith(
+        'user',
+        'scrypt$new',
+      );
+    });
+
+    it('answers 401 for a wrong current password', async () => {
+      const { service, users, hasher, breach } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.changePassword(
+          'user',
+          'wrong password',
+          'correct horse battery staple',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(breach.check).not.toHaveBeenCalled();
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+    });
+
+    it('answers 401 for an account without credentials', async () => {
+      const { service, users, hasher } = createService();
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.changePassword(
+          'missing',
+          'correct horse',
+          'correct horse battery staple',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(hasher.verify).toHaveBeenCalledWith('correct horse', undefined);
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+    });
+
+    it('checks the current password in its NFKC form', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+      hasher.hash.mockResolvedValue('scrypt$new');
+
+      await service.changePassword(
+        'user',
+        'e\u0301'.repeat(12),
+        'correct horse battery staple',
+      );
+
+      expect(hasher.verify).toHaveBeenCalledWith('é'.repeat(12), 'scrypt$old');
+    });
+
+    it('hashes the NFKC form of the new password', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+      hasher.hash.mockResolvedValue('scrypt$new');
+
+      await service.changePassword('user', 'correct horse', 'Ａ'.repeat(12));
+
+      expect(users.updatePasswordHash).toHaveBeenCalledWith(
+        'user',
+        'scrypt$new',
+      );
+      expect(hasher.hash).toHaveBeenCalledWith('A'.repeat(12));
+    });
+
+    it('refuses a short new password without touching the stored hash', async () => {
+      const { service, users, hasher, breach } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+
+      const error = await service
+        .changePassword('user', 'correct horse', 'short')
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect(responseOf(error)).toMatchObject({
+        statusCode: 400,
+        errorCode: 'password_policy_violation',
+        errors: [{ field: 'password', code: 'auth.password.tooShort' }],
+      });
+      expect(breach.check).not.toHaveBeenCalled();
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+    });
+
+    it('refuses a breached new password without touching the stored hash', async () => {
+      const { service, users, hasher, breach } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+      breach.check.mockResolvedValue({ status: 'breached', count: 42 });
+
+      const error = await service
+        .changePassword('user', 'correct horse', 'correct horse battery staple')
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect(responseOf(error)).toMatchObject({
+        statusCode: 400,
+        errorCode: 'password_breached',
+      });
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+    });
+
+    it('answers 503 when a fail-closed check could not run', async () => {
+      const { service, users, hasher, breach } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+      breach.check.mockResolvedValue({
+        status: 'unavailable',
+        reason: 'timeout',
+      });
+
+      const error = await service
+        .changePassword('user', 'correct horse', 'correct horse battery staple')
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ServiceUnavailableException);
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.updatePasswordHash).not.toHaveBeenCalled();
     });
   });
 });
