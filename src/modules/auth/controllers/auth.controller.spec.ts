@@ -15,6 +15,7 @@ import type {
 } from '@nestjs/authentication';
 import type { Request, Response } from 'express';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
+import type { I18nContext } from '@nestjs/i18n';
 import type { User } from '../../users/users.types.js';
 import { AuthController } from './auth.controller.js';
 import type { AccountMailService } from '../services/account-mail.service.js';
@@ -31,6 +32,7 @@ const user: User = {
   email: 'ada@example.com',
   emailVerified: false,
   roles: ['customer'],
+  locale: 'en',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
@@ -97,6 +99,7 @@ const createController = () => {
   const notifications = { notifyNewSignIn: vi.fn() };
   notifications.notifyNewSignIn.mockResolvedValue({ sent: true });
   const events = { emit: vi.fn() };
+  const i18n = { locale: 'en' };
   const request = { ip: '203.0.113.7' } as unknown as Request;
   const setHeader = vi.fn();
   const response = { setHeader } as unknown as Response;
@@ -110,6 +113,7 @@ const createController = () => {
     loginAttempts as unknown as LoginAttemptsService,
     notifications as unknown as SecurityNotificationsService,
     events as unknown as EventEmitter2,
+    i18n as unknown as I18nContext,
   );
 
   return {
@@ -123,6 +127,7 @@ const createController = () => {
     loginAttempts,
     notifications,
     events,
+    i18n,
     request,
     response,
     setHeader,
@@ -136,11 +141,13 @@ describe('AuthController', () => {
       credentials,
       signInService,
       accountMail,
+      i18n,
       request,
       response,
     } = createController();
     credentials.register.mockResolvedValue(user);
     signInService.signIn.mockResolvedValue({ session: { mfa: undefined } });
+    i18n.locale = 'vi';
 
     await expect(
       controller.signUp(
@@ -155,6 +162,7 @@ describe('AuthController', () => {
     expect(credentials.register).toHaveBeenCalledWith({
       email: 'ada@example.com',
       password: 'correct horse',
+      locale: 'vi',
     });
     expect(signInService.signIn).toHaveBeenCalledWith('user', {
       method: 'password',

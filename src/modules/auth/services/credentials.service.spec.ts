@@ -19,6 +19,7 @@ const user: User = {
   email: 'ada@example.com',
   emailVerified: false,
   roles: ['customer'],
+  locale: 'en',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
@@ -86,6 +87,24 @@ describe('CredentialsService', () => {
       expect(users.create).toHaveBeenCalledWith({
         email: 'ada@example.com',
         passwordHash: 'scrypt$hash',
+      });
+    });
+
+    it('passes the locale of the request to the new account', async () => {
+      const { service, users, hasher } = createService();
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockResolvedValue(user);
+
+      await service.register({
+        email: 'ada@example.com',
+        password: 'correct horse',
+        locale: 'vi',
+      });
+
+      expect(users.create).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+        locale: 'vi',
       });
     });
 

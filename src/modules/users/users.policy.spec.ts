@@ -6,6 +6,7 @@ const user = (roles: Role[], id = 'user'): User => ({
   email: `${id}@example.com`,
   emailVerified: true,
   roles,
+  locale: 'en',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 });

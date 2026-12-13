@@ -7,6 +7,7 @@ import {
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { I18nContext } from '@nestjs/i18n';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
@@ -92,6 +93,7 @@ class ZodAppModule {}
     { provide: SecurityNotificationsService, useValue: {} },
     { provide: UsersRepository, useValue: {} },
     { provide: EventEmitter2, useValue: {} },
+    { provide: I18nContext, useValue: {} },
   ],
 })
 class DocumentedControllersModule {}

@@ -33,6 +33,14 @@ export class UserEntity {
   @Column({ type: 'text', array: true, default: ['customer'] })
   roles!: Role[];
 
+  /**
+   * The language the account reads. A sign-up stores the locale the request
+   * resolved to; rows written before the column existed stay `NULL` until
+   * Phase 5 backfills them, so readers fall back to the default locale.
+   */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  locale!: string | null;
+
   @Column({
     name: 'password_hash',
     type: 'varchar',
