@@ -78,9 +78,10 @@
 - [x] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu. — ✅ 2026-12-13, `feat/breach-check-cache`
   - Files: `breach-check.service.ts`, `breach-check.service.spec.ts`, `src/config/password-policy.config.ts`
   - Done: spec cache hit không gọi HTTP; fail-open trả `allowed`; log không có hash đầy đủ.
-- [ ] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field.
+- [x] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field. — ✅ 2026-12-13, `feat/sign-up-password-policy`
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: e2e/unit: mật khẩu breach → 400, mật khẩu mạnh → 201.
+  - Breaking: 400 của sign-up giờ có `errorCode` (`password_policy_violation`, `password_breached`) và `errors[].code` là i18n key; sign-in chuẩn hoá NFKC trước khi hash, nên mật khẩu cũ chỉ dùng ký tự tương thích (full-width…) cần reset. OpenAPI snapshot chưa tồn tại (Phase 5/6 mới thêm).
 - [ ] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu).
   - Files: `src/modules/auth/handlers/password-reset.handler.ts`, specs
   - Done: reset với mật khẩu breach → 400, token không bị đốt.
