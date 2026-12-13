@@ -72,7 +72,7 @@
 - [x] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n. — ✅ 2026-12-13, `feat/password-policy-service`
   - Files: `src/modules/auth/services/password-policy.service.ts`, `.spec.ts`
   - Done: spec biên 11/12/128/129, ký tự Unicode.
-- [ ] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`.
+- [x] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`. — ✅ 2026-12-13, `feat/breach-check-service`
   - Files: `src/modules/auth/services/breach-check.service.ts`, `.spec.ts`
   - Done: spec mock 200/500/timeout, so khớp không phân biệt hoa thường.
 - [ ] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu.
