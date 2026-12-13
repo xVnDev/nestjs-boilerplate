@@ -10,6 +10,13 @@ const SUFFIX = '1E4C9B93F3F0682250B6CF8331B7EE68FD8';
 const RANGE_URL = `https://api.pwnedpasswords.com/range/${PREFIX}`;
 const CACHE_KEY = `auth:breach:${PREFIX}`;
 
+// SHA-1("pässwörd-café-12") as UTF-8. A non-ASCII vector, so a change to
+// UTF-16, to a different encoding, or to a stronger algorithm fails here
+// instead of quietly turning every lookup into a miss.
+const UNICODE_PASSWORD = 'pässwörd-café-12';
+const UNICODE_PREFIX = 'E7044';
+const UNICODE_SUFFIX = 'EC9506B7BA5FAFB2BD072903ED3E88B3355';
+
 const policy = (
   breachCheck: Partial<PasswordPolicyConfig['breachCheck']> = {},
 ): PasswordPolicyConfig => ({
@@ -75,6 +82,20 @@ describe('BreachCheckService', () => {
         timeout: 2_000,
         retry: false,
       });
+    });
+
+    it('hashes UTF-8 bytes, the form the range API recorded', async () => {
+      const { service, http } = createService();
+      http.get.mockResolvedValue({ data: `${UNICODE_SUFFIX}:4\r\n` });
+
+      await expect(service.check(UNICODE_PASSWORD)).resolves.toEqual({
+        status: 'breached',
+        count: 4,
+      });
+      expect(http.get).toHaveBeenCalledWith(
+        `/${UNICODE_PREFIX}`,
+        expect.anything(),
+      );
     });
 
     it('matches the suffix whatever case the answer uses', async () => {
