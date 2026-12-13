@@ -23,7 +23,7 @@ import { join } from 'node:path';
  */
 export const i18nOptions = (): I18nForRootOptions => {
   const env = process.env.NODE_ENV ?? 'development';
-  const supportedLocales = (process.env.I18N_SUPPORTED_LOCALES ?? 'en,pl')
+  const supportedLocales = (process.env.I18N_SUPPORTED_LOCALES ?? 'en,vi,pl')
     .split(',')
     .map((locale) => locale.trim())
     .filter(Boolean);
