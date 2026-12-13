@@ -1,10 +1,10 @@
 import { Controller, Get, Param, Query, Redirect } from '@nestjs/common';
 import { OidcService, Public } from '@nestjs/authentication';
+import { ApiFoundResponse } from '@nestjs/swagger';
 import {
-  ApiFoundResponse,
-  ApiNotFoundResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiNotFoundError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 
 /**
  * Sign-in with an OIDC provider, as two routes of the app's own: a login that
@@ -23,7 +23,7 @@ export class OidcController {
   @Get(':provider/login')
   @Redirect()
   @ApiFoundResponse({ description: 'Redirects to the provider.' })
-  @ApiNotFoundResponse({ description: 'Provider is not configured.' })
+  @ApiNotFoundError({ description: 'Provider is not configured.' })
   login(
     @Param('provider') provider: string,
     @Query('redirectTo') redirectTo?: string,
@@ -39,8 +39,8 @@ export class OidcController {
   @Get(':provider/callback')
   @Redirect()
   @ApiFoundResponse({ description: 'Redirects back into the app.' })
-  @ApiUnauthorizedResponse({ description: 'Invalid or expired login.' })
-  @ApiNotFoundResponse({ description: 'Provider is not configured.' })
+  @ApiUnauthorizedError({ description: 'Invalid or expired login.' })
+  @ApiNotFoundError({ description: 'Provider is not configured.' })
   callback(
     @Param('provider') provider: string,
     @Query() query: Record<string, string>,

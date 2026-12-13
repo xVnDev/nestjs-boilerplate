@@ -62,12 +62,14 @@ describe('UsersRepository', () => {
         passwordHash: 'scrypt$hash',
         emailVerified: false,
         roles: ['customer'],
+        locale: 'en',
       });
       expect(user).toEqual({
         id: 'user',
         email: 'ada@example.com',
         emailVerified: false,
         roles: ['customer'],
+        locale: 'en',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
       });
@@ -88,7 +90,23 @@ describe('UsersRepository', () => {
         passwordHash: null,
         emailVerified: false,
         roles: ['staff'],
+        locale: 'en',
       });
+    });
+
+    it('stores the locale of the request', async () => {
+      const { users, repository } = createRepository();
+
+      const user = await users.create({
+        email: 'ada@example.com',
+        passwordHash: null,
+        locale: 'vi',
+      });
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ locale: 'vi' }),
+      );
+      expect(user.locale).toBe('vi');
     });
 
     it('stores an already verified address for an account without a password', async () => {
@@ -105,6 +123,7 @@ describe('UsersRepository', () => {
         passwordHash: null,
         emailVerified: true,
         roles: ['customer'],
+        locale: 'en',
       });
     });
   });

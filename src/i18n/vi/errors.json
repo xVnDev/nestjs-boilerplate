@@ -1,0 +1,14 @@
+{
+  "http": {
+    "400": "Không thể xử lý yêu cầu",
+    "401": "Hãy đăng nhập để tiếp tục",
+    "403": "Bạn không có quyền thực hiện thao tác này",
+    "404": "Không tìm thấy tài nguyên",
+    "409": "Yêu cầu xung đột với trạng thái hiện tại",
+    "422": "Yêu cầu đúng định dạng nhưng không thể xử lý",
+    "429": "Quá nhiều yêu cầu, vui lòng thử lại sau",
+    "500": "Đã xảy ra lỗi từ phía chúng tôi",
+    "503": "Dịch vụ tạm thời không khả dụng, vui lòng thử lại sau",
+    "unknown": "Yêu cầu thất bại"
+  }
+}

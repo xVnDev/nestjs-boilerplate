@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validationMessages } from '../../../common/dto/validation-messages.js';
 import { openApiExamples } from '../../../common/openapi/examples.js';
 
 /**
@@ -6,17 +7,29 @@ import { openApiExamples } from '../../../common/openapi/examples.js';
  * normalized again by the users repository, the single place every read and
  * write compares.
  */
-export const emailSchema = z.string().trim().pipe(z.email().max(320)).meta({
-  description:
-    'Account email address. It is trimmed and compared case-insensitively.',
-  example: openApiExamples.email,
-});
+export const emailSchema = z
+  .string()
+  .trim()
+  .pipe(
+    z
+      .email(validationMessages.invalidEmail)
+      .max(320, validationMessages.tooLong),
+  )
+  .meta({
+    description:
+      'Account email address. It is trimmed and compared case-insensitively.',
+    example: openApiExamples.email,
+  });
 
 /**
  * The password as typed: long enough to matter, short enough that the hash
  * stays cheap. Strength rules belong to the product, not the transport.
  */
-export const passwordSchema = z.string().min(8).max(128).meta({
-  description: 'Password between 8 and 128 characters long.',
-  example: openApiExamples.password,
-});
+export const passwordSchema = z
+  .string()
+  .min(8, validationMessages.tooShort)
+  .max(128, validationMessages.tooLong)
+  .meta({
+    description: 'Password between 8 and 128 characters long.',
+    example: openApiExamples.password,
+  });

@@ -8,12 +8,11 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Request } from 'express';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import {
-  ApiBadRequestResponse,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiBadRequestError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import { Can } from '@nestjs/authorization';
 import {
   Authenticate,
@@ -47,7 +46,7 @@ export class MfaController {
   @Can.Anyone()
   @Post('enroll')
   @ApiCreatedResponse({ description: 'TOTP enrollment started.' })
-  @ApiUnauthorizedResponse({ description: 'The request is not authenticated.' })
+  @ApiUnauthorizedError({ description: 'The request is not authenticated.' })
   async enroll(@CurrentUser() user: User, @Req() request: Request) {
     const enrollment = await this.mfa.enroll(user.id, user.email);
 
@@ -66,7 +65,7 @@ export class MfaController {
   @Can.Anyone()
   @Post('replace')
   @ApiCreatedResponse({ description: 'TOTP replacement enrollment started.' })
-  @ApiUnauthorizedResponse({ description: 'MFA verification is required.' })
+  @ApiUnauthorizedError({ description: 'MFA verification is required.' })
   async replace(@CurrentUser() user: User, @Req() request: Request) {
     const enrollment = await this.mfa.enroll(user.id, user.email, {
       replace: true,
@@ -88,7 +87,7 @@ export class MfaController {
   @ApiOkResponse({
     description: 'Authenticator confirmed and recovery codes returned.',
   })
-  @ApiBadRequestResponse({ description: 'The code is invalid.' })
+  @ApiBadRequestError({ description: 'The code is invalid.' })
   async confirm(
     @CurrentUser() user: User,
     @Body() body: MfaCodeDto,
@@ -134,7 +133,7 @@ export class MfaController {
   @Can.Anyone()
   @Post('disable')
   @ApiOkResponse({ description: 'MFA disabled.' })
-  @ApiUnauthorizedResponse({ description: 'MFA verification is required.' })
+  @ApiUnauthorizedError({ description: 'MFA verification is required.' })
   async disable(@CurrentUser() user: User, @Req() request: Request) {
     await this.mfa.disable(user.id);
     const current = await this.signInService.rotateSession();
@@ -159,7 +158,7 @@ export class MfaController {
   @ApiOkResponse({
     description: 'Second factor verified; session is now fully signed in.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The code is invalid or no pending session exists.',
   })
   async verify(

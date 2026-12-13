@@ -142,48 +142,51 @@
 
 ## Phase 2 — i18n (3–4 ngày)
 
-- [ ] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale.
-  - Files: `src/i18n/{en,vi,pl}/*.json`, `docs/i18n-keys.md`
-  - Done: file hợp lệ, loader đọc được.
-- [ ] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config.
-  - Files: `src/config/i18n.config.ts`, `.env.example`, spec
-  - Done: `?lang=vi` resolve đúng.
-- [ ] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...).
-  - Files: `src/common/constants/error-codes.ts`
-  - Done: không còn magic string trong controller.
-- [ ] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`.
-  - Files: `src/common/dto/api-error.dto.ts`, `src/common/openapi/examples.ts`
-  - Done: xuất hiện trong OpenAPI, có example.
-- [ ] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`.
-  - Files: `src/common/middleware/request-id.middleware.ts`, `src/main.ts`, specs
-  - Done: header có trên mọi response, id khớp log.
-- [ ] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key.
+- [x] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale. — ✅ 2026-12-13, `feat/i18n-catalogs`
+  - Files: `src/i18n/{en,vi,pl}/{common,auth,errors,validation,mail}.json`, `src/i18n/i18n-keys.spec.ts`, `docs/i18n-keys.md`
+  - Done: quy ước `namespace.section.key` được ghi tại `docs/i18n-keys.md` (namespace = tên file, section = object lồng nhau, leaf `snake_case` cho error code và `lowerCamelCase` cho phần còn lại, placeholder `{name}`, key không đổi tên sau khi ship). Ba locale `en`/`vi`/`pl` có đủ 5 namespace; `auth`/`errors`/`validation`/`mail` rỗng (`{}`), `common` có `greeting` dịch đúng từng locale. Spec `i18n-keys.spec.ts` dùng chính loader trong `i18nOptions()` để load và xác nhận đủ locale/namespace cùng greeting từng ngôn ngữ.
+- [x] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config. — ✅ 2026-12-13, `feat/i18n-vietnamese`
+  - Files: `src/config/i18n.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `.env.example`, `docs/i18n-keys.md`
+  - Done: mặc định `I18N_SUPPORTED_LOCALES=en,vi,pl` ở cả `i18nOptions()` và `envValidationSchema`; `.env.example` và `docs/i18n-keys.md` cập nhật theo. `?lang=vi` được `QueryLocaleResolver` trả `vi` và `vi` nằm trong supported locales, nên request tiếng Việt dùng catalog `src/i18n/vi`. Spec: danh sách mặc định mới, resolver trả `vi`, override env vẫn hoạt động, default của env validation khớp.
+- [x] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...). — ✅ 2026-12-13, `feat/error-codes`
+  - Files: `src/common/constants/error-codes.ts` (+ spec), `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/services/password-rejection.ts`
+  - Done: `ErrorCode` giữ 8 mã ổn định (`invalid_credentials`, `validation_failed`, `rate_limited`, `account_locked`, `too_many_login_attempts`, `password_policy_violation`, `password_breached`, `password_check_unavailable`); key camelCase, value `snake_case`, không đổi tên sau khi ship. Controller lockout dùng `ErrorCode.tooManyLoginAttempts`, ba phản hồi mật khẩu dùng `passwordPolicyViolation`/`passwordBreached`/`passwordCheckUnavailable`; không còn chuỗi `errorCode` viết tay trong `src/` (spec vẫn dùng literal để khoá contract). Spec: pin từng giá trị wire, mã không trùng và đúng `snake_case`.
+- [x] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`. — ✅ 2026-12-13, `feat/api-error-dto`
+  - Files: `src/common/dto/api-error.dto.ts` (+ spec), `src/common/openapi/examples.ts`, `src/common/setup/openapi.setup.ts` (+ spec)
+  - Done: Zod schema `ApiError` gồm `statusCode` (400–599), `errorCode`, `message`, `details?` (mảng `{ field, code, params? }`) và `requestId`; class `ApiErrorDto` export `schema`/`Output`. `extraModels` đưa schema vào cả document admin/user ngay cả khi chưa route nào khai báo, kèm example `validationError` (có `details`) trong `openApiResponseExamples`. Spec: parse envelope có/không `details`, từ chối thiếu `requestId`, status ngoài 400–599 hoặc không nguyên, detail thiếu `field`/`code`; document sinh ra có `schemas.ApiError` đúng example.
+- [x] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`. — ✅ 2026-12-13, `feat/request-id`
+  - Files: `src/common/middleware/request-id.middleware.ts` (+ spec), `src/main.ts`, `test/request-id.e2e-spec.ts`
+  - Done: middleware giữ `x-request-id` của client khi là một token ngắn hợp lệ (dùng đúng `REQUEST_ID_PATTERN` của Observe), ngược lại sinh UUID; id do `TracerService.currentTraceId()` đã gán được ưu tiên nên header trùng trace id trong log Observe. Id gắn vào `req.requestId` và response header, `Vary` được merge thêm `Accept-Language, x-lang` mà không mất header của lớp trước (ví dụ `Origin`). Đăng ký trong `main.ts` trước security headers/CORS nên mọi response (kể cả 404/preflight) đều có. Unit spec: token hợp lệ, header lặp, token sai/thiếu, tracer ưu tiên và fallback, merge `Vary`; e2e: 200/404 có id, echo id client, thay id không hợp lệ.
+- [x] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key. — ✅ 2026-12-13, `feat/localized-zod-pipe` (envelope dùng `details[].field` theo `ApiError`, không phải `path`)
   - Files: `src/common/pipes/localized-zod-validation.pipe.ts`, `.spec.ts`
   - Done: `Accept-Language: vi` → message tiếng Việt, `details[].path` đúng.
-- [ ] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key.
+- [x] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key. — ✅ 2026-12-13, `feat/auth-zod-keys` (thêm `validation-messages.ts`; magic-link DTO tách sang `dto/magic-link.dto.ts`)
   - Files: `src/modules/auth/dto/*.ts`
   - Done: không còn câu tiếng Anh trong schema; unit snapshot lỗi.
-- [ ] **2.8** Chuyển message Zod của DTO users sang key.
+- [x] **2.8** Chuyển message Zod của DTO users sang key. — ✅ 2026-12-13, `feat/users-zod-keys` (`validation.too_small.array` cho danh sách role)
   - Files: `src/modules/users/dto/*.ts`
-- [ ] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`.
+- [x] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`. — ✅ 2026-12-13, `feat/i18n-http-filter` (thêm mã lỗi HTTP chung vào `ErrorCode`; filter wire ở 2.12)
   - Files: `src/common/filters/i18n-exception.filter.ts`, `.spec.ts`
   - Done: 400/401/403/404/409/429 đều có message dịch.
-- [ ] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc.
+- [x] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc. — ✅ 2026-12-13, `feat/i18n-auth-errors` (catalog `auth.errors` cho 11 mã; `details` của auth error đi qua envelope)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
-- [ ] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`.
+- [x] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`. — ✅ 2026-12-13, `feat/i18n-throttler-errors` (named window `Retry-After-<name>` được nhân bản thành `Retry-After` chuẩn)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
-- [ ] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller.
+- [x] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller. — ✅ 2026-12-13, `feat/wire-i18n-http` (breaking: mọi lỗi HTTP trả envelope `ApiError`, message theo locale)
   - Files: `src/app.module.ts`, `src/modules/auth/controllers/auth.controller.ts`
   - Done: toàn bộ lỗi đi qua envelope mới; test cũ cập nhật.
-- [ ] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có).
-  - Files: `src/i18n/**`
+- [x] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có). — ✅ 2026-12-13, `feat/i18n-catalogs-complete` (thêm `auth.password.*` cho policy/breach và `mail.*.subject` cho 8 mail; test parity key + placeholder)
+  - Files: `src/i18n/**`, `docs/i18n-keys.md`
   - Done: test parity key 3 locale; không key nào thiếu ở `vi/pl`.
-- [ ] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5).
+- [x] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5). — ✅ 2026-12-13, `feat/user-locale` (cột `locale` + migration `AddUserLocale` để sign-up lưu được ngay; 5.1 lo các cột còn lại)
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, DTO
-- [ ] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`.
+  - Done: sign-up lấy `I18nContext.locale` của request và ghi vào `users.locale`; tài khoản tạo không kèm locale mặc định `en`; spec migration chạy `up`/`down` trên database trống.
+- [x] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`. — ✅ 2026-12-13, `feat/i18n-e2e` (parity spec sẵn có từ 2.13; thêm smoke e2e DB-free cho 400/401/429)
   - Files: `src/i18n/i18n-keys.spec.ts`, `test/i18n.e2e-spec.ts`
-- [ ] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README.
+  - Done: `test/i18n.e2e-spec.ts` gửi body bị từ chối, request không credential (guard ném `AuthenticationError` như auth guard thật) và request vượt rate limit với `x-lang: vi`/`pl`, so khớp message lấy từ `I18nService`; parity spec thêm `auth.errors.missing_credentials` vào danh sách key bắt buộc.
+- [x] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README. — ✅ 2026-12-13, `feat/openapi-error-envelope`
   - Files: controllers, `README.md`
+  - Done: `src/common/openapi/api-error-responses.ts` bọc các decorator `Api*Response` của lỗi để luôn gắn `type: ApiErrorDto`; 8 controller dùng các decorator đó; spec OpenAPI kiểm tra mọi response 4xx/5xx được ghi tài liệu tham chiếu `#/components/schemas/ApiError`; README có mục "Error responses" mô tả từng trường của envelope.
 
 **Gate Phase 2**: không còn chuỗi lỗi tiếng Anh hard-code trong `src/`; envelope thống nhất.
 

@@ -7,11 +7,13 @@ import {
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { I18nContext } from '@nestjs/i18n';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
 import { z } from 'zod';
 import { AppModule } from '../../app.module.js';
+import { openApiResponseExamples } from '../../common/openapi/examples.js';
 import { adminOpenApiDocument } from '../../config/index.js';
 import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
@@ -91,6 +93,7 @@ class ZodAppModule {}
     { provide: SecurityNotificationsService, useValue: {} },
     { provide: UsersRepository, useValue: {} },
     { provide: EventEmitter2, useValue: {} },
+    { provide: I18nContext, useValue: {} },
   ],
 })
 class DocumentedControllersModule {}
@@ -147,6 +150,18 @@ describe('createOpenApiDocument', () => {
     expect(adminDocument).not.toBe(userDocument);
     expect(Object.keys(adminDocument.paths)).toEqual(['/admin/example']);
     expect(Object.keys(userDocument.paths)).toEqual(['/example']);
+  });
+
+  it('documents the shared error envelope with an example', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [AdminExampleModule],
+    });
+
+    expect(document.components?.schemas?.ApiError).toMatchObject({
+      type: 'object',
+      example: openApiResponseExamples.validationError,
+    });
   });
 
   it('offers the session cookie and the bearer token', () => {
@@ -296,5 +311,39 @@ describe('documented controllers', () => {
     expect(user.email.example).toBeDefined();
     expect(signInBody.email.description).toBeDefined();
     expect(signInBody.email.example).toBeDefined();
+  });
+
+  it('gives every documented error response the shared envelope', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [DocumentedControllersModule],
+    });
+
+    const paths = document.paths as unknown as Record<
+      string,
+      Record<string, OperationDoc | undefined>
+    >;
+    const errorStatuses = ['400', '401', '403', '404', '409', '429', '503'];
+    let checked = 0;
+
+    for (const operations of Object.values(paths)) {
+      for (const operation of Object.values(operations)) {
+        for (const status of errorStatuses) {
+          const response = operation?.responses[status];
+
+          if (!response) {
+            continue;
+          }
+
+          checked += 1;
+          expect(
+            response.content?.['application/json'].schema,
+            `${status}`,
+          ).toEqual({ $ref: '#/components/schemas/ApiError' });
+        }
+      }
+    }
+
+    expect(checked).toBeGreaterThan(0);
   });
 });

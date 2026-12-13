@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { ErrorCode } from '../../../common/constants/error-codes.js';
 import type { PasswordPolicyError } from './password-policy.service.js';
 
 /** One refused field, shaped for the error body. */
@@ -25,7 +26,7 @@ export const passwordPolicyRejected = (
 ): BadRequestException =>
   new BadRequestException({
     statusCode: 400,
-    errorCode: 'password_policy_violation',
+    errorCode: ErrorCode.passwordPolicyViolation,
     message: 'The password does not meet the policy',
     errors: errors.map(({ code, params }): PasswordViolation => ({
       field: 'password',
@@ -37,7 +38,7 @@ export const passwordPolicyRejected = (
 export const passwordBreached = (count: number): BadRequestException =>
   new BadRequestException({
     statusCode: 400,
-    errorCode: 'password_breached',
+    errorCode: ErrorCode.passwordBreached,
     message: 'This password appears in a public breach',
     errors: [
       {
@@ -51,7 +52,7 @@ export const passwordBreached = (count: number): BadRequestException =>
 export const passwordCheckUnavailable = (): ServiceUnavailableException =>
   new ServiceUnavailableException({
     statusCode: 503,
-    errorCode: 'password_check_unavailable',
+    errorCode: ErrorCode.passwordCheckUnavailable,
     message: 'The password could not be checked, try again later',
     errors: [{ field: 'password', code: 'auth.password.checkUnavailable' }],
   });

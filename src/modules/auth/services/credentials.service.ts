@@ -54,13 +54,21 @@ export class CredentialsService {
   ) {}
 
   /** Creates an account. A taken address answers `409`, not `500`. */
-  async register(input: { email: string; password: string }): Promise<User> {
+  async register(input: {
+    email: string;
+    password: string;
+    locale?: string;
+  }): Promise<User> {
     const passwordHash = await this.hasher.hash(
       await this.acceptable(input.password),
     );
 
     try {
-      return await this.users.create({ email: input.email, passwordHash });
+      return await this.users.create({
+        email: input.email,
+        passwordHash,
+        ...(input.locale ? { locale: input.locale } : {}),
+      });
     } catch (error) {
       if (isDuplicateEmail(error)) {
         throw new ConflictException(

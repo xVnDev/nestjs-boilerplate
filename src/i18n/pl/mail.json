@@ -1,0 +1,29 @@
+{
+  "accountLocked": {
+    "subject": "Próby logowania do Twojego konta zostały wstrzymane"
+  },
+  "apiKeyCreated": {
+    "subject": "Utworzono nowy klucz API"
+  },
+  "emailChanged": {
+    "subject": "Twój adres e-mail został zmieniony"
+  },
+  "emailChangedOld": {
+    "subject": "Twój adres e-mail został zmieniony"
+  },
+  "magicLink": {
+    "subject": "Zaloguj się do swojego konta"
+  },
+  "newSignIn": {
+    "subject": "Nowe logowanie do Twojego konta"
+  },
+  "passwordChanged": {
+    "subject": "Twoje hasło zostało zmienione"
+  },
+  "passwordReset": {
+    "subject": "Zresetuj hasło"
+  },
+  "verifyEmail": {
+    "subject": "Zweryfikuj adres e-mail"
+  }
+}

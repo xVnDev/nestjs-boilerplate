@@ -20,6 +20,8 @@ const toUser = (entity: UserEntity): User => ({
   email: entity.email,
   emailVerified: entity.emailVerified,
   roles: entity.roles,
+  // Rows written before the locale column existed are backfilled in Phase 5.
+  locale: entity.locale ?? 'en',
   createdAt: entity.createdAt,
   updatedAt: entity.updatedAt,
 });
@@ -46,12 +48,14 @@ export class UsersRepository {
     passwordHash: string | null;
     emailVerified?: boolean;
     roles?: Role[];
+    locale?: string;
   }): Promise<User> {
     const entity = this.users.create({
       email: normalizeEmail(input.email),
       passwordHash: input.passwordHash,
       emailVerified: input.emailVerified ?? false,
       roles: input.roles ?? ['customer'],
+      locale: input.locale ?? 'en',
     });
 
     return toUser(await this.users.save(entity));

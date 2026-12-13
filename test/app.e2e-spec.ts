@@ -59,6 +59,12 @@ describe('AppController (e2e)', () => {
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('DENY');
+    expect(response.body).toEqual({
+      statusCode: 404,
+      errorCode: 'not_found',
+      message: 'The resource was not found',
+      requestId: '',
+    });
   });
 
   it.each([

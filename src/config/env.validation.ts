@@ -119,7 +119,7 @@ export const envValidationSchema = z.object({
     .default(30_000),
 
   I18N_DEFAULT_LOCALE: z.string().default('en'),
-  I18N_SUPPORTED_LOCALES: z.string().default('en,pl'),
+  I18N_SUPPORTED_LOCALES: z.string().default('en,vi,pl'),
 
   MAIL_TRANSPORT: z.enum(['file', 'log', 'smtp', 'resend']).default('file'),
   MAIL_FROM: z.string().default('nestjs-boilerplate <no-reply@example.com>'),

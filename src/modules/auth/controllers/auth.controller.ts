@@ -27,20 +27,24 @@ import {
 } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { I18nContext } from '@nestjs/i18n';
 import {
   ApiAcceptedResponse,
-  ApiBadRequestResponse,
-  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
-  ApiServiceUnavailableResponse,
-  ApiTooManyRequestsResponse,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  ApiBadRequestError,
+  ApiConflictError,
+  ApiNotFoundError,
+  ApiServiceUnavailableError,
+  ApiTooManyRequestsError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
+import { ErrorCode } from '../../../common/constants/error-codes.js';
 import {
   openApiExamples,
   openApiHeaders,
@@ -91,7 +95,7 @@ interface SessionResponse {
 
 /** One answer for a wrong address and a wrong password: neither reveals which. */
 const invalidCredentials = (): UnauthorizedException =>
-  new UnauthorizedException('Invalid email or password');
+  new UnauthorizedException({ errorCode: ErrorCode.invalidCredentials });
 
 /** Seconds a client should wait, for the `Retry-After` header. */
 const retryAfterSeconds = (milliseconds: number): string =>
@@ -131,6 +135,7 @@ export class AuthController {
     private readonly loginAttempts: LoginAttemptsService,
     private readonly notifications: SecurityNotificationsService,
     private readonly events: EventEmitter2,
+    private readonly i18n: I18nContext,
   ) {}
 
   /** Creates an account, signs the browser in, and mails a verification link. */
@@ -144,14 +149,14 @@ export class AuthController {
     example: openApiResponseExamples.userResponse,
     headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description:
       'The body has no valid email address, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach.',
   })
-  @ApiConflictResponse({
+  @ApiConflictError({
     description: 'An account with this email address already exists.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many sign-up attempts from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -163,7 +168,11 @@ export class AuthController {
   ): Promise<UserResponse> {
     await this.assertAllowed(body.email, request, response);
 
-    const user = await this.credentials.register(body);
+    const user = await this.credentials.register({
+      email: body.email,
+      password: body.password,
+      locale: this.i18n.locale,
+    });
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
     });
@@ -190,13 +199,13 @@ export class AuthController {
     example: openApiResponseExamples.userResponse,
     headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body has no valid email address or password.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The email address and password do not match an account.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many sign-in attempts from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -254,7 +263,7 @@ export class AuthController {
       'Every session and refresh-token family of the account is gone.',
     headers: { 'Set-Cookie': openApiHeaders.clearedSessionCookie },
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
   async signOutEverywhere(
@@ -279,7 +288,7 @@ export class AuthController {
       'The account sessions, oldest first. The one this request used is marked `current`.',
     example: openApiResponseExamples.sessionsResponse,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
   async listSessions(
@@ -316,10 +325,10 @@ export class AuthController {
     format: 'uuid',
   })
   @ApiNoContentResponse({ description: 'The session is gone.' })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiNotFoundResponse({
+  @ApiNotFoundError({
     description: 'No live session with this id belongs to the account.',
   })
   async revokeSession(
@@ -327,7 +336,7 @@ export class AuthController {
     @CurrentUser() user: User,
   ): Promise<void> {
     if (!(await this.sessions.revoke(id, { userId: user.id }))) {
-      throw new NotFoundException('Session not found');
+      throw new NotFoundException();
     }
   }
 
@@ -344,13 +353,13 @@ export class AuthController {
     description: 'An access token and the refresh token that replaces it.',
     example: openApiResponseExamples.tokenPair,
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body has no valid email address or password.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The email address and password do not match an account.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many token requests from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -406,13 +415,13 @@ export class AuthController {
       'A new access token and a new refresh token. The spent refresh token no longer works.',
     example: openApiResponseExamples.tokenPair,
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body does not carry a refresh token.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The refresh token is unknown, expired, or already spent.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many refresh attempts from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -431,7 +440,7 @@ export class AuthController {
     description:
       'The refresh token is gone. An unknown token answers 204 too, so the route does not reveal which tokens exist.',
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body does not carry a refresh token.',
   })
   async revokeTokens(@Body() body: RevokeTokenDto): Promise<void> {
@@ -445,14 +454,14 @@ export class AuthController {
   @ApiNoContentResponse({
     description: 'The link was valid and the email address is now verified.',
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The verification token is unknown, used, or expired.',
   })
   async verifyEmail(@Body() body: EmailVerificationDto): Promise<void> {
     const verified = await this.verification.verify(body.token);
 
     if (!verified) {
-      throw new BadRequestException('Invalid or expired verification link');
+      throw new BadRequestException();
     }
   }
 
@@ -466,7 +475,7 @@ export class AuthController {
       'Whether the verification mail went out. A second request within a minute answers `sent: false`.',
     example: openApiResponseExamples.emailVerificationSent,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
   resendEmailVerification(
@@ -490,10 +499,10 @@ export class AuthController {
     description:
       'The request is accepted whether or not the address has an account, so the route cannot be used to find out which ones do.',
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body has no valid email address.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many reset requests from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -519,19 +528,19 @@ export class AuthController {
     description:
       'The password changed and every other session of the account ended.',
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description:
       'The body is incomplete, or the new password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach. The password is unchanged.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description:
       'The request carried no valid session cookie or access token, or the current password is wrong.',
   })
-  @ApiServiceUnavailableResponse({
+  @ApiServiceUnavailableError({
     description:
       'A fail-closed breach check could not run, so the password is unchanged.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiTooManyRequestsError({
     description: 'Too many password changes from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
@@ -569,11 +578,11 @@ export class AuthController {
     description:
       'The password changed and the account sessions ended. Sign in again with the new password.',
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description:
       'The reset token is unknown, used, or expired, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach. A refused password leaves the link usable.',
   })
-  @ApiServiceUnavailableResponse({
+  @ApiServiceUnavailableError({
     description:
       'A fail-closed breach check could not run, so the password was not changed and the link is still usable.',
   })
@@ -587,7 +596,7 @@ export class AuthController {
     );
 
     if (!result) {
-      throw new BadRequestException('Invalid or expired reset link');
+      throw new BadRequestException();
     }
 
     emitSecurityEvent(this.events, {
@@ -702,8 +711,7 @@ export class AuthController {
     return new HttpException(
       {
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
-        errorCode: 'too_many_login_attempts',
-        message: 'Too many sign-in attempts, try again later',
+        errorCode: ErrorCode.tooManyLoginAttempts,
       },
       HttpStatus.TOO_MANY_REQUESTS,
     );
