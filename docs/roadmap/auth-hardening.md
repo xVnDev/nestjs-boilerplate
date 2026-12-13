@@ -168,7 +168,7 @@
 - [x] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`. — ✅ 2026-12-13, `feat/i18n-http-filter` (thêm mã lỗi HTTP chung vào `ErrorCode`; filter wire ở 2.12)
   - Files: `src/common/filters/i18n-exception.filter.ts`, `.spec.ts`
   - Done: 400/401/403/404/409/429 đều có message dịch.
-- [ ] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc.
+- [x] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc. — ✅ 2026-12-13, `feat/i18n-auth-errors` (catalog `auth.errors` cho 11 mã; `details` của auth error đi qua envelope)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
 - [ ] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`.
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
