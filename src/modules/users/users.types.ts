@@ -11,6 +11,8 @@ export interface User {
   email: string;
   emailVerified: boolean;
   roles: Role[];
+  /** The language the account reads; the default locale when never chosen. */
+  locale: string;
   createdAt: Date;
   updatedAt: Date;
 }

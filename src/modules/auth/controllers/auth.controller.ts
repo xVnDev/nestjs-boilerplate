@@ -27,6 +27,7 @@ import {
 } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { I18nContext } from '@nestjs/i18n';
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
@@ -132,6 +133,7 @@ export class AuthController {
     private readonly loginAttempts: LoginAttemptsService,
     private readonly notifications: SecurityNotificationsService,
     private readonly events: EventEmitter2,
+    private readonly i18n: I18nContext,
   ) {}
 
   /** Creates an account, signs the browser in, and mails a verification link. */
@@ -164,7 +166,11 @@ export class AuthController {
   ): Promise<UserResponse> {
     await this.assertAllowed(body.email, request, response);
 
-    const user = await this.credentials.register(body);
+    const user = await this.credentials.register({
+      email: body.email,
+      password: body.password,
+      locale: this.i18n.locale,
+    });
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
     });

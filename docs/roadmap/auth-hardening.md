@@ -178,8 +178,9 @@
 - [x] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có). — ✅ 2026-12-13, `feat/i18n-catalogs-complete` (thêm `auth.password.*` cho policy/breach và `mail.*.subject` cho 8 mail; test parity key + placeholder)
   - Files: `src/i18n/**`, `docs/i18n-keys.md`
   - Done: test parity key 3 locale; không key nào thiếu ở `vi/pl`.
-- [ ] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5).
+- [x] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5). — ✅ 2026-12-13, `feat/user-locale` (cột `locale` + migration `AddUserLocale` để sign-up lưu được ngay; 5.1 lo các cột còn lại)
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, DTO
+  - Done: sign-up lấy `I18nContext.locale` của request và ghi vào `users.locale`; tài khoản tạo không kèm locale mặc định `en`; spec migration chạy `up`/`down` trên database trống.
 - [ ] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`.
   - Files: `src/i18n/i18n-keys.spec.ts`, `test/i18n.e2e-spec.ts`
 - [ ] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README.

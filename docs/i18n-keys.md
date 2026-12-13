@@ -76,3 +76,9 @@ The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,vi,pl`),
 `I18N_DEFAULT_LOCALE` picks the fallback. Outside production a missing key
 throws; in production it falls back to the default locale so a request never
 breaks over a translation.
+
+`POST /auth/sign-up` stores the locale the request resolved to on the account
+(`users.locale`), so mail sent later can use the language the customer signed
+up in. An account created without a request locale, and a row written before
+the column existed, fall back to `en`; Phase 5 backfills the column and makes
+it required.
