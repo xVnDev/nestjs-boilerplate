@@ -312,4 +312,38 @@ describe('documented controllers', () => {
     expect(signInBody.email.description).toBeDefined();
     expect(signInBody.email.example).toBeDefined();
   });
+
+  it('gives every documented error response the shared envelope', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [DocumentedControllersModule],
+    });
+
+    const paths = document.paths as unknown as Record<
+      string,
+      Record<string, OperationDoc | undefined>
+    >;
+    const errorStatuses = ['400', '401', '403', '404', '409', '429', '503'];
+    let checked = 0;
+
+    for (const operations of Object.values(paths)) {
+      for (const operation of Object.values(operations)) {
+        for (const status of errorStatuses) {
+          const response = operation?.responses[status];
+
+          if (!response) {
+            continue;
+          }
+
+          checked += 1;
+          expect(
+            response.content?.['application/json'].schema,
+            `${status}`,
+          ).toEqual({ $ref: '#/components/schemas/ApiError' });
+        }
+      }
+    }
+
+    expect(checked).toBeGreaterThan(0);
+  });
 });

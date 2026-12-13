@@ -10,14 +10,13 @@ import {
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ApiOkResponse, ApiParam } from '@nestjs/swagger';
 import {
-  ApiBadRequestResponse,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiBadRequestError,
+  ApiForbiddenError,
+  ApiNotFoundError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import {
   openApiExamples,
   openApiResponseExamples,
@@ -60,10 +59,10 @@ export class UsersController {
     description: 'Every account, oldest first.',
     example: openApiResponseExamples.usersResponse,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not list accounts.',
   })
   async findAll(): Promise<{ users: User[] }> {
@@ -78,13 +77,13 @@ export class UsersController {
     description: 'The account with this id.',
     example: openApiResponseExamples.user,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not view this account.',
   })
-  @ApiNotFoundResponse({ description: 'No account has this id.' })
+  @ApiNotFoundError({ description: 'No account has this id.' })
   findOne(@Param('id') id: string): Promise<User> {
     return this.find(id);
   }
@@ -97,16 +96,16 @@ export class UsersController {
     description: 'The account, with the roles it now holds.',
     example: openApiResponseExamples.user,
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body does not name at least one known role.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not change roles.',
   })
-  @ApiNotFoundResponse({ description: 'No account has this id.' })
+  @ApiNotFoundError({ description: 'No account has this id.' })
   async updateRoles(
     @Param('id') id: string,
     @Body() body: UpdateRolesDto,
