@@ -419,6 +419,61 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
     });
   });
 
+  describe('API keys', () => {
+    it('lets a browser session manage the keys, and refuses a key itself', async () => {
+      const { cookie } = await signUp(email('api-keys'));
+      const stranger = await signUp(email('api-keys-other'));
+
+      const created = await request(http())
+        .post('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(201);
+      expect(created.body).toMatchObject({
+        id: expect.any(String),
+        key: expect.stringMatching(/^cat_/),
+        createdAt: expect.any(String),
+        expiresAt: expect.any(String),
+      });
+
+      // The key works as a bearer token, but managing keys needs a session.
+      await request(http())
+        .get('/me')
+        .set('Authorization', `Bearer ${created.body.key}`)
+        .expect(200);
+      await request(http())
+        .get('/auth/api-keys')
+        .set('Authorization', `Bearer ${created.body.key}`)
+        .expect(401);
+
+      const listed = await request(http())
+        .get('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(listed.body.map((key: { id: string }) => key.id)).toEqual([
+        created.body.id,
+      ]);
+
+      // Another account's key is a 404, not a 403 that confirms it exists.
+      await request(http())
+        .delete(`/auth/api-keys/${created.body.id}`)
+        .set('Cookie', stranger.cookie)
+        .expect(404);
+
+      await request(http())
+        .delete(`/auth/api-keys/${created.body.id}`)
+        .set('Cookie', cookie)
+        .expect(204);
+
+      const afterRevoke = await request(http())
+        .get('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(afterRevoke.body).toEqual([]);
+
+      await request(http()).get('/auth/api-keys').expect(401);
+    });
+  });
+
   describe('authorization', () => {
     it('keeps a customer out, and lets an admin through', async () => {
       const customerAddress = email('customer');
