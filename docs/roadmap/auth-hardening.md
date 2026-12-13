@@ -142,9 +142,9 @@
 
 ## Phase 2 — i18n (3–4 ngày)
 
-- [ ] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale.
-  - Files: `src/i18n/{en,vi,pl}/*.json`, `docs/i18n-keys.md`
-  - Done: file hợp lệ, loader đọc được.
+- [x] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale. — ✅ 2026-12-13, `feat/i18n-catalogs`
+  - Files: `src/i18n/{en,vi,pl}/{common,auth,errors,validation,mail}.json`, `src/i18n/i18n-keys.spec.ts`, `docs/i18n-keys.md`
+  - Done: quy ước `namespace.section.key` được ghi tại `docs/i18n-keys.md` (namespace = tên file, section = object lồng nhau, leaf `snake_case` cho error code và `lowerCamelCase` cho phần còn lại, placeholder `{name}`, key không đổi tên sau khi ship). Ba locale `en`/`vi`/`pl` có đủ 5 namespace; `auth`/`errors`/`validation`/`mail` rỗng (`{}`), `common` có `greeting` dịch đúng từng locale. Spec `i18n-keys.spec.ts` dùng chính loader trong `i18nOptions()` để load và xác nhận đủ locale/namespace cùng greeting từng ngôn ngữ.
 - [ ] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config.
   - Files: `src/config/i18n.config.ts`, `.env.example`, spec
   - Done: `?lang=vi` resolve đúng.
