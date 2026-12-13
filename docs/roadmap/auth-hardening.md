@@ -75,7 +75,7 @@
 - [x] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`. — ✅ 2026-12-13, `feat/breach-check-service`
   - Files: `src/modules/auth/services/breach-check.service.ts`, `.spec.ts`
   - Done: spec mock 200/500/timeout, so khớp không phân biệt hoa thường.
-- [ ] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu.
+- [x] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu. — ✅ 2026-12-13, `feat/breach-check-cache`
   - Files: `breach-check.service.ts`, `breach-check.service.spec.ts`, `src/config/password-policy.config.ts`
   - Done: spec cache hit không gọi HTTP; fail-open trả `allowed`; log không có hash đầy đủ.
 - [ ] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field.
