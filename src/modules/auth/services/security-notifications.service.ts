@@ -2,11 +2,23 @@ import { createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { CacheService } from '../../../common/cache/cache.service.js';
+import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
+import { PasswordChangedMail } from '../../../mail/mails/password-changed.mail.js';
 import type { ClientDetails } from '../events/security-events.js';
 
 /** One warning per account and client per day. */
 export const NEW_SIGN_IN_COOLDOWN_MS = 24 * 60 * 60 * 1_000;
+
+/** One lockout warning per account per hour. */
+export const ACCOUNT_LOCKED_COOLDOWN_MS = 60 * 60 * 1_000;
+
+/** The account a notice is about, and where it goes. */
+interface NoticeRecipient {
+  id: string;
+  email: string;
+}
 
 /**
  * Identifies the client by address and user agent, without keeping either.
@@ -24,14 +36,18 @@ const fingerprint = ({ ip, userAgent }: ClientDetails): string =>
 const noticeKey = (userId: string, client: ClientDetails): string =>
   `auth:new-sign-in:${userId}:${fingerprint(client)}`;
 
+/** The cache key that keeps a lockout from mailing on every refused attempt. */
+const lockedKey = (userId: string): string => `auth:account-locked:${userId}`;
+
 /**
- * Warns an account when a client it has not seen signs in.
+ * Warns an account about the changes an attacker would make.
  *
- * A notice is sent at most once a day per account and client, so a browser
- * that signs in repeatedly is not mailed every time. The cache answers that
- * question, and both the cache and the transport are allowed to fail: a mail
- * outage never turns a successful sign-in into an error. A failed read sends
- * the notice rather than hiding a new client.
+ * A new client, a lockout, a password change and an address change each mail
+ * the account. The new-client and lockout notices are rate limited, so a
+ * browser that signs in repeatedly, or an attacker who keeps trying, cannot
+ * turn the mailbox into a second attack. A cache or transport failure never
+ * turns a successful flow into an error; a failed read sends the notice rather
+ * than hiding the change.
  */
 @Injectable()
 export class SecurityNotificationsService {
@@ -47,42 +63,90 @@ export class SecurityNotificationsService {
    * last day. `sent: false` means the client was already warned, or the mail
    * failed.
    */
-  async notifyNewSignIn(
-    user: { id: string; email: string },
+  notifyNewSignIn(
+    user: NoticeRecipient,
     client: ClientDetails,
   ): Promise<{ sent: boolean }> {
-    const key = noticeKey(user.id, client);
-
-    if (await this.alreadyWarned(key, user.id)) {
-      return { sent: false };
-    }
-
-    try {
-      await this.mailer.send(NewSignInMail, {
-        to: user.email,
-        data: { email: user.email, ...client, at: new Date() },
-      });
-    } catch (error) {
-      this.logger.error(
-        `Could not warn user ${user.id} about a new sign-in`,
-        error instanceof Error ? error.stack : String(error),
-      );
-
-      return { sent: false };
-    }
-
-    await this.remember(key, user.id);
-
-    return { sent: true };
+    return this.once(
+      noticeKey(user.id, client),
+      NEW_SIGN_IN_COOLDOWN_MS,
+      user.id,
+      () =>
+        this.deliver(user, () =>
+          this.mailer.send(NewSignInMail, {
+            to: user.email,
+            data: { email: user.email, ...client, at: new Date() },
+          }),
+        ),
+    );
   }
 
-  /** A broken cache read sends the notice instead of hiding the client. */
+  /**
+   * Mails a warning for a lockout, at most once an hour per account, so every
+   * refused attempt during the block does not send another copy.
+   */
+  notifyAccountLocked(user: NoticeRecipient): Promise<{ sent: boolean }> {
+    return this.once(
+      lockedKey(user.id),
+      ACCOUNT_LOCKED_COOLDOWN_MS,
+      user.id,
+      () =>
+        this.deliver(user, () =>
+          this.mailer.send(AccountLockedMail, {
+            to: user.email,
+            data: { email: user.email },
+          }),
+        ),
+    );
+  }
+
+  /** Tells the account that its password changed. */
+  notifyPasswordChanged(user: NoticeRecipient): Promise<{ sent: boolean }> {
+    return this.deliver(user, () =>
+      this.mailer.send(PasswordChangedMail, {
+        to: user.email,
+        data: { email: user.email },
+      }),
+    );
+  }
+
+  /** Tells the account that its address changed, at its new address. */
+  notifyEmailChanged(user: NoticeRecipient): Promise<{ sent: boolean }> {
+    return this.deliver(user, () =>
+      this.mailer.send(EmailChangedMail, {
+        to: user.email,
+        data: { email: user.email },
+      }),
+    );
+  }
+
+  /** Sends one notice unless the key says the account already got it. */
+  private async once(
+    key: string,
+    ttl: number,
+    userId: string,
+    send: () => Promise<{ sent: boolean }>,
+  ): Promise<{ sent: boolean }> {
+    if (await this.alreadyWarned(key, userId)) {
+      return { sent: false };
+    }
+
+    const result = await send();
+
+    if (result.sent) {
+      await this.remember(key, ttl, userId);
+    }
+
+    return result;
+  }
+
+  /** A broken cache read sends the notice instead of hiding the change. */
   private async alreadyWarned(key: string, userId: string): Promise<boolean> {
     try {
       return Boolean(await this.cache.get<boolean>(key));
     } catch (error) {
       this.logger.warn(
-        `Could not read the new sign-in key of user ${userId}`,
+        `Could not read the security notice key of user ${userId}`,
         error instanceof Error ? error.stack : String(error),
       );
 
@@ -90,15 +154,38 @@ export class SecurityNotificationsService {
     }
   }
 
-  /** A broken write only risks a second notice, never a failed sign-in. */
-  private async remember(key: string, userId: string): Promise<void> {
+  /** A broken write only risks a second notice, never a failed request. */
+  private async remember(
+    key: string,
+    ttl: number,
+    userId: string,
+  ): Promise<void> {
     try {
-      await this.cache.set(key, true, NEW_SIGN_IN_COOLDOWN_MS);
+      await this.cache.set(key, true, ttl);
     } catch (error) {
       this.logger.warn(
-        `Could not store the new sign-in key of user ${userId}`,
+        `Could not store the security notice key of user ${userId}`,
         error instanceof Error ? error.stack : String(error),
       );
+    }
+  }
+
+  /** Renders and sends one notice, leaving a failure to the log. */
+  private async deliver(
+    user: NoticeRecipient,
+    send: () => Promise<unknown>,
+  ): Promise<{ sent: boolean }> {
+    try {
+      await send();
+
+      return { sent: true };
+    } catch (error) {
+      this.logger.error(
+        `Could not send a security notice to user ${user.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      return { sent: false };
     }
   }
 }
