@@ -17,6 +17,7 @@ import { SessionAuth } from './providers/session-auth.provider.js';
 import { AccountMailService } from './services/account-mail.service.js';
 import { ApiKeysRepository } from './services/api-keys.repository.js';
 import { CredentialsService } from './services/credentials.service.js';
+import { PasswordPolicyService } from './services/password-policy.service.js';
 import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.store.js';
 
 /**
@@ -37,6 +38,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
   ],
   providers: [
     CredentialsService,
+    PasswordPolicyService,
     AccountMailService,
     SessionAuth,
     JwtAuth,

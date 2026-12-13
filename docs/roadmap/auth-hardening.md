@@ -69,7 +69,7 @@
 - [x] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod. — ✅ 2026-12-13, `feat/password-policy-config`
   - Files: `src/config/password-policy.config.ts`, `src/config/index.ts`, `src/config/env.validation.ts`, `.env.example`
   - Done: spec parse default/override/invalid.
-- [ ] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n.
+- [x] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n. — ✅ 2026-12-13, `feat/password-policy-service`
   - Files: `src/modules/auth/services/password-policy.service.ts`, `.spec.ts`
   - Done: spec biên 11/12/128/129, ký tự Unicode.
 - [ ] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`.
