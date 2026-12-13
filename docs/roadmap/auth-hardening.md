@@ -54,7 +54,7 @@
   - Blocked 2026-12-13: `.env` đã có key và agent kết nối, nhưng collector trả
     429 (hết credit) trong lúc benchmark nên không có span để đọc; cần nâng gói
     hoặc Observe MCP rồi chạy lại một `GET /me`.
-- [ ] **0.5** Viết kết luận + chọn hướng Phase 4: **A** cache user 30s, **B** JWT claims + version, **C** không cache.
+- [x] **0.5** Viết kết luận + chọn hướng Phase 4: **A** cache user 30s, **B** JWT claims + version, **C** không cache. — ✅ 2026-12-13, `feat/phase-0-cache-decision`: chọn **C**
   - Files: `docs/perf/authz-baseline.md`
   - Done: quyết định có lý do bằng số, ghi "staleness budget".
 
