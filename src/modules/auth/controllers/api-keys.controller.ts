@@ -6,9 +6,12 @@ import {
   NotFoundException,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import type { Request } from 'express';
 import {
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -18,6 +21,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ApiKeysResponseDto, CreatedApiKeyDto } from '../dto/api-key.dto.js';
+import {
+  SecurityEventType,
+  clientDetails,
+  emitSecurityEvent,
+} from '../events/security-events.js';
 import { ApiKeyAuth } from '../providers/api-key-auth.provider.js';
 import { SessionAuth } from '../providers/session-auth.provider.js';
 import { ApiKeysRepository } from '../services/api-keys.repository.js';
@@ -44,6 +52,7 @@ export class ApiKeysController {
   constructor(
     private readonly apiKeys: ApiKeysRepository,
     private readonly apiKeyAuth: ApiKeyAuth,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** Creates a key that expires in a year. The only response with the key. */
@@ -56,11 +65,18 @@ export class ApiKeysController {
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie.',
   })
-  async create(@CurrentUser('id') userId: string) {
+  async create(@CurrentUser('id') userId: string, @Req() request: Request) {
     const { key, id, hash } = this.apiKeyAuth.generate();
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + ONE_YEAR);
     await this.apiKeys.create({ id, userId, hash, createdAt, expiresAt });
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.apiKeyCreated,
+      userId,
+      ...clientDetails(request),
+      metadata: { apiKeyId: id },
+    });
 
     return { id, key, createdAt, expiresAt };
   }
@@ -95,9 +111,20 @@ export class ApiKeysController {
     description: 'The request carried no valid session cookie.',
   })
   @ApiNotFoundResponse({ description: 'No key of this account has this id.' })
-  async revoke(@CurrentUser('id') userId: string, @Param('id') id: string) {
+  async revoke(
+    @CurrentUser('id') userId: string,
+    @Param('id') id: string,
+    @Req() request: Request,
+  ) {
     if (!(await this.apiKeys.revoke(id, userId))) {
       throw new NotFoundException('API key not found');
     }
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.apiKeyRevoked,
+      userId,
+      ...clientDetails(request),
+      metadata: { apiKeyId: id },
+    });
   }
 }

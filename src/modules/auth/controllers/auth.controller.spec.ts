@@ -14,11 +14,16 @@ import type {
   TokenService,
 } from '@nestjs/authentication';
 import type { Request, Response } from 'express';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { User } from '../../users/users.types.js';
 import { AuthController } from './auth.controller.js';
 import type { AccountMailService } from '../services/account-mail.service.js';
 import type { CredentialsService } from '../services/credentials.service.js';
 import type { LoginAttemptsService } from '../services/login-attempts.service.js';
+import {
+  SECURITY_EVENT,
+  SecurityEventType,
+} from '../events/security-events.js';
 
 const user: User = {
   id: 'user',
@@ -88,6 +93,7 @@ const createController = () => {
     retryAfterMs: 500,
   });
   loginAttempts.clear.mockResolvedValue(undefined);
+  const events = { emit: vi.fn() };
   const request = { ip: '203.0.113.7' } as unknown as Request;
   const setHeader = vi.fn();
   const response = { setHeader } as unknown as Response;
@@ -99,6 +105,7 @@ const createController = () => {
     verification as unknown as EmailVerificationService,
     accountMail as unknown as AccountMailService,
     loginAttempts as unknown as LoginAttemptsService,
+    events as unknown as EventEmitter2,
   );
 
   return {
@@ -110,6 +117,7 @@ const createController = () => {
     verification,
     accountMail,
     loginAttempts,
+    events,
     request,
     response,
     setHeader,
@@ -155,6 +163,7 @@ describe('AuthController', () => {
       credentials,
       signInService,
       loginAttempts,
+      events,
       request,
       response,
     } = createController();
@@ -178,6 +187,15 @@ describe('AuthController', () => {
       'ada@example.com',
       '203.0.113.7',
     );
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signInSucceeded,
+        userId: 'user',
+        ip: '203.0.113.7',
+        metadata: { context: 'sign-in' },
+      }),
+    );
   });
 
   it('rejects a wrong address or password without starting a session', async () => {
@@ -186,6 +204,7 @@ describe('AuthController', () => {
       credentials,
       signInService,
       loginAttempts,
+      events,
       request,
       response,
       setHeader,
@@ -208,6 +227,17 @@ describe('AuthController', () => {
       '203.0.113.7',
     );
     expect(setHeader).toHaveBeenCalledWith('Retry-After', '1');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signInFailed,
+        metadata: {
+          email: 'ada@example.com',
+          reason: 'invalid_credentials',
+          context: 'sign-in',
+        },
+      }),
+    );
   });
 
   it('answers 429 once the failures reach the limit', async () => {
@@ -215,6 +245,7 @@ describe('AuthController', () => {
       controller,
       credentials,
       loginAttempts,
+      events,
       request,
       response,
       setHeader,
@@ -241,6 +272,13 @@ describe('AuthController', () => {
       errorCode: 'too_many_login_attempts',
     });
     expect(setHeader).toHaveBeenCalledWith('Retry-After', '600');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signInFailed,
+        metadata: expect.objectContaining({ reason: 'locked_out' }),
+      }),
+    );
   });
 
   it('refuses a correct password during a lockout', async () => {
@@ -248,6 +286,7 @@ describe('AuthController', () => {
       controller,
       credentials,
       loginAttempts,
+      events,
       request,
       response,
       setHeader,
@@ -269,6 +308,17 @@ describe('AuthController', () => {
     expect((error as HttpException).getStatus()).toBe(429);
     expect(credentials.verify).not.toHaveBeenCalled();
     expect(setHeader).toHaveBeenCalledWith('Retry-After', '300');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signInFailed,
+        metadata: {
+          email: 'ada@example.com',
+          reason: 'locked_out',
+          context: 'sign-in',
+        },
+      }),
+    );
   });
 
   it('answers 429 when many accounts failed from one address', async () => {
@@ -300,17 +350,51 @@ describe('AuthController', () => {
   });
 
   it('ends the browser session', async () => {
-    const { controller, signInService } = createController();
+    const { controller, signInService, events, request } = createController();
 
-    await expect(controller.signOut()).resolves.toBeUndefined();
+    await expect(
+      controller.signOut(request, sessionRecord),
+    ).resolves.toBeUndefined();
     expect(signInService.signOut).toHaveBeenCalledOnce();
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signOut,
+        userId: 'user',
+        ip: '203.0.113.7',
+      }),
+    );
+  });
+
+  it('ends a browser session even without one', async () => {
+    const { controller, events, request } = createController();
+
+    await controller.signOut(request, null);
+
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signOut,
+        userId: undefined,
+      }),
+    );
   });
 
   it('ends every session of the signed-in user', async () => {
-    const { controller, signInService } = createController();
+    const { controller, signInService, events, request } = createController();
 
-    await expect(controller.signOutEverywhere(user)).resolves.toBeUndefined();
+    await expect(
+      controller.signOutEverywhere(user, request),
+    ).resolves.toBeUndefined();
     expect(signInService.signOutEverywhere).toHaveBeenCalledWith('user');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.signOutEverywhere,
+        userId: 'user',
+        ip: '203.0.113.7',
+      }),
+    );
   });
 
   it('lists the sessions, marking the current one', async () => {
@@ -633,29 +717,45 @@ describe('AuthController', () => {
   });
 
   it('sets a new password from a reset link', async () => {
-    const { controller, accountMail } = createController();
+    const { controller, accountMail, events, request } = createController();
     accountMail.resetPassword.mockResolvedValue(resetResult);
 
     await expect(
-      controller.resetPassword({ token: 'reset', password: 'new password' }),
+      controller.resetPassword(
+        { token: 'reset', password: 'new password' },
+        request,
+      ),
     ).resolves.toBeUndefined();
     expect(accountMail.resetPassword).toHaveBeenCalledWith(
       'reset',
       'new password',
     );
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.passwordReset,
+        userId: 'user',
+        ip: '203.0.113.7',
+      }),
+    );
   });
 
   it('rejects an unknown or expired reset link', async () => {
-    const { controller, accountMail } = createController();
+    const { controller, accountMail, events, request } = createController();
     accountMail.resetPassword.mockResolvedValue(null);
 
     await expect(
-      controller.resetPassword({ token: 'used', password: 'new password' }),
+      controller.resetPassword(
+        { token: 'used', password: 'new password' },
+        request,
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
+    expect(events.emit).not.toHaveBeenCalled();
   });
 
   it('changes the password and keeps the current session', async () => {
-    const { controller, credentials, sessions } = createController();
+    const { controller, credentials, sessions, events, request } =
+      createController();
 
     await expect(
       controller.changePassword(
@@ -665,6 +765,7 @@ describe('AuthController', () => {
         },
         user,
         sessionRecord,
+        request,
       ),
     ).resolves.toBeUndefined();
 
@@ -676,10 +777,18 @@ describe('AuthController', () => {
     expect(sessions.revokeAll).toHaveBeenCalledWith('user', {
       except: 'session',
     });
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.passwordChanged,
+        userId: 'user',
+        ip: '203.0.113.7',
+      }),
+    );
   });
 
   it('changes the password for a bearer client without a session', async () => {
-    const { controller, credentials, sessions } = createController();
+    const { controller, credentials, sessions, request } = createController();
 
     await controller.changePassword(
       {
@@ -688,6 +797,7 @@ describe('AuthController', () => {
       },
       user,
       { sub: 'user', roles: ['customer'] },
+      request,
     );
 
     expect(credentials.changePassword).toHaveBeenCalled();
@@ -695,7 +805,7 @@ describe('AuthController', () => {
   });
 
   it('leaves the sessions alone when the current password is wrong', async () => {
-    const { controller, credentials, sessions } = createController();
+    const { controller, credentials, sessions, request } = createController();
     credentials.changePassword.mockRejectedValue(
       new UnauthorizedException('Invalid current password'),
     );
@@ -705,6 +815,7 @@ describe('AuthController', () => {
         { currentPassword: 'wrong', newPassword: 'new password' },
         user,
         sessionRecord,
+        request,
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
