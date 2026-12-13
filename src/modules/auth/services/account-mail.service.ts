@@ -5,6 +5,13 @@ import {
   type PasswordResetResult,
 } from '@nestjs/authentication';
 import { CacheService } from '../../../common/cache/cache.service.js';
+import { BreachCheckService } from './breach-check.service.js';
+import {
+  passwordBreached,
+  passwordCheckUnavailable,
+  passwordPolicyRejected,
+} from './password-rejection.js';
+import { PasswordPolicyService } from './password-policy.service.js';
 
 /** One verification link per account per minute. */
 const VERIFICATION_COOLDOWN_MS = 60_000;
@@ -26,6 +33,8 @@ export class AccountMailService {
     private readonly verification: EmailVerificationService,
     private readonly passwordReset: PasswordResetService,
     private readonly cache: CacheService,
+    private readonly policy: PasswordPolicyService,
+    private readonly breach: BreachCheckService,
   ) {}
 
   /** `sent: false` while the cooldown is running, or when the mail failed. */
@@ -63,11 +72,34 @@ export class AccountMailService {
     this.passwordReset.request(email);
   }
 
-  /** `null` for an unknown, used or expired link. */
-  resetPassword(
+  /**
+   * Sets the password from a reset link.
+   *
+   * The policy and the breach lookup run before the token is spent, so a
+   * refused password leaves the link usable and the account unchanged. The
+   * normalized form is what gets hashed. `null` means an unknown, used or
+   * expired link.
+   */
+  async resetPassword(
     token: string,
     password: string,
   ): Promise<PasswordResetResult | null> {
-    return this.passwordReset.reset(token, password);
+    const checked = this.policy.validate(password);
+
+    if (!checked.ok) {
+      throw passwordPolicyRejected(checked.errors);
+    }
+
+    const breach = await this.breach.check(checked.password);
+
+    if (breach.status === 'breached') {
+      throw passwordBreached(breach.count);
+    }
+
+    if (breach.status === 'unavailable') {
+      throw passwordCheckUnavailable();
+    }
+
+    return this.passwordReset.reset(token, checked.password);
   }
 }

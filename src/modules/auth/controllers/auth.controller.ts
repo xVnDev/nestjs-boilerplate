@@ -32,6 +32,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiServiceUnavailableResponse,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -457,7 +458,12 @@ export class AuthController {
       'The password changed and the account sessions ended. Sign in again with the new password.',
   })
   @ApiBadRequestResponse({
-    description: 'The reset token is unknown, used, or expired.',
+    description:
+      'The reset token is unknown, used, or expired, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach. A refused password leaves the link usable.',
+  })
+  @ApiServiceUnavailableResponse({
+    description:
+      'A fail-closed breach check could not run, so the password was not changed and the link is still usable.',
   })
   async resetPassword(@Body() body: PasswordResetDto): Promise<void> {
     const result = await this.accountMail.resetPassword(

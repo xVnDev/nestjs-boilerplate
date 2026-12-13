@@ -82,9 +82,10 @@
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: e2e/unit: mật khẩu breach → 400, mật khẩu mạnh → 201.
   - Breaking: 400 của sign-up giờ có `errorCode` (`password_policy_violation`, `password_breached`) và `errors[].code` là i18n key; sign-in chuẩn hoá NFKC trước khi hash, nên mật khẩu cũ chỉ dùng ký tự tương thích (full-width…) cần reset. OpenAPI snapshot chưa tồn tại (Phase 5/6 mới thêm).
-- [ ] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu).
-  - Files: `src/modules/auth/handlers/password-reset.handler.ts`, specs
-  - Done: reset với mật khẩu breach → 400, token không bị đốt.
+- [x] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu). — ✅ 2026-12-13, `feat/password-reset-policy`
+  - Files: `src/modules/auth/services/account-mail.service.ts`, `src/modules/auth/services/password-rejection.ts` (dùng chung với sign-up), `src/modules/auth/controllers/auth.controller.ts`, specs
+  - Done: reset với mật khẩu breach → 400, token không bị đốt; 503 khi breach check fail-closed không chạy được; mật khẩu mới được NFKC trước khi hash.
+  - Breaking: 400 của reset giờ có `errorCode`/`errors[]` như sign-up (dùng chung `password-rejection.ts`).
 - [ ] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác).
   - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `auth-response`/OpenAPI
   - Done: 204; session khác bị revoke; sai mật khẩu hiện tại → 401.

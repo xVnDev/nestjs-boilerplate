@@ -1,29 +1,18 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import { QueryFailedError } from 'typeorm';
 import type { User } from '../../users/users.types.js';
 import { UsersRepository } from '../../users/users.repository.js';
 import { BreachCheckService } from './breach-check.service.js';
 import {
-  PasswordPolicyService,
-  type PasswordPolicyError,
-} from './password-policy.service.js';
+  passwordBreached,
+  passwordCheckUnavailable,
+  passwordPolicyRejected,
+} from './password-rejection.js';
+import { PasswordPolicyService } from './password-policy.service.js';
 
 /** PostgreSQL's SQLSTATE for a unique-constraint violation. */
 const UNIQUE_VIOLATION = '23505';
-
-/** One refused field, shaped for the `400` body. */
-interface PasswordViolation {
-  field: 'password';
-  /** The i18n key the message is translated from in Phase 2. */
-  code: string;
-  params?: Record<string, number>;
-}
 
 const isDuplicateEmail = (error: unknown): boolean =>
   error instanceof QueryFailedError &&
@@ -61,17 +50,17 @@ export class CredentialsService {
     const checked = this.policy.validate(input.password);
 
     if (!checked.ok) {
-      throw this.rejected(checked.errors);
+      throw passwordPolicyRejected(checked.errors);
     }
 
     const breach = await this.breach.check(checked.password);
 
     if (breach.status === 'breached') {
-      throw this.breached(breach.count);
+      throw passwordBreached(breach.count);
     }
 
     if (breach.status === 'unavailable') {
-      throw this.checkUnavailable();
+      throw passwordCheckUnavailable();
     }
 
     const passwordHash = await this.hasher.hash(checked.password);
@@ -113,42 +102,5 @@ export class CredentialsService {
     }
 
     return this.users.findById(credentials.id);
-  }
-
-  private rejected(errors: PasswordPolicyError[]): BadRequestException {
-    return new BadRequestException({
-      statusCode: 400,
-      errorCode: 'password_policy_violation',
-      message: 'The password does not meet the policy',
-      errors: errors.map(({ code, params }): PasswordViolation => ({
-        field: 'password',
-        code,
-        params,
-      })),
-    });
-  }
-
-  private breached(count: number): BadRequestException {
-    return new BadRequestException({
-      statusCode: 400,
-      errorCode: 'password_breached',
-      message: 'This password appears in a public breach',
-      errors: [
-        {
-          field: 'password',
-          code: 'auth.password.breached',
-          params: { count },
-        },
-      ],
-    });
-  }
-
-  private checkUnavailable(): ServiceUnavailableException {
-    return new ServiceUnavailableException({
-      statusCode: 503,
-      errorCode: 'password_check_unavailable',
-      message: 'The password could not be checked, try again later',
-      errors: [{ field: 'password', code: 'auth.password.checkUnavailable' }],
-    });
   }
 }
