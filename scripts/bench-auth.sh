@@ -54,7 +54,7 @@ if command -v "$OHA_CMD" >/dev/null 2>&1; then
   TOOL=oha
 elif command -v "${AUTOCANNON_CMD%% *}" >/dev/null 2>&1; then
   TOOL=autocannon
-elif [ "$AUTOCANNON_CMD" = "npx --yes autocannon" ] && command -v npx >/dev/null 2>&1; then
+elif [[ "$AUTOCANNON_CMD" = "npx --yes autocannon" ]] && command -v npx >/dev/null 2>&1; then
   TOOL=autocannon
 else
   echo "bench-auth: install oha (https://github.com/hatoo/oha) or autocannon" >&2
@@ -64,9 +64,9 @@ fi
 
 # The auth header for the two signed-in routes.
 auth_header() {
-  if [ -n "$BENCH_COOKIE" ]; then
+  if [[ -n "$BENCH_COOKIE" ]]; then
     printf 'Cookie: %s' "$BENCH_COOKIE"
-  elif [ -n "$BENCH_TOKEN" ]; then
+  elif [[ -n "$BENCH_TOKEN" ]]; then
     printf 'Authorization: Bearer %s' "$BENCH_TOKEN"
   fi
 }
@@ -75,7 +75,7 @@ auth_header() {
 print_row() {
   local route="$1" level="$2" file="$3"
 
-  if [ "$TOOL" = oha ]; then
+  if [[ "$TOOL" = oha ]]; then
     node -e '
       const fs = require("node:fs");
       const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
@@ -110,8 +110,8 @@ run_oha() {
   local method="$1" url="$2" header="$3" body="$4" out="$5"
   local args=(--json -z "$DURATION" -q "$RATE" -m "$method")
 
-  [ -n "$header" ] && args+=(-H "$header")
-  if [ -n "$body" ]; then
+  [[ -n "$header" ]] && args+=(-H "$header")
+  if [[ -n "$body" ]]; then
     args+=(-H 'Content-Type: application/json' -d "$body")
   fi
 
@@ -123,8 +123,8 @@ run_autocannon() {
   local args=(-j -d "$(duration_seconds "$DURATION")" -R "$RATE" -c "$CONNECTIONS" -m "$method")
 
   # autocannon takes headers as `Key=Value`.
-  [ -n "$header" ] && args+=(-H "${header/:/=}")
-  if [ -n "$body" ]; then
+  [[ -n "$header" ]] && args+=(-H "${header/:/=}")
+  if [[ -n "$body" ]]; then
     args+=(-H 'Content-Type=application/json' -b "$body")
   fi
 
@@ -159,40 +159,40 @@ echo "bench-auth: $TOOL, base $BASE_URL, ${RATE} req/s for ${DURATION}" >&2
 printf 'route\tload\tp50_ms\tp95_ms\tp99_ms\trps\terrors\n'
 
 if route_enabled me; then
-  if [ -z "$header" ]; then
+  if [[ -z "$header" ]]; then
     echo "bench-auth: skipping /me (set BENCH_COOKIE or BENCH_TOKEN)" >&2
   else
     url="$BASE_URL/me"
     file="$TMP_DIR/me.json"
-    if [ "$TOOL" = oha ]; then run_oha GET "$url" "$header" "" "$file"; else run_autocannon GET "$url" "$header" "" "$file"; fi
+    if [[ "$TOOL" = oha ]]; then run_oha GET "$url" "$header" "" "$file"; else run_autocannon GET "$url" "$header" "" "$file"; fi
     print_row "/me" "$RATE" "$file"
   fi
 fi
 
 if route_enabled sign-in; then
-  if [ -z "$BENCH_SIGN_IN_BODY" ] && { [ -z "$BENCH_EMAIL" ] || [ -z "$BENCH_PASSWORD" ]; }; then
+  if [[ -z "$BENCH_SIGN_IN_BODY" ]] && { [[ -z "$BENCH_EMAIL" ]] || [[ -z "$BENCH_PASSWORD" ]]; }; then
     echo "bench-auth: skipping /auth/sign-in (set BENCH_EMAIL and BENCH_PASSWORD)" >&2
     failed=1
   else
     body="${BENCH_SIGN_IN_BODY:-$(printf '{"email":"%s","password":"%s"}' "$BENCH_EMAIL" "$BENCH_PASSWORD")}"
     url="$BASE_URL/auth/sign-in"
     file="$TMP_DIR/sign-in.json"
-    if [ "$TOOL" = oha ]; then run_oha POST "$url" "" "$body" "$file"; else run_autocannon POST "$url" "" "$body" "$file"; fi
+    if [[ "$TOOL" = oha ]]; then run_oha POST "$url" "" "$body" "$file"; else run_autocannon POST "$url" "" "$body" "$file"; fi
     print_row "/auth/sign-in" "$RATE" "$file"
   fi
 fi
 
 if route_enabled users; then
-  if [ -z "$header" ]; then
+  if [[ -z "$header" ]]; then
     echo "bench-auth: skipping /users (set BENCH_COOKIE or BENCH_TOKEN)" >&2
   else
     url="$BASE_URL/users"
     file="$TMP_DIR/users.json"
-    if [ "$TOOL" = oha ]; then run_oha GET "$url" "$header" "" "$file"; else run_autocannon GET "$url" "$header" "" "$file"; fi
+    if [[ "$TOOL" = oha ]]; then run_oha GET "$url" "$header" "" "$file"; else run_autocannon GET "$url" "$header" "" "$file"; fi
     print_row "/users" "$RATE" "$file"
   fi
 fi
 
-if [ "$failed" -ne 0 ]; then
+if [[ "$failed" -ne 0 ]]; then
   exit 1
 fi
