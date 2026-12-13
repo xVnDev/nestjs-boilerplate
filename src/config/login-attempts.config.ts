@@ -47,6 +47,15 @@ export const loginAttemptsEnvSchema = {
     .int()
     .nonnegative()
     .default(500),
+  // How many distinct accounts may fail from one address before that address
+  // is treated as a credential stuffing source.
+  AUTH_LOGIN_STUFFING_MAX_ACCOUNTS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10),
+  // The longer window those distinct accounts are counted in.
+  AUTH_LOGIN_STUFFING_WINDOW: z.string().regex(durationPattern).default('1h'),
 };
 
 /** The shape `loginAttemptsConfig` exposes under `loginAttempts`. */
@@ -55,6 +64,8 @@ export type LoginAttemptsConfig = {
   windowMs: number;
   lockoutMs: number;
   backoffBaseMs: number;
+  stuffingMaxAccounts: number;
+  stuffingWindowMs: number;
 };
 
 /**
@@ -62,8 +73,8 @@ export type LoginAttemptsConfig = {
  *
  * Five failures in fifteen minutes block one account and address for fifteen
  * minutes, and each failure asks the client to wait a little longer, starting
- * at half a second. The values only bound one key; the wider per-IP detection
- * arrives in step 1.12.
+ * at half a second. Ten distinct accounts failing from one address inside an
+ * hour block that address until the oldest of them leaves the window.
  */
 export const loginAttemptsConfig = registerAs<LoginAttemptsConfig>(
   'loginAttempts',
@@ -73,6 +84,9 @@ export const loginAttemptsConfig = registerAs<LoginAttemptsConfig>(
       AUTH_LOGIN_WINDOW: process.env.AUTH_LOGIN_WINDOW,
       AUTH_LOGIN_LOCKOUT_TTL: process.env.AUTH_LOGIN_LOCKOUT_TTL,
       AUTH_LOGIN_BACKOFF_BASE_MS: process.env.AUTH_LOGIN_BACKOFF_BASE_MS,
+      AUTH_LOGIN_STUFFING_MAX_ACCOUNTS:
+        process.env.AUTH_LOGIN_STUFFING_MAX_ACCOUNTS,
+      AUTH_LOGIN_STUFFING_WINDOW: process.env.AUTH_LOGIN_STUFFING_WINDOW,
     });
 
     return {
@@ -80,6 +94,8 @@ export const loginAttemptsConfig = registerAs<LoginAttemptsConfig>(
       windowMs: durationToMs(env.AUTH_LOGIN_WINDOW),
       lockoutMs: durationToMs(env.AUTH_LOGIN_LOCKOUT_TTL),
       backoffBaseMs: env.AUTH_LOGIN_BACKOFF_BASE_MS,
+      stuffingMaxAccounts: env.AUTH_LOGIN_STUFFING_MAX_ACCOUNTS,
+      stuffingWindowMs: durationToMs(env.AUTH_LOGIN_STUFFING_WINDOW),
     };
   },
 );

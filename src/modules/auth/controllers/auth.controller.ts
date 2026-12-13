@@ -550,23 +550,31 @@ export class AuthController {
   }
 
   /**
-   * Refuses the request while the account-and-address key is locked out.
+   * Refuses the request while the account-and-address key or the client
+   * address is locked out.
    *
    * Checked before the credentials are looked at, so a correct password does
    * not get in during a lockout and an attacker learns nothing from trying it.
+   * The address check catches credential stuffing: many accounts failing from
+   * one client inside the longer window.
    */
   private async assertAllowed(
     email: string,
     request: Request,
     response: Response,
   ): Promise<void> {
-    const state = await this.loginAttempts.status(
-      email,
-      this.clientIp(request),
-    );
+    const ip = this.clientIp(request);
+    const [account, stuffing] = await Promise.all([
+      this.loginAttempts.status(email, ip),
+      this.loginAttempts.stuffingStatus(ip),
+    ]);
 
-    if (state.blocked) {
-      throw this.lockedOut(state.retryAfterMs, response);
+    if (account.blocked) {
+      throw this.lockedOut(account.retryAfterMs, response);
+    }
+
+    if (stuffing.blocked) {
+      throw this.lockedOut(stuffing.retryAfterMs, response);
     }
   }
 

@@ -14,6 +14,8 @@ const envKeys = [
   'AUTH_LOGIN_WINDOW',
   'AUTH_LOGIN_LOCKOUT_TTL',
   'AUTH_LOGIN_BACKOFF_BASE_MS',
+  'AUTH_LOGIN_STUFFING_MAX_ACCOUNTS',
+  'AUTH_LOGIN_STUFFING_WINDOW',
 ] as const;
 
 describe('loginAttemptsConfig', () => {
@@ -33,6 +35,8 @@ describe('loginAttemptsConfig', () => {
         windowMs: 900_000,
         lockoutMs: 900_000,
         backoffBaseMs: 500,
+        stuffingMaxAccounts: 10,
+        stuffingWindowMs: 3_600_000,
       });
     });
   });
@@ -43,12 +47,16 @@ describe('loginAttemptsConfig', () => {
       process.env.AUTH_LOGIN_WINDOW = '5m';
       process.env.AUTH_LOGIN_LOCKOUT_TTL = '1h';
       process.env.AUTH_LOGIN_BACKOFF_BASE_MS = '0';
+      process.env.AUTH_LOGIN_STUFFING_MAX_ACCOUNTS = '25';
+      process.env.AUTH_LOGIN_STUFFING_WINDOW = '6h';
 
       expect(loadConfig()).toEqual({
         maxAttempts: 3,
         windowMs: 300_000,
         lockoutMs: 3_600_000,
         backoffBaseMs: 0,
+        stuffingMaxAccounts: 25,
+        stuffingWindowMs: 21_600_000,
       });
     });
   });
@@ -68,6 +76,18 @@ describe('loginAttemptsConfig', () => {
 
     it('refuses a negative backoff', () => {
       process.env.AUTH_LOGIN_BACKOFF_BASE_MS = '-1';
+
+      expect(loadConfig).toThrow(ZodError);
+    });
+
+    it('refuses a stuffing threshold that is not a positive integer', () => {
+      process.env.AUTH_LOGIN_STUFFING_MAX_ACCOUNTS = '0';
+
+      expect(loadConfig).toThrow(ZodError);
+    });
+
+    it('refuses a stuffing window without a unit', () => {
+      process.env.AUTH_LOGIN_STUFFING_WINDOW = '60';
 
       expect(loadConfig).toThrow(ZodError);
     });

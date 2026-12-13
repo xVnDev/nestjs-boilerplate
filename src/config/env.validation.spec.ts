@@ -120,6 +120,8 @@ describe('envValidationSchema', () => {
         AUTH_LOGIN_WINDOW: '15m',
         AUTH_LOGIN_LOCKOUT_TTL: '15m',
         AUTH_LOGIN_BACKOFF_BASE_MS: 500,
+        AUTH_LOGIN_STUFFING_MAX_ACCOUNTS: 10,
+        AUTH_LOGIN_STUFFING_WINDOW: '1h',
         AUTH_ALLOW_IN_MEMORY_STORAGE: false,
         TOTP_ENCRYPTION_KEYS: '',
         AUTH_MFA_ISSUER: 'nestjs-boilerplate',

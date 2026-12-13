@@ -68,11 +68,17 @@ const createController = () => {
   };
   const loginAttempts = {
     status: vi.fn(),
+    stuffingStatus: vi.fn(),
     recordFailure: vi.fn(),
     clear: vi.fn(),
   };
   loginAttempts.status.mockResolvedValue({
     failures: 0,
+    blocked: false,
+    retryAfterMs: 0,
+  });
+  loginAttempts.stuffingStatus.mockResolvedValue({
+    accounts: 0,
     blocked: false,
     retryAfterMs: 0,
   });
@@ -263,6 +269,34 @@ describe('AuthController', () => {
     expect((error as HttpException).getStatus()).toBe(429);
     expect(credentials.verify).not.toHaveBeenCalled();
     expect(setHeader).toHaveBeenCalledWith('Retry-After', '300');
+  });
+
+  it('answers 429 when many accounts failed from one address', async () => {
+    const {
+      controller,
+      credentials,
+      loginAttempts,
+      request,
+      response,
+      setHeader,
+    } = createController();
+    loginAttempts.stuffingStatus.mockResolvedValue({
+      accounts: 10,
+      blocked: true,
+      retryAfterMs: 1_800_000,
+    });
+
+    const error = await controller
+      .signIn(
+        { email: 'ada@example.com', password: 'correct horse' },
+        request,
+        response,
+      )
+      .catch((caught: unknown) => caught);
+
+    expect((error as HttpException).getStatus()).toBe(429);
+    expect(credentials.verify).not.toHaveBeenCalled();
+    expect(setHeader).toHaveBeenCalledWith('Retry-After', '1800');
   });
 
   it('ends the browser session', async () => {
