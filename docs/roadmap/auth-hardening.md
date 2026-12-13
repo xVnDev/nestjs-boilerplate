@@ -117,9 +117,9 @@
 - [x] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`. — ✅ 2026-12-13, `feat/security-events-service`
   - Files: `src/modules/auth/services/security-events.service.ts`, `security-events.repository.ts`, specs
   - Done: `record()` mặc định `NULL` cho cột tuỳ chọn; `redactMetadata()` thay mọi giá trị dưới key chứa `password|secret|token|hash|authorization|cookie|credential|api-key|session` bằng `[redacted]`, đệ quy object/array, Date → ISO, không sửa object gốc; spec ghi/đọc (limit mặc định 50)/purge và purge trả 0 khi `affected` null.
-- [ ] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete.
-  - Files: `src/modules/auth/events/security-events.ts`, các controller/service liên quan
-  - Done: mỗi luồng có 1 event type ổn định, có spec.
+- [x] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete. — ✅ 2026-12-13, `feat/security-event-emitters`
+  - Files: `src/modules/auth/events/security-events.ts`, `security-events.spec.ts`, các controller liên quan
+  - Done: `SecurityEventType` gồm 18 tên ổn định (`auth.sign_in.succeeded/failed`, `auth.sign_out(_everywhere)`, `auth.password.changed/reset`, `auth.email.changed`, `auth.mfa.enrollment_started/enrolled/enrollment_failed/verified/verification_failed/disabled`, `auth.api_key.created/revoked`, `auth.roles.changed`, `auth.account.disabled/deleted`); mọi sự kiện đi qua kênh `auth.security` bằng `emitSecurityEvent()` (không làm hỏng request, log lỗi listener không kèm payload) và mang `userId`, `ip`, `userAgent` từ request. Sign-in/token phát ok/fail (kể cả `locked_out`), sign-out/sign-out-everywhere, đổi/reset mật khẩu, đổi email, MFA enroll/verify/fail/disable, API key create/revoke và đổi role đã emit. `auth.account.disabled/deleted` có tên ổn định, sẽ được phát khi luồng disable/delete của Phase 5 (5.3/5.10) ra đời.
 - [ ] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash).
   - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `src/config/logger.config.ts` (nếu cần)
   - Done: event → 1 row; test log không chứa `password`/`token`.

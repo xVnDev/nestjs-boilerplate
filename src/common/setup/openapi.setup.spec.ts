@@ -6,6 +6,7 @@ import {
 } from '@nestjs/authentication';
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
@@ -87,6 +88,7 @@ class ZodAppModule {}
     { provide: AccountMailService, useValue: {} },
     { provide: LoginAttemptsService, useValue: {} },
     { provide: UsersRepository, useValue: {} },
+    { provide: EventEmitter2, useValue: {} },
   ],
 })
 class DocumentedControllersModule {}
