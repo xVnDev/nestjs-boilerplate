@@ -22,6 +22,7 @@ import {
   breachRangeUrl,
 } from './services/breach-check.service.js';
 import { CredentialsService } from './services/credentials.service.js';
+import { LoginAttemptsService } from './services/login-attempts.service.js';
 import { PasswordPolicyService } from './services/password-policy.service.js';
 import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.store.js';
 
@@ -50,6 +51,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     CredentialsService,
     PasswordPolicyService,
     BreachCheckService,
+    LoginAttemptsService,
     AccountMailService,
     SessionAuth,
     JwtAuth,
