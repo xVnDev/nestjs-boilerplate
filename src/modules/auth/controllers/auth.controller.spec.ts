@@ -20,6 +20,7 @@ import { AuthController } from './auth.controller.js';
 import type { AccountMailService } from '../services/account-mail.service.js';
 import type { CredentialsService } from '../services/credentials.service.js';
 import type { LoginAttemptsService } from '../services/login-attempts.service.js';
+import type { SecurityNotificationsService } from '../services/security-notifications.service.js';
 import {
   SECURITY_EVENT,
   SecurityEventType,
@@ -93,6 +94,8 @@ const createController = () => {
     retryAfterMs: 500,
   });
   loginAttempts.clear.mockResolvedValue(undefined);
+  const notifications = { notifyNewSignIn: vi.fn() };
+  notifications.notifyNewSignIn.mockResolvedValue({ sent: true });
   const events = { emit: vi.fn() };
   const request = { ip: '203.0.113.7' } as unknown as Request;
   const setHeader = vi.fn();
@@ -105,6 +108,7 @@ const createController = () => {
     verification as unknown as EmailVerificationService,
     accountMail as unknown as AccountMailService,
     loginAttempts as unknown as LoginAttemptsService,
+    notifications as unknown as SecurityNotificationsService,
     events as unknown as EventEmitter2,
   );
 
@@ -117,6 +121,7 @@ const createController = () => {
     verification,
     accountMail,
     loginAttempts,
+    notifications,
     events,
     request,
     response,
@@ -163,6 +168,7 @@ describe('AuthController', () => {
       credentials,
       signInService,
       loginAttempts,
+      notifications,
       events,
       request,
       response,
@@ -187,6 +193,10 @@ describe('AuthController', () => {
       'ada@example.com',
       '203.0.113.7',
     );
+    expect(notifications.notifyNewSignIn).toHaveBeenCalledWith(user, {
+      ip: '203.0.113.7',
+      userAgent: null,
+    });
     expect(events.emit).toHaveBeenCalledWith(
       SECURITY_EVENT,
       expect.objectContaining({
@@ -204,6 +214,7 @@ describe('AuthController', () => {
       credentials,
       signInService,
       loginAttempts,
+      notifications,
       events,
       request,
       response,
@@ -222,6 +233,7 @@ describe('AuthController', () => {
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(signInService.signIn).not.toHaveBeenCalled();
+    expect(notifications.notifyNewSignIn).not.toHaveBeenCalled();
     expect(loginAttempts.recordFailure).toHaveBeenCalledWith(
       'ada@example.com',
       '203.0.113.7',
@@ -471,8 +483,14 @@ describe('AuthController', () => {
   });
 
   it('returns mfaRequired when session sign-in is pending MFA', async () => {
-    const { controller, credentials, signInService, request, response } =
-      createController();
+    const {
+      controller,
+      credentials,
+      signInService,
+      notifications,
+      request,
+      response,
+    } = createController();
     credentials.verify.mockResolvedValue(user);
     signInService.signIn.mockResolvedValue({ session: { mfa: 'pending' } });
 
@@ -486,11 +504,23 @@ describe('AuthController', () => {
         response,
       ),
     ).resolves.toEqual({ user, mfaRequired: true });
+    // The password was right, so the account hears about the client even
+    // though the second factor is still pending.
+    expect(notifications.notifyNewSignIn).toHaveBeenCalledWith(user, {
+      ip: '203.0.113.7',
+      userAgent: null,
+    });
   });
 
   it('issues a token pair to a token client', async () => {
-    const { controller, credentials, tokens, request, response } =
-      createController();
+    const {
+      controller,
+      credentials,
+      tokens,
+      notifications,
+      request,
+      response,
+    } = createController();
     credentials.verify.mockResolvedValue(user);
     tokens.issue.mockResolvedValue(pair);
 
@@ -508,6 +538,10 @@ describe('AuthController', () => {
       method: 'password',
       claims: { amr: ['pwd'] },
       secondFactor: undefined,
+    });
+    expect(notifications.notifyNewSignIn).toHaveBeenCalledWith(user, {
+      ip: '203.0.113.7',
+      userAgent: null,
     });
   });
 
@@ -535,8 +569,14 @@ describe('AuthController', () => {
   });
 
   it('returns mfaRequired for token clients when MFA is needed', async () => {
-    const { controller, credentials, tokens, request, response } =
-      createController();
+    const {
+      controller,
+      credentials,
+      tokens,
+      notifications,
+      request,
+      response,
+    } = createController();
     credentials.verify.mockResolvedValue(user);
     tokens.issue.mockRejectedValue({ code: 'mfa_required' });
 
@@ -553,6 +593,7 @@ describe('AuthController', () => {
       mfaRequired: true,
       methods: ['totp', 'recovery-code'],
     });
+    expect(notifications.notifyNewSignIn).not.toHaveBeenCalled();
   });
 
   it('rethrows unexpected token issuance errors', async () => {

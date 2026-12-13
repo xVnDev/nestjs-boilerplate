@@ -70,6 +70,7 @@ import {
 import { AccountMailService } from '../services/account-mail.service.js';
 import { CredentialsService } from '../services/credentials.service.js';
 import { LoginAttemptsService } from '../services/login-attempts.service.js';
+import { SecurityNotificationsService } from '../services/security-notifications.service.js';
 
 /** What every route that answers with an account returns. */
 interface UserResponse {
@@ -128,6 +129,7 @@ export class AuthController {
     private readonly verification: EmailVerificationService,
     private readonly accountMail: AccountMailService,
     private readonly loginAttempts: LoginAttemptsService,
+    private readonly notifications: SecurityNotificationsService,
     private readonly events: EventEmitter2,
   ) {}
 
@@ -208,6 +210,10 @@ export class AuthController {
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
     });
+
+    // The credentials were right, so warn the account about this client before
+    // asking for a second factor. The service never fails the sign-in.
+    await this.notifications.notifyNewSignIn(user, clientDetails(request));
 
     return {
       user,
@@ -356,7 +362,7 @@ export class AuthController {
     const user = await this.verifiedUser(body, request, response, 'token');
 
     try {
-      return await this.tokens.issue(user.id, {
+      const issued = await this.tokens.issue(user.id, {
         method: 'password',
         claims: { amr: ['pwd'] },
         secondFactor:
@@ -364,6 +370,10 @@ export class AuthController {
             ? { code: body.code, recoveryCode: body.recoveryCode }
             : undefined,
       });
+
+      await this.notifications.notifyNewSignIn(user, clientDetails(request));
+
+      return issued;
     } catch (error) {
       if (
         typeof error === 'object' &&

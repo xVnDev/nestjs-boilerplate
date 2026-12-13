@@ -123,9 +123,9 @@
 - [x] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash). — ✅ 2026-12-13, `feat/security-event-listener`
   - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `.spec.ts`, `src/config/logger.config.ts`
   - Done: `AuthSecurityListener` nghe kênh `auth.security`, ghi đúng 1 row qua `SecurityEventsService.record()` rồi log `type`/`userId`/`ip`/`userAgent` cùng metadata đã `redactMetadata()`; logger config redact thêm `hash`, `credential`, `apiKey`, `api-key`, `session` (và `passwd`). Spec chứng minh event → 1 row, log không chứa mật khẩu/token/hash, metadata rỗng thành `null`, và lỗi ghi không chặn request.
-- [ ] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h).
-  - Files: `src/modules/auth/services/security-notifications.service.ts`, mail class mới, specs
-  - Done: sign-in từ UA mới → gửi 1 mail; sign-in lại cùng UA → không gửi.
+- [x] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h). — ✅ 2026-12-13, `feat/security-notifications`
+  - Files: `src/modules/auth/services/security-notifications.service.ts`, `.spec.ts`, `src/mail/mails/new-sign-in.mail.ts`, `.spec.ts`, `src/mail/templates/new-sign-in.html`
+  - Done: `SecurityNotificationsService.notifyNewSignIn()` gộp IP + UA thành fingerprint SHA-256 (không lưu địa chỉ/agent thô), cache `auth:new-sign-in:<userId>:<hash>` TTL 24h nên client đã cảnh báo không nhận mail lặp; client mới (IP hoặc UA khác) nhận đúng 1 mail `NewSignInMail` (subject “New sign-in to your account”, template `new-sign-in`). Gọi sau khi mật khẩu đúng ở `/auth/sign-in` và `/auth/token` (kể cả khi session còn chờ MFA); mail lỗi hoặc cache lỗi không làm hỏng sign-in (fail-open khi đọc cache). Spec: lần đầu gửi 1 mail + set TTL, cùng client trong ngày không gửi, UA khác gửi tiếp, IP/UA null dùng chung fingerprint, mail/cache lỗi.
 - [ ] **1.18** Mail `account-locked`, `password-changed`, `email-changed` (tạm dùng template text, Phase 3 làm đẹp).
   - Files: `src/mail/mails/*.ts`, handler tương ứng
   - Done: mỗi mail có spec render + được gọi đúng luồng.
