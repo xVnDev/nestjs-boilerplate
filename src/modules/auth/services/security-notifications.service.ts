@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { EmailChangedOldMail } from '../../../mail/mails/email-changed-old.mail.js';
 import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
 import { PasswordChangedMail } from '../../../mail/mails/password-changed.mail.js';
@@ -110,14 +111,33 @@ export class SecurityNotificationsService {
     );
   }
 
-  /** Tells the account that its address changed, at its new address. */
-  notifyEmailChanged(user: NoticeRecipient): Promise<{ sent: boolean }> {
-    return this.deliver(user, () =>
+  /**
+   * Tells the new address that it now owns the account, and the previous one
+   * that it no longer does. The old address only hears about a change that
+   * really happened, so a caller without the previous value still mails the
+   * new address.
+   */
+  async notifyEmailChanged(
+    user: NoticeRecipient,
+    previousEmail?: string | null,
+  ): Promise<{ sent: boolean }> {
+    const sent = await this.deliver(user, () =>
       this.mailer.send(EmailChangedMail, {
         to: user.email,
         data: { email: user.email },
       }),
     );
+
+    if (previousEmail && previousEmail !== user.email) {
+      await this.deliver(user, () =>
+        this.mailer.send(EmailChangedOldMail, {
+          to: previousEmail,
+          data: { email: previousEmail, newEmail: user.email },
+        }),
+      );
+    }
+
+    return sent;
   }
 
   /** Sends one notice unless the key says the account already got it. */

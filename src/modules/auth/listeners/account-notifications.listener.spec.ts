@@ -57,17 +57,36 @@ describe('AccountNotificationsListener', () => {
     expect(notifications.notifyPasswordChanged).toHaveBeenCalledWith(user);
   });
 
-  it('mails the account after an address change', async () => {
+  it('mails the new and the previous address after a change', async () => {
     const { listener, users, notifications } = create();
 
     await listener.handle({
       type: SecurityEventType.emailChanged,
       userId: 'user',
-      metadata: { email: 'new@example.com' },
+      metadata: { email: 'new@example.com', previousEmail: 'ada@example.com' },
     });
 
     expect(users.findById).toHaveBeenCalledWith('user');
-    expect(notifications.notifyEmailChanged).toHaveBeenCalledWith(user);
+    expect(notifications.notifyEmailChanged).toHaveBeenCalledWith(
+      user,
+      'ada@example.com',
+    );
+  });
+
+  it('mails only the new address when the event has no previous one', async () => {
+    const { listener, users, notifications } = create();
+
+    await listener.handle({
+      type: SecurityEventType.emailChanged,
+      userId: 'user',
+      metadata: { email: 'new@example.com', previousEmail: 42 },
+    });
+
+    expect(users.findById).toHaveBeenCalledWith('user');
+    expect(notifications.notifyEmailChanged).toHaveBeenCalledWith(
+      user,
+      undefined,
+    );
   });
 
   it.each([SecurityEventType.passwordChanged, SecurityEventType.emailChanged])(

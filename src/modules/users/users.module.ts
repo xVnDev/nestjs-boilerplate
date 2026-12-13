@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity.js';
 import { UserIdentityEntity } from './entities/user-identity.entity.js';
-import { MeController } from './controllers/me.controller.js';
 import { UsersController } from './controllers/users.controller.js';
 import { UserPolicy } from './users.policy.js';
 import { UsersRepository } from './users.repository.js';
@@ -13,7 +12,7 @@ import { UsersRepository } from './users.repository.js';
  */
 @Module({
   imports: [TypeOrmModule.forFeature([UserEntity, UserIdentityEntity])],
-  controllers: [MeController, UsersController],
+  controllers: [UsersController],
   providers: [UsersRepository, UserPolicy],
   exports: [UsersRepository],
 })

@@ -7,6 +7,7 @@ import { AuthController } from './controllers/auth.controller.js';
 import { MfaController } from './controllers/mfa.controller.js';
 import { MagicLinkController } from './controllers/magic-link.controller.js';
 import { PasskeyController } from './controllers/passkey.controller.js';
+import { MeController } from '../users/controllers/me.controller.js';
 import { ApiKeyEntity } from './entities/api-key.entity.js';
 import { SecurityEventEntity } from './entities/security-event.entity.js';
 import { AuthEmailVerificationHandler } from './handlers/email-verification.handler.js';
@@ -52,6 +53,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     MagicLinkController,
     PasskeyController,
     ApiKeysController,
+    MeController,
   ],
   providers: [
     CredentialsService,

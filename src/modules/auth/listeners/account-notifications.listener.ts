@@ -31,7 +31,7 @@ export class AccountNotificationsListener {
         await this.afterPasswordChange(event.userId);
         return;
       case SecurityEventType.emailChanged:
-        await this.afterEmailChange(event.userId);
+        await this.afterEmailChange(event);
         return;
       case SecurityEventType.signInFailed:
         await this.afterSignInFailure(event);
@@ -47,11 +47,18 @@ export class AccountNotificationsListener {
     }
   }
 
-  private async afterEmailChange(userId?: string | null): Promise<void> {
-    const user = userId ? await this.users.findById(userId) : undefined;
+  private async afterEmailChange(event: SecurityEvent): Promise<void> {
+    const user = event.userId
+      ? await this.users.findById(event.userId)
+      : undefined;
 
     if (user) {
-      await this.notifications.notifyEmailChanged(user);
+      const previousEmail = event.metadata?.previousEmail;
+
+      await this.notifications.notifyEmailChanged(
+        user,
+        typeof previousEmail === 'string' ? previousEmail : undefined,
+      );
     }
   }
 
