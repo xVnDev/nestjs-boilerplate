@@ -1,8 +1,12 @@
 import { Logger } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import type { CacheService } from '../../../common/cache/cache.service.js';
+import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
+import { PasswordChangedMail } from '../../../mail/mails/password-changed.mail.js';
 import {
+  ACCOUNT_LOCKED_COOLDOWN_MS,
   NEW_SIGN_IN_COOLDOWN_MS,
   SecurityNotificationsService,
 } from './security-notifications.service.js';
@@ -126,7 +130,7 @@ describe('SecurityNotificationsService', () => {
     expect(mailer.send).toHaveBeenCalledOnce();
     expect(cache.set).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(
-      'Could not read the new sign-in key of user user',
+      'Could not read the security notice key of user user',
       expect.stringContaining('redis down'),
     );
   });
@@ -142,7 +146,7 @@ describe('SecurityNotificationsService', () => {
 
     expect(mailer.send).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(
-      'Could not read the new sign-in key of user user',
+      'Could not read the security notice key of user user',
       'redis down',
     );
   });
@@ -160,7 +164,7 @@ describe('SecurityNotificationsService', () => {
 
     expect(cache.set).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledWith(
-      'Could not warn user user about a new sign-in',
+      'Could not send a security notice to user user',
       expect.stringContaining('smtp down'),
     );
   });
@@ -175,7 +179,7 @@ describe('SecurityNotificationsService', () => {
     await notifications.notifyNewSignIn(user, client);
 
     expect(error).toHaveBeenCalledWith(
-      'Could not warn user user about a new sign-in',
+      'Could not send a security notice to user user',
       'smtp down',
     );
   });
@@ -193,8 +197,65 @@ describe('SecurityNotificationsService', () => {
 
     expect(mailer.send).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(
-      'Could not store the new sign-in key of user user',
+      'Could not store the security notice key of user user',
       expect.stringContaining('redis down'),
     );
+  });
+
+  it('warns a lockout once an hour', async () => {
+    const { notifications, mailer, cache } = create();
+
+    await expect(notifications.notifyAccountLocked(user)).resolves.toEqual({
+      sent: true,
+    });
+
+    expect(mailer.send).toHaveBeenCalledWith(AccountLockedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com' },
+    });
+    expect(cache.set).toHaveBeenCalledWith(
+      'auth:account-locked:user',
+      true,
+      ACCOUNT_LOCKED_COOLDOWN_MS,
+    );
+    expect(ACCOUNT_LOCKED_COOLDOWN_MS).toBe(60 * 60 * 1_000);
+  });
+
+  it('does not warn the same lockout twice inside the hour', async () => {
+    const { notifications, mailer, cache } = create();
+    cache.get.mockResolvedValue(true);
+
+    await expect(notifications.notifyAccountLocked(user)).resolves.toEqual({
+      sent: false,
+    });
+
+    expect(mailer.send).not.toHaveBeenCalled();
+    expect(cache.set).not.toHaveBeenCalled();
+  });
+
+  it('mails a password change', async () => {
+    const { notifications, mailer } = create();
+
+    await expect(notifications.notifyPasswordChanged(user)).resolves.toEqual({
+      sent: true,
+    });
+
+    expect(mailer.send).toHaveBeenCalledWith(PasswordChangedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com' },
+    });
+  });
+
+  it('mails an address change at the new address', async () => {
+    const { notifications, mailer } = create();
+
+    await expect(notifications.notifyEmailChanged(user)).resolves.toEqual({
+      sent: true,
+    });
+
+    expect(mailer.send).toHaveBeenCalledWith(EmailChangedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com' },
+    });
   });
 });
