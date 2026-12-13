@@ -12,6 +12,7 @@ import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
 import { z } from 'zod';
 import { AppModule } from '../../app.module.js';
+import { openApiResponseExamples } from '../../common/openapi/examples.js';
 import { adminOpenApiDocument } from '../../config/index.js';
 import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
@@ -147,6 +148,18 @@ describe('createOpenApiDocument', () => {
     expect(adminDocument).not.toBe(userDocument);
     expect(Object.keys(adminDocument.paths)).toEqual(['/admin/example']);
     expect(Object.keys(userDocument.paths)).toEqual(['/example']);
+  });
+
+  it('documents the shared error envelope with an example', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [AdminExampleModule],
+    });
+
+    expect(document.components?.schemas?.ApiError).toMatchObject({
+      type: 'object',
+      example: openApiResponseExamples.validationError,
+    });
   });
 
   it('offers the session cookie and the bearer token', () => {

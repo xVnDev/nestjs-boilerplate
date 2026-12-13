@@ -44,6 +44,7 @@ export const openApiExamples = {
   userAgent: faker.internet.userAgent(),
   ipAddress: faker.internet.ipv4(),
   sent: true,
+  requestId: faker.string.uuid(),
 };
 
 const user = {
@@ -80,6 +81,19 @@ export const openApiResponseExamples = {
     refreshToken: openApiExamples.refreshToken,
   },
   emailVerificationSent: { sent: openApiExamples.sent },
+  apiError: {
+    statusCode: 401,
+    errorCode: 'invalid_credentials',
+    message: 'Invalid email or password',
+    requestId: openApiExamples.requestId,
+  },
+  validationError: {
+    statusCode: 400,
+    errorCode: 'validation_failed',
+    message: 'The request body is invalid',
+    details: [{ field: 'email', code: 'validation.email.invalid' }],
+    requestId: openApiExamples.requestId,
+  },
 };
 
 const sessionToken = faker.string.alphanumeric(43);
