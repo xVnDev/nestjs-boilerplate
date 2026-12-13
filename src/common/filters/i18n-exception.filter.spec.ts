@@ -1,5 +1,6 @@
 import type { ArgumentsHost } from '@nestjs/common';
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
+import { AuthenticationError } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { I18nContext, I18nModule } from '@nestjs/i18n';
 import { i18nOptions } from '../../config/i18n.config.js';
@@ -10,20 +11,22 @@ import { I18nExceptionFilter } from './i18n-exception.filter.js';
 interface Host {
   host: ArgumentsHost;
   status: ReturnType<typeof vi.fn>;
+  setHeader: ReturnType<typeof vi.fn>;
   json: ReturnType<typeof vi.fn>;
 }
 
 function hostFor(requestId?: string): Host {
   const json = vi.fn();
+  const setHeader = vi.fn();
   const status = vi.fn().mockReturnThis();
   const host = {
     switchToHttp: () => ({
       getRequest: () => ({ requestId }),
-      getResponse: () => ({ status, json }),
+      getResponse: () => ({ status, setHeader, json }),
     }),
   } as unknown as ArgumentsHost;
 
-  return { host, status, json };
+  return { host, status, setHeader, json };
 }
 
 const translated: readonly [number, string, string][] = [
@@ -201,7 +204,7 @@ describe('I18nExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith({
       statusCode: HttpStatus.CONFLICT,
       errorCode: ErrorCode.conflict,
-      message: 'Kept',
+      message: 'The request conflicts with the current state',
       requestId: 'request-5',
     });
   });
@@ -274,5 +277,141 @@ describe('I18nExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({ requestId: '' }),
     );
+  });
+
+  it('translates an authentication error by its code', () => {
+    const { host, setHeader, json } = hostFor('request-9');
+
+    context.run('vi', () =>
+      filter.catch(
+        new AuthenticationError('Second factor required', {
+          code: 'mfa_required',
+          challenge: 'Bearer realm="app"',
+        }),
+        host,
+      ),
+    );
+
+    expect(setHeader).toHaveBeenCalledWith(
+      'WWW-Authenticate',
+      'Bearer realm="app"',
+    );
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      errorCode: 'mfa_required',
+      message: 'Cần xác thực yếu tố thứ hai',
+      requestId: 'request-9',
+    });
+  });
+
+  it('never leaks the message of an authentication error', () => {
+    const { host, setHeader, json } = hostFor('request-10');
+
+    context.run('en', () =>
+      filter.catch(new AuthenticationError('Refresh token reused'), host),
+    );
+
+    expect(setHeader).not.toHaveBeenCalled();
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      errorCode: ErrorCode.unauthorized,
+      message: 'Sign in to continue',
+      requestId: 'request-10',
+    });
+  });
+
+  it('passes the details of an authentication error', () => {
+    const { host, json } = hostFor('request-11');
+    const details = { reason: 'expired' };
+
+    context.run('en', () =>
+      filter.catch(
+        new AuthenticationError('nope', { code: 'not_this_browser', details }),
+        host,
+      ),
+    );
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      errorCode: 'not_this_browser',
+      message: 'This link belongs to another browser',
+      details,
+      requestId: 'request-11',
+    });
+  });
+
+  it('translates a code an HTTP exception carries', () => {
+    const { host, json } = hostFor('request-12');
+
+    context.run('en', () =>
+      filter.catch(
+        new HttpException(
+          {
+            errorCode: ErrorCode.invalidCredentials,
+            message: 'Invalid email or password',
+          },
+          HttpStatus.UNAUTHORIZED,
+        ),
+        host,
+      ),
+    );
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      errorCode: ErrorCode.invalidCredentials,
+      message: 'The email or password is incorrect',
+      requestId: 'request-12',
+    });
+  });
+
+  it('keeps the field details of a password rejection', () => {
+    const { host, json } = hostFor('request-13');
+    const errors = [
+      {
+        field: 'password',
+        code: 'auth.password.tooShort',
+        params: { minimum: 12 },
+      },
+    ];
+
+    context.run('vi', () =>
+      filter.catch(
+        new BadRequestException({
+          errorCode: ErrorCode.passwordPolicyViolation,
+          message: 'The password does not meet the policy',
+          errors,
+        }),
+        host,
+      ),
+    );
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.BAD_REQUEST,
+      errorCode: ErrorCode.passwordPolicyViolation,
+      message: 'Mật khẩu không đáp ứng chính sách',
+      details: errors,
+      requestId: 'request-13',
+    });
+  });
+
+  it('falls back to the status message for an unknown auth code', () => {
+    const { host, json } = hostFor('request-14');
+
+    context.run('en', () =>
+      filter.catch(
+        new HttpException(
+          { errorCode: 'refresh_token_reused' },
+          HttpStatus.UNAUTHORIZED,
+        ),
+        host,
+      ),
+    );
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      errorCode: 'refresh_token_reused',
+      message: 'Sign in to continue',
+      requestId: 'request-14',
+    });
   });
 });

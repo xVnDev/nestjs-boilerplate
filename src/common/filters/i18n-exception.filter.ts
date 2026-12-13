@@ -1,5 +1,6 @@
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import { Catch, HttpException, HttpStatus } from '@nestjs/common';
+import { AuthenticationError } from '@nestjs/authentication';
 import { I18nService } from '@nestjs/i18n';
 import type { Response } from 'express';
 import { ErrorCode } from '../constants/error-codes.js';
@@ -7,6 +8,9 @@ import type { RequestWithId } from '../middleware/request-id.middleware.js';
 
 /** The catalog key of the message a status without its own key answers. */
 const UNKNOWN_MESSAGE_KEY = 'errors.http.unknown';
+
+/** The catalog key of the summary a refused body answers. */
+const VALIDATION_MESSAGE_KEY = 'validation.failed';
 
 /**
  * The stable code a status answers with when the exception names none. A
@@ -26,63 +30,119 @@ const STATUS_CODES: Readonly<Partial<Record<number, string>>> = {
 };
 
 /**
- * Answers every `HttpException` with the `ApiError` envelope.
+ * Answers every `HttpException` and `AuthenticationError` with the `ApiError`
+ * envelope.
  *
  * The body carries the status, a stable `errorCode`, a message in the language
  * of the request and the id the request id middleware assigned. The message
- * comes from `errors.http.<status>` unless the exception already names a
- * translated one: a controller may pass a catalog key as its message, and the
- * validation pipe passes a finished envelope, code and details included, which
- * this filter keeps instead of flattening a refused field list into "Bad
- * request". A status without a catalog entry answers `errors.http.unknown`,
- * so a missing translation never turns one error into another.
+ * always comes from a catalog key, never from the exception: a controller may
+ * pass a key as its message, an authentication error names its code
+ * (`mfa_required`) and the catalogs hold `auth.errors.<code>`, a refused body
+ * answers `validation.failed`, and anything else answers
+ * `errors.http.<status>`, or `errors.http.unknown` for a status the catalogs
+ * do not know. The original message is what leaks internals, so none of the
+ * branches reads it.
  *
- * Step 2.9 of the auth hardening roadmap. Auth errors and the throttler get
- * their own branches in steps 2.10 and 2.11, and the filter reaches the app in
- * step 2.12.
+ * An `errorCode` the exception carries is kept; otherwise the status picks one
+ * from `ErrorCode`, with `http_<status>` as the last resort.
+ *
+ * Step 2.9 of the auth hardening roadmap handled the HTTP statuses, step 2.10
+ * adds the authentication codes, and step 2.11 the throttler. The filter
+ * reaches the app in step 2.12.
  */
-@Catch(HttpException)
-export class I18nExceptionFilter implements ExceptionFilter<HttpException> {
+@Catch(HttpException, AuthenticationError)
+export class I18nExceptionFilter implements ExceptionFilter<
+  HttpException | AuthenticationError
+> {
   constructor(private readonly i18n: I18nService) {}
 
-  catch(exception: HttpException, host: ArgumentsHost): void {
+  catch(
+    exception: HttpException | AuthenticationError,
+    host: ArgumentsHost,
+  ): void {
     const http = host.switchToHttp();
     const request = http.getRequest<RequestWithId>();
     const response = http.getResponse<Response>();
-    const status = exception.getStatus();
-    const body = exception.getResponse();
+    const auth =
+      exception instanceof AuthenticationError ? exception : undefined;
+    let status: number;
+    let body: unknown;
+
+    if (auth) {
+      status = auth.status;
+      body = {};
+    } else {
+      status = (exception as HttpException).getStatus();
+      body = (exception as HttpException).getResponse();
+    }
+
     const own: Record<string, unknown> =
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)
         : {};
+    const errorCode = auth?.code ?? own.errorCode;
+    const details =
+      this.details(own) ??
+      (auth?.details !== undefined ? { details: auth.details } : undefined);
+
+    if (auth?.challenge) {
+      response.setHeader('WWW-Authenticate', auth.challenge);
+    }
 
     response.status(status).json({
       statusCode: status,
       errorCode:
-        typeof own.errorCode === 'string'
-          ? own.errorCode
+        typeof errorCode === 'string'
+          ? errorCode
           : (STATUS_CODES[status] ?? `http_${status}`),
-      message: this.message(own, status),
-      ...(Array.isArray(own.details) ? { details: own.details } : {}),
+      message: this.i18n.t(this.messageKey(own, status, errorCode)),
+      ...details,
       requestId: request.requestId ?? '',
     });
   }
 
   /**
-   * The message of the response: a key the exception names, the finished
-   * message of an envelope, or the one the catalogs hold for the status.
+   * The detail list of the envelope. The validation pipe sends `details`; the
+   * password rejections sent `errors` before the envelope existed, with the
+   * same entries, so both are accepted.
    */
-  private message(own: Record<string, unknown>, status: number): string {
-    if (typeof own.message === 'string' && this.i18n.exists(own.message)) {
-      return this.i18n.t(own.message);
+  private details(
+    own: Record<string, unknown>,
+  ): { details: unknown } | undefined {
+    if (Array.isArray(own.details)) {
+      return { details: own.details };
     }
 
-    if (typeof own.errorCode === 'string' && typeof own.message === 'string') {
+    return Array.isArray(own.errors) ? { details: own.errors } : undefined;
+  }
+
+  /**
+   * The key of the message: the key the exception names, the catalog entry of
+   * its code, `validation.failed` for a refused body, or the one the catalogs
+   * hold for the status.
+   */
+  private messageKey(
+    own: Record<string, unknown>,
+    status: number,
+    errorCode: unknown,
+  ): string {
+    if (typeof own.message === 'string' && this.i18n.exists(own.message)) {
       return own.message;
+    }
+
+    if (typeof errorCode === 'string') {
+      const authKey = `auth.errors.${errorCode}`;
+      if (this.i18n.exists(authKey)) {
+        return authKey;
+      }
+
+      if (errorCode === ErrorCode.validationFailed) {
+        return VALIDATION_MESSAGE_KEY;
+      }
     }
 
     const key = `errors.http.${status}`;
 
-    return this.i18n.t(this.i18n.exists(key) ? key : UNKNOWN_MESSAGE_KEY);
+    return this.i18n.exists(key) ? key : UNKNOWN_MESSAGE_KEY;
   }
 }
