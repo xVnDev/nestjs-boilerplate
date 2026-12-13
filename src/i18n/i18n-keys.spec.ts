@@ -123,6 +123,7 @@ describe('i18n catalogs', () => {
 
     const required = {
       auth: [
+        'errors.missing_credentials',
         'password.breached',
         'password.checkUnavailable',
         'password.required',
