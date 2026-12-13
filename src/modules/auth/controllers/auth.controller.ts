@@ -41,6 +41,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle, Throttle, hours, minutes } from '@nestjs/throttler';
+import { ErrorCode } from '../../../common/constants/error-codes.js';
 import {
   openApiExamples,
   openApiHeaders,
@@ -702,7 +703,7 @@ export class AuthController {
     return new HttpException(
       {
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
-        errorCode: 'too_many_login_attempts',
+        errorCode: ErrorCode.tooManyLoginAttempts,
         message: 'Too many sign-in attempts, try again later',
       },
       HttpStatus.TOO_MANY_REQUESTS,

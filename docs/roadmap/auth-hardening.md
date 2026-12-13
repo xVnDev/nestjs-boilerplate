@@ -148,9 +148,9 @@
 - [x] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config. — ✅ 2026-12-13, `feat/i18n-vietnamese`
   - Files: `src/config/i18n.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `.env.example`, `docs/i18n-keys.md`
   - Done: mặc định `I18N_SUPPORTED_LOCALES=en,vi,pl` ở cả `i18nOptions()` và `envValidationSchema`; `.env.example` và `docs/i18n-keys.md` cập nhật theo. `?lang=vi` được `QueryLocaleResolver` trả `vi` và `vi` nằm trong supported locales, nên request tiếng Việt dùng catalog `src/i18n/vi`. Spec: danh sách mặc định mới, resolver trả `vi`, override env vẫn hoạt động, default của env validation khớp.
-- [ ] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...).
-  - Files: `src/common/constants/error-codes.ts`
-  - Done: không còn magic string trong controller.
+- [x] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...). — ✅ 2026-12-13, `feat/error-codes`
+  - Files: `src/common/constants/error-codes.ts` (+ spec), `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/services/password-rejection.ts`
+  - Done: `ErrorCode` giữ 8 mã ổn định (`invalid_credentials`, `validation_failed`, `rate_limited`, `account_locked`, `too_many_login_attempts`, `password_policy_violation`, `password_breached`, `password_check_unavailable`); key camelCase, value `snake_case`, không đổi tên sau khi ship. Controller lockout dùng `ErrorCode.tooManyLoginAttempts`, ba phản hồi mật khẩu dùng `passwordPolicyViolation`/`passwordBreached`/`passwordCheckUnavailable`; không còn chuỗi `errorCode` viết tay trong `src/` (spec vẫn dùng literal để khoá contract). Spec: pin từng giá trị wire, mã không trùng và đúng `snake_case`.
 - [ ] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`.
   - Files: `src/common/dto/api-error.dto.ts`, `src/common/openapi/examples.ts`
   - Done: xuất hiện trong OpenAPI, có example.
