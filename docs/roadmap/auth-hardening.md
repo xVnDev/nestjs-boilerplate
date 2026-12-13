@@ -102,9 +102,9 @@
 - [x] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục. — ✅ 2026-12-13, `feat/login-attempts-backoff`
   - Files: `login-attempts.service.ts`, specs
   - Done: chuỗi 5 fail → `blocked` với `retryAfterMs` = lockout; sau lockout reset đúng hạn; mỗi fail dưới ngưỡng trả backoff 500→1000→2000… (cap bằng window); Redis đọc/ghi/xoá lỗi → cho qua + `Logger.warn`, không log email/IP.
-- [ ] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn.
+- [x] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn. — ✅ 2026-12-13, `feat/login-attempts-routes`
   - Files: `src/modules/auth/controllers/auth.controller.ts`, specs
-  - Done: sign-in fail lần 6 → 429; email đúng + mật khẩu đúng vẫn bị chặn trong lockout.
+  - Done: `sign-in` và `token` kiểm tra khoá trước khi verify (mật khẩu đúng vẫn bị chặn), fail dưới ngưỡng trả 401 kèm `Retry-After` backoff, đạt ngưỡng trả 429 + `Retry-After`; `sign-up` và `password/forgot` bị chặn khi key đang lockout; sign-in thành công xoá bộ đếm.
 - [ ] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric.
   - Files: `login-attempts.service.ts`, `src/config/login-attempts.config.ts`, specs
   - Done: nhiều account khác nhau cùng IP vượt ngưỡng → 429.

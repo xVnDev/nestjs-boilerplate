@@ -5,10 +5,13 @@ import {
   Delete,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   NotFoundException,
   Param,
   Post,
+  Req,
+  Res,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -42,6 +45,7 @@ import {
   openApiHeaders,
   openApiResponseExamples,
 } from '../../../common/openapi/examples.js';
+import type { Request, Response } from 'express';
 import type { User } from '../../users/users.types.js';
 import {
   EmailVerificationSentDto,
@@ -59,6 +63,7 @@ import { SignInDto } from '../dto/sign-in.dto.js';
 import { SignUpDto } from '../dto/sign-up.dto.js';
 import { AccountMailService } from '../services/account-mail.service.js';
 import { CredentialsService } from '../services/credentials.service.js';
+import { LoginAttemptsService } from '../services/login-attempts.service.js';
 
 /** What every route that answers with an account returns. */
 interface UserResponse {
@@ -80,6 +85,10 @@ interface SessionResponse {
 /** One answer for a wrong address and a wrong password: neither reveals which. */
 const invalidCredentials = (): UnauthorizedException =>
   new UnauthorizedException('Invalid email or password');
+
+/** Seconds a client should wait, for the `Retry-After` header. */
+const retryAfterSeconds = (milliseconds: number): string =>
+  String(Math.max(1, Math.ceil(milliseconds / 1_000)));
 
 /**
  * The browser session a request came with, when it came with one. A bearer
@@ -112,6 +121,7 @@ export class AuthController {
     private readonly sessions: SessionService,
     private readonly verification: EmailVerificationService,
     private readonly accountMail: AccountMailService,
+    private readonly loginAttempts: LoginAttemptsService,
   ) {}
 
   /** Creates an account, signs the browser in, and mails a verification link. */
@@ -137,7 +147,13 @@ export class AuthController {
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
   @Post('sign-up')
-  async signUp(@Body() body: SignUpDto): Promise<UserResponse> {
+  async signUp(
+    @Body() body: SignUpDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<UserResponse> {
+    await this.assertAllowed(body.email, request, response);
+
     const user = await this.credentials.register(body);
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
@@ -175,12 +191,12 @@ export class AuthController {
     description: 'Too many sign-in attempts from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
-  async signIn(@Body() body: SignInDto): Promise<UserResponse> {
-    const user = await this.credentials.verify(body.email, body.password);
-
-    if (!user) {
-      throw invalidCredentials();
-    }
+  async signIn(
+    @Body() body: SignInDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<UserResponse> {
+    const user = await this.verifiedUser(body, request, response);
 
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
@@ -307,12 +323,10 @@ export class AuthController {
   })
   async issueTokens(
     @Body() body: SignInDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<TokenPair | { mfaRequired: true; methods: string[] }> {
-    const user = await this.credentials.verify(body.email, body.password);
-
-    if (!user) {
-      throw invalidCredentials();
-    }
+    const user = await this.verifiedUser(body, request, response);
 
     try {
       return await this.tokens.issue(user.id, {
@@ -446,7 +460,13 @@ export class AuthController {
     description: 'Too many reset requests from this client.',
     headers: { 'Retry-After': openApiHeaders.retryAfter },
   })
-  forgotPassword(@Body() body: PasswordForgotDto): void {
+  async forgotPassword(
+    @Body() body: PasswordForgotDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    await this.assertAllowed(body.email, request, response);
+
     this.accountMail.requestPasswordReset(body.email);
   }
 
@@ -522,5 +542,81 @@ export class AuthController {
     if (!result) {
       throw new BadRequestException('Invalid or expired reset link');
     }
+  }
+
+  /** The client address a failure is counted against. */
+  private clientIp(request: Request): string {
+    return typeof request.ip === 'string' ? request.ip : '';
+  }
+
+  /**
+   * Refuses the request while the account-and-address key is locked out.
+   *
+   * Checked before the credentials are looked at, so a correct password does
+   * not get in during a lockout and an attacker learns nothing from trying it.
+   */
+  private async assertAllowed(
+    email: string,
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const state = await this.loginAttempts.status(
+      email,
+      this.clientIp(request),
+    );
+
+    if (state.blocked) {
+      throw this.lockedOut(state.retryAfterMs, response);
+    }
+  }
+
+  /**
+   * Verifies the credentials of a sign-in, counting the failure.
+   *
+   * A failure is counted against the email and the client address, and the
+   * answer becomes `429` once that key is locked out; below the limit the
+   * client still gets `401`, with the growing `Retry-After` delay. A success
+   * forgets the failures of the key.
+   */
+  private async verifiedUser(
+    body: SignInDto,
+    request: Request,
+    response: Response,
+  ): Promise<User> {
+    const ip = this.clientIp(request);
+
+    await this.assertAllowed(body.email, request, response);
+
+    const user = await this.credentials.verify(body.email, body.password);
+
+    if (user) {
+      await this.loginAttempts.clear(body.email, ip);
+
+      return user;
+    }
+
+    const state = await this.loginAttempts.recordFailure(body.email, ip);
+
+    if (state.blocked) {
+      throw this.lockedOut(state.retryAfterMs, response);
+    }
+
+    response.setHeader('Retry-After', retryAfterSeconds(state.retryAfterMs));
+
+    throw invalidCredentials();
+  }
+
+  /** `429` for a locked-out key, with the delay the client should wait. */
+  private lockedOut(retryAfterMs: number, response: Response): HttpException {
+    response.setHeader('Retry-After', retryAfterSeconds(retryAfterMs));
+
+    return new HttpException(
+      {
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        errorCode: 'too_many_login_attempts',
+        message: 'Too many sign-in attempts, try again later',
+      },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   }
 }
