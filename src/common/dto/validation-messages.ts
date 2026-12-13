@@ -14,6 +14,8 @@ import { i18nIssueMessage } from '@nestjs/i18n';
 export const validationMessages = {
   /** A string shorter than its rule allows. */
   tooShort: i18nIssueMessage('validation.too_small.string'),
+  /** A list with fewer entries than its rule allows. */
+  tooFew: i18nIssueMessage('validation.too_small.array'),
   /** A string longer than its rule allows. */
   tooLong: i18nIssueMessage('validation.too_big.string'),
   /** A value that is not one of the accepted ones. */
