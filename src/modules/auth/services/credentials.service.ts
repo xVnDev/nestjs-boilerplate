@@ -121,7 +121,7 @@ export class CredentialsService {
       throw new UnauthorizedException('Invalid current password');
     }
 
-    await this.users.updatePasswordHash(
+    await this.users.changePassword(
       userId,
       await this.hasher.hash(await this.acceptable(newPassword)),
     );

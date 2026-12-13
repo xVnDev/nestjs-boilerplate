@@ -5,7 +5,7 @@ import type { UsersRepository } from '../../users/users.repository.js';
 import { AuthPasswordResetHandler } from './password-reset.handler.js';
 
 const createHandler = () => {
-  const users = { findCredentials: vi.fn(), updatePasswordHash: vi.fn() };
+  const users = { findCredentials: vi.fn(), changePassword: vi.fn() };
   const mailer = { send: vi.fn() };
   const registry = { registerHandler: vi.fn() };
   const handler = new AuthPasswordResetHandler(
@@ -72,11 +72,11 @@ describe('AuthPasswordResetHandler', () => {
 
   it('stores the new password hash', async () => {
     const { handler, users } = createHandler();
-    users.updatePasswordHash.mockResolvedValue(undefined);
+    users.changePassword.mockResolvedValue(undefined);
 
     await expect(
       handler.updatePassword('user', 'scrypt$new'),
     ).resolves.toBeUndefined();
-    expect(users.updatePasswordHash).toHaveBeenCalledWith('user', 'scrypt$new');
+    expect(users.changePassword).toHaveBeenCalledWith('user', 'scrypt$new');
   });
 });

@@ -42,6 +42,18 @@ export class UserEntity {
   })
   passwordHash!: string | null;
 
+  /**
+   * When the password last changed, for a reset or a signed-in change. A
+   * rehash during sign-in does not move it. Phase 5 compares it with a token's
+   * issue time to retire tokens minted before the change.
+   */
+  @Column({
+    name: 'password_changed_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  passwordChangedAt!: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

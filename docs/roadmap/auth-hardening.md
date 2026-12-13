@@ -89,7 +89,9 @@
 - [x] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác). — ✅ 2026-12-13, `feat/password-change-route`
   - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, specs
   - Done: 204; session khác bị revoke (session hiện tại giữ lại); sai mật khẩu hiện tại → 401; policy/breach cho mật khẩu mới → 400/503. OpenAPI lấy từ decorator, chưa có snapshot (Phase 5/6).
-- [ ] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5).
+- [x] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5). — ✅ 2026-12-13, `feat/password-changed-at`
+  - Files: `src/modules/users/entities/user.entity.ts`, `src/typeorm/migrations/1796880805000-AddPasswordChangedAt.ts`, `src/modules/users/users.repository.ts`, `src/modules/auth/handlers/password-reset.handler.ts`, `src/modules/auth/services/credentials.service.ts`, specs
+  - Done: reset và `POST /auth/password/change` ghi `password_changed_at`; rehash khi sign-in không đổi mốc này; migration thêm cột nullable cho hàng cũ.
 
 ### 1B. Chống brute force
 

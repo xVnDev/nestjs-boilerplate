@@ -47,6 +47,7 @@ const createService = () => {
     findCredentials: vi.fn(),
     findCredentialsById: vi.fn(),
     updatePasswordHash: vi.fn(),
+    changePassword: vi.fn(),
     findById: vi.fn(),
   };
   const hasher = {
@@ -362,10 +363,7 @@ describe('CredentialsService', () => {
       expect(users.findCredentialsById).toHaveBeenCalledWith('user');
       expect(hasher.verify).toHaveBeenCalledWith('correct horse', 'scrypt$old');
       expect(breach.check).toHaveBeenCalledWith('correct horse battery staple');
-      expect(users.updatePasswordHash).toHaveBeenCalledWith(
-        'user',
-        'scrypt$new',
-      );
+      expect(users.changePassword).toHaveBeenCalledWith('user', 'scrypt$new');
     });
 
     it('answers 401 for a wrong current password', async () => {
@@ -383,7 +381,7 @@ describe('CredentialsService', () => {
 
       expect(breach.check).not.toHaveBeenCalled();
       expect(hasher.hash).not.toHaveBeenCalled();
-      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+      expect(users.changePassword).not.toHaveBeenCalled();
     });
 
     it('answers 401 for an account without credentials', async () => {
@@ -399,7 +397,7 @@ describe('CredentialsService', () => {
       ).rejects.toBeInstanceOf(UnauthorizedException);
 
       expect(hasher.verify).toHaveBeenCalledWith('correct horse', undefined);
-      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+      expect(users.changePassword).not.toHaveBeenCalled();
     });
 
     it('checks the current password in its NFKC form', async () => {
@@ -425,10 +423,7 @@ describe('CredentialsService', () => {
 
       await service.changePassword('user', 'correct horse', 'Ａ'.repeat(12));
 
-      expect(users.updatePasswordHash).toHaveBeenCalledWith(
-        'user',
-        'scrypt$new',
-      );
+      expect(users.changePassword).toHaveBeenCalledWith('user', 'scrypt$new');
       expect(hasher.hash).toHaveBeenCalledWith('A'.repeat(12));
     });
 
@@ -449,7 +444,7 @@ describe('CredentialsService', () => {
       });
       expect(breach.check).not.toHaveBeenCalled();
       expect(hasher.hash).not.toHaveBeenCalled();
-      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+      expect(users.changePassword).not.toHaveBeenCalled();
     });
 
     it('refuses a breached new password without touching the stored hash', async () => {
@@ -468,7 +463,7 @@ describe('CredentialsService', () => {
         errorCode: 'password_breached',
       });
       expect(hasher.hash).not.toHaveBeenCalled();
-      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+      expect(users.changePassword).not.toHaveBeenCalled();
     });
 
     it('answers 503 when a fail-closed check could not run', async () => {
@@ -486,7 +481,7 @@ describe('CredentialsService', () => {
 
       expect(error).toBeInstanceOf(ServiceUnavailableException);
       expect(hasher.hash).not.toHaveBeenCalled();
-      expect(users.updatePasswordHash).not.toHaveBeenCalled();
+      expect(users.changePassword).not.toHaveBeenCalled();
     });
   });
 });

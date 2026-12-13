@@ -40,4 +40,14 @@ describe('UserEntity', () => {
     expect(column?.options.nullable).toBe(true);
     expect(column?.mode).toBe('deleteDate');
   });
+
+  it('records when the password last changed', () => {
+    const column = metadata.columns.find(
+      (c) => c.target === UserEntity && c.propertyName === 'passwordChangedAt',
+    );
+
+    expect(column?.options.name).toBe('password_changed_at');
+    expect(column?.options.type).toBe('timestamptz');
+    expect(column?.options.nullable).toBe(true);
+  });
 });
