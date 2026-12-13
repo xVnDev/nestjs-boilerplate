@@ -18,50 +18,13 @@ import { Public } from '@nestjs/authentication';
 import { MagicLinkService, HandoffService } from '@nestjs/authentication';
 import type { Request } from 'express';
 import type { MagicLinkRequest } from '@nestjs/authentication';
-import { createZodDto } from 'nestjs-zod';
-import { z } from 'zod';
-
-const emailSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(320),
-  redirectTo: z.string().optional(),
-  handoff: z
-    .object({
-      redirectUri: z.string().url(),
-      codeChallenge: z.string().min(1),
-      state: z.string().optional(),
-    })
-    .optional(),
-});
-class MagicLinkRequestDto extends createZodDto(emailSchema) {}
-
-const consumeSchema = z.object({ token: z.string().min(1) });
-class MagicLinkConsumeDto extends createZodDto(consumeSchema) {}
-
-const codeSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(320),
-  code: z.string().trim().min(1).max(32),
-});
-class MagicLinkCodeDto extends createZodDto(codeSchema) {}
-
-const handoffSchema = z.object({
-  token: z.string().min(1),
-  redirectUri: z.string().url(),
-  codeChallenge: z.string().min(1),
-  state: z.string().optional(),
-});
-class MagicLinkHandOffDto extends createZodDto(handoffSchema) {}
-
-const handoffExchangeSchema = z.object({
-  code: z.string().min(1),
-  codeVerifier: z.string().min(1),
-  secondFactor: z
-    .object({
-      code: z.string().trim().min(1).max(32).optional(),
-      recoveryCode: z.string().trim().min(1).max(64).optional(),
-    })
-    .optional(),
-});
-class HandoffExchangeDto extends createZodDto(handoffExchangeSchema) {}
+import {
+  HandoffExchangeDto,
+  MagicLinkCodeDto,
+  MagicLinkConsumeDto,
+  MagicLinkHandOffDto,
+  MagicLinkRequestDto,
+} from '../dto/magic-link.dto.js';
 
 /** Passwordless magic-link sign-in and browser-to-token handoff. */
 @Controller('auth')

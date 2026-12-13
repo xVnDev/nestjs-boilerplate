@@ -160,7 +160,7 @@
 - [x] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key. — ✅ 2026-12-13, `feat/localized-zod-pipe` (envelope dùng `details[].field` theo `ApiError`, không phải `path`)
   - Files: `src/common/pipes/localized-zod-validation.pipe.ts`, `.spec.ts`
   - Done: `Accept-Language: vi` → message tiếng Việt, `details[].path` đúng.
-- [ ] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key.
+- [x] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key. — ✅ 2026-12-13, `feat/auth-zod-keys` (thêm `validation-messages.ts`; magic-link DTO tách sang `dto/magic-link.dto.ts`)
   - Files: `src/modules/auth/dto/*.ts`
   - Done: không còn câu tiếng Anh trong schema; unit snapshot lỗi.
 - [ ] **2.8** Chuyển message Zod của DTO users sang key.
