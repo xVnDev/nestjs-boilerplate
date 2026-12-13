@@ -42,7 +42,7 @@
 - [x] **0.1** Chốt kịch bản đo: `/me`, `/auth/sign-in`, `GET /users`, 2 mức tải (10 & 50 req/s), môi trường local + staging. — ✅ 2026-12-13, `feat/phase-0-perf-baseline`
   - Files: `docs/perf/authz-baseline.md`
   - Done: bảng kịch bản + lệnh chạy, không cần code.
-- [ ] **0.2** Thêm script đo: `scripts/bench-auth.sh` dùng `oha` (fallback `autocannon`), nhận `BASE_URL`, cookie/token mẫu.
+- [x] **0.2** Thêm script đo: `scripts/bench-auth.sh` dùng `oha` (fallback `autocannon`), nhận `BASE_URL`, cookie/token mẫu. — ✅ 2026-12-13, `feat/phase-0-bench-auth`
   - Files: `scripts/bench-auth.sh`, `package.json` (`bench:auth`)
   - Done: chạy được trên máy có `oha`, in p50/p95/p99 + lỗi.
 - [ ] **0.3** Chạy baseline với Postgres + Redis thật, ghi số p50/p95, RPS, số query/request (log TypeORM `query` tạm thời).
