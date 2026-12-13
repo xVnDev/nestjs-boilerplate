@@ -124,7 +124,8 @@ export class AuthController {
     headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
   @ApiBadRequestResponse({
-    description: 'The body has no valid email address or password.',
+    description:
+      'The body has no valid email address, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach.',
   })
   @ApiConflictResponse({
     description: 'An account with this email address already exists.',

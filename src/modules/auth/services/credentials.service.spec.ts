@@ -1,9 +1,17 @@
-import { ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { PasswordHasher } from '@nestjs/authentication';
 import { QueryFailedError } from 'typeorm';
+import type { PasswordPolicyConfig } from '../../../config/password-policy.config.js';
 import type { User } from '../../users/users.types.js';
 import type { UsersRepository } from '../../users/users.repository.js';
+import type { BreachCheckService } from './breach-check.service.js';
 import { CredentialsService } from './credentials.service.js';
+import { PasswordPolicyService } from './password-policy.service.js';
 
 const user: User = {
   id: 'user',
@@ -12,6 +20,17 @@ const user: User = {
   roles: ['customer'],
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+const policyConfig: PasswordPolicyConfig = {
+  minLength: 12,
+  maxLength: 128,
+  breachCheck: {
+    enabled: true,
+    failOpen: true,
+    cacheTtlMs: 86_400_000,
+    timeoutMs: 2_000,
+  },
 };
 
 const uniqueViolation = (code = '23505') =>
@@ -33,13 +52,19 @@ const createService = () => {
     verify: vi.fn(),
     needsRehash: vi.fn(),
   };
+  const breach = { check: vi.fn() };
+  breach.check.mockResolvedValue({ status: 'allowed', via: 'clean' });
   const service = new CredentialsService(
     users as unknown as UsersRepository,
     hasher as unknown as PasswordHasher,
+    new PasswordPolicyService(policyConfig),
+    breach as unknown as BreachCheckService,
   );
 
-  return { service, users, hasher };
+  return { service, users, hasher, breach };
 };
+
+const responseOf = (error: unknown) => (error as HttpException).getResponse();
 
 describe('CredentialsService', () => {
   describe('register', () => {
@@ -101,6 +126,98 @@ describe('CredentialsService', () => {
         }),
       ).rejects.toBe(error);
     });
+
+    it('hashes the NFKC form the policy returned', async () => {
+      const { service, users, hasher, breach } = createService();
+      hasher.hash.mockResolvedValue('scrypt$hash');
+      users.create.mockResolvedValue(user);
+
+      await service.register({
+        email: 'ada@example.com',
+        password: 'Ａ'.repeat(12),
+      });
+
+      expect(breach.check).toHaveBeenCalledWith('A'.repeat(12));
+      expect(hasher.hash).toHaveBeenCalledWith('A'.repeat(12));
+    });
+
+    it('refuses a password under the minimum without hashing it', async () => {
+      const { service, users, hasher, breach } = createService();
+
+      const error = await service
+        .register({ email: 'ada@example.com', password: 'short' })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect(responseOf(error)).toEqual({
+        statusCode: 400,
+        errorCode: 'password_policy_violation',
+        message: 'The password does not meet the policy',
+        errors: [
+          {
+            field: 'password',
+            code: 'auth.password.tooShort',
+            params: { minimum: 12, maximum: 128, length: 5 },
+          },
+        ],
+      });
+      expect(breach.check).not.toHaveBeenCalled();
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.create).not.toHaveBeenCalled();
+    });
+
+    it('refuses a breached password with a stable error code', async () => {
+      const { service, users, hasher, breach } = createService();
+      breach.check.mockResolvedValue({ status: 'breached', count: 42 });
+
+      const error = await service
+        .register({
+          email: 'ada@example.com',
+          password: 'correct horse battery',
+        })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect(responseOf(error)).toEqual({
+        statusCode: 400,
+        errorCode: 'password_breached',
+        message: 'This password appears in a public breach',
+        errors: [
+          {
+            field: 'password',
+            code: 'auth.password.breached',
+            params: { count: 42 },
+          },
+        ],
+      });
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.create).not.toHaveBeenCalled();
+    });
+
+    it('answers 503 when a fail-closed breach check could not run', async () => {
+      const { service, users, hasher, breach } = createService();
+      breach.check.mockResolvedValue({
+        status: 'unavailable',
+        reason: 'timeout',
+      });
+
+      const error = await service
+        .register({
+          email: 'ada@example.com',
+          password: 'correct horse battery',
+        })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ServiceUnavailableException);
+      expect(responseOf(error)).toEqual({
+        statusCode: 503,
+        errorCode: 'password_check_unavailable',
+        message: 'The password could not be checked, try again later',
+        errors: [{ field: 'password', code: 'auth.password.checkUnavailable' }],
+      });
+      expect(hasher.hash).not.toHaveBeenCalled();
+      expect(users.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('verify', () => {
@@ -113,6 +230,23 @@ describe('CredentialsService', () => {
       ).resolves.toBeUndefined();
       expect(hasher.verify).toHaveBeenCalledWith('wrong password', undefined);
       expect(users.findById).not.toHaveBeenCalled();
+    });
+
+    it('checks the NFKC form against the stored hash', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentials.mockResolvedValue({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      users.findById.mockResolvedValue(user);
+      hasher.verify.mockResolvedValue(true);
+      hasher.needsRehash.mockReturnValue(false);
+
+      await expect(
+        service.verify('ada@example.com', 'e\u0301'.repeat(12)),
+      ).resolves.toBe(user);
+      expect(hasher.verify).toHaveBeenCalledWith('é'.repeat(12), 'scrypt$hash');
     });
 
     it('rejects a wrong password without reading the user again', async () => {
