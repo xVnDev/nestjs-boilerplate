@@ -111,9 +111,9 @@
 
 ### 1C. Audit trail + cảnh báo
 
-- [ ] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index.
-  - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/<ts>-SecurityEvents.ts`
-  - Done: `migration:run` + `migration:revert` sạch trên DB trống.
+- [x] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index. — ✅ 2026-12-13, `feat/security-events-entity`
+  - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/1796880806000-SecurityEvents.ts`, specs
+  - Done: `security_events` với FK `ON DELETE SET NULL` (giữ audit khi xoá account), index `(user_id, created_at)` và `(created_at)`; `migration:run` rồi `migration:revert` sạch trên database trống, sau revert `to_regclass('public.security_events')` là `NULL`.
 - [ ] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`.
   - Files: `src/modules/auth/services/security-events.service.ts`, `.spec.ts`
   - Done: spec ghi/đọc/purge, metadata không chứa secret.
