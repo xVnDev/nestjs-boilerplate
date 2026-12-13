@@ -2,7 +2,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
-import { APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { HttpClientModule } from '@nestjs/http-client';
 import { I18nModule } from '@nestjs/i18n';
@@ -12,11 +12,13 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
+import { ZodSerializerInterceptor } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { CacheThrottlerStorage } from './common/cache/cache-throttler.storage.js';
 import { AppCacheModule } from './common/cache/cache.module.js';
+import { I18nExceptionFilter } from './common/filters/i18n-exception.filter.js';
+import { LocalizedZodValidationPipe } from './common/pipes/localized-zod-validation.pipe.js';
 import { AuthStackModule } from './modules/auth/auth-stack.module.js';
 import {
   appConfig,
@@ -152,8 +154,12 @@ const throttlerProvider = throttlerConfig.asProvider();
   controllers: [AppController],
   providers: [
     AppService,
-    // Validate request data typed with a `createZodDto` class.
-    { provide: APP_PIPE, useClass: ZodValidationPipe },
+    // Validate request data typed with a `createZodDto` class, answering the
+    // translated `ApiError` envelope when a field is refused.
+    { provide: APP_PIPE, useClass: LocalizedZodValidationPipe },
+    // Answer every HTTP, authentication and throttler error with the same
+    // envelope, in the language of the request.
+    { provide: APP_FILTER, useClass: I18nExceptionFilter },
     // Serialize responses annotated with `@ZodSerializerDto`.
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     // Count every request of a client and reject the ones over the limit.

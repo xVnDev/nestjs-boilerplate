@@ -44,5 +44,10 @@ describe('Rate limiting (e2e)', () => {
     const response = await request(server).get('/').expect(429);
 
     expect(response.headers['retry-after']).toBeDefined();
+    expect(response.body).toMatchObject({
+      statusCode: 429,
+      errorCode: 'rate_limited',
+      message: 'Too many requests, try again later',
+    });
   });
 });

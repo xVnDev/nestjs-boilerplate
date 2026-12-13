@@ -28,7 +28,11 @@ describe('CSRF protection (e2e)', () => {
       .set('Sec-Fetch-Site', 'cross-site')
       .expect(403);
 
-    expect(response.body.message).toContain('Cross-origin request detected');
+    expect(response.body).toMatchObject({
+      statusCode: 403,
+      errorCode: 'forbidden',
+      message: 'You are not allowed to do that',
+    });
   });
 
   it('rejects a state-changing request whose origin does not match the host', async () => {
