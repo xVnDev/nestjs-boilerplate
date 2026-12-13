@@ -105,9 +105,9 @@
 - [x] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn. — ✅ 2026-12-13, `feat/login-attempts-routes`
   - Files: `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: `sign-in` và `token` kiểm tra khoá trước khi verify (mật khẩu đúng vẫn bị chặn), fail dưới ngưỡng trả 401 kèm `Retry-After` backoff, đạt ngưỡng trả 429 + `Retry-After`; `sign-up` và `password/forgot` bị chặn khi key đang lockout; sign-in thành công xoá bộ đếm.
-- [ ] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric.
+- [x] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric. — ✅ 2026-12-13, `feat/credential-stuffing`
   - Files: `login-attempts.service.ts`, `src/config/login-attempts.config.ts`, specs
-  - Done: nhiều account khác nhau cùng IP vượt ngưỡng → 429.
+  - Done: `stuffing:<normalized ip>` giữ các account khác nhau fail trong `AUTH_LOGIN_STUFFING_WINDOW` (mặc định 1h); đạt `AUTH_LOGIN_STUFFING_MAX_ACCOUNTS` (mặc định 10) → 429 cho sign-in/token/sign-up/password/forgot, hết hạn khi mốc cũ nhất rời cửa sổ, không gia hạn khi đang block; fail-open khi Redis lỗi; log một lần khi IP bắt đầu bị chặn, không chứa email/IP.
 
 ### 1C. Audit trail + cảnh báo
 
