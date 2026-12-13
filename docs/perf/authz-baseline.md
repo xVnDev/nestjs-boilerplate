@@ -143,7 +143,19 @@ lần đúng tài khoản, mọi request còn lại là `429` và không chạm 
 | Handler          | `MeController.find` + query `users`               | —         |
 | Tổng request     | span HTTP của Observe                             | —         |
 
-Dán ảnh hoặc text span vào mục này sau khi chạy 0.4.
+**Trạng thái: chưa lấy được số.** Agent kết nối được ("Observe is connected"),
+nhưng trong lần chạy benchmark nó nhận `429` từ collector — "Telemetry
+rate-limited (429) - the account may be out of credits or over budget" — và
+tạm dừng gửi 5 phút; batch trong lúc đó bị bỏ. Trace ID vẫn được sinh trong
+log, ví dụ `01a26f27-f449-75a5-b0c4-eae97b8b3405` cho lần sign-up đầu tiên,
+nhưng không có span nào được lưu để đọc lại.
+
+Cần một trong hai để hoàn tất bước này, rồi dán số vào bảng trên:
+
+1. Nâng gói Observe (thêm credit), chạy lại một `GET /me`, mở dashboard →
+   tìm trace ID trong log → chép thời gian từng span.
+2. Hoặc kết nối Observe MCP (`find_regressions`, trace của request) và đọc
+   trực tiếp từ agent.
 
 ## 4. Kết luận và hướng Phase 4 (0.5)
 
