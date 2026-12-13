@@ -3,6 +3,7 @@ import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import { AuthenticationError } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { I18nContext, I18nModule } from '@nestjs/i18n';
+import { ThrottlerException } from '@nestjs/throttler';
 import { i18nOptions } from '../../config/i18n.config.js';
 import { ErrorCode } from '../constants/error-codes.js';
 import { I18nExceptionFilter } from './i18n-exception.filter.js';
@@ -15,14 +16,22 @@ interface Host {
   json: ReturnType<typeof vi.fn>;
 }
 
-function hostFor(requestId?: string): Host {
+function hostFor(
+  requestId?: string,
+  headers: Record<string, string> = {},
+): Host {
   const json = vi.fn();
   const setHeader = vi.fn();
   const status = vi.fn().mockReturnThis();
   const host = {
     switchToHttp: () => ({
       getRequest: () => ({ requestId }),
-      getResponse: () => ({ status, setHeader, json }),
+      getResponse: () => ({
+        status,
+        setHeader,
+        json,
+        getHeaders: () => headers,
+      }),
     }),
   } as unknown as ArgumentsHost;
 
@@ -413,5 +422,54 @@ describe('I18nExceptionFilter', () => {
       message: 'Sign in to continue',
       requestId: 'request-14',
     });
+  });
+
+  it('answers a named throttler with the standard retry header', () => {
+    const { host, status, setHeader, json } = hostFor('request-15', {
+      'retry-after-account': '60',
+    });
+
+    context.run('vi', () => filter.catch(new ThrottlerException(), host));
+
+    expect(status).toHaveBeenCalledWith(HttpStatus.TOO_MANY_REQUESTS);
+    expect(setHeader).toHaveBeenCalledWith('Retry-After', '60');
+    expect(json).toHaveBeenCalledWith({
+      statusCode: HttpStatus.TOO_MANY_REQUESTS,
+      errorCode: ErrorCode.rateLimited,
+      message: 'Quá nhiều yêu cầu, vui lòng thử lại sau',
+      requestId: 'request-15',
+    });
+  });
+
+  it('keeps the retry header the default throttler wrote', () => {
+    const { host, setHeader, json } = hostFor('request-16', {
+      'retry-after': '30',
+    });
+
+    context.run('en', () => filter.catch(new ThrottlerException(), host));
+
+    expect(setHeader).not.toHaveBeenCalled();
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errorCode: ErrorCode.rateLimited,
+        message: 'Too many requests, try again later',
+      }),
+    );
+  });
+
+  it('answers a throttler refusal that wrote no retry header', () => {
+    const { host, setHeader, json } = hostFor('request-17');
+
+    context.run('en', () => filter.catch(new ThrottlerException(), host));
+
+    expect(setHeader).not.toHaveBeenCalled();
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        errorCode: ErrorCode.rateLimited,
+        message: 'Too many requests, try again later',
+        requestId: 'request-17',
+      }),
+    );
   });
 });

@@ -170,7 +170,7 @@
   - Done: 400/401/403/404/409/429 đều có message dịch.
 - [x] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc. — ✅ 2026-12-13, `feat/i18n-auth-errors` (catalog `auth.errors` cho 11 mã; `details` của auth error đi qua envelope)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
-- [ ] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`.
+- [x] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`. — ✅ 2026-12-13, `feat/i18n-throttler-errors` (named window `Retry-After-<name>` được nhân bản thành `Retry-After` chuẩn)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
 - [ ] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller.
   - Files: `src/app.module.ts`, `src/modules/auth/controllers/auth.controller.ts`

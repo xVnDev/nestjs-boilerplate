@@ -2,6 +2,7 @@ import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import { Catch, HttpException, HttpStatus } from '@nestjs/common';
 import { AuthenticationError } from '@nestjs/authentication';
 import { I18nService } from '@nestjs/i18n';
+import { ThrottlerException } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { ErrorCode } from '../constants/error-codes.js';
 import type { RequestWithId } from '../middleware/request-id.middleware.js';
@@ -11,6 +12,9 @@ const UNKNOWN_MESSAGE_KEY = 'errors.http.unknown';
 
 /** The catalog key of the summary a refused body answers. */
 const VALIDATION_MESSAGE_KEY = 'validation.failed';
+
+/** The header a throttled client reads to know when to retry. */
+const RETRY_AFTER_HEADER = 'Retry-After';
 
 /**
  * The stable code a status answers with when the exception names none. A
@@ -47,12 +51,13 @@ const STATUS_CODES: Readonly<Partial<Record<number, string>>> = {
  * from `ErrorCode`, with `http_<status>` as the last resort.
  *
  * Step 2.9 of the auth hardening roadmap handled the HTTP statuses, step 2.10
- * adds the authentication codes, and step 2.11 the throttler. The filter
- * reaches the app in step 2.12.
+ * adds the authentication codes, and step 2.11 the throttler, whose named
+ * windows write `Retry-After-<name>` and get the standard `Retry-After` header
+ * from here. The filter reaches the app in step 2.12.
  */
-@Catch(HttpException, AuthenticationError)
+@Catch(HttpException, AuthenticationError, ThrottlerException)
 export class I18nExceptionFilter implements ExceptionFilter<
-  HttpException | AuthenticationError
+  HttpException | AuthenticationError | ThrottlerException
 > {
   constructor(private readonly i18n: I18nService) {}
 
@@ -65,6 +70,7 @@ export class I18nExceptionFilter implements ExceptionFilter<
     const response = http.getResponse<Response>();
     const auth =
       exception instanceof AuthenticationError ? exception : undefined;
+    const throttled = exception instanceof ThrottlerException;
     let status: number;
     let body: unknown;
 
@@ -80,13 +86,18 @@ export class I18nExceptionFilter implements ExceptionFilter<
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)
         : {};
-    const errorCode = auth?.code ?? own.errorCode;
+    const errorCode =
+      auth?.code ?? (throttled ? ErrorCode.rateLimited : own.errorCode);
     const details =
       this.details(own) ??
       (auth?.details !== undefined ? { details: auth.details } : undefined);
 
     if (auth?.challenge) {
       response.setHeader('WWW-Authenticate', auth.challenge);
+    }
+
+    if (throttled) {
+      this.copyRetryAfter(response);
     }
 
     response.status(status).json({
@@ -99,6 +110,29 @@ export class I18nExceptionFilter implements ExceptionFilter<
       ...details,
       requestId: request.requestId ?? '',
     });
+  }
+
+  /**
+   * Copies the `Retry-After-<window>` header of a named throttler to the
+   * standard one, so a client reads the same header whichever window stopped
+   * it. The `default` window already writes `Retry-After`, and a response
+   * without one is left as it is.
+   */
+  private copyRetryAfter(response: Response): void {
+    const headers = response.getHeaders();
+    const standard = RETRY_AFTER_HEADER.toLowerCase();
+    if (headers[standard] !== undefined) {
+      return;
+    }
+
+    const named = Object.entries(headers).find(([name]) =>
+      name.toLowerCase().startsWith(`${standard}-`),
+    );
+    const value = named?.[1];
+
+    if (value !== undefined) {
+      response.setHeader(RETRY_AFTER_HEADER, value);
+    }
   }
 
   /**
