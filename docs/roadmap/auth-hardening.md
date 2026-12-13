@@ -95,9 +95,10 @@
 
 ### 1B. Chống brute force
 
-- [ ] **1.9** `loginAttemptsConfig` + `LoginAttemptsService`: key Redis `login:<account>:<ip>`, đếm fail, cửa sổ trượt.
+- [x] **1.9** `loginAttemptsConfig` + `LoginAttemptsService`: key Redis `login:<account>:<ip>`, đếm fail, cửa sổ trượt. — ✅ 2026-12-13, `feat/login-attempts-config`
   - Files: `src/config/login-attempts.config.ts`, `src/modules/auth/services/login-attempts.service.ts`, specs
-  - Done: spec đếm/trả `retryAfterMs`, key normalize email.
+  - Done: spec đếm/trả `retryAfterMs`, key normalize email (NFC + lowercase) và IP (IPv6 /64); chỉ giữ `maxAttempts` mốc mới nhất; TTL = window.
+  - Env: `AUTH_LOGIN_MAX_ATTEMPTS`, `AUTH_LOGIN_WINDOW`, `AUTH_LOGIN_LOCKOUT_TTL`, `AUTH_LOGIN_BACKOFF_BASE_MS`.
 - [ ] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục.
   - Files: `login-attempts.service.ts`, specs
   - Done: chuỗi 5 fail → 429 với `Retry-After`; sau lockout reset đúng hạn.

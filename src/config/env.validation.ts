@@ -1,5 +1,6 @@
 ﻿import { z } from 'zod';
 import { nodeEnvs } from './app.config.js';
+import { loginAttemptsEnvSchema } from './login-attempts.config.js';
 import { passwordPolicyEnvSchema } from './password-policy.config.js';
 
 /** A duration the authentication package accepts, such as `15m` or `7d`. */
@@ -153,6 +154,7 @@ export const envValidationSchema = z.object({
   AUTH_ALLOW_IN_MEMORY_STORAGE: z.stringbool().default(false),
 
   ...passwordPolicyEnvSchema,
+  ...loginAttemptsEnvSchema,
 
   TOTP_ENCRYPTION_KEYS: z.string().default(''),
   AUTH_MFA_ISSUER: z.string().default('nestjs-boilerplate'),
