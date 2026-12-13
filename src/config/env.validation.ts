@@ -2,6 +2,7 @@
 import { nodeEnvs } from './app.config.js';
 import { loginAttemptsEnvSchema } from './login-attempts.config.js';
 import { passwordPolicyEnvSchema } from './password-policy.config.js';
+import { securityEventsRetentionEnvSchema } from './schedule.config.js';
 
 /** A duration the authentication package accepts, such as `15m` or `7d`. */
 const durationPattern = /^\d+(?:ms|s|m|h|d|w)$/;
@@ -104,6 +105,7 @@ export const envValidationSchema = z.object({
   SCHEDULE_CRON_JOBS: z.stringbool().default(true),
   SCHEDULE_INTERVALS: z.stringbool().default(true),
   SCHEDULE_TIMEOUTS: z.stringbool().default(true),
+  ...securityEventsRetentionEnvSchema,
 
   HTTP_CLIENT_USER_AGENT: z.string().default('nestjs-boilerplate'),
   HTTP_CLIENT_TIMEOUT_MS: z.coerce.number().int().min(0).default(10_000),

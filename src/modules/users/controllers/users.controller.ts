@@ -5,8 +5,11 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Req,
 } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   ApiBadRequestResponse,
   ApiForbiddenResponse,
@@ -19,10 +22,16 @@ import {
   openApiExamples,
   openApiResponseExamples,
 } from '../../../common/openapi/examples.js';
+import type { Request } from 'express';
 import type { User } from '../users.types.js';
 import { UpdateRolesDto } from '../dto/update-roles.dto.js';
 import { UserDto, UsersResponseDto } from '../dto/user.dto.js';
 import { routeParam } from '../../../common/utils/route-param.util.js';
+import {
+  SecurityEventType,
+  clientDetails,
+  emitSecurityEvent,
+} from '../../auth/events/security-events.js';
 import { UserPolicy } from '../users.policy.js';
 import { UsersRepository } from '../users.repository.js';
 
@@ -39,7 +48,10 @@ const userIdParam = {
  */
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly events: EventEmitter2,
+  ) {}
 
   @Get()
   @Can(UserPolicy, 'viewAll')
@@ -98,12 +110,23 @@ export class UsersController {
   async updateRoles(
     @Param('id') id: string,
     @Body() body: UpdateRolesDto,
+    @CurrentUser() actor: User,
+    @Req() request: Request,
   ): Promise<User> {
     if (!(await this.users.updateRoles(id, body.roles))) {
       throw new NotFoundException('User not found');
     }
 
-    return this.find(id);
+    const updated = await this.find(id);
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.rolesChanged,
+      userId: id,
+      ...clientDetails(request),
+      metadata: { roles: body.roles, actorId: actor.id },
+    });
+
+    return updated;
   }
 
   private async find(id: string): Promise<User> {

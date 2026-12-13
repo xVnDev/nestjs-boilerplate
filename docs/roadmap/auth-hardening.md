@@ -111,30 +111,30 @@
 
 ### 1C. Audit trail + cảnh báo
 
-- [ ] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index.
-  - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/<ts>-SecurityEvents.ts`
-  - Done: `migration:run` + `migration:revert` sạch trên DB trống.
-- [ ] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`.
-  - Files: `src/modules/auth/services/security-events.service.ts`, `.spec.ts`
-  - Done: spec ghi/đọc/purge, metadata không chứa secret.
-- [ ] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete.
-  - Files: `src/modules/auth/events/security-events.ts`, các controller/service liên quan
-  - Done: mỗi luồng có 1 event type ổn định, có spec.
-- [ ] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash).
-  - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `src/config/logger.config.ts` (nếu cần)
-  - Done: event → 1 row; test log không chứa `password`/`token`.
-- [ ] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h).
-  - Files: `src/modules/auth/services/security-notifications.service.ts`, mail class mới, specs
-  - Done: sign-in từ UA mới → gửi 1 mail; sign-in lại cùng UA → không gửi.
-- [ ] **1.18** Mail `account-locked`, `password-changed`, `email-changed` (tạm dùng template text, Phase 3 làm đẹp).
-  - Files: `src/mail/mails/*.ts`, handler tương ứng
-  - Done: mỗi mail có spec render + được gọi đúng luồng.
-- [ ] **1.19** Hardening đổi email: yêu cầu mật khẩu hiện tại, verify lại, báo cả địa chỉ cũ và mới, không tiết lộ email đã tồn tại.
-  - Files: `src/modules/users/controllers/me.controller.ts`, `src/modules/users/users.repository.ts`, DTO, specs
-  - Done: đổi email → `emailVerified=false` + 2 mail; email trùng → 409 không lộ chi tiết.
-- [ ] **1.20** Job retention `security_events` bằng `@nestjs/schedule` + cấu hình số ngày.
-  - Files: `src/modules/auth/jobs/security-events-retention.job.ts`, `src/config/schedule.config.ts`, specs
-  - Done: job xoá đúng bản ghi cũ, không xoá bản ghi mới.
+- [x] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index. — ✅ 2026-12-13, `feat/security-events-entity`
+  - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/1796880806000-SecurityEvents.ts`, specs
+  - Done: `security_events` với FK `ON DELETE SET NULL` (giữ audit khi xoá account), index `(user_id, created_at)` và `(created_at)`; `migration:run` rồi `migration:revert` sạch trên database trống, sau revert `to_regclass('public.security_events')` là `NULL`.
+- [x] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`. — ✅ 2026-12-13, `feat/security-events-service`
+  - Files: `src/modules/auth/services/security-events.service.ts`, `security-events.repository.ts`, specs
+  - Done: `record()` mặc định `NULL` cho cột tuỳ chọn; `redactMetadata()` thay mọi giá trị dưới key chứa `password|secret|token|hash|authorization|cookie|credential|api-key|session` bằng `[redacted]`, đệ quy object/array, Date → ISO, không sửa object gốc; spec ghi/đọc (limit mặc định 50)/purge và purge trả 0 khi `affected` null.
+- [x] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete. — ✅ 2026-12-13, `feat/security-event-emitters`
+  - Files: `src/modules/auth/events/security-events.ts`, `security-events.spec.ts`, các controller liên quan
+  - Done: `SecurityEventType` gồm 18 tên ổn định (`auth.sign_in.succeeded/failed`, `auth.sign_out(_everywhere)`, `auth.password.changed/reset`, `auth.email.changed`, `auth.mfa.enrollment_started/enrolled/enrollment_failed/verified/verification_failed/disabled`, `auth.api_key.created/revoked`, `auth.roles.changed`, `auth.account.disabled/deleted`); mọi sự kiện đi qua kênh `auth.security` bằng `emitSecurityEvent()` (không làm hỏng request, log lỗi listener không kèm payload) và mang `userId`, `ip`, `userAgent` từ request. Sign-in/token phát ok/fail (kể cả `locked_out`), sign-out/sign-out-everywhere, đổi/reset mật khẩu, đổi email, MFA enroll/verify/fail/disable, API key create/revoke và đổi role đã emit. `auth.account.disabled/deleted` có tên ổn định, sẽ được phát khi luồng disable/delete của Phase 5 (5.3/5.10) ra đời.
+- [x] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash). — ✅ 2026-12-13, `feat/security-event-listener`
+  - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `.spec.ts`, `src/config/logger.config.ts`
+  - Done: `AuthSecurityListener` nghe kênh `auth.security`, ghi đúng 1 row qua `SecurityEventsService.record()` rồi log `type`/`userId`/`ip`/`userAgent` cùng metadata đã `redactMetadata()`; logger config redact thêm `hash`, `credential`, `apiKey`, `api-key`, `session` (và `passwd`). Spec chứng minh event → 1 row, log không chứa mật khẩu/token/hash, metadata rỗng thành `null`, và lỗi ghi không chặn request.
+- [x] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h). — ✅ 2026-12-13, `feat/security-notifications`
+  - Files: `src/modules/auth/services/security-notifications.service.ts`, `.spec.ts`, `src/mail/mails/new-sign-in.mail.ts`, `.spec.ts`, `src/mail/templates/new-sign-in.html`
+  - Done: `SecurityNotificationsService.notifyNewSignIn()` gộp IP + UA thành fingerprint SHA-256 (không lưu địa chỉ/agent thô), cache `auth:new-sign-in:<userId>:<hash>` TTL 24h nên client đã cảnh báo không nhận mail lặp; client mới (IP hoặc UA khác) nhận đúng 1 mail `NewSignInMail` (subject “New sign-in to your account”, template `new-sign-in`). Gọi sau khi mật khẩu đúng ở `/auth/sign-in` và `/auth/token` (kể cả khi session còn chờ MFA); mail lỗi hoặc cache lỗi không làm hỏng sign-in (fail-open khi đọc cache). Spec: lần đầu gửi 1 mail + set TTL, cùng client trong ngày không gửi, UA khác gửi tiếp, IP/UA null dùng chung fingerprint, mail/cache lỗi.
+- [x] **1.18** Mail `account-locked`, `password-changed`, `email-changed` (tạm dùng template text, Phase 3 làm đẹp). — ✅ 2026-12-13, `feat/account-notice-mails`
+  - Files: `src/mail/mails/account-locked.mail.ts`, `password-changed.mail.ts`, `email-changed.mail.ts` (+ specs), `src/modules/auth/listeners/account-notifications.listener.ts` (+ spec), `src/modules/auth/services/security-notifications.service.ts`
+  - Done: ba mail text-only (subject + `text`, Phase 3 thay template). `AccountNotificationsListener` nghe `auth.security`: `passwordChanged`/`passwordReset` → tra account theo `userId` rồi gửi `PasswordChangedMail`; `emailChanged` → gửi `EmailChangedMail` tới địa chỉ mới; `signInFailed` với `reason: 'locked_out'` → chỉ gửi `AccountLockedMail` khi địa chỉ trong metadata thuộc một account (không biến route thành công cụ spam người lạ) và tối đa 1 mail/giờ/account (`auth:account-locked:<userId>`). Mail/cache lỗi chỉ ghi log, event emitter nuốt lỗi listener nên không ảnh hưởng request. Spec: mỗi mail render đúng nội dung, listener gọi đúng mail theo từng event, bỏ qua event thiếu account/không phải lockout/account đã mất, dedupe lockout 1 giờ.
+- [x] **1.19** Hardening đổi email: yêu cầu mật khẩu hiện tại, verify lại, báo cả địa chỉ cũ và mới, không tiết lộ email đã tồn tại. — ✅ 2026-12-13, `feat/email-change-hardening`
+  - Files: `src/modules/users/controllers/me.controller.ts` (+ spec), `src/modules/users/dto/update-email.dto.ts`, `src/modules/users/users.repository.ts` (+ spec), `src/modules/auth/services/credentials.service.ts` (+ spec), `src/modules/auth/services/security-notifications.service.ts` (+ spec), `src/modules/auth/listeners/account-notifications.listener.ts` (+ spec), `src/mail/mails/email-changed-old.mail.ts` (+ spec)
+  - Done: `PATCH /me/email` bắt buộc `currentPassword` trong DTO; sai → `401 Invalid current password` và không đụng địa chỉ (`CredentialsService.verifyCurrentPassword()` đọc hash theo `userId`, normalize NFKC như sign-in, tài khoản không có hash trả `false`). Địa chỉ đã thuộc account khác hoặc update không có row → `409 Email address unavailable`, cùng một body cho mọi trường hợp nên không lộ địa chỉ nào tồn tại. Đổi xong `UsersRepository.updateEmail()` trả `false` khi unique violation (không ném lỗi DB ra ngoài), đặt `emailVerified=false` để địa chỉ mới phải verify lại qua `/auth/email/verification`. Event `auth.email.changed` mang thêm `previousEmail`; listener gửi `EmailChangedMail` tới địa chỉ mới và `EmailChangedOldMail` (mới) tới địa chỉ cũ, bỏ qua địa chỉ cũ nếu trùng; mail lỗi chỉ ghi log. `MeController` chuyển sang `AuthModule` vì cần `CredentialsService`. Breaking change: body `PATCH /me/email` thêm `currentPassword` bắt buộc và route có thêm response `409`; `openapi.setup.spec` vẫn dựng document thành công. Spec: mật khẩu đúng/sai, verify NFKC, account không hash, 409 generic, update lỗi DB khác được ném lại, mail tới cả hai địa chỉ và dedupe khi trùng.
+- [x] **1.20** Job retention `security_events` bằng `@nestjs/schedule` + cấu hình số ngày. — ✅ 2026-12-13, `feat/security-events-retention`
+  - Files: `src/modules/auth/jobs/security-events-retention.job.ts` (+ spec), `src/config/schedule.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `src/app.module.ts`, `src/modules/auth/auth.module.ts`, `.env.example`
+  - Done: `AUTH_SECURITY_EVENTS_RETENTION_DAYS` (mặc định 90, số nguyên dương, validate lúc boot qua `envValidationSchema`) được expose qua `securityEventsRetentionConfig`. `SecurityEventsRetentionJob` chạy `@Cron(EVERY_DAY_AT_3AM)` với tên `security-events-retention`, tính cutoff `now - retentionDays*24h` rồi gọi `SecurityEventsRepository.purgeOlderThan(cutoff)` (xoá `createdAt < cutoff`); chỉ log số row đã xoá kèm cutoff khi có row, lỗi DB chỉ ghi log để lần chạy sau thử lại, không ảnh hưởng request. Spec: cutoff đúng với 90 và 7 ngày, không log khi không xoá row, nuốt lỗi `Error` và non-Error; config default/đọc env/từ chối `0`, âm, thập phân, chữ.
 
 **Gate Phase 1**: unit đầy đủ; chưa cần i18n/mail đẹp; e2e thủ công bằng curl/supertest tạm.
 

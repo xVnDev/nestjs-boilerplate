@@ -1,5 +1,13 @@
+import { QueryFailedError } from 'typeorm';
 import { UserEntity } from './entities/user.entity.js';
 import { UsersRepository } from './users.repository.js';
+
+const uniqueViolation = () =>
+  new QueryFailedError(
+    'UPDATE users',
+    [],
+    Object.assign(new Error(), { code: '23505' }),
+  );
 
 const row = (overrides: Partial<UserEntity> = {}): UserEntity =>
   ({
@@ -220,12 +228,43 @@ describe('UsersRepository', () => {
 
     it('stores a normalized address and marks it unverified', async () => {
       const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
 
-      await users.updateEmail('user', ' New@Example.com ');
+      await expect(
+        users.updateEmail('user', ' New@Example.com '),
+      ).resolves.toBe(true);
 
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user' },
         { email: 'new@example.com', emailVerified: false },
+      );
+    });
+
+    it('reports an address another account holds without throwing', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockRejectedValue(uniqueViolation());
+
+      await expect(
+        users.updateEmail('user', 'taken@example.com'),
+      ).resolves.toBe(false);
+    });
+
+    it('lets other database errors through', async () => {
+      const { users, repository } = createRepository();
+      const error = new Error('connection lost');
+      repository.update.mockRejectedValue(error);
+
+      await expect(users.updateEmail('user', 'new@example.com')).rejects.toBe(
+        error,
+      );
+    });
+
+    it('reports a driver that omits the affected count', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({});
+
+      await expect(users.updateEmail('user', 'new@example.com')).resolves.toBe(
+        false,
       );
     });
 

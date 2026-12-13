@@ -1,7 +1,12 @@
 import type { ScheduleModuleOptions } from '@nestjs/schedule';
-import { scheduleConfig } from './schedule.config.js';
+import {
+  scheduleConfig,
+  securityEventsRetentionConfig,
+} from './schedule.config.js';
 
 const loadConfig = () => scheduleConfig() as ScheduleModuleOptions;
+
+const loadRetention = () => securityEventsRetentionConfig();
 
 const originalEnv = process.env;
 
@@ -9,6 +14,7 @@ const envKeys = [
   'SCHEDULE_CRON_JOBS',
   'SCHEDULE_INTERVALS',
   'SCHEDULE_TIMEOUTS',
+  'AUTH_SECURITY_EVENTS_RETENTION_DAYS',
 ] as const;
 
 describe('scheduleConfig', () => {
@@ -45,4 +51,22 @@ describe('scheduleConfig', () => {
     process.env.SCHEDULE_CRON_JOBS = 'sometimes';
     expect(() => loadConfig()).toThrow();
   });
+
+  it('keeps ninety days of security events by default', () => {
+    expect(loadRetention()).toEqual({ retentionDays: 90 });
+  });
+
+  it('reads the retention window from the environment', () => {
+    process.env.AUTH_SECURITY_EVENTS_RETENTION_DAYS = '30';
+
+    expect(loadRetention()).toEqual({ retentionDays: 30 });
+  });
+
+  it.each(['0', '-1', '1.5', 'ninety'])(
+    'rejects the invalid retention window %s',
+    (value) => {
+      process.env.AUTH_SECURITY_EVENTS_RETENTION_DAYS = value;
+      expect(() => loadRetention()).toThrow();
+    },
+  );
 });

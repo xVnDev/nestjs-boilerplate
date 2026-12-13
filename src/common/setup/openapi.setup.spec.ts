@@ -6,6 +6,7 @@ import {
 } from '@nestjs/authentication';
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
@@ -16,6 +17,7 @@ import { AuthController } from '../../modules/auth/controllers/auth.controller.j
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
 import { CredentialsService } from '../../modules/auth/services/credentials.service.js';
 import { LoginAttemptsService } from '../../modules/auth/services/login-attempts.service.js';
+import { SecurityNotificationsService } from '../../modules/auth/services/security-notifications.service.js';
 import { MeController } from '../../modules/users/controllers/me.controller.js';
 import { UsersController } from '../../modules/users/controllers/users.controller.js';
 import { UsersRepository } from '../../modules/users/users.repository.js';
@@ -86,7 +88,9 @@ class ZodAppModule {}
     { provide: EmailVerificationService, useValue: {} },
     { provide: AccountMailService, useValue: {} },
     { provide: LoginAttemptsService, useValue: {} },
+    { provide: SecurityNotificationsService, useValue: {} },
     { provide: UsersRepository, useValue: {} },
+    { provide: EventEmitter2, useValue: {} },
   ],
 })
 class DocumentedControllersModule {}

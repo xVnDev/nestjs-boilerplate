@@ -26,6 +26,7 @@ import {
   type TokenPair,
 } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
@@ -61,9 +62,15 @@ import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { RevokeTokenDto } from '../dto/revoke-token.dto.js';
 import { SignInDto } from '../dto/sign-in.dto.js';
 import { SignUpDto } from '../dto/sign-up.dto.js';
+import {
+  SecurityEventType,
+  clientDetails,
+  emitSecurityEvent,
+} from '../events/security-events.js';
 import { AccountMailService } from '../services/account-mail.service.js';
 import { CredentialsService } from '../services/credentials.service.js';
 import { LoginAttemptsService } from '../services/login-attempts.service.js';
+import { SecurityNotificationsService } from '../services/security-notifications.service.js';
 
 /** What every route that answers with an account returns. */
 interface UserResponse {
@@ -122,6 +129,8 @@ export class AuthController {
     private readonly verification: EmailVerificationService,
     private readonly accountMail: AccountMailService,
     private readonly loginAttempts: LoginAttemptsService,
+    private readonly notifications: SecurityNotificationsService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** Creates an account, signs the browser in, and mails a verification link. */
@@ -196,11 +205,15 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserResponse> {
-    const user = await this.verifiedUser(body, request, response);
+    const user = await this.verifiedUser(body, request, response, 'sign-in');
 
     const issued = await this.signInService.signIn(user.id, {
       method: 'password',
     });
+
+    // The credentials were right, so warn the account about this client before
+    // asking for a second factor. The service never fails the sign-in.
+    await this.notifications.notifyNewSignIn(user, clientDetails(request));
 
     return {
       user,
@@ -217,8 +230,19 @@ export class AuthController {
       'The session is gone and its cookie is cleared. Without a session, it still answers 204.',
     headers: { 'Set-Cookie': openApiHeaders.clearedSessionCookie },
   })
-  async signOut(): Promise<void> {
+  async signOut(
+    @Req() request: Request,
+    @CurrentSession() session: unknown,
+  ): Promise<void> {
+    const userId = sessionOf(session)?.userId;
+
     await this.signInService.signOut();
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.signOut,
+      userId,
+      ...clientDetails(request),
+    });
   }
 
   /** Ends every session and refresh-token family of the signed-in user. */
@@ -233,8 +257,17 @@ export class AuthController {
   @ApiUnauthorizedResponse({
     description: 'The request carried no valid session cookie or access token.',
   })
-  async signOutEverywhere(@CurrentUser() user: User): Promise<void> {
+  async signOutEverywhere(
+    @CurrentUser() user: User,
+    @Req() request: Request,
+  ): Promise<void> {
     await this.signInService.signOutEverywhere(user.id);
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.signOutEverywhere,
+      userId: user.id,
+      ...clientDetails(request),
+    });
   }
 
   /** Lists the signed-in user's sessions, marking the one this request used. */
@@ -326,10 +359,10 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<TokenPair | { mfaRequired: true; methods: string[] }> {
-    const user = await this.verifiedUser(body, request, response);
+    const user = await this.verifiedUser(body, request, response, 'token');
 
     try {
-      return await this.tokens.issue(user.id, {
+      const issued = await this.tokens.issue(user.id, {
         method: 'password',
         claims: { amr: ['pwd'] },
         secondFactor:
@@ -337,6 +370,10 @@ export class AuthController {
             ? { code: body.code, recoveryCode: body.recoveryCode }
             : undefined,
       });
+
+      await this.notifications.notifyNewSignIn(user, clientDetails(request));
+
+      return issued;
     } catch (error) {
       if (
         typeof error === 'object' &&
@@ -502,6 +539,7 @@ export class AuthController {
     @Body() body: ChangePasswordDto,
     @CurrentUser() user: User,
     @CurrentSession() session: unknown,
+    @Req() request: Request,
   ): Promise<void> {
     await this.credentials.changePassword(
       user.id,
@@ -515,6 +553,12 @@ export class AuthController {
       user.id,
       currentId === undefined ? undefined : { except: currentId },
     );
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.passwordChanged,
+      userId: user.id,
+      ...clientDetails(request),
+    });
   }
 
   /** Sets a new password from a reset link, and ends the account's sessions. */
@@ -533,7 +577,10 @@ export class AuthController {
     description:
       'A fail-closed breach check could not run, so the password was not changed and the link is still usable.',
   })
-  async resetPassword(@Body() body: PasswordResetDto): Promise<void> {
+  async resetPassword(
+    @Body() body: PasswordResetDto,
+    @Req() request: Request,
+  ): Promise<void> {
     const result = await this.accountMail.resetPassword(
       body.token,
       body.password,
@@ -542,6 +589,12 @@ export class AuthController {
     if (!result) {
       throw new BadRequestException('Invalid or expired reset link');
     }
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.passwordReset,
+      userId: result.userId,
+      ...clientDetails(request),
+    });
   }
 
   /** The client address a failure is counted against. */
@@ -562,6 +615,7 @@ export class AuthController {
     email: string,
     request: Request,
     response: Response,
+    context?: 'sign-in' | 'token',
   ): Promise<void> {
     const ip = this.clientIp(request);
     const [account, stuffing] = await Promise.all([
@@ -569,13 +623,22 @@ export class AuthController {
       this.loginAttempts.stuffingStatus(ip),
     ]);
 
-    if (account.blocked) {
-      throw this.lockedOut(account.retryAfterMs, response);
+    if (!account.blocked && !stuffing.blocked) {
+      return;
     }
 
-    if (stuffing.blocked) {
-      throw this.lockedOut(stuffing.retryAfterMs, response);
+    if (context) {
+      emitSecurityEvent(this.events, {
+        type: SecurityEventType.signInFailed,
+        ...clientDetails(request),
+        metadata: { email, reason: 'locked_out', context },
+      });
     }
+
+    throw this.lockedOut(
+      account.blocked ? account.retryAfterMs : stuffing.retryAfterMs,
+      response,
+    );
   }
 
   /**
@@ -590,20 +653,38 @@ export class AuthController {
     body: SignInDto,
     request: Request,
     response: Response,
+    context: 'sign-in' | 'token',
   ): Promise<User> {
     const ip = this.clientIp(request);
 
-    await this.assertAllowed(body.email, request, response);
+    await this.assertAllowed(body.email, request, response, context);
 
     const user = await this.credentials.verify(body.email, body.password);
 
     if (user) {
       await this.loginAttempts.clear(body.email, ip);
 
+      emitSecurityEvent(this.events, {
+        type: SecurityEventType.signInSucceeded,
+        userId: user.id,
+        ...clientDetails(request),
+        metadata: { context },
+      });
+
       return user;
     }
 
     const state = await this.loginAttempts.recordFailure(body.email, ip);
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.signInFailed,
+      ...clientDetails(request),
+      metadata: {
+        email: body.email,
+        reason: state.blocked ? 'locked_out' : 'invalid_credentials',
+        context,
+      },
+    });
 
     if (state.blocked) {
       throw this.lockedOut(state.retryAfterMs, response);

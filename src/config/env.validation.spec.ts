@@ -77,6 +77,7 @@ describe('envValidationSchema', () => {
         SCHEDULE_CRON_JOBS: true,
         SCHEDULE_INTERVALS: true,
         SCHEDULE_TIMEOUTS: true,
+        AUTH_SECURITY_EVENTS_RETENTION_DAYS: 90,
         HTTP_CLIENT_USER_AGENT: 'nestjs-boilerplate',
         HTTP_CLIENT_TIMEOUT_MS: 10_000,
         HTTP_CLIENT_RETRY_ENABLED: true,

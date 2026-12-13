@@ -99,6 +99,26 @@ export class CredentialsService {
   }
 
   /**
+   * Whether the signed-in account still knows its password.
+   *
+   * The hash is read by id, so a token issued before an address change still
+   * proves the password, and the password is normalized exactly as sign-in
+   * does. An account without a password hash, such as one created by an
+   * external identity, answers `false`.
+   */
+  async verifyCurrentPassword(
+    userId: string,
+    password: string,
+  ): Promise<boolean> {
+    const credentials = await this.users.findCredentialsById(userId);
+
+    return this.hasher.verify(
+      this.policy.normalize(password),
+      credentials?.passwordHash,
+    );
+  }
+
+  /**
    * Sets a new password for a signed-in account.
    *
    * The current password is checked with one hash comparison, exactly like a
