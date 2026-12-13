@@ -99,9 +99,9 @@
   - Files: `src/config/login-attempts.config.ts`, `src/modules/auth/services/login-attempts.service.ts`, specs
   - Done: spec đếm/trả `retryAfterMs`, key normalize email (NFC + lowercase) và IP (IPv6 /64); chỉ giữ `maxAttempts` mốc mới nhất; TTL = window.
   - Env: `AUTH_LOGIN_MAX_ATTEMPTS`, `AUTH_LOGIN_WINDOW`, `AUTH_LOGIN_LOCKOUT_TTL`, `AUTH_LOGIN_BACKOFF_BASE_MS`.
-- [ ] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục.
+- [x] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục. — ✅ 2026-12-13, `feat/login-attempts-backoff`
   - Files: `login-attempts.service.ts`, specs
-  - Done: chuỗi 5 fail → 429 với `Retry-After`; sau lockout reset đúng hạn.
+  - Done: chuỗi 5 fail → `blocked` với `retryAfterMs` = lockout; sau lockout reset đúng hạn; mỗi fail dưới ngưỡng trả backoff 500→1000→2000… (cap bằng window); Redis đọc/ghi/xoá lỗi → cho qua + `Logger.warn`, không log email/IP.
 - [ ] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn.
   - Files: `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: sign-in fail lần 6 → 429; email đúng + mật khẩu đúng vẫn bị chặn trong lockout.
