@@ -1,5 +1,13 @@
+import { QueryFailedError } from 'typeorm';
 import { UserEntity } from './entities/user.entity.js';
 import { UsersRepository } from './users.repository.js';
+
+const uniqueViolation = () =>
+  new QueryFailedError(
+    'UPDATE users',
+    [],
+    Object.assign(new Error(), { code: '23505' }),
+  );
 
 const row = (overrides: Partial<UserEntity> = {}): UserEntity =>
   ({
@@ -54,12 +62,14 @@ describe('UsersRepository', () => {
         passwordHash: 'scrypt$hash',
         emailVerified: false,
         roles: ['customer'],
+        locale: 'en',
       });
       expect(user).toEqual({
         id: 'user',
         email: 'ada@example.com',
         emailVerified: false,
         roles: ['customer'],
+        locale: 'en',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
       });
@@ -80,7 +90,23 @@ describe('UsersRepository', () => {
         passwordHash: null,
         emailVerified: false,
         roles: ['staff'],
+        locale: 'en',
       });
+    });
+
+    it('stores the locale of the request', async () => {
+      const { users, repository } = createRepository();
+
+      const user = await users.create({
+        email: 'ada@example.com',
+        passwordHash: null,
+        locale: 'vi',
+      });
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ locale: 'vi' }),
+      );
+      expect(user.locale).toBe('vi');
     });
 
     it('stores an already verified address for an account without a password', async () => {
@@ -97,6 +123,7 @@ describe('UsersRepository', () => {
         passwordHash: null,
         emailVerified: true,
         roles: ['customer'],
+        locale: 'en',
       });
     });
   });
@@ -172,10 +199,22 @@ describe('UsersRepository', () => {
         users.findCredentials('missing@example.com'),
       ).resolves.toBeUndefined();
     });
+
+    it('reads the credentials of a signed-in account by id', async () => {
+      const { users, qb } = createRepository();
+      qb.getOne.mockResolvedValue(row());
+
+      await expect(users.findCredentialsById('user')).resolves.toEqual({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      expect(qb.where).toHaveBeenCalledWith('user.id = :id', { id: 'user' });
+    });
   });
 
   describe('writes', () => {
-    it('stores a new password hash', async () => {
+    it('stores a new password hash without marking the password changed', async () => {
       const { users, repository } = createRepository();
 
       await users.updatePasswordHash('user', 'scrypt$new');
@@ -186,14 +225,65 @@ describe('UsersRepository', () => {
       );
     });
 
+    it('marks when a new password was stored', async () => {
+      const { users, repository } = createRepository();
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-13T00:00:00.000Z'));
+
+      try {
+        await users.changePassword('user', 'scrypt$new');
+
+        expect(repository.update).toHaveBeenCalledWith(
+          { id: 'user' },
+          {
+            passwordHash: 'scrypt$new',
+            passwordChangedAt: new Date('2026-12-13T00:00:00.000Z'),
+          },
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('stores a normalized address and marks it unverified', async () => {
       const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
 
-      await users.updateEmail('user', ' New@Example.com ');
+      await expect(
+        users.updateEmail('user', ' New@Example.com '),
+      ).resolves.toBe(true);
 
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user' },
         { email: 'new@example.com', emailVerified: false },
+      );
+    });
+
+    it('reports an address another account holds without throwing', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockRejectedValue(uniqueViolation());
+
+      await expect(
+        users.updateEmail('user', 'taken@example.com'),
+      ).resolves.toBe(false);
+    });
+
+    it('lets other database errors through', async () => {
+      const { users, repository } = createRepository();
+      const error = new Error('connection lost');
+      repository.update.mockRejectedValue(error);
+
+      await expect(users.updateEmail('user', 'new@example.com')).rejects.toBe(
+        error,
+      );
+    });
+
+    it('reports a driver that omits the affected count', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({});
+
+      await expect(users.updateEmail('user', 'new@example.com')).resolves.toBe(
+        false,
       );
     });
 

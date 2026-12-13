@@ -21,6 +21,7 @@ import {
   RefreshTokenFamilyEntity,
 } from '../modules/auth/entities/refresh-token.entity.js';
 import { SessionEntity } from '../modules/auth/entities/session.entity.js';
+import { SecurityEventEntity } from '../modules/auth/entities/security-event.entity.js';
 import { UserEntity } from '../modules/users/entities/user.entity.js';
 import { UserIdentityEntity } from '../modules/users/entities/user-identity.entity.js';
 
@@ -60,6 +61,7 @@ export const dataSourceOptions = (): DataSourceOptions => {
       PasskeyEntity,
       PasskeyChallengeEntity,
       ApiKeyEntity,
+      SecurityEventEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.

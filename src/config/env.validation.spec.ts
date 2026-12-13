@@ -77,6 +77,7 @@ describe('envValidationSchema', () => {
         SCHEDULE_CRON_JOBS: true,
         SCHEDULE_INTERVALS: true,
         SCHEDULE_TIMEOUTS: true,
+        AUTH_SECURITY_EVENTS_RETENTION_DAYS: 90,
         HTTP_CLIENT_USER_AGENT: 'nestjs-boilerplate',
         HTTP_CLIENT_TIMEOUT_MS: 10_000,
         HTTP_CLIENT_RETRY_ENABLED: true,
@@ -84,7 +85,7 @@ describe('envValidationSchema', () => {
         HTTP_CLIENT_RETRY_DELAY_MS: 200,
         HTTP_CLIENT_RETRY_MAX_DELAY_MS: 30_000,
         I18N_DEFAULT_LOCALE: 'en',
-        I18N_SUPPORTED_LOCALES: 'en,pl',
+        I18N_SUPPORTED_LOCALES: 'en,vi,pl',
         MAIL_TRANSPORT: 'file',
         MAIL_FROM: 'nestjs-boilerplate <no-reply@example.com>',
         MAIL_DIRECTORY: 'var/mail',
@@ -110,6 +111,18 @@ describe('envValidationSchema', () => {
         AUTH_EMAIL_VERIFICATION_PATH: '/verify-email',
         AUTH_PASSWORD_RESET_PATH: '/reset-password',
         AUTH_PASSWORD_LOG_N: 17,
+        AUTH_PASSWORD_MIN_LENGTH: 12,
+        AUTH_PASSWORD_MAX_LENGTH: 128,
+        AUTH_PASSWORD_BREACH_CHECK: true,
+        AUTH_PASSWORD_BREACH_FAIL_OPEN: true,
+        AUTH_PASSWORD_BREACH_CACHE_TTL_MS: 86_400_000,
+        AUTH_PASSWORD_BREACH_TIMEOUT_MS: 2_000,
+        AUTH_LOGIN_MAX_ATTEMPTS: 5,
+        AUTH_LOGIN_WINDOW: '15m',
+        AUTH_LOGIN_LOCKOUT_TTL: '15m',
+        AUTH_LOGIN_BACKOFF_BASE_MS: 500,
+        AUTH_LOGIN_STUFFING_MAX_ACCOUNTS: 10,
+        AUTH_LOGIN_STUFFING_WINDOW: '1h',
         AUTH_ALLOW_IN_MEMORY_STORAGE: false,
         TOTP_ENCRYPTION_KEYS: '',
         AUTH_MFA_ISSUER: 'nestjs-boilerplate',
@@ -233,6 +246,12 @@ describe('envValidationSchema', () => {
     it('rejects a scrypt cost outside the supported range', () => {
       expect(parseIssues({ AUTH_PASSWORD_LOG_N: '9' })[0].path).toEqual([
         'AUTH_PASSWORD_LOG_N',
+      ]);
+    });
+
+    it('rejects a password minimum under the safe floor', () => {
+      expect(parseIssues({ AUTH_PASSWORD_MIN_LENGTH: '4' })[0].path).toEqual([
+        'AUTH_PASSWORD_MIN_LENGTH',
       ]);
     });
   });

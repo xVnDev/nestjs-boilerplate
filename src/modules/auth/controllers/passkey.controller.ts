@@ -14,8 +14,8 @@ import {
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiUnauthorizedError } from '../../../common/openapi/api-error-responses.js';
 import type { User } from '../../users/users.types.js';
 import {
   PasskeyAuthenticationDto,
@@ -37,7 +37,7 @@ export class PasskeyController {
   @Post('registration/options')
   @HttpCode(200)
   @ApiOkResponse({ description: 'Passkey registration options.' })
-  @ApiUnauthorizedResponse({ description: 'The request is not authenticated.' })
+  @ApiUnauthorizedError({ description: 'The request is not authenticated.' })
   registrationOptions(@CurrentUser() user: User) {
     return this.passkeyService.registrationOptions({
       id: user.id,
@@ -49,7 +49,7 @@ export class PasskeyController {
   @Can.Anyone()
   @Post('registration')
   @ApiCreatedResponse({ description: 'Passkey registered.' })
-  @ApiUnauthorizedResponse({ description: 'The passkey was refused.' })
+  @ApiUnauthorizedError({ description: 'The passkey was refused.' })
   async register(
     @CurrentUser() user: User,
     @Body() body: PasskeyRegistrationDto,
@@ -63,7 +63,7 @@ export class PasskeyController {
   @Can.Anyone()
   @Get()
   @ApiOkResponse({ description: 'The passkeys of the signed-in customer.' })
-  @ApiUnauthorizedResponse({ description: 'The request is not authenticated.' })
+  @ApiUnauthorizedError({ description: 'The request is not authenticated.' })
   async list(@CurrentUser() user: User) {
     const passkeys = await this.passkeyService.listPasskeys(user.id);
 
@@ -78,7 +78,7 @@ export class PasskeyController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse({ description: 'Passkey removed.' })
-  @ApiUnauthorizedResponse({ description: 'The request is not authenticated.' })
+  @ApiUnauthorizedError({ description: 'The request is not authenticated.' })
   async remove(@CurrentUser() user: User, @Param('id') id: string) {
     await this.passkeyService.removePasskey(user.id, id);
   }
@@ -101,7 +101,7 @@ export class PasskeyController {
   @Post('authentication')
   @HttpCode(200)
   @ApiOkResponse({ description: 'Signed in (session cookie set).' })
-  @ApiUnauthorizedResponse({ description: 'The passkey was refused.' })
+  @ApiUnauthorizedError({ description: 'The passkey was refused.' })
   async authenticate(@Body() body: PasskeyAuthenticationDto) {
     const result = await this.passkeyService.authenticate(body);
 

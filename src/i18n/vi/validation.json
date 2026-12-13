@@ -1,0 +1,21 @@
+{
+  "email": {
+    "invalid": "Địa chỉ email không hợp lệ"
+  },
+  "failed": "Yêu cầu không hợp lệ",
+  "invalid_type": "Giá trị sai kiểu dữ liệu",
+  "invalid_value": "Giá trị không được chấp nhận",
+  "mfa": {
+    "codeOrRecovery": "Chỉ cung cấp code hoặc recoveryCode"
+  },
+  "too_big": {
+    "string": "Tối đa {maximum} ký tự"
+  },
+  "too_small": {
+    "array": "Chọn ít nhất {minimum} mục",
+    "string": "Ít nhất {minimum} ký tự"
+  },
+  "url": {
+    "invalid": "URL không hợp lệ"
+  }
+}

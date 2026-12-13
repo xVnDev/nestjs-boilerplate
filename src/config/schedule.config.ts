@@ -17,3 +17,40 @@ export const scheduleOptions = (): ScheduleModuleOptions => ({
 });
 
 export const scheduleConfig = registerAs('schedule', scheduleOptions);
+
+/**
+ * Environment rules for the audit-trail cleanup.
+ *
+ * Kept beside `scheduleOptions` and spread into `envValidationSchema`, so a
+ * bad value stops the boot rather than the first nightly run.
+ */
+export const securityEventsRetentionEnvSchema = {
+  // How many days of security events the audit trail keeps.
+  AUTH_SECURITY_EVENTS_RETENTION_DAYS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(90),
+};
+
+/** The shape `securityEventsRetentionConfig` exposes under its name. */
+export type SecurityEventsRetentionConfig = {
+  retentionDays: number;
+};
+
+/**
+ * How long `security_events` keeps a row.
+ *
+ * The nightly job deletes what is older than this many days, so the table
+ * cannot grow without limit while still leaving a quarter of a year to
+ * investigate an incident.
+ */
+export const securityEventsRetentionConfig =
+  registerAs<SecurityEventsRetentionConfig>('securityEventsRetention', () => {
+    const env = z.object(securityEventsRetentionEnvSchema).parse({
+      AUTH_SECURITY_EVENTS_RETENTION_DAYS:
+        process.env.AUTH_SECURITY_EVENTS_RETENTION_DAYS,
+    });
+
+    return { retentionDays: env.AUTH_SECURITY_EVENTS_RETENTION_DAYS };
+  });

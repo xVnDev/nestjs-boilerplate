@@ -1,0 +1,21 @@
+{
+  "email": {
+    "invalid": "Podaj prawidłowy adres e-mail"
+  },
+  "failed": "Żądanie jest nieprawidłowe",
+  "invalid_type": "Wartość ma nieprawidłowy typ",
+  "invalid_value": "Wartość nie jest akceptowana",
+  "mfa": {
+    "codeOrRecovery": "Podaj kod albo kod odzyskiwania"
+  },
+  "too_big": {
+    "string": "Maksymalnie {maximum} znaków"
+  },
+  "too_small": {
+    "array": "Wybierz co najmniej {minimum} pozycji",
+    "string": "Co najmniej {minimum} znaków"
+  },
+  "url": {
+    "invalid": "Podaj prawidłowy adres URL"
+  }
+}

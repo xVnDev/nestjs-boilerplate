@@ -5,24 +5,32 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Req,
 } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ApiOkResponse, ApiParam } from '@nestjs/swagger';
 import {
-  ApiBadRequestResponse,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiBadRequestError,
+  ApiForbiddenError,
+  ApiNotFoundError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import {
   openApiExamples,
   openApiResponseExamples,
 } from '../../../common/openapi/examples.js';
+import type { Request } from 'express';
 import type { User } from '../users.types.js';
 import { UpdateRolesDto } from '../dto/update-roles.dto.js';
 import { UserDto, UsersResponseDto } from '../dto/user.dto.js';
 import { routeParam } from '../../../common/utils/route-param.util.js';
+import {
+  SecurityEventType,
+  clientDetails,
+  emitSecurityEvent,
+} from '../../auth/events/security-events.js';
 import { UserPolicy } from '../users.policy.js';
 import { UsersRepository } from '../users.repository.js';
 
@@ -39,7 +47,10 @@ const userIdParam = {
  */
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly events: EventEmitter2,
+  ) {}
 
   @Get()
   @Can(UserPolicy, 'viewAll')
@@ -48,10 +59,10 @@ export class UsersController {
     description: 'Every account, oldest first.',
     example: openApiResponseExamples.usersResponse,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not list accounts.',
   })
   async findAll(): Promise<{ users: User[] }> {
@@ -66,13 +77,13 @@ export class UsersController {
     description: 'The account with this id.',
     example: openApiResponseExamples.user,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not view this account.',
   })
-  @ApiNotFoundResponse({ description: 'No account has this id.' })
+  @ApiNotFoundError({ description: 'No account has this id.' })
   findOne(@Param('id') id: string): Promise<User> {
     return this.find(id);
   }
@@ -85,25 +96,36 @@ export class UsersController {
     description: 'The account, with the roles it now holds.',
     example: openApiResponseExamples.user,
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body does not name at least one known role.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
-  @ApiForbiddenResponse({
+  @ApiForbiddenError({
     description: 'The signed-in account may not change roles.',
   })
-  @ApiNotFoundResponse({ description: 'No account has this id.' })
+  @ApiNotFoundError({ description: 'No account has this id.' })
   async updateRoles(
     @Param('id') id: string,
     @Body() body: UpdateRolesDto,
+    @CurrentUser() actor: User,
+    @Req() request: Request,
   ): Promise<User> {
     if (!(await this.users.updateRoles(id, body.roles))) {
       throw new NotFoundException('User not found');
     }
 
-    return this.find(id);
+    const updated = await this.find(id);
+
+    emitSecurityEvent(this.events, {
+      type: SecurityEventType.rolesChanged,
+      userId: id,
+      ...clientDetails(request),
+      metadata: { roles: body.roles, actorId: actor.id },
+    });
+
+    return updated;
   }
 
   private async find(id: string): Promise<User> {

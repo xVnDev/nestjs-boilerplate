@@ -1,0 +1,21 @@
+{
+  "email": {
+    "invalid": "Enter a valid email address"
+  },
+  "failed": "The request is invalid",
+  "invalid_type": "The value has the wrong type",
+  "invalid_value": "The value is not accepted",
+  "mfa": {
+    "codeOrRecovery": "Provide either code or recoveryCode"
+  },
+  "too_big": {
+    "string": "At most {maximum} characters long"
+  },
+  "too_small": {
+    "array": "Choose at least {minimum} item(s)",
+    "string": "At least {minimum} characters long"
+  },
+  "url": {
+    "invalid": "Enter a valid URL"
+  }
+}

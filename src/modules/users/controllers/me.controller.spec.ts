@@ -1,38 +1,127 @@
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
+import type { Request } from 'express';
+import {
+  SECURITY_EVENT,
+  SecurityEventType,
+} from '../../auth/events/security-events.js';
 import type { User } from '../users.types.js';
 import { MeController } from './me.controller.js';
 
-describe('MeController', () => {
-  const user: User = {
-    id: 'user',
-    email: 'ada@example.com',
-    emailVerified: true,
-    roles: ['customer'],
-    createdAt: new Date('2026-01-01T00:00:00.000Z'),
-    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-  };
+const request = {
+  ip: '203.0.113.7',
+  headers: { 'user-agent': 'vitest' },
+} as unknown as Request;
 
+const user: User = {
+  id: 'user',
+  email: 'ada@example.com',
+  emailVerified: true,
+  roles: ['customer'],
+  locale: 'en',
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+const updated: User = {
+  ...user,
+  email: 'new@example.com',
+  emailVerified: false,
+};
+
+const create = () => {
+  const users = {
+    updateEmail: vi.fn().mockResolvedValue(true),
+    findById: vi.fn().mockResolvedValue(updated),
+  };
+  const credentials = {
+    verifyCurrentPassword: vi.fn().mockResolvedValue(true),
+  };
+  const events = { emit: vi.fn() };
+  const controller = new MeController(
+    users as never,
+    credentials as never,
+    events as unknown as EventEmitter2,
+  );
+
+  return { controller, users, credentials, events };
+};
+
+describe('MeController', () => {
   it('returns the signed-in account', () => {
-    const users = { updateEmail: vi.fn(), findById: vi.fn() };
-    expect(new MeController(users as never).find(user)).toBe(user);
+    const { controller } = create();
+
+    expect(controller.find(user)).toBe(user);
   });
 
-  it('updates the email after MFA-verified access', async () => {
-    const users = {
-      updateEmail: vi.fn().mockResolvedValue(undefined),
-      findById: vi.fn().mockResolvedValue({
-        ...user,
-        email: 'new@example.com',
-        emailVerified: false,
-      }),
-    };
-    const controller = new MeController(users as never);
+  it('updates the email after a password check and MFA-verified access', async () => {
+    const { controller, users, credentials, events } = create();
 
     await expect(
-      controller.updateEmail(user, { email: 'new@example.com' } as never),
+      controller.updateEmail(
+        user,
+        { email: 'new@example.com', currentPassword: 'correct horse' },
+        request,
+      ),
     ).resolves.toMatchObject({
       email: 'new@example.com',
       emailVerified: false,
     });
+    expect(credentials.verifyCurrentPassword).toHaveBeenCalledWith(
+      'user',
+      'correct horse',
+    );
     expect(users.updateEmail).toHaveBeenCalledWith('user', 'new@example.com');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.emailChanged,
+        userId: 'user',
+        ip: '203.0.113.7',
+        userAgent: 'vitest',
+        metadata: {
+          email: 'new@example.com',
+          previousEmail: 'ada@example.com',
+        },
+      }),
+    );
+  });
+
+  it('answers 401 without touching the address for a wrong password', async () => {
+    const { controller, users, credentials, events } = create();
+    credentials.verifyCurrentPassword.mockResolvedValue(false);
+
+    await expect(
+      controller.updateEmail(
+        user,
+        { email: 'new@example.com', currentPassword: 'wrong password' },
+        request,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(users.updateEmail).not.toHaveBeenCalled();
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
+  it('answers a generic 409 for an address another account holds', async () => {
+    const { controller, users, events } = create();
+    users.updateEmail.mockResolvedValue(false);
+
+    const error = await controller
+      .updateEmail(
+        user,
+        { email: 'taken@example.com', currentPassword: 'correct horse' },
+        request,
+      )
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ConflictException);
+    expect((error as ConflictException).getResponse()).toEqual({
+      statusCode: 409,
+      message: 'Email address unavailable',
+      error: 'Conflict',
+    });
+    expect(users.findById).not.toHaveBeenCalled();
+    expect(events.emit).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,29 @@
+{
+  "accountLocked": {
+    "subject": "Sign-in attempts to your account are paused"
+  },
+  "apiKeyCreated": {
+    "subject": "A new API key was created"
+  },
+  "emailChanged": {
+    "subject": "Your email address changed"
+  },
+  "emailChangedOld": {
+    "subject": "Your email address changed"
+  },
+  "magicLink": {
+    "subject": "Sign in to your account"
+  },
+  "newSignIn": {
+    "subject": "New sign-in to your account"
+  },
+  "passwordChanged": {
+    "subject": "Your password changed"
+  },
+  "passwordReset": {
+    "subject": "Reset your password"
+  },
+  "verifyEmail": {
+    "subject": "Verify your email address"
+  }
+}

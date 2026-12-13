@@ -1,0 +1,21 @@
+# CodeQL configuration.
+#
+# The `security-and-quality` suite used to be passed inline by the workflow;
+# it lives here so one file says everything CodeQL is asked to do.
+name: Repository CodeQL config
+
+queries:
+  - uses: security-and-quality
+
+# Have I Been Pwned's range API only answers SHA-1 (or NTLM) digests, so
+# `k-anonymity-digest.ts` hashes a password with SHA-1 on purpose: the digest
+# is a one-way lookup key for an anonymous five-character range, never a stored
+# credential, and only its first five hex characters leave the process.
+# `js/insufficient-password-hash` cannot tell that apart from a password
+# stored with a weak hash, and it reports one alert per call into the module
+# (every unit test included, 15 at the time of writing), so the module is left
+# out of the analysis instead of dismissed alert by alert. `PasswordHasher`
+# (scrypt) stays the only password hash the app stores, and the query still
+# runs for the rest of the codebase, `breach-check.service.ts` included.
+paths-ignore:
+  - src/modules/auth/services/k-anonymity-digest.ts

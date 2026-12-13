@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { normalizeEmail } from '../../common/utils/account-email.util.js';
 import { UserEntity } from './entities/user.entity.js';
 import { UserIdentityEntity } from './entities/user-identity.entity.js';
 import type { Role, User, UserCredentials } from './users.types.js';
+
+/** PostgreSQL's SQLSTATE for a unique-constraint violation. */
+const UNIQUE_VIOLATION = '23505';
+
+const isDuplicateEmail = (error: unknown): boolean =>
+  error instanceof QueryFailedError &&
+  (error.driverError as { code?: string } | undefined)?.code ===
+    UNIQUE_VIOLATION;
 
 /** Removes the password hash from a row before it leaves the module. */
 const toUser = (entity: UserEntity): User => ({
@@ -12,6 +20,8 @@ const toUser = (entity: UserEntity): User => ({
   email: entity.email,
   emailVerified: entity.emailVerified,
   roles: entity.roles,
+  // Rows written before the locale column existed are backfilled in Phase 5.
+  locale: entity.locale ?? 'en',
   createdAt: entity.createdAt,
   updatedAt: entity.updatedAt,
 });
@@ -38,12 +48,14 @@ export class UsersRepository {
     passwordHash: string | null;
     emailVerified?: boolean;
     roles?: Role[];
+    locale?: string;
   }): Promise<User> {
     const entity = this.users.create({
       email: normalizeEmail(input.email),
       passwordHash: input.passwordHash,
       emailVerified: input.emailVerified ?? false,
       roles: input.roles ?? ['customer'],
+      locale: input.locale ?? 'en',
     });
 
     return toUser(await this.users.save(entity));
@@ -93,31 +105,50 @@ export class UsersRepository {
   }
 
   async findCredentials(email: string): Promise<UserCredentials | undefined> {
-    const entity = await this.users
-      .createQueryBuilder('user')
-      .addSelect('user.passwordHash')
-      .where('user.email = :email', { email: normalizeEmail(email) })
-      .getOne();
-
-    return entity
-      ? {
-          id: entity.id,
-          email: entity.email,
-          passwordHash: entity.passwordHash,
-        }
-      : undefined;
+    return this.credentials('user.email = :email', {
+      email: normalizeEmail(email),
+    });
   }
 
+  /** The stored hash behind a signed-in account, for a password change. */
+  async findCredentialsById(id: string): Promise<UserCredentials | undefined> {
+    return this.credentials('user.id = :id', { id });
+  }
+
+  /** Rehashes the same password, keeping `password_changed_at` as it was. */
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.users.update({ id }, { passwordHash });
   }
 
-  /** A changed address is unverified until the new one proves itself. */
-  async updateEmail(id: string, email: string): Promise<void> {
+  /** Stores a new password and marks when it changed. */
+  async changePassword(id: string, passwordHash: string): Promise<void> {
     await this.users.update(
       { id },
-      { email: normalizeEmail(email), emailVerified: false },
+      { passwordHash, passwordChangedAt: new Date() },
     );
+  }
+
+  /**
+   * A changed address is unverified until the new one proves itself.
+   *
+   * `false` means the address belongs to another account, which the route
+   * answers with a generic `409` so it cannot tell which addresses exist.
+   */
+  async updateEmail(id: string, email: string): Promise<boolean> {
+    try {
+      const result = await this.users.update(
+        { id },
+        { email: normalizeEmail(email), emailVerified: false },
+      );
+
+      return (result.affected ?? 0) > 0;
+    } catch (error) {
+      if (isDuplicateEmail(error)) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 
   /**
@@ -146,5 +177,25 @@ export class UsersRepository {
     const entity = await this.users.findOneBy(where);
 
     return entity ? toUser(entity) : undefined;
+  }
+
+  /** Reads a row with its hash, matched by the address or the id. */
+  private async credentials(
+    where: string,
+    parameters: Record<string, string>,
+  ): Promise<UserCredentials | undefined> {
+    const entity = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where(where, parameters)
+      .getOne();
+
+    return entity
+      ? {
+          id: entity.id,
+          email: entity.email,
+          passwordHash: entity.passwordHash,
+        }
+      : undefined;
   }
 }

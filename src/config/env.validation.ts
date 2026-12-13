@@ -1,5 +1,8 @@
 ﻿import { z } from 'zod';
 import { nodeEnvs } from './app.config.js';
+import { loginAttemptsEnvSchema } from './login-attempts.config.js';
+import { passwordPolicyEnvSchema } from './password-policy.config.js';
+import { securityEventsRetentionEnvSchema } from './schedule.config.js';
 
 /** A duration the authentication package accepts, such as `15m` or `7d`. */
 const durationPattern = /^\d+(?:ms|s|m|h|d|w)$/;
@@ -102,6 +105,7 @@ export const envValidationSchema = z.object({
   SCHEDULE_CRON_JOBS: z.stringbool().default(true),
   SCHEDULE_INTERVALS: z.stringbool().default(true),
   SCHEDULE_TIMEOUTS: z.stringbool().default(true),
+  ...securityEventsRetentionEnvSchema,
 
   HTTP_CLIENT_USER_AGENT: z.string().default('nestjs-boilerplate'),
   HTTP_CLIENT_TIMEOUT_MS: z.coerce.number().int().min(0).default(10_000),
@@ -115,7 +119,7 @@ export const envValidationSchema = z.object({
     .default(30_000),
 
   I18N_DEFAULT_LOCALE: z.string().default('en'),
-  I18N_SUPPORTED_LOCALES: z.string().default('en,pl'),
+  I18N_SUPPORTED_LOCALES: z.string().default('en,vi,pl'),
 
   MAIL_TRANSPORT: z.enum(['file', 'log', 'smtp', 'resend']).default('file'),
   MAIL_FROM: z.string().default('nestjs-boilerplate <no-reply@example.com>'),
@@ -150,6 +154,9 @@ export const envValidationSchema = z.object({
   AUTH_PASSWORD_RESET_PATH: z.string().default('/reset-password'),
   AUTH_PASSWORD_LOG_N: z.coerce.number().int().min(10).max(22).default(17),
   AUTH_ALLOW_IN_MEMORY_STORAGE: z.stringbool().default(false),
+
+  ...passwordPolicyEnvSchema,
+  ...loginAttemptsEnvSchema,
 
   TOTP_ENCRYPTION_KEYS: z.string().default(''),
   AUTH_MFA_ISSUER: z.string().default('nestjs-boilerplate'),

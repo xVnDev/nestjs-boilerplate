@@ -1,0 +1,389 @@
+# Roadmap — Auth hardening, i18n, mail, compliance
+
+> Dự án: `nestjs-ddd` (NestJS 12 ESM, TypeORM 1.x, PostgreSQL, Redis, Vitest)
+> Phạm vi đã chốt: **toàn bộ Phase 0 → 7**, locale **en + vi + pl**, compliance **OWASP ASVS 5.0 L2 + ISO 27001/SOC 2 readiness**.
+> Tạo: 2026-12-13 · Cập nhật lần cuối: 2026-12-13
+> Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong · ⏸️ blocked
+>
+> Đây là file theo dõi chính thức trong repo. Khi triển khai, tick checkbox và ghi
+> ngày/PR vào bước tương ứng. Không đổi số của bước đã có; bước phát sinh thêm số
+> thập phân (ví dụ `1.21`) để tham chiếu cũ không bị lệch.
+
+## Cách dùng file này
+
+- Làm tuần tự theo số bước; Phase 6 có thể chạy song song từ sau Phase 1.
+- Mỗi bước là một đơn vị commit/PR nhỏ, không gộp nhiều bước vào một PR.
+- Mỗi bước phải qua **Gate chung** trước khi đánh dấu ✅:
+  - `npm run lint`
+  - `npm run typecheck`
+  - `npm run test` (coverage 100% statements/functions, ≥ 90% branches)
+  - `npm run test:e2e` (khi đã có Postgres + Redis, từ Phase 6)
+- Bước nào chạm response shape hoặc DTO phải cập nhật OpenAPI snapshot + ghi chú breaking change.
+- Không đánh dấu ✅ nếu thiếu spec cho code mới.
+
+## Bảng tiến độ
+
+| Phase                    | Số bước | Trạng thái |
+| ------------------------ | ------- | ---------- |
+| 0 — Baseline             | 5       | 🟨         |
+| 1 — Security core        | 20      | 🟨         |
+| 2 — i18n                 | 16      | ⬜         |
+| 3 — Email                | 13      | ⬜         |
+| 4 — Authorization speed  | 8       | ⬜         |
+| 5 — Entity/DTO/migration | 12      | ⬜         |
+| 6 — E2E + CI             | 17      | ⬜         |
+| 7 — Compliance docs      | 11      | ⬜         |
+| **Tổng**                 | **102** |            |
+
+---
+
+## Phase 0 — Baseline & đo (1–2 ngày)
+
+- [x] **0.1** Chốt kịch bản đo: `/me`, `/auth/sign-in`, `GET /users`, 2 mức tải (10 & 50 req/s), môi trường local + staging. — ✅ 2026-12-13, `feat/phase-0-perf-baseline`
+  - Files: `docs/perf/authz-baseline.md`
+  - Done: bảng kịch bản + lệnh chạy, không cần code.
+- [x] **0.2** Thêm script đo: `scripts/bench-auth.sh` dùng `oha` (fallback `autocannon`), nhận `BASE_URL`, cookie/token mẫu. — ✅ 2026-12-13, `feat/phase-0-bench-auth`
+  - Files: `scripts/bench-auth.sh`, `package.json` (`bench:auth`)
+  - Done: chạy được trên máy có `oha`, in p50/p95/p99 + lỗi.
+- [x] **0.3** Chạy baseline với Postgres + Redis thật, ghi số p50/p95, RPS, số query/request (log TypeORM `query` tạm thời). — ✅ 2026-12-13 local, `feat/phase-0-baseline-results`; staging chưa chạy
+  - Files: `docs/perf/authz-baseline.md`
+  - Done: có bảng số cho 3 route, kèm commit hash + cấu hình máy.
+- [ ] **0.4** Bật `npx @nestjs/observe link`, xem span auth → authz cho 1 request, ghi thời gian từng chặng.
+  - Files: `docs/perf/authz-baseline.md` (mục "Observe")
+  - Done: ảnh/text span: guard → provider → policy → handler.
+  - Blocked 2026-12-13: `.env` đã có key và agent kết nối, nhưng collector trả
+    429 (hết credit) trong lúc benchmark nên không có span để đọc; cần nâng gói
+    hoặc Observe MCP rồi chạy lại một `GET /me`.
+- [x] **0.5** Viết kết luận + chọn hướng Phase 4: **A** cache user 30s, **B** JWT claims + version, **C** không cache. — ✅ 2026-12-13, `feat/phase-0-cache-decision`: chọn **C**
+  - Files: `docs/perf/authz-baseline.md`
+  - Done: quyết định có lý do bằng số, ghi "staleness budget".
+
+**Gate Phase 0**: có số liệu trước khi sửa bất kỳ thứ gì về hiệu năng.
+
+---
+
+## Phase 1 — Security core (4–6 ngày)
+
+### 1A. Password policy + breach check
+
+- [x] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod. — ✅ 2026-12-13, `feat/password-policy-config`
+  - Files: `src/config/password-policy.config.ts`, `src/config/index.ts`, `src/config/env.validation.ts`, `.env.example`
+  - Done: spec parse default/override/invalid.
+- [x] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n. — ✅ 2026-12-13, `feat/password-policy-service`
+  - Files: `src/modules/auth/services/password-policy.service.ts`, `.spec.ts`
+  - Done: spec biên 11/12/128/129, ký tự Unicode.
+- [x] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`. — ✅ 2026-12-13, `feat/breach-check-service`
+  - Files: `src/modules/auth/services/breach-check.service.ts`, `.spec.ts`
+  - Done: spec mock 200/500/timeout, so khớp không phân biệt hoa thường.
+- [x] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu. — ✅ 2026-12-13, `feat/breach-check-cache`
+  - Files: `breach-check.service.ts`, `breach-check.service.spec.ts`, `src/config/password-policy.config.ts`
+  - Done: spec cache hit không gọi HTTP; fail-open trả `allowed`; log không có hash đầy đủ.
+- [x] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field. — ✅ 2026-12-13, `feat/sign-up-password-policy`
+  - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/auth/controllers/auth.controller.ts`, specs
+  - Done: e2e/unit: mật khẩu breach → 400, mật khẩu mạnh → 201.
+  - Breaking: 400 của sign-up giờ có `errorCode` (`password_policy_violation`, `password_breached`) và `errors[].code` là i18n key; sign-in chuẩn hoá NFKC trước khi hash, nên mật khẩu cũ chỉ dùng ký tự tương thích (full-width…) cần reset. OpenAPI snapshot chưa tồn tại (Phase 5/6 mới thêm).
+- [x] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu). — ✅ 2026-12-13, `feat/password-reset-policy`
+  - Files: `src/modules/auth/services/account-mail.service.ts`, `src/modules/auth/services/password-rejection.ts` (dùng chung với sign-up), `src/modules/auth/controllers/auth.controller.ts`, specs
+  - Done: reset với mật khẩu breach → 400, token không bị đốt; 503 khi breach check fail-closed không chạy được; mật khẩu mới được NFKC trước khi hash.
+  - Breaking: 400 của reset giờ có `errorCode`/`errors[]` như sign-up (dùng chung `password-rejection.ts`).
+- [x] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác). — ✅ 2026-12-13, `feat/password-change-route`
+  - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, specs
+  - Done: 204; session khác bị revoke (session hiện tại giữ lại); sai mật khẩu hiện tại → 401; policy/breach cho mật khẩu mới → 400/503. OpenAPI lấy từ decorator, chưa có snapshot (Phase 5/6).
+- [x] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5). — ✅ 2026-12-13, `feat/password-changed-at`
+  - Files: `src/modules/users/entities/user.entity.ts`, `src/typeorm/migrations/1796880805000-AddPasswordChangedAt.ts`, `src/modules/users/users.repository.ts`, `src/modules/auth/handlers/password-reset.handler.ts`, `src/modules/auth/services/credentials.service.ts`, specs
+  - Done: reset và `POST /auth/password/change` ghi `password_changed_at`; rehash khi sign-in không đổi mốc này; migration thêm cột nullable cho hàng cũ.
+
+### 1B. Chống brute force
+
+- [x] **1.9** `loginAttemptsConfig` + `LoginAttemptsService`: key Redis `login:<account>:<ip>`, đếm fail, cửa sổ trượt. — ✅ 2026-12-13, `feat/login-attempts-config`
+  - Files: `src/config/login-attempts.config.ts`, `src/modules/auth/services/login-attempts.service.ts`, specs
+  - Done: spec đếm/trả `retryAfterMs`, key normalize email (NFC + lowercase) và IP (IPv6 /64); chỉ giữ `maxAttempts` mốc mới nhất; TTL = window.
+  - Env: `AUTH_LOGIN_MAX_ATTEMPTS`, `AUTH_LOGIN_WINDOW`, `AUTH_LOGIN_LOCKOUT_TTL`, `AUTH_LOGIN_BACKOFF_BASE_MS`.
+- [x] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục. — ✅ 2026-12-13, `feat/login-attempts-backoff`
+  - Files: `login-attempts.service.ts`, specs
+  - Done: chuỗi 5 fail → `blocked` với `retryAfterMs` = lockout; sau lockout reset đúng hạn; mỗi fail dưới ngưỡng trả backoff 500→1000→2000… (cap bằng window); Redis đọc/ghi/xoá lỗi → cho qua + `Logger.warn`, không log email/IP.
+- [x] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn. — ✅ 2026-12-13, `feat/login-attempts-routes`
+  - Files: `src/modules/auth/controllers/auth.controller.ts`, specs
+  - Done: `sign-in` và `token` kiểm tra khoá trước khi verify (mật khẩu đúng vẫn bị chặn), fail dưới ngưỡng trả 401 kèm `Retry-After` backoff, đạt ngưỡng trả 429 + `Retry-After`; `sign-up` và `password/forgot` bị chặn khi key đang lockout; sign-in thành công xoá bộ đếm.
+- [x] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric. — ✅ 2026-12-13, `feat/credential-stuffing`
+  - Files: `login-attempts.service.ts`, `src/config/login-attempts.config.ts`, specs
+  - Done: `stuffing:<normalized ip>` giữ các account khác nhau fail trong `AUTH_LOGIN_STUFFING_WINDOW` (mặc định 1h); đạt `AUTH_LOGIN_STUFFING_MAX_ACCOUNTS` (mặc định 10) → 429 cho sign-in/token/sign-up/password/forgot, hết hạn khi mốc cũ nhất rời cửa sổ, không gia hạn khi đang block; fail-open khi Redis lỗi; log một lần khi IP bắt đầu bị chặn, không chứa email/IP.
+
+### 1C. Audit trail + cảnh báo
+
+- [x] **1.13** Entity `SecurityEvent` + migration `SecurityEvents` (uuidv7, user_id nullable, type, ip `inet`, user_agent, metadata `jsonb`, created_at) + index. — ✅ 2026-12-13, `feat/security-events-entity`
+  - Files: `src/modules/auth/entities/security-event.entity.ts`, `src/typeorm/migrations/1796880806000-SecurityEvents.ts`, specs
+  - Done: `security_events` với FK `ON DELETE SET NULL` (giữ audit khi xoá account), index `(user_id, created_at)` và `(created_at)`; `migration:run` rồi `migration:revert` sạch trên database trống, sau revert `to_regclass('public.security_events')` là `NULL`.
+- [x] **1.14** `SecurityEventsService` + repository: `record()`, `listForUser()`, `purgeOlderThan()`. — ✅ 2026-12-13, `feat/security-events-service`
+  - Files: `src/modules/auth/services/security-events.service.ts`, `security-events.repository.ts`, specs
+  - Done: `record()` mặc định `NULL` cho cột tuỳ chọn; `redactMetadata()` thay mọi giá trị dưới key chứa `password|secret|token|hash|authorization|cookie|credential|api-key|session` bằng `[redacted]`, đệ quy object/array, Date → ISO, không sửa object gốc; spec ghi/đọc (limit mặc định 50)/purge và purge trả 0 khi `affected` null.
+- [x] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete. — ✅ 2026-12-13, `feat/security-event-emitters`
+  - Files: `src/modules/auth/events/security-events.ts`, `security-events.spec.ts`, các controller liên quan
+  - Done: `SecurityEventType` gồm 18 tên ổn định (`auth.sign_in.succeeded/failed`, `auth.sign_out(_everywhere)`, `auth.password.changed/reset`, `auth.email.changed`, `auth.mfa.enrollment_started/enrolled/enrollment_failed/verified/verification_failed/disabled`, `auth.api_key.created/revoked`, `auth.roles.changed`, `auth.account.disabled/deleted`); mọi sự kiện đi qua kênh `auth.security` bằng `emitSecurityEvent()` (không làm hỏng request, log lỗi listener không kèm payload) và mang `userId`, `ip`, `userAgent` từ request. Sign-in/token phát ok/fail (kể cả `locked_out`), sign-out/sign-out-everywhere, đổi/reset mật khẩu, đổi email, MFA enroll/verify/fail/disable, API key create/revoke và đổi role đã emit. `auth.account.disabled/deleted` có tên ổn định, sẽ được phát khi luồng disable/delete của Phase 5 (5.3/5.10) ra đời.
+- [x] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash). — ✅ 2026-12-13, `feat/security-event-listener`
+  - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `.spec.ts`, `src/config/logger.config.ts`
+  - Done: `AuthSecurityListener` nghe kênh `auth.security`, ghi đúng 1 row qua `SecurityEventsService.record()` rồi log `type`/`userId`/`ip`/`userAgent` cùng metadata đã `redactMetadata()`; logger config redact thêm `hash`, `credential`, `apiKey`, `api-key`, `session` (và `passwd`). Spec chứng minh event → 1 row, log không chứa mật khẩu/token/hash, metadata rỗng thành `null`, và lỗi ghi không chặn request.
+- [x] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h). — ✅ 2026-12-13, `feat/security-notifications`
+  - Files: `src/modules/auth/services/security-notifications.service.ts`, `.spec.ts`, `src/mail/mails/new-sign-in.mail.ts`, `.spec.ts`, `src/mail/templates/new-sign-in.html`
+  - Done: `SecurityNotificationsService.notifyNewSignIn()` gộp IP + UA thành fingerprint SHA-256 (không lưu địa chỉ/agent thô), cache `auth:new-sign-in:<userId>:<hash>` TTL 24h nên client đã cảnh báo không nhận mail lặp; client mới (IP hoặc UA khác) nhận đúng 1 mail `NewSignInMail` (subject “New sign-in to your account”, template `new-sign-in`). Gọi sau khi mật khẩu đúng ở `/auth/sign-in` và `/auth/token` (kể cả khi session còn chờ MFA); mail lỗi hoặc cache lỗi không làm hỏng sign-in (fail-open khi đọc cache). Spec: lần đầu gửi 1 mail + set TTL, cùng client trong ngày không gửi, UA khác gửi tiếp, IP/UA null dùng chung fingerprint, mail/cache lỗi.
+- [x] **1.18** Mail `account-locked`, `password-changed`, `email-changed` (tạm dùng template text, Phase 3 làm đẹp). — ✅ 2026-12-13, `feat/account-notice-mails`
+  - Files: `src/mail/mails/account-locked.mail.ts`, `password-changed.mail.ts`, `email-changed.mail.ts` (+ specs), `src/modules/auth/listeners/account-notifications.listener.ts` (+ spec), `src/modules/auth/services/security-notifications.service.ts`
+  - Done: ba mail text-only (subject + `text`, Phase 3 thay template). `AccountNotificationsListener` nghe `auth.security`: `passwordChanged`/`passwordReset` → tra account theo `userId` rồi gửi `PasswordChangedMail`; `emailChanged` → gửi `EmailChangedMail` tới địa chỉ mới; `signInFailed` với `reason: 'locked_out'` → chỉ gửi `AccountLockedMail` khi địa chỉ trong metadata thuộc một account (không biến route thành công cụ spam người lạ) và tối đa 1 mail/giờ/account (`auth:account-locked:<userId>`). Mail/cache lỗi chỉ ghi log, event emitter nuốt lỗi listener nên không ảnh hưởng request. Spec: mỗi mail render đúng nội dung, listener gọi đúng mail theo từng event, bỏ qua event thiếu account/không phải lockout/account đã mất, dedupe lockout 1 giờ.
+- [x] **1.19** Hardening đổi email: yêu cầu mật khẩu hiện tại, verify lại, báo cả địa chỉ cũ và mới, không tiết lộ email đã tồn tại. — ✅ 2026-12-13, `feat/email-change-hardening`
+  - Files: `src/modules/users/controllers/me.controller.ts` (+ spec), `src/modules/users/dto/update-email.dto.ts`, `src/modules/users/users.repository.ts` (+ spec), `src/modules/auth/services/credentials.service.ts` (+ spec), `src/modules/auth/services/security-notifications.service.ts` (+ spec), `src/modules/auth/listeners/account-notifications.listener.ts` (+ spec), `src/mail/mails/email-changed-old.mail.ts` (+ spec)
+  - Done: `PATCH /me/email` bắt buộc `currentPassword` trong DTO; sai → `401 Invalid current password` và không đụng địa chỉ (`CredentialsService.verifyCurrentPassword()` đọc hash theo `userId`, normalize NFKC như sign-in, tài khoản không có hash trả `false`). Địa chỉ đã thuộc account khác hoặc update không có row → `409 Email address unavailable`, cùng một body cho mọi trường hợp nên không lộ địa chỉ nào tồn tại. Đổi xong `UsersRepository.updateEmail()` trả `false` khi unique violation (không ném lỗi DB ra ngoài), đặt `emailVerified=false` để địa chỉ mới phải verify lại qua `/auth/email/verification`. Event `auth.email.changed` mang thêm `previousEmail`; listener gửi `EmailChangedMail` tới địa chỉ mới và `EmailChangedOldMail` (mới) tới địa chỉ cũ, bỏ qua địa chỉ cũ nếu trùng; mail lỗi chỉ ghi log. `MeController` chuyển sang `AuthModule` vì cần `CredentialsService`. Breaking change: body `PATCH /me/email` thêm `currentPassword` bắt buộc và route có thêm response `409`; `openapi.setup.spec` vẫn dựng document thành công. Spec: mật khẩu đúng/sai, verify NFKC, account không hash, 409 generic, update lỗi DB khác được ném lại, mail tới cả hai địa chỉ và dedupe khi trùng.
+- [x] **1.20** Job retention `security_events` bằng `@nestjs/schedule` + cấu hình số ngày. — ✅ 2026-12-13, `feat/security-events-retention`
+  - Files: `src/modules/auth/jobs/security-events-retention.job.ts` (+ spec), `src/config/schedule.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `src/app.module.ts`, `src/modules/auth/auth.module.ts`, `.env.example`
+  - Done: `AUTH_SECURITY_EVENTS_RETENTION_DAYS` (mặc định 90, số nguyên dương, validate lúc boot qua `envValidationSchema`) được expose qua `securityEventsRetentionConfig`. `SecurityEventsRetentionJob` chạy `@Cron(EVERY_DAY_AT_3AM)` với tên `security-events-retention`, tính cutoff `now - retentionDays*24h` rồi gọi `SecurityEventsRepository.purgeOlderThan(cutoff)` (xoá `createdAt < cutoff`); chỉ log số row đã xoá kèm cutoff khi có row, lỗi DB chỉ ghi log để lần chạy sau thử lại, không ảnh hưởng request. Spec: cutoff đúng với 90 và 7 ngày, không log khi không xoá row, nuốt lỗi `Error` và non-Error; config default/đọc env/từ chối `0`, âm, thập phân, chữ.
+
+**Gate Phase 1**: unit đầy đủ; chưa cần i18n/mail đẹp; e2e thủ công bằng curl/supertest tạm.
+
+---
+
+## Phase 2 — i18n (3–4 ngày)
+
+- [x] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale. — ✅ 2026-12-13, `feat/i18n-catalogs`
+  - Files: `src/i18n/{en,vi,pl}/{common,auth,errors,validation,mail}.json`, `src/i18n/i18n-keys.spec.ts`, `docs/i18n-keys.md`
+  - Done: quy ước `namespace.section.key` được ghi tại `docs/i18n-keys.md` (namespace = tên file, section = object lồng nhau, leaf `snake_case` cho error code và `lowerCamelCase` cho phần còn lại, placeholder `{name}`, key không đổi tên sau khi ship). Ba locale `en`/`vi`/`pl` có đủ 5 namespace; `auth`/`errors`/`validation`/`mail` rỗng (`{}`), `common` có `greeting` dịch đúng từng locale. Spec `i18n-keys.spec.ts` dùng chính loader trong `i18nOptions()` để load và xác nhận đủ locale/namespace cùng greeting từng ngôn ngữ.
+- [x] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config. — ✅ 2026-12-13, `feat/i18n-vietnamese`
+  - Files: `src/config/i18n.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `.env.example`, `docs/i18n-keys.md`
+  - Done: mặc định `I18N_SUPPORTED_LOCALES=en,vi,pl` ở cả `i18nOptions()` và `envValidationSchema`; `.env.example` và `docs/i18n-keys.md` cập nhật theo. `?lang=vi` được `QueryLocaleResolver` trả `vi` và `vi` nằm trong supported locales, nên request tiếng Việt dùng catalog `src/i18n/vi`. Spec: danh sách mặc định mới, resolver trả `vi`, override env vẫn hoạt động, default của env validation khớp.
+- [x] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...). — ✅ 2026-12-13, `feat/error-codes`
+  - Files: `src/common/constants/error-codes.ts` (+ spec), `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/services/password-rejection.ts`
+  - Done: `ErrorCode` giữ 8 mã ổn định (`invalid_credentials`, `validation_failed`, `rate_limited`, `account_locked`, `too_many_login_attempts`, `password_policy_violation`, `password_breached`, `password_check_unavailable`); key camelCase, value `snake_case`, không đổi tên sau khi ship. Controller lockout dùng `ErrorCode.tooManyLoginAttempts`, ba phản hồi mật khẩu dùng `passwordPolicyViolation`/`passwordBreached`/`passwordCheckUnavailable`; không còn chuỗi `errorCode` viết tay trong `src/` (spec vẫn dùng literal để khoá contract). Spec: pin từng giá trị wire, mã không trùng và đúng `snake_case`.
+- [x] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`. — ✅ 2026-12-13, `feat/api-error-dto`
+  - Files: `src/common/dto/api-error.dto.ts` (+ spec), `src/common/openapi/examples.ts`, `src/common/setup/openapi.setup.ts` (+ spec)
+  - Done: Zod schema `ApiError` gồm `statusCode` (400–599), `errorCode`, `message`, `details?` (mảng `{ field, code, params? }`) và `requestId`; class `ApiErrorDto` export `schema`/`Output`. `extraModels` đưa schema vào cả document admin/user ngay cả khi chưa route nào khai báo, kèm example `validationError` (có `details`) trong `openApiResponseExamples`. Spec: parse envelope có/không `details`, từ chối thiếu `requestId`, status ngoài 400–599 hoặc không nguyên, detail thiếu `field`/`code`; document sinh ra có `schemas.ApiError` đúng example.
+- [x] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`. — ✅ 2026-12-13, `feat/request-id`
+  - Files: `src/common/middleware/request-id.middleware.ts` (+ spec), `src/main.ts`, `test/request-id.e2e-spec.ts`
+  - Done: middleware giữ `x-request-id` của client khi là một token ngắn hợp lệ (dùng đúng `REQUEST_ID_PATTERN` của Observe), ngược lại sinh UUID; id do `TracerService.currentTraceId()` đã gán được ưu tiên nên header trùng trace id trong log Observe. Id gắn vào `req.requestId` và response header, `Vary` được merge thêm `Accept-Language, x-lang` mà không mất header của lớp trước (ví dụ `Origin`). Đăng ký trong `main.ts` trước security headers/CORS nên mọi response (kể cả 404/preflight) đều có. Unit spec: token hợp lệ, header lặp, token sai/thiếu, tracer ưu tiên và fallback, merge `Vary`; e2e: 200/404 có id, echo id client, thay id không hợp lệ.
+- [x] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key. — ✅ 2026-12-13, `feat/localized-zod-pipe` (envelope dùng `details[].field` theo `ApiError`, không phải `path`)
+  - Files: `src/common/pipes/localized-zod-validation.pipe.ts`, `.spec.ts`
+  - Done: `Accept-Language: vi` → message tiếng Việt, `details[].path` đúng.
+- [x] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key. — ✅ 2026-12-13, `feat/auth-zod-keys` (thêm `validation-messages.ts`; magic-link DTO tách sang `dto/magic-link.dto.ts`)
+  - Files: `src/modules/auth/dto/*.ts`
+  - Done: không còn câu tiếng Anh trong schema; unit snapshot lỗi.
+- [x] **2.8** Chuyển message Zod của DTO users sang key. — ✅ 2026-12-13, `feat/users-zod-keys` (`validation.too_small.array` cho danh sách role)
+  - Files: `src/modules/users/dto/*.ts`
+- [x] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`. — ✅ 2026-12-13, `feat/i18n-http-filter` (thêm mã lỗi HTTP chung vào `ErrorCode`; filter wire ở 2.12)
+  - Files: `src/common/filters/i18n-exception.filter.ts`, `.spec.ts`
+  - Done: 400/401/403/404/409/429 đều có message dịch.
+- [x] **2.10** Filter phần auth: map `AuthenticationError.code` → `auth.errors.<code>`, không lộ message gốc. — ✅ 2026-12-13, `feat/i18n-auth-errors` (catalog `auth.errors` cho 11 mã; `details` của auth error đi qua envelope)
+  - Files: `src/common/filters/i18n-exception.filter.ts`, spec
+- [x] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`. — ✅ 2026-12-13, `feat/i18n-throttler-errors` (named window `Retry-After-<name>` được nhân bản thành `Retry-After` chuẩn)
+  - Files: `src/common/filters/i18n-exception.filter.ts`, spec
+- [x] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller. — ✅ 2026-12-13, `feat/wire-i18n-http` (breaking: mọi lỗi HTTP trả envelope `ApiError`, message theo locale)
+  - Files: `src/app.module.ts`, `src/modules/auth/controllers/auth.controller.ts`
+  - Done: toàn bộ lỗi đi qua envelope mới; test cũ cập nhật.
+- [x] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có). — ✅ 2026-12-13, `feat/i18n-catalogs-complete` (thêm `auth.password.*` cho policy/breach và `mail.*.subject` cho 8 mail; test parity key + placeholder)
+  - Files: `src/i18n/**`, `docs/i18n-keys.md`
+  - Done: test parity key 3 locale; không key nào thiếu ở `vi/pl`.
+- [x] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5). — ✅ 2026-12-13, `feat/user-locale` (cột `locale` + migration `AddUserLocale` để sign-up lưu được ngay; 5.1 lo các cột còn lại)
+  - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, DTO
+  - Done: sign-up lấy `I18nContext.locale` của request và ghi vào `users.locale`; tài khoản tạo không kèm locale mặc định `en`; spec migration chạy `up`/`down` trên database trống.
+- [x] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`. — ✅ 2026-12-13, `feat/i18n-e2e` (parity spec sẵn có từ 2.13; thêm smoke e2e DB-free cho 400/401/429)
+  - Files: `src/i18n/i18n-keys.spec.ts`, `test/i18n.e2e-spec.ts`
+  - Done: `test/i18n.e2e-spec.ts` gửi body bị từ chối, request không credential (guard ném `AuthenticationError` như auth guard thật) và request vượt rate limit với `x-lang: vi`/`pl`, so khớp message lấy từ `I18nService`; parity spec thêm `auth.errors.missing_credentials` vào danh sách key bắt buộc.
+- [x] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README. — ✅ 2026-12-13, `feat/openapi-error-envelope`
+  - Files: controllers, `README.md`
+  - Done: `src/common/openapi/api-error-responses.ts` bọc các decorator `Api*Response` của lỗi để luôn gắn `type: ApiErrorDto`; 8 controller dùng các decorator đó; spec OpenAPI kiểm tra mọi response 4xx/5xx được ghi tài liệu tham chiếu `#/components/schemas/ApiError`; README có mục "Error responses" mô tả từng trường của envelope.
+
+**Gate Phase 2**: không còn chuỗi lỗi tiếng Anh hard-code trong `src/`; envelope thống nhất.
+
+---
+
+## Phase 3 — Email (2–3 ngày)
+
+- [ ] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý.
+  - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`
+  - Done: snapshot render 3 locale.
+- [ ] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale).
+  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`
+- [ ] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn".
+  - Files: `src/mail/templates/verify-email*.{html,txt}`
+- [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
+- [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
+  - Files: `src/mail/mails/magic-link.mail.ts`, templates
+- [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
+- [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
+- [ ] **3.8** `account-locked` html + txt (3 locale).
+- [ ] **3.9** `api-key-created` html + txt (3 locale).
+- [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
+  - Files: `src/mail/mails/*.mail.ts`, specs
+- [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.
+  - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
+  - Done: mail reset/verify hiển thị đúng giờ hết hạn; user `vi` nhận mail tiếng Việt.
+- [ ] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định.
+  - Files: `src/mail/mails/*.spec.ts`, `src/mail/templates/*.spec.ts`
+- [ ] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi.
+  - Files: `docs/security/email-deliverability.md`
+
+**Gate Phase 3**: mọi mail có `text`, locale, expiry, escape đúng; snapshot xanh.
+
+---
+
+## Phase 4 — Authorization speed (2–3 ngày, sau Phase 0)
+
+- [ ] **4.1** Thêm timing/span quanh `AuthenticationGuard` → `AuthorizationGuard` → handler (Observe hoặc interceptor tạm).
+  - Files: `src/common/interceptors/timing.interceptor.ts` (nếu cần), `docs/perf/authz-optimization.md`
+- [ ] **4.2** Chốt hướng theo 0.5; ghi rõ "staleness budget" và điều kiện rollback.
+- [ ] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s).
+  - Files: `src/modules/users/users.repository.ts`, `src/config/cache.config.ts`, specs
+  - Done: cache hit không query; miss query 1 lần.
+- [ ] **4.4** Invalidation: đổi role, disable, delete, đổi mật khẩu, reset, đổi email, sign-out-everywhere.
+  - Files: `users.repository.ts`, `users.service`/controller, `src/modules/auth/handlers/password-reset.handler.ts`, specs
+  - Done: test "role hạ → hiệu lực ngay sau invalidate".
+- [ ] **4.5** Nếu B: JWT mang `roles` + `userVersion`, kiểm tra version bằng 1 Redis GET; feature flag tắt mặc định.
+  - Files: `src/modules/auth/providers/jwt-auth.provider.ts`, `src/config/auth.config.ts`, specs
+- [ ] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id).
+  - Files: migration mới nếu thiếu index, `docs/perf/authz-optimization.md`
+- [ ] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval.
+  - Files: `src/modules/health/*` (nếu có), controllers, specs
+- [ ] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user.
+  - Files: `docs/perf/authz-optimization.md`, `test/authorization.e2e-spec.ts`
+  - Done: p95 cải thiện có số; không có test nào phụ thuộc timing.
+
+**Gate Phase 4**: có before/after; không cache deny; tài liệu hoá staleness.
+
+---
+
+## Phase 5 — Entity / DTO / migration (3–4 ngày)
+
+- [ ] **5.1** Migration `UserSecurityFields`: `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` (nullable trước).
+- [ ] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`.
+- [ ] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`).
+  - Files: `src/modules/users/entities/user.entity.ts`, `users.types.ts`, `users.repository.ts`, specs
+- [ ] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`.
+- [ ] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày.
+- [ ] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần.
+- [ ] **5.7** `.strict()` + giới hạn độ dài cho toàn bộ DTO auth; ghi chú breaking change.
+  - Files: `src/modules/auth/dto/*.ts`
+- [ ] **5.8** `.strict()` + giới hạn độ dài cho toàn bộ DTO users; pagination cursor cho `GET /users`.
+  - Files: `src/modules/users/dto/*.ts`, controller, repo, specs
+- [ ] **5.9** Hoàn thiện `ChangePasswordDto`, `DeleteAccountDto` (mật khẩu + xác nhận), `SecurityEventDto`.
+- [ ] **5.10** `DeleteAccountDto` → xoá mềm + ẩn dữ liệu + revoke session/API key + audit event (chuẩn bị GDPR/PDPD).
+- [ ] **5.11** OpenAPI: `id` meta cho mọi schema, `ApiErrorDto` cho mọi lỗi, snapshot test.
+- [ ] **5.12** Test migration: chạy trên DB trống + DB có dữ liệu mẫu; `revert` sạch; docs `docs/security/data-retention.md` (bản nháp).
+
+**Gate Phase 5**: migration idempotent theo quy trình; OpenAPI không breaking ngoài phần đã ghi chú.
+
+---
+
+## Phase 6 — E2E + CI (3–5 ngày, chạy song song từ sau Phase 1)
+
+- [ ] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`.
+  - Files: `.github/workflows/ci.yml`
+- [ ] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên.
+- [ ] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper.
+  - Files: `test/helpers/*.ts`
+- [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
+- [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
+- [ ] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn.
+- [ ] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key.
+- [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
+- [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
+- [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
+- [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
+- [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
+- [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
+- [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
+- [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
+- [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
+- [ ] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới.
+
+**Gate Phase 6**: `npm run test:e2e` chạy thật trên CI, không skip; thời gian job ≤ 10 phút.
+
+---
+
+## Phase 7 — Compliance docs (3–5 ngày)
+
+- [ ] **7.1** `docs/compliance/owasp-asvs-l2.md`: bảng `ID | control | status | evidence | owner` cho các mục áp dụng (V2, V3, V4, V5, V6, V7, V8, V9, V11, V13, V14).
+- [ ] **7.2** `docs/compliance/iso-27001-readiness.md`: map Annex A (A.5, A.8) với control trong repo/CI.
+- [ ] **7.3** `docs/compliance/soc2-readiness.md`: map TSC (CC6, CC7, CC8) + evidence.
+- [ ] **7.4** `docs/security/data-retention.md`: thời hạn user/session/token/audit/log, quy trình xoá theo yêu cầu.
+- [ ] **7.5** `docs/security/incident-response.md`: phân loại, kênh báo, SLA, runbook revoke/rotate.
+- [ ] **7.6** `docs/security/access-review.md`: quy trình review role admin/staff định kỳ, evidence từ audit log.
+- [ ] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu.
+- [ ] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ.
+- [ ] **7.9** Threat model STRIDE cho auth (sign-in, reset, MFA, API key, OIDC, passkey) + biện pháp tương ứng.
+- [ ] **7.10** Ghi chú PDPD (Nghị định 13/2023/NĐ-CP): dữ liệu cá nhân nào lưu, mục đích, thời hạn, cơ chế đồng ý/xoá.
+- [ ] **7.11** `docs/compliance/evidence-index.md`: liên kết file/CI/job cho từng control; rà lại toàn bộ lần cuối.
+
+**Gate Phase 7**: mỗi control có evidence trỏ tới file/CI thật, không chỉ mô tả.
+
+---
+
+## Biến môi trường mới
+
+| Biến                                  | Default    | Phase | Ý nghĩa                  |
+| ------------------------------------- | ---------- | ----- | ------------------------ |
+| `AUTH_PASSWORD_MIN_LENGTH`            | `12`       | 1     | Độ dài tối thiểu         |
+| `AUTH_PASSWORD_MAX_LENGTH`            | `128`      | 1     | Độ dài tối đa            |
+| `AUTH_PASSWORD_BREACH_CHECK`          | `true`     | 1     | Bật HIBP                 |
+| `AUTH_PASSWORD_BREACH_FAIL_OPEN`      | `true`     | 1     | Lỗi mạng → cho phép      |
+| `AUTH_PASSWORD_BREACH_CACHE_TTL_MS`   | `86400000` | 1     | Cache prefix             |
+| `AUTH_PASSWORD_BREACH_TIMEOUT_MS`     | `2000`     | 1     | Timeout gọi HIBP         |
+| `AUTH_LOGIN_MAX_ATTEMPTS`             | `5`        | 1     | Số fail trước backoff    |
+| `AUTH_LOGIN_LOCKOUT_TTL`              | `15m`      | 1     | Thời gian khoá tạm       |
+| `AUTH_LOGIN_BACKOFF_BASE_MS`          | `500`      | 1     | Cơ số backoff            |
+| `AUTH_SECURITY_EVENTS_RETENTION_DAYS` | `90`       | 1     | Retention audit          |
+| `AUTH_NEW_DEVICE_NOTIFY`              | `true`     | 1     | Mail đăng nhập mới       |
+| `AUTH_USER_CACHE_TTL_MS`              | `30000`    | 4     | TTL cache user (hướng A) |
+| `AUTHZ_CACHE_ENABLED`                 | `false`    | 4     | Bật/tắt cache authz      |
+| `I18N_SUPPORTED_LOCALES`              | `en,vi,pl` | 2     | Locale hỗ trợ            |
+
+## Migration dự kiến
+
+| Migration                    | Phase | Nội dung                                                                             |
+| ---------------------------- | ----- | ------------------------------------------------------------------------------------ |
+| `<ts>-SecurityEvents.ts`     | 1     | Bảng `security_events` + index                                                       |
+| `<ts>-UserSecurityFields.ts` | 5     | `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` |
+| `<ts>-ApiKeyMetadata.ts`     | 5     | `name`, `scopes`, `last_used_at`, `revoked_at`                                       |
+| `<ts>-SessionIndexes.ts`     | 4/5   | Index bổ sung nếu EXPLAIN yêu cầu                                                    |
+
+## Ma trận test theo phase
+
+| Phase | Unit                                                 | E2E                           |
+| ----- | ---------------------------------------------------- | ----------------------------- |
+| 1     | password policy, breach, login attempts, audit, mail | security + audit (6.12, 6.15) |
+| 2     | pipe, filter, catalog parity                         | i18n (6.13)                   |
+| 3     | render snapshot 3 locale                             | mail (6.14)                   |
+| 4     | cache hit/miss, invalidation                         | authorization (6.11)          |
+| 5     | repo/DTO/migration                                   | toàn bộ suite cũ vẫn xanh     |
+| 6     | —                                                    | toàn bộ suite mới             |
+| 7     | —                                                    | —                             |
+
+## Rủi ro & biện pháp
+
+| Rủi ro                                  | Biện pháp                                                                                     |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Lockout DoS (khoá tài khoản người khác) | Backoff + lockout theo `(account, IP)`, không khoá cứng toàn cục; cân nhắc CAPTCHA sau ngưỡng |
+| HIBP downtime                           | Fail-open có metric + cache prefix; fail-closed chỉ khi cấu hình                              |
+| Cache authz stale                       | TTL ≤ 30s + invalidate chủ động + test role downgrade; không cache deny                       |
+| `.strict()` làm hỏng client cũ          | Ghi chú breaking change, phát hành minor + thông báo                                          |
+| Coverage 100%                           | Mỗi bước kèm spec ngay, không để cuối phase                                                   |
+| Migration trên prod                     | Additive trước, backfill, `NOT NULL` ở release sau, test revert                               |
+| i18n thiếu key                          | Test parity 3 locale trong CI                                                                 |
+| Mail vào spam                           | SPF/DKIM/DMARC + plaintext + không tracking pixel                                             |
+
+## Quy ước commit / PR
+
+- Branch: `feat/phase-<n>-<slug>`; PR nhỏ, mỗi PR 1–3 bước.
+- Commit: Conventional Commits (`feat(auth): ...`, `fix(i18n): ...`).
+- PR description ghi: bước nào, file chính, breaking change, cách test.
+- Không merge nếu coverage tụt hoặc OpenAPI snapshot lệch chưa cập nhật.
+
+## Ghi chú triển khai
+
+- `FileTemplateEngine` tự chọn `name.<locale>.html` / `.txt`, fallback `name.html`; layout và partials cũng theo locale (`layout.vi.html`, `partials/footer.pl.html`). Không cần code chọn template.
+- `Mailable.render(data, { locale })` nhận locale; subject dịch qua `I18nService`.
+- `I18nStandardSchemaValidationPipe` dịch issue trong `validate()`, nên `exceptionFactory` nhận message đã dịch.
+- `@nestjs/authentication` không phát event; app phải emit từ controller/service (Phase 1.15).
+- `security_events` dùng Redis cho counter lockout, DB chỉ lưu audit (tránh write amplification).
+- Phase 4 chỉ bắt đầu sau khi 0.5 có kết luận; nếu chọn C thì bỏ 4.3–4.5, giữ 4.6–4.8.
+
+## Nhật ký roadmap
+
+| Ngày       | Thay đổi                                                                               | PR  |
+| ---------- | -------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Tạo roadmap 102 bước từ kế hoạch đã chốt (en + vi + pl, ASVS L2 + ISO/SOC 2 readiness) | —   |

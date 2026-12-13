@@ -1,0 +1,29 @@
+{
+  "accountLocked": {
+    "subject": "Các lần đăng nhập vào tài khoản đang tạm dừng"
+  },
+  "apiKeyCreated": {
+    "subject": "Đã tạo khóa API mới"
+  },
+  "emailChanged": {
+    "subject": "Địa chỉ email của bạn đã thay đổi"
+  },
+  "emailChangedOld": {
+    "subject": "Địa chỉ email của bạn đã thay đổi"
+  },
+  "magicLink": {
+    "subject": "Đăng nhập vào tài khoản của bạn"
+  },
+  "newSignIn": {
+    "subject": "Đăng nhập mới vào tài khoản của bạn"
+  },
+  "passwordChanged": {
+    "subject": "Mật khẩu của bạn đã thay đổi"
+  },
+  "passwordReset": {
+    "subject": "Đặt lại mật khẩu"
+  },
+  "verifyEmail": {
+    "subject": "Xác minh địa chỉ email"
+  }
+}

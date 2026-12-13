@@ -102,6 +102,28 @@ The Scalar API reference and its JSON definition are served under the configured
 
 The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
 
+### Error responses
+
+Every refused request answers with the same envelope, documented as `ApiError` in both references:
+
+```json
+{
+  "statusCode": 400,
+  "errorCode": "validation_failed",
+  "message": "The request is invalid",
+  "details": [{ "field": "email", "code": "validation.email.invalid" }],
+  "requestId": "8c0f9d2e-1a2b-4c3d-8e4f-5a6b7c8d9e0f"
+}
+```
+
+- `statusCode` repeats the HTTP status.
+- `errorCode` is stable across releases; clients match on it, never on `message`.
+- `message` is translated to the locale the request resolved to (`?lang`, `x-lang`, then `Accept-Language`).
+- `details` names the refused fields with the i18n key of each message, and the values its message fills; it is absent when the error is not about a field.
+- `requestId` is the id the response returns in `x-request-id`, so a client can quote it in a report.
+
+Every route documents this body on the error statuses it can answer. The text behind `message` and `details[].code` lives in `src/i18n`; see [`docs/i18n-keys.md`](docs/i18n-keys.md).
+
 ## Scripts
 
 | Script                     | Description                                   |
@@ -262,7 +284,7 @@ Authorization is default-deny: every handler needs `@Can(Policy, 'ability')` fro
 
 Two roles exist: `staff` can list accounts and read any account, and `admin` can do everything, including changing roles. A customer can read their own account. See the [NestJS authentication](https://docs.nestjs.com/security/authentication) and [authorization](https://docs.nestjs.com/security/authorization) docs for the package API.
 
-The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. The default storage counts in memory, per process.
+The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. Counters live in the shared cache, so instances on the same Redis count together.
 
 ## Security
 
@@ -302,7 +324,9 @@ CORS is a browser policy: other clients are not blocked by it. See the [NestJS C
 
 A client over the limit gets `429 Too Many Requests`, with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` on every response and a `Retry-After` header once blocked. Override the limits on a controller or handler with `@Throttle({ default: { limit: 5, ttl: 60000 } })`, and skip one with `@SkipThrottle()`.
 
-The default storage counts in memory, per process: with several instances each one keeps its own counters, so pass a shared `storage` (Redis, for example) to count them together. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
+Counters are kept in the shared cache by `CacheThrottlerStorage` in `src/common/cache/cache-throttler.storage.ts`, registered as the `storage` of `ThrottlerModule`. With Redis configured, every instance counts against one budget and a restart or deploy does not reset it; without Redis the cache, and therefore the counters, stay in memory per process. Each counter is stored under `throttle:<throttler>:<key>`, where the key identifies the route and the tracked client, for as long as the window or the block lasts.
+
+Reading, counting and writing a counter are separate steps, so two instances handling the same client at the same instant can both read the same count and miss a hit. That slack is acceptable for abuse protection; when every request must be counted exactly, replace the class with one built on `ioredis` and a Lua script (`INCR` plus `PEXPIRE`) that increments atomically. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
 
 ## Caching
 
@@ -314,11 +338,13 @@ The default storage counts in memory, per process: with several instances each o
 - `REDIS_URL`: optional shared fallback. When `CACHE_REDIS_URL` is empty, the cache uses this URL instead.
 - `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Without it, reads use the primary. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
 
-The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those variables is non-empty, so leaving them unset keeps the in-memory default; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
+The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those settings differs from its default, so the validated defaults that `@nestjs/config` leaves in the environment keep the in-memory cache; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
 
 Configuring `CACHE_REDIS_READ_URLS` without any of those primary settings is a startup error, because there would be nowhere to send writes.
 
 When Redis is unreachable, a read is logged and treated as a cache miss: the caller gets `undefined` instead of an exception, so the app keeps serving requests and repopulates the cache once Redis returns. Writes are dropped (and logged) in the same way. Point `CACHE_REDIS_URL` at the primary and `CACHE_REDIS_READ_URLS` at replicas so reads are spread without splitting writes.
+
+The rate limit counters of `CacheThrottlerStorage` live in this cache too, so the same settings decide whether instances share one budget: Redis does, the in-memory default does not.
 
 Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
 
