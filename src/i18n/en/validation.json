@@ -1,1 +1,9 @@
-{}
+{
+  "email": {
+    "invalid": "Enter a valid email address"
+  },
+  "failed": "The request is invalid",
+  "too_small": {
+    "string": "{path} must be at least {minimum} characters long"
+  }
+}
