@@ -157,7 +157,7 @@
 - [x] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`. — ✅ 2026-12-13, `feat/request-id`
   - Files: `src/common/middleware/request-id.middleware.ts` (+ spec), `src/main.ts`, `test/request-id.e2e-spec.ts`
   - Done: middleware giữ `x-request-id` của client khi là một token ngắn hợp lệ (dùng đúng `REQUEST_ID_PATTERN` của Observe), ngược lại sinh UUID; id do `TracerService.currentTraceId()` đã gán được ưu tiên nên header trùng trace id trong log Observe. Id gắn vào `req.requestId` và response header, `Vary` được merge thêm `Accept-Language, x-lang` mà không mất header của lớp trước (ví dụ `Origin`). Đăng ký trong `main.ts` trước security headers/CORS nên mọi response (kể cả 404/preflight) đều có. Unit spec: token hợp lệ, header lặp, token sai/thiếu, tracer ưu tiên và fallback, merge `Vary`; e2e: 200/404 có id, echo id client, thay id không hợp lệ.
-- [ ] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key.
+- [x] **2.6** Localized Zod pipe: dùng `I18nStandardSchemaValidationPipe` với `exceptionFactory`, message trong schema là key. — ✅ 2026-12-13, `feat/localized-zod-pipe` (envelope dùng `details[].field` theo `ApiError`, không phải `path`)
   - Files: `src/common/pipes/localized-zod-validation.pipe.ts`, `.spec.ts`
   - Done: `Accept-Language: vi` → message tiếng Việt, `details[].path` đúng.
 - [ ] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key.

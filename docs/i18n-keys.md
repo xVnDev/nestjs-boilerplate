@@ -42,6 +42,20 @@ Examples:
 - **Empty namespaces are valid** (`{}`), so a catalog can land before its
   strings.
 
+## Validation keys
+
+`validation.json` holds the messages of refused requests. `validation.failed`
+is the summary of every `400`; the rest name one rule of the schema.
+
+A schema names a key with `i18nIssueMessage()`: `z.email(i18nIssueMessage('validation.email.invalid'))`.
+A message that is not a key is looked up as `validation.<code>.<format>`,
+`validation.<code>.<origin>` and `validation.<code>` in turn
+(`validation.too_small.string` matches a `.min()` on a string), so a schema can
+name a key, a plain key, or nothing at all. Whichever wins, `LocalizedZodValidationPipe`
+puts it in the `details[].code` of the response, next to the dotted
+`details[].field` and the values the message interpolates in `details[].params`.
+The client renders the message from the key, so the response carries no English.
+
 ## Locales
 
 The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,vi,pl`),
