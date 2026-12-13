@@ -92,7 +92,7 @@ interface SessionResponse {
 
 /** One answer for a wrong address and a wrong password: neither reveals which. */
 const invalidCredentials = (): UnauthorizedException =>
-  new UnauthorizedException('Invalid email or password');
+  new UnauthorizedException({ errorCode: ErrorCode.invalidCredentials });
 
 /** Seconds a client should wait, for the `Retry-After` header. */
 const retryAfterSeconds = (milliseconds: number): string =>
@@ -328,7 +328,7 @@ export class AuthController {
     @CurrentUser() user: User,
   ): Promise<void> {
     if (!(await this.sessions.revoke(id, { userId: user.id }))) {
-      throw new NotFoundException('Session not found');
+      throw new NotFoundException();
     }
   }
 
@@ -453,7 +453,7 @@ export class AuthController {
     const verified = await this.verification.verify(body.token);
 
     if (!verified) {
-      throw new BadRequestException('Invalid or expired verification link');
+      throw new BadRequestException();
     }
   }
 
@@ -588,7 +588,7 @@ export class AuthController {
     );
 
     if (!result) {
-      throw new BadRequestException('Invalid or expired reset link');
+      throw new BadRequestException();
     }
 
     emitSecurityEvent(this.events, {
@@ -704,7 +704,6 @@ export class AuthController {
       {
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
         errorCode: ErrorCode.tooManyLoginAttempts,
-        message: 'Too many sign-in attempts, try again later',
       },
       HttpStatus.TOO_MANY_REQUESTS,
     );

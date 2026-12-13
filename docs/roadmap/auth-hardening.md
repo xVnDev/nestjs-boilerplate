@@ -172,7 +172,7 @@
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
 - [x] **2.11** Filter phần throttler: `ThrottlerException` → `rate_limited` + `Retry-After`. — ✅ 2026-12-13, `feat/i18n-throttler-errors` (named window `Retry-After-<name>` được nhân bản thành `Retry-After` chuẩn)
   - Files: `src/common/filters/i18n-exception.filter.ts`, spec
-- [ ] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller.
+- [x] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller. — ✅ 2026-12-13, `feat/wire-i18n-http` (breaking: mọi lỗi HTTP trả envelope `ApiError`, message theo locale)
   - Files: `src/app.module.ts`, `src/modules/auth/controllers/auth.controller.ts`
   - Done: toàn bộ lỗi đi qua envelope mới; test cũ cập nhật.
 - [ ] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có).
