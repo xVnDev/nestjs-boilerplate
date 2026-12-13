@@ -44,7 +44,7 @@ Examples:
 
 ## Locales
 
-The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,pl`),
+The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,vi,pl`),
 `I18N_DEFAULT_LOCALE` picks the fallback. Outside production a missing key
 throws; in production it falls back to the default locale so a request never
 breaks over a translation.

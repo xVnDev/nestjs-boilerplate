@@ -85,7 +85,7 @@ describe('envValidationSchema', () => {
         HTTP_CLIENT_RETRY_DELAY_MS: 200,
         HTTP_CLIENT_RETRY_MAX_DELAY_MS: 30_000,
         I18N_DEFAULT_LOCALE: 'en',
-        I18N_SUPPORTED_LOCALES: 'en,pl',
+        I18N_SUPPORTED_LOCALES: 'en,vi,pl',
         MAIL_TRANSPORT: 'file',
         MAIL_FROM: 'nestjs-boilerplate <no-reply@example.com>',
         MAIL_DIRECTORY: 'var/mail',

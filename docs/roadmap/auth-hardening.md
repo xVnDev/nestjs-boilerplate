@@ -145,9 +145,9 @@
 - [x] **2.1** Chốt quy ước key `namespace.section.key` + tạo catalog rỗng `common/auth/errors/validation/mail` cho 3 locale. — ✅ 2026-12-13, `feat/i18n-catalogs`
   - Files: `src/i18n/{en,vi,pl}/{common,auth,errors,validation,mail}.json`, `src/i18n/i18n-keys.spec.ts`, `docs/i18n-keys.md`
   - Done: quy ước `namespace.section.key` được ghi tại `docs/i18n-keys.md` (namespace = tên file, section = object lồng nhau, leaf `snake_case` cho error code và `lowerCamelCase` cho phần còn lại, placeholder `{name}`, key không đổi tên sau khi ship). Ba locale `en`/`vi`/`pl` có đủ 5 namespace; `auth`/`errors`/`validation`/`mail` rỗng (`{}`), `common` có `greeting` dịch đúng từng locale. Spec `i18n-keys.spec.ts` dùng chính loader trong `i18nOptions()` để load và xác nhận đủ locale/namespace cùng greeting từng ngôn ngữ.
-- [ ] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config.
-  - Files: `src/config/i18n.config.ts`, `.env.example`, spec
-  - Done: `?lang=vi` resolve đúng.
+- [x] **2.2** Thêm `vi` vào `I18N_SUPPORTED_LOCALES` mặc định + spec config. — ✅ 2026-12-13, `feat/i18n-vietnamese`
+  - Files: `src/config/i18n.config.ts` (+ spec), `src/config/env.validation.ts` (+ spec), `.env.example`, `docs/i18n-keys.md`
+  - Done: mặc định `I18N_SUPPORTED_LOCALES=en,vi,pl` ở cả `i18nOptions()` và `envValidationSchema`; `.env.example` và `docs/i18n-keys.md` cập nhật theo. `?lang=vi` được `QueryLocaleResolver` trả `vi` và `vi` nằm trong supported locales, nên request tiếng Việt dùng catalog `src/i18n/vi`. Spec: danh sách mặc định mới, resolver trả `vi`, override env vẫn hoạt động, default của env validation khớp.
 - [ ] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...).
   - Files: `src/common/constants/error-codes.ts`
   - Done: không còn magic string trong controller.

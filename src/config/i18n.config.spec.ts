@@ -24,12 +24,12 @@ describe('i18nConfig', () => {
     process.env = originalEnv;
   });
 
-  it('defaults to English and Polish with request resolvers', () => {
+  it('defaults to English, Vietnamese and Polish with request resolvers', () => {
     const options = i18nOptions();
 
     expect(options).toMatchObject({
       defaultLocale: 'en',
-      supportedLocales: ['en', 'pl'],
+      supportedLocales: ['en', 'vi', 'pl'],
       missingKey: 'throw',
     });
     expect(options.loader).toBeInstanceOf(JsonI18nLoader);
@@ -39,6 +39,14 @@ describe('i18nConfig', () => {
       HeaderLocaleResolver,
       AcceptLanguageLocaleResolver,
     ]);
+  });
+
+  it('resolves Vietnamese from ?lang=vi', () => {
+    const options = i18nOptions();
+    const query = options.resolvers?.[0] as QueryLocaleResolver;
+
+    expect(query.resolve({ query: { lang: 'vi' } } as never)).toBe('vi');
+    expect(options.supportedLocales).toContain('vi');
   });
 
   it('reads the locales from the environment', () => {
