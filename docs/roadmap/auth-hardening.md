@@ -86,9 +86,9 @@
   - Files: `src/modules/auth/services/account-mail.service.ts`, `src/modules/auth/services/password-rejection.ts` (dùng chung với sign-up), `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: reset với mật khẩu breach → 400, token không bị đốt; 503 khi breach check fail-closed không chạy được; mật khẩu mới được NFKC trước khi hash.
   - Breaking: 400 của reset giờ có `errorCode`/`errors[]` như sign-up (dùng chung `password-rejection.ts`).
-- [ ] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác).
-  - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `auth-response`/OpenAPI
-  - Done: 204; session khác bị revoke; sai mật khẩu hiện tại → 401.
+- [x] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác). — ✅ 2026-12-13, `feat/password-change-route`
+  - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, specs
+  - Done: 204; session khác bị revoke (session hiện tại giữ lại); sai mật khẩu hiện tại → 401; policy/breach cho mật khẩu mới → 400/503. OpenAPI lấy từ decorator, chưa có snapshot (Phase 5/6).
 - [ ] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5).
 
 ### 1B. Chống brute force

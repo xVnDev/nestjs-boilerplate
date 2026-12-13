@@ -93,19 +93,14 @@ export class UsersRepository {
   }
 
   async findCredentials(email: string): Promise<UserCredentials | undefined> {
-    const entity = await this.users
-      .createQueryBuilder('user')
-      .addSelect('user.passwordHash')
-      .where('user.email = :email', { email: normalizeEmail(email) })
-      .getOne();
+    return this.credentials('user.email = :email', {
+      email: normalizeEmail(email),
+    });
+  }
 
-    return entity
-      ? {
-          id: entity.id,
-          email: entity.email,
-          passwordHash: entity.passwordHash,
-        }
-      : undefined;
+  /** The stored hash behind a signed-in account, for a password change. */
+  async findCredentialsById(id: string): Promise<UserCredentials | undefined> {
+    return this.credentials('user.id = :id', { id });
   }
 
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
@@ -146,5 +141,25 @@ export class UsersRepository {
     const entity = await this.users.findOneBy(where);
 
     return entity ? toUser(entity) : undefined;
+  }
+
+  /** Reads a row with its hash, matched by the address or the id. */
+  private async credentials(
+    where: string,
+    parameters: Record<string, string>,
+  ): Promise<UserCredentials | undefined> {
+    const entity = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where(where, parameters)
+      .getOne();
+
+    return entity
+      ? {
+          id: entity.id,
+          email: entity.email,
+          passwordHash: entity.passwordHash,
+        }
+      : undefined;
   }
 }
