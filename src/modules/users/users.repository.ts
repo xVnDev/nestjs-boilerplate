@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { normalizeEmail } from '../../common/utils/account-email.util.js';
 import { UserEntity } from './entities/user.entity.js';
+import { UserIdentityEntity } from './entities/user-identity.entity.js';
 import type { Role, User, UserCredentials } from './users.types.js';
 
 /** Removes the password hash from a row before it leaves the module. */
@@ -28,16 +29,20 @@ export class UsersRepository {
   constructor(
     @InjectRepository(UserEntity)
     private readonly users: Repository<UserEntity>,
+    @InjectRepository(UserIdentityEntity)
+    private readonly identities: Repository<UserIdentityEntity>,
   ) {}
 
   async create(input: {
     email: string;
     passwordHash: string | null;
+    emailVerified?: boolean;
     roles?: Role[];
   }): Promise<User> {
     const entity = this.users.create({
       email: normalizeEmail(input.email),
       passwordHash: input.passwordHash,
+      emailVerified: input.emailVerified ?? false,
       roles: input.roles ?? ['customer'],
     });
 
@@ -57,6 +62,34 @@ export class UsersRepository {
 
   async findByEmail(email: string): Promise<User | undefined> {
     return this.findOne({ email: normalizeEmail(email) });
+  }
+
+  /** The account an external identity is linked to, if any. */
+  async findByIdentity(
+    provider: string,
+    subject: string,
+  ): Promise<User | undefined> {
+    const identity = await this.identities.findOneBy({ provider, subject });
+
+    return identity ? this.findById(identity.userId) : undefined;
+  }
+
+  /**
+   * Links an external identity to an account. The (provider, subject) pair is
+   * the primary key, so a second link of the same identity keeps its first
+   * owner instead of moving it.
+   */
+  async linkIdentity(
+    id: string,
+    provider: string,
+    subject: string,
+  ): Promise<User | undefined> {
+    await this.identities.upsert({ provider, subject, userId: id }, [
+      'provider',
+      'subject',
+    ]);
+
+    return this.findByIdentity(provider, subject);
   }
 
   async findCredentials(email: string): Promise<UserCredentials | undefined> {

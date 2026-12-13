@@ -177,6 +177,13 @@ export const envValidationSchema = z.object({
   AUTH_HANDOFF_TTL: z.string().regex(durationPattern).default('2m'),
   AUTH_HANDOFF_MAX_PENDING_PER_USER: z.coerce.number().int().min(1).default(5),
 
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+
+  AUTH_PASSKEY_RP_ID: z.string().default(''),
+  AUTH_PASSKEY_RP_NAME: z.string().default(''),
+  AUTH_PASSKEY_ORIGINS: z.string().default(''),
+
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   STORAGE_ROOT: z.string().default('storage'),
   STORAGE_SIGNING_KEY: z.string().default(''),

@@ -1,5 +1,7 @@
 import {
   authConfig,
+  isOidcEnabled,
+  passkeyConfig,
   sessionCookieName,
   type AuthConfig,
 } from './auth.config.js';
@@ -45,6 +47,11 @@ const envKeys = [
   'AUTH_HANDOFF_ALLOWED_REDIRECT_URIS',
   'AUTH_HANDOFF_TTL',
   'AUTH_HANDOFF_MAX_PENDING_PER_USER',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'AUTH_PASSKEY_RP_ID',
+  'AUTH_PASSKEY_RP_NAME',
+  'AUTH_PASSKEY_ORIGINS',
 ] as const;
 
 describe('authConfig', () => {
@@ -122,6 +129,66 @@ describe('authConfig', () => {
       expect(loadConfig().mfa).toBeUndefined();
     });
 
+    it('keeps Google sign-in off without its client credentials', () => {
+      expect(loadConfig().oidc).toBeUndefined();
+
+      process.env.GOOGLE_CLIENT_ID = 'client';
+
+      expect(loadConfig().oidc).toBeUndefined();
+    });
+
+    it('reports whether Google sign-in is configured', () => {
+      expect(isOidcEnabled()).toBe(false);
+
+      process.env.GOOGLE_CLIENT_ID = 'client';
+
+      expect(isOidcEnabled()).toBe(false);
+
+      process.env.GOOGLE_CLIENT_SECRET = 'secret';
+
+      expect(isOidcEnabled()).toBe(true);
+    });
+
+    it('enables Google sign-in when its client credentials are configured', () => {
+      process.env.APP_URL = 'https://api.example.com';
+      process.env.GOOGLE_CLIENT_ID = 'client';
+      process.env.GOOGLE_CLIENT_SECRET = 'secret';
+
+      expect(loadConfig().oidc).toEqual({
+        callbackUrl: 'https://api.example.com/auth/oidc/:provider/callback',
+        providers: {
+          google: {
+            issuer: 'https://accounts.google.com',
+            clientId: 'client',
+            clientSecret: 'secret',
+          },
+        },
+      });
+    });
+
+    it('binds passkeys to the app URL by default', () => {
+      process.env.APP_URL = 'https://shop.example.com';
+
+      expect(loadConfig().passkey).toEqual({
+        rpId: 'shop.example.com',
+        rpName: 'nestjs-boilerplate',
+        origins: ['https://shop.example.com'],
+      });
+    });
+
+    it('reads the passkey site from the environment', () => {
+      process.env.AUTH_PASSKEY_RP_ID = 'example.com';
+      process.env.AUTH_PASSKEY_RP_NAME = 'Cat Store';
+      process.env.AUTH_PASSKEY_ORIGINS =
+        'https://app.example.com, https://admin.example.com';
+
+      expect(passkeyConfig()).toEqual({
+        rpId: 'example.com',
+        rpName: 'Cat Store',
+        origins: ['https://app.example.com', 'https://admin.example.com'],
+      });
+    });
+
     it('reads MFA settings from the environment', () => {
       process.env.TOTP_ENCRYPTION_KEYS = 'a'.repeat(32) + ', ' + 'b'.repeat(32);
       process.env.AUTH_MFA_ISSUER = 'My App';
@@ -194,6 +261,11 @@ describe('authConfig', () => {
             maxPerEmail: 3,
             ttl: '15m',
           },
+        },
+        passkey: {
+          rpId: 'api.example.com',
+          rpName: 'nestjs-boilerplate',
+          origins: ['https://api.example.com'],
         },
       });
     });

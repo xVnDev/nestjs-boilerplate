@@ -34,6 +34,15 @@ describe('JwtAuth', () => {
     });
   });
 
+  it('challenges with the realm the api keys use', () => {
+    const provider = new JwtAuth(
+      { findById: vi.fn() } as unknown as UsersRepository,
+      { registerProvider: vi.fn() } as unknown as AuthenticationRegistry,
+    );
+
+    expect(provider.challenge()).toBe('Bearer realm="store"');
+  });
+
   it('reads the user the token was issued to', async () => {
     const users = { findById: vi.fn().mockResolvedValue(user) };
     const provider = new JwtAuth(

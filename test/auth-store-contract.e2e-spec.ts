@@ -87,6 +87,79 @@ const createTables = async (dataSource: DataSource): Promise<void> => {
       CONSTRAINT "email_tokens_pkey" PRIMARY KEY ("id")
     )
   `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."magic_links" (
+      "id" character varying(64) NOT NULL,
+      "email" character varying(320) NOT NULL,
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      "redirect_to" text,
+      CONSTRAINT "magic_links_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."magic_link_codes" (
+      "id" character varying(64) NOT NULL,
+      "key" character varying(64) NOT NULL,
+      "hash" character varying(64) NOT NULL,
+      "link_id" character varying(64) NOT NULL,
+      "email" character varying(320) NOT NULL,
+      "attempts" integer NOT NULL DEFAULT 0,
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "magic_link_codes_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."handoffs" (
+      "id" character varying(64) NOT NULL,
+      "user_id" text NOT NULL,
+      "code_challenge" character varying(255) NOT NULL,
+      "method" character varying(64),
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "handoffs_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."oidc_logins" (
+      "state" character varying(64) NOT NULL,
+      "provider" character varying(64) NOT NULL,
+      "code_verifier" character varying(128) NOT NULL,
+      "nonce" character varying(255),
+      "redirect_to" text,
+      "link_user_id" text,
+      "link_session_id" character varying(64),
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "oidc_logins_pkey" PRIMARY KEY ("state")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."passkeys" (
+      "id" character varying(255) NOT NULL,
+      "user_id" text NOT NULL,
+      "user_handle" character varying(128) NOT NULL,
+      "public_key" text NOT NULL,
+      "algorithm" character varying(16) NOT NULL,
+      "counter" bigint NOT NULL,
+      "transports" text array,
+      "created_at" timestamptz NOT NULL,
+      "last_used_at" timestamptz,
+      CONSTRAINT "passkeys_pkey" PRIMARY KEY ("id")
+    )
+  `);
+  await dataSource.query(`
+    CREATE TABLE "${SCHEMA}"."passkey_challenges" (
+      "id" character varying(64) NOT NULL,
+      "type" character varying(16) NOT NULL,
+      "user_id" text,
+      "user_handle" character varying(128),
+      "created_at" timestamptz NOT NULL,
+      "expires_at" timestamptz NOT NULL,
+      CONSTRAINT "passkey_challenges_pkey" PRIMARY KEY ("id")
+    )
+  `);
 };
 
 describe.skipIf(!isTypeormEnabled())(
@@ -101,7 +174,13 @@ describe.skipIf(!isTypeormEnabled())(
            "${SCHEMA}"."sessions",
            "${SCHEMA}"."refresh_tokens",
            "${SCHEMA}"."refresh_token_families",
-           "${SCHEMA}"."email_tokens"`,
+           "${SCHEMA}"."email_tokens",
+           "${SCHEMA}"."magic_links",
+           "${SCHEMA}"."magic_link_codes",
+           "${SCHEMA}"."handoffs",
+           "${SCHEMA}"."oidc_logins",
+           "${SCHEMA}"."passkeys",
+           "${SCHEMA}"."passkey_challenges"`,
       );
 
       const storage = {
@@ -117,11 +196,25 @@ describe.skipIf(!isTypeormEnabled())(
         sessions: store,
         refreshTokens: store,
         emailTokens: store,
+        magicLinks: store,
+        magicLinkCodes: store,
+        handoffs: store,
+        oidcStates: store,
+        passkeys: store,
       };
     };
 
     const cases = authenticationStoreContract(create, {
-      contracts: ['sessions', 'refreshTokens', 'emailTokens'],
+      contracts: [
+        'sessions',
+        'refreshTokens',
+        'emailTokens',
+        'magicLinks',
+        'magicLinkCodes',
+        'handoffs',
+        'oidcStates',
+        'passkeys',
+      ],
       concurrent: true,
       maxPending: MAX_PENDING,
     });

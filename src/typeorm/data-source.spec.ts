@@ -3,7 +3,7 @@ import dataSource, { dataSourceOptions } from './data-source.js';
 
 describe('data source', () => {
   it('lists every entity for the CLI to generate against', () => {
-    expect(dataSourceOptions().entities).toHaveLength(11);
+    expect(dataSourceOptions().entities).toHaveLength(16);
   });
 
   it('loads the migrations from the shared directory', () => {
@@ -26,6 +26,6 @@ describe('data source', () => {
   });
 
   it('exposes the connected data source the CLI loads', () => {
-    expect(dataSource.options.entities).toHaveLength(11);
+    expect(dataSource.options.entities).toHaveLength(16);
   });
 });

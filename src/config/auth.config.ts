@@ -1,4 +1,7 @@
-import type { AuthenticationModuleOptions } from '@nestjs/authentication';
+import {
+  google,
+  type AuthenticationModuleOptions,
+} from '@nestjs/authentication';
 import { registerAs } from '@nestjs/config';
 import { z } from 'zod';
 
@@ -36,6 +39,33 @@ const pageUrl = (base: string, path: string): string =>
   new URL(path, base).toString();
 
 /**
+ * Whether sign-in with Google is configured: both of its client fields set.
+ * The `oidc` block, the OIDC routes and the account linker only exist then,
+ * because the package refuses a handler without its options.
+ */
+export const isOidcEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+/**
+ * The site passkeys are bound to: its domain, the name devices show and the
+ * origins that may use them. Defaults to the app's own URL, which works on
+ * `localhost` and in development; set the three variables behind a proxy or
+ * a custom domain.
+ */
+export const passkeyConfig = (
+  env: NodeJS.ProcessEnv = process.env,
+): { rpId: string; rpName: string; origins: string[] } => {
+  const appUrl = env.APP_URL || 'http://localhost:3000';
+  const origins = list(env.AUTH_PASSKEY_ORIGINS);
+
+  return {
+    rpId: env.AUTH_PASSKEY_RP_ID || new URL(appUrl).hostname,
+    rpName: env.AUTH_PASSKEY_RP_NAME || env.APP_NAME || 'nestjs-boilerplate',
+    origins: origins.length > 0 ? origins : [appUrl],
+  };
+};
+
+/**
  * The session cookie name the package resolves from these options: the
  * configured name, or `__Host-sid` when the cookie is secure with `Path=/`
  * and no domain, `sid` otherwise.
@@ -63,10 +93,17 @@ export const sessionCookieName = (
  * The links in verification and reset mail point at `APP_URL`, because the
  * token has to come back to a page that posts it to this API.
  *
+ * Sign-in with Google is enabled by `GOOGLE_CLIENT_ID` and
+ * `GOOGLE_CLIENT_SECRET`; without them the `oidc` block is left out and only
+ * the app's own sign-in methods stay on. Passkeys are always on, bound to
+ * `APP_URL` unless `AUTH_PASSKEY_*` names another site.
+ *
  * @see https://docs.nestjs.com/security/authentication
  */
 export const authConfig = registerAs<AuthConfig>('auth', () => {
   const appUrl = process.env.APP_URL || 'http://localhost:3000';
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   return {
     allowInMemoryStorage: z
@@ -174,6 +211,23 @@ export const authConfig = registerAs<AuthConfig>('auth', () => {
           },
         }
       : {}),
+    // Sign-in with Google stays off until its client is configured.
+    ...(googleClientId && googleClientSecret
+      ? {
+          oidc: {
+            // The callback route of OidcController, registered with Google.
+            callbackUrl: `${appUrl}/auth/oidc/:provider/callback`,
+            providers: {
+              google: google({
+                clientId: googleClientId,
+                clientSecret: googleClientSecret,
+              }),
+            },
+          },
+        }
+      : {}),
+    // Passkeys: the site they belong to. On by default, bound to APP_URL.
+    passkey: passkeyConfig(),
     ...(list(process.env.TOTP_ENCRYPTION_KEYS).length > 0
       ? {
           mfa: {

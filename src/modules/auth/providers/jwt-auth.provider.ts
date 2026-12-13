@@ -21,8 +21,10 @@ export class JwtAuth extends JwtBearerProvider<User> {
     private readonly users: UsersRepository,
     registry: AuthenticationRegistry,
   ) {
-    // The key, issuer and audience come from the `accessToken` options.
-    super();
+    // The key, issuer and audience come from the `accessToken` options. The
+    // realm is the same one `ApiKeyAuth` uses, so a request without
+    // credentials gets a single `Bearer realm="store"` challenge.
+    super({ realm: 'store' });
     // Second in the chain, after SessionAuth (order 0).
     registry.registerProvider(this, { order: 1 });
   }

@@ -1,0 +1,99 @@
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  NotFoundException,
+  Param,
+  Post,
+} from '@nestjs/common';
+import { Authenticate, CurrentUser } from '@nestjs/authentication';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { ApiKeysResponseDto, CreatedApiKeyDto } from '../dto/api-key.dto.js';
+import { ApiKeyAuth } from '../providers/api-key-auth.provider.js';
+import { SessionAuth } from '../providers/session-auth.provider.js';
+import { ApiKeysRepository } from '../services/api-keys.repository.js';
+
+const ONE_YEAR = 365 * 24 * 60 * 60 * 1000;
+
+const apiKeyIdParam = {
+  name: 'id',
+  description: 'The public part of the key.',
+  example: '0123456789abcdef',
+};
+
+/**
+ * API keys, managed from the web app: long-lived secrets for scripts and
+ * partner systems, which send them as bearer tokens.
+ *
+ * The routes accept `SessionAuth` alone, so keys are managed from the web
+ * app: under `providers`, the credentials of any other provider count as
+ * none, and a leaked key can neither create more keys nor revoke its owner's.
+ */
+@Authenticate({ providers: [SessionAuth] })
+@Controller('auth/api-keys')
+export class ApiKeysController {
+  constructor(
+    private readonly apiKeys: ApiKeysRepository,
+    private readonly apiKeyAuth: ApiKeyAuth,
+  ) {}
+
+  /** Creates a key that expires in a year. The only response with the key. */
+  @Post()
+  @ApiCreatedResponse({
+    type: CreatedApiKeyDto.Output,
+    description: 'The key, shown once. The table keeps only its hash.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie.',
+  })
+  async create(@CurrentUser('id') userId: string) {
+    const { key, id, hash } = this.apiKeyAuth.generate();
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + ONE_YEAR);
+    await this.apiKeys.create({ id, userId, hash, createdAt, expiresAt });
+
+    return { id, key, createdAt, expiresAt };
+  }
+
+  /** The account's keys, oldest first, without their secrets. */
+  @Get()
+  @ApiOkResponse({
+    type: ApiKeysResponseDto.Output,
+    description: "The account's API keys, oldest first.",
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie.',
+  })
+  async list(@CurrentUser('id') userId: string) {
+    const keys = await this.apiKeys.listByUser(userId);
+
+    return keys.map(({ id, createdAt, expiresAt }) => ({
+      id,
+      createdAt,
+      expiresAt,
+    }));
+  }
+
+  /** Revokes a key from the next request on. Another account's key is a 404. */
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiParam(apiKeyIdParam)
+  @ApiNoContentResponse({ description: 'The key was revoked.' })
+  @ApiUnauthorizedResponse({
+    description: 'The request carried no valid session cookie.',
+  })
+  @ApiNotFoundResponse({ description: 'No key of this account has this id.' })
+  async revoke(@CurrentUser('id') userId: string, @Param('id') id: string) {
+    if (!(await this.apiKeys.revoke(id, userId))) {
+      throw new NotFoundException('API key not found');
+    }
+  }
+}
