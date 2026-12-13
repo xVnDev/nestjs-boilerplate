@@ -1,1 +1,14 @@
-{}
+{
+  "http": {
+    "400": "Nie można przetworzyć żądania",
+    "401": "Zaloguj się, aby kontynuować",
+    "403": "Nie masz uprawnień do wykonania tej operacji",
+    "404": "Nie znaleziono zasobu",
+    "409": "Żądanie jest sprzeczne z bieżącym stanem",
+    "422": "Żądanie ma poprawny format, ale nie można go przetworzyć",
+    "429": "Zbyt wiele żądań, spróbuj ponownie później",
+    "500": "Coś poszło nie tak po naszej stronie",
+    "503": "Usługa jest niedostępna, spróbuj ponownie później",
+    "unknown": "Żądanie nie powiodło się"
+  }
+}
