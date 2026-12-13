@@ -184,8 +184,9 @@
 - [x] **2.15** Test parity + e2e i18n smoke: validation, 401, 429 với `vi` và `pl`. — ✅ 2026-12-13, `feat/i18n-e2e` (parity spec sẵn có từ 2.13; thêm smoke e2e DB-free cho 400/401/429)
   - Files: `src/i18n/i18n-keys.spec.ts`, `test/i18n.e2e-spec.ts`
   - Done: `test/i18n.e2e-spec.ts` gửi body bị từ chối, request không credential (guard ném `AuthenticationError` như auth guard thật) và request vượt rate limit với `x-lang: vi`/`pl`, so khớp message lấy từ `I18nService`; parity spec thêm `auth.errors.missing_credentials` vào danh sách key bắt buộc.
-- [ ] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README.
+- [x] **2.16** OpenAPI: gắn `ApiErrorDto` cho các response lỗi + ghi chú envelope trong README. — ✅ 2026-12-13, `feat/openapi-error-envelope`
   - Files: controllers, `README.md`
+  - Done: `src/common/openapi/api-error-responses.ts` bọc các decorator `Api*Response` của lỗi để luôn gắn `type: ApiErrorDto`; 8 controller dùng các decorator đó; spec OpenAPI kiểm tra mọi response 4xx/5xx được ghi tài liệu tham chiếu `#/components/schemas/ApiError`; README có mục "Error responses" mô tả từng trường của envelope.
 
 **Gate Phase 2**: không còn chuỗi lỗi tiếng Anh hard-code trong `src/`; envelope thống nhất.
 

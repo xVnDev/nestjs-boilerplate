@@ -9,11 +9,11 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
-  ApiBadRequestResponse,
-  ApiOkResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiBadRequestError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import { Public } from '@nestjs/authentication';
 import { MagicLinkService, HandoffService } from '@nestjs/authentication';
 import type { Request } from 'express';
@@ -39,7 +39,7 @@ export class MagicLinkController {
   @Post('magic-link')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Magic link requested (response is generic).' })
-  @ApiBadRequestResponse({ description: 'Invalid email.' })
+  @ApiBadRequestError({ description: 'Invalid email.' })
   async request(@Body() body: MagicLinkRequestDto): Promise<{ ok: true }> {
     await this.magicLinks.create(body.email, {
       redirectTo: body.redirectTo,
@@ -53,7 +53,7 @@ export class MagicLinkController {
   @Post('magic-link/consume')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Signed in (session cookie set).' })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'Invalid, expired, or not-this-browser link.',
   })
   async consume(@Body() body: MagicLinkConsumeDto, @Req() req: Request) {
@@ -75,7 +75,7 @@ export class MagicLinkController {
   @Post('magic-link/code')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Signed in (session cookie set).' })
-  @ApiUnauthorizedResponse({ description: 'Invalid code.' })
+  @ApiUnauthorizedError({ description: 'Invalid code.' })
   async consumeCode(@Body() body: MagicLinkCodeDto, @Req() req: Request) {
     const issued = await this.magicLinks.consumeCode(body.email, body.code, {
       request: req as unknown as MagicLinkRequest,
@@ -94,7 +94,7 @@ export class MagicLinkController {
   @Post('token/code')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Token pair issued.' })
-  @ApiUnauthorizedResponse({ description: 'Invalid code.' })
+  @ApiUnauthorizedError({ description: 'Invalid code.' })
   async exchangeCode(@Body() body: MagicLinkCodeDto, @Req() req: Request) {
     try {
       const issued = await this.magicLinks.exchangeCode(body.email, body.code, {
@@ -122,7 +122,7 @@ export class MagicLinkController {
   @Post('magic-link/hand-off')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Redirect URI with one-time handoff code.' })
-  @ApiUnauthorizedResponse({ description: 'Invalid or expired link.' })
+  @ApiUnauthorizedError({ description: 'Invalid or expired link.' })
   async handOff(@Body() body: MagicLinkHandOffDto) {
     const redirect = await this.magicLinks.handOff(body.token, {
       redirectUri: body.redirectUri,
@@ -140,7 +140,7 @@ export class MagicLinkController {
   @Post('token/handoff')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Token pair issued.' })
-  @ApiUnauthorizedResponse({ description: 'Invalid handoff code/verifier.' })
+  @ApiUnauthorizedError({ description: 'Invalid handoff code/verifier.' })
   async exchangeHandoff(@Body() body: HandoffExchangeDto) {
     if (!this.handoffs) {
       throw new BadRequestException('Handoff is not configured');

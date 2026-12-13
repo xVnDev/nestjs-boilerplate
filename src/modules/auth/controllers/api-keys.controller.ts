@@ -15,11 +15,13 @@ import type { Request } from 'express';
 import {
   ApiCreatedResponse,
   ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  ApiNotFoundError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import { ApiKeysResponseDto, CreatedApiKeyDto } from '../dto/api-key.dto.js';
 import {
   SecurityEventType,
@@ -62,7 +64,7 @@ export class ApiKeysController {
     type: CreatedApiKeyDto.Output,
     description: 'The key, shown once. The table keeps only its hash.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie.',
   })
   async create(@CurrentUser('id') userId: string, @Req() request: Request) {
@@ -88,7 +90,7 @@ export class ApiKeysController {
     type: ApiKeysResponseDto.Output,
     description: "The account's API keys, oldest first.",
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie.',
   })
   async list(@CurrentUser('id') userId: string) {
@@ -107,10 +109,10 @@ export class ApiKeysController {
   @Can.Anyone()
   @ApiParam(apiKeyIdParam)
   @ApiNoContentResponse({ description: 'The key was revoked.' })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie.',
   })
-  @ApiNotFoundResponse({ description: 'No key of this account has this id.' })
+  @ApiNotFoundError({ description: 'No key of this account has this id.' })
   async revoke(
     @CurrentUser('id') userId: string,
     @Param('id') id: string,

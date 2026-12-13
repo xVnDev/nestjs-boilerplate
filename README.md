@@ -102,6 +102,28 @@ The Scalar API reference and its JSON definition are served under the configured
 
 The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
 
+### Error responses
+
+Every refused request answers with the same envelope, documented as `ApiError` in both references:
+
+```json
+{
+  "statusCode": 400,
+  "errorCode": "validation_failed",
+  "message": "The request is invalid",
+  "details": [{ "field": "email", "code": "validation.email.invalid" }],
+  "requestId": "8c0f9d2e-1a2b-4c3d-8e4f-5a6b7c8d9e0f"
+}
+```
+
+- `statusCode` repeats the HTTP status.
+- `errorCode` is stable across releases; clients match on it, never on `message`.
+- `message` is translated to the locale the request resolved to (`?lang`, `x-lang`, then `Accept-Language`).
+- `details` names the refused fields with the i18n key of each message, and the values its message fills; it is absent when the error is not about a field.
+- `requestId` is the id the response returns in `x-request-id`, so a client can quote it in a report.
+
+Every route documents this body on the error statuses it can answer. The text behind `message` and `details[].code` lives in `src/i18n`; see [`docs/i18n-keys.md`](docs/i18n-keys.md).
+
 ## Scripts
 
 | Script                     | Description                                   |

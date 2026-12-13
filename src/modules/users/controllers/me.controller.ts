@@ -11,12 +11,12 @@ import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Request } from 'express';
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
-  ApiBadRequestResponse,
-  ApiConflictResponse,
-  ApiOkResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  ApiBadRequestError,
+  ApiConflictError,
+  ApiUnauthorizedError,
+} from '../../../common/openapi/api-error-responses.js';
 import { openApiResponseExamples } from '../../../common/openapi/examples.js';
 import {
   SecurityEventType,
@@ -45,7 +45,7 @@ export class MeController {
     description: 'The account the request authenticated as.',
     example: openApiResponseExamples.user,
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
   })
   find(@CurrentUser() user: User): User {
@@ -64,14 +64,14 @@ export class MeController {
     description: 'The account with its new (unverified) email address.',
     example: openApiResponseExamples.user,
   })
-  @ApiBadRequestResponse({
+  @ApiBadRequestError({
     description: 'The body has no valid email address or no current password.',
   })
-  @ApiUnauthorizedResponse({
+  @ApiUnauthorizedError({
     description:
       'The request is not authenticated, has not completed MFA verification, or the current password is wrong.',
   })
-  @ApiConflictResponse({
+  @ApiConflictError({
     description: 'The email address cannot be used by this account.',
   })
   async updateEmail(
