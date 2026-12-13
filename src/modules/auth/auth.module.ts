@@ -14,6 +14,7 @@ import { AuthEmailVerificationHandler } from './handlers/email-verification.hand
 import { AuthPasswordResetHandler } from './handlers/password-reset.handler.js';
 import { AuthMagicLinkHandler } from './handlers/magic-link.handler.js';
 import { PasskeyAccounts } from './handlers/passkey-accounts.handler.js';
+import { SecurityEventsRetentionJob } from './jobs/security-events-retention.job.js';
 import { AccountNotificationsListener } from './listeners/account-notifications.listener.js';
 import { AuthSecurityListener } from './listeners/auth-security.listener.js';
 import { ApiKeyAuth } from './providers/api-key-auth.provider.js';
@@ -62,6 +63,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     LoginAttemptsService,
     SecurityEventsRepository,
     SecurityEventsService,
+    SecurityEventsRetentionJob,
     SecurityNotificationsService,
     AuthSecurityListener,
     AccountNotificationsListener,
