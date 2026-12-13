@@ -175,8 +175,8 @@
 - [x] **2.12** Wire global: thay `ZodValidationPipe`, thêm `APP_FILTER`, bỏ message tiếng Anh trong controller. — ✅ 2026-12-13, `feat/wire-i18n-http` (breaking: mọi lỗi HTTP trả envelope `ApiError`, message theo locale)
   - Files: `src/app.module.ts`, `src/modules/auth/controllers/auth.controller.ts`
   - Done: toàn bộ lỗi đi qua envelope mới; test cũ cập nhật.
-- [ ] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có).
-  - Files: `src/i18n/**`
+- [x] **2.13** Dịch đầy đủ catalog `en/vi/pl` cho `auth`, `errors`, `validation`, `mail` (dùng `common` hiện có). — ✅ 2026-12-13, `feat/i18n-catalogs-complete` (thêm `auth.password.*` cho policy/breach và `mail.*.subject` cho 8 mail; test parity key + placeholder)
+  - Files: `src/i18n/**`, `docs/i18n-keys.md`
   - Done: test parity key 3 locale; không key nào thiếu ở `vi/pl`.
 - [ ] **2.14** Lưu locale người dùng: lấy từ request khi sign-up, chuẩn bị cột `users.locale` (migration ở Phase 5).
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, DTO
