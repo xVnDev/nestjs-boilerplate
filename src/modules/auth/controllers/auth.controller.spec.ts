@@ -45,14 +45,18 @@ const sessionRecord: SessionRecord = {
 };
 
 const createController = () => {
-  const credentials = { register: vi.fn(), verify: vi.fn() };
+  const credentials = {
+    register: vi.fn(),
+    verify: vi.fn(),
+    changePassword: vi.fn(),
+  };
   const signInService = {
     signIn: vi.fn(),
     signOut: vi.fn(),
     signOutEverywhere: vi.fn(),
   };
   const tokens = { issue: vi.fn(), refresh: vi.fn(), revoke: vi.fn() };
-  const sessions = { list: vi.fn(), revoke: vi.fn() };
+  const sessions = { list: vi.fn(), revoke: vi.fn(), revokeAll: vi.fn() };
   const verification = { verify: vi.fn() };
   const accountMail = {
     sendVerification: vi.fn(),
@@ -391,5 +395,62 @@ describe('AuthController', () => {
     await expect(
       controller.resetPassword({ token: 'used', password: 'new password' }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('changes the password and keeps the current session', async () => {
+    const { controller, credentials, sessions } = createController();
+
+    await expect(
+      controller.changePassword(
+        {
+          currentPassword: 'correct horse',
+          newPassword: 'correct horse battery staple',
+        },
+        user,
+        sessionRecord,
+      ),
+    ).resolves.toBeUndefined();
+
+    expect(credentials.changePassword).toHaveBeenCalledWith(
+      'user',
+      'correct horse',
+      'correct horse battery staple',
+    );
+    expect(sessions.revokeAll).toHaveBeenCalledWith('user', {
+      except: 'session',
+    });
+  });
+
+  it('changes the password for a bearer client without a session', async () => {
+    const { controller, credentials, sessions } = createController();
+
+    await controller.changePassword(
+      {
+        currentPassword: 'correct horse',
+        newPassword: 'correct horse battery staple',
+      },
+      user,
+      { sub: 'user', roles: ['customer'] },
+    );
+
+    expect(credentials.changePassword).toHaveBeenCalled();
+    expect(sessions.revokeAll).toHaveBeenCalledWith('user', undefined);
+  });
+
+  it('leaves the sessions alone when the current password is wrong', async () => {
+    const { controller, credentials, sessions } = createController();
+    credentials.changePassword.mockRejectedValue(
+      new UnauthorizedException('Invalid current password'),
+    );
+
+    await expect(
+      controller.changePassword(
+        { currentPassword: 'wrong', newPassword: 'new password' },
+        user,
+        sessionRecord,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(sessions.revokeAll).not.toHaveBeenCalled();
   });
 });

@@ -26,7 +26,7 @@
 | Phase                    | Số bước | Trạng thái |
 | ------------------------ | ------- | ---------- |
 | 0 — Baseline             | 5       | 🟨         |
-| 1 — Security core        | 20      | ⬜         |
+| 1 — Security core        | 20      | 🟨         |
 | 2 — i18n                 | 16      | ⬜         |
 | 3 — Email                | 13      | ⬜         |
 | 4 — Authorization speed  | 8       | ⬜         |
@@ -66,28 +66,32 @@
 
 ### 1A. Password policy + breach check
 
-- [ ] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod.
+- [x] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod. — ✅ 2026-12-13, `feat/password-policy-config`
   - Files: `src/config/password-policy.config.ts`, `src/config/index.ts`, `src/config/env.validation.ts`, `.env.example`
   - Done: spec parse default/override/invalid.
-- [ ] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n.
+- [x] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n. — ✅ 2026-12-13, `feat/password-policy-service`
   - Files: `src/modules/auth/services/password-policy.service.ts`, `.spec.ts`
   - Done: spec biên 11/12/128/129, ký tự Unicode.
-- [ ] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`.
+- [x] **1.3** `BreachCheckService`: SHA-1 `node:crypto`, tách prefix 5 / suffix, gọi HIBP range API bằng `HttpClient`, parse `SUFFIX:COUNT`. — ✅ 2026-12-13, `feat/breach-check-service`
   - Files: `src/modules/auth/services/breach-check.service.ts`, `.spec.ts`
   - Done: spec mock 200/500/timeout, so khớp không phân biệt hoa thường.
-- [ ] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu.
+- [x] **1.4** Thêm cache Redis theo prefix (TTL cấu hình), timeout, chế độ fail-open/fail-closed, metric/log không chứa mật khẩu. — ✅ 2026-12-13, `feat/breach-check-cache`
   - Files: `breach-check.service.ts`, `breach-check.service.spec.ts`, `src/config/password-policy.config.ts`
   - Done: spec cache hit không gọi HTTP; fail-open trả `allowed`; log không có hash đầy đủ.
-- [ ] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field.
+- [x] **1.5** Nối policy vào sign-up (`CredentialsService.register`), map lỗi thành 400 + `errorCode` + chi tiết field. — ✅ 2026-12-13, `feat/sign-up-password-policy`
   - Files: `src/modules/auth/services/credentials.service.ts`, `src/modules/auth/controllers/auth.controller.ts`, specs
   - Done: e2e/unit: mật khẩu breach → 400, mật khẩu mạnh → 201.
-- [ ] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu).
-  - Files: `src/modules/auth/handlers/password-reset.handler.ts`, specs
-  - Done: reset với mật khẩu breach → 400, token không bị đốt.
-- [ ] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác).
-  - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `auth-response`/OpenAPI
-  - Done: 204; session khác bị revoke; sai mật khẩu hiện tại → 401.
-- [ ] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5).
+  - Breaking: 400 của sign-up giờ có `errorCode` (`password_policy_violation`, `password_breached`) và `errors[].code` là i18n key; sign-in chuẩn hoá NFKC trước khi hash, nên mật khẩu cũ chỉ dùng ký tự tương thích (full-width…) cần reset. OpenAPI snapshot chưa tồn tại (Phase 5/6 mới thêm).
+- [x] **1.6** Nối policy vào password reset (`AuthPasswordResetHandler` / service đổi mật khẩu). — ✅ 2026-12-13, `feat/password-reset-policy`
+  - Files: `src/modules/auth/services/account-mail.service.ts`, `src/modules/auth/services/password-rejection.ts` (dùng chung với sign-up), `src/modules/auth/controllers/auth.controller.ts`, specs
+  - Done: reset với mật khẩu breach → 400, token không bị đốt; 503 khi breach check fail-closed không chạy được; mật khẩu mới được NFKC trước khi hash.
+  - Breaking: 400 của reset giờ có `errorCode`/`errors[]` như sign-up (dùng chung `password-rejection.ts`).
+- [x] **1.7** Thêm route `POST /auth/password/change` (yêu cầu đăng nhập, xác minh mật khẩu hiện tại, policy cho mật khẩu mới, thu hồi session khác). — ✅ 2026-12-13, `feat/password-change-route`
+  - Files: `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/dto/change-password.dto.ts`, `src/modules/auth/services/credentials.service.ts`, `src/modules/users/users.repository.ts`, specs
+  - Done: 204; session khác bị revoke (session hiện tại giữ lại); sai mật khẩu hiện tại → 401; policy/breach cho mật khẩu mới → 400/503. OpenAPI lấy từ decorator, chưa có snapshot (Phase 5/6).
+- [x] **1.8** Thêm `password_changed_at` vào luồng đổi/reset (chuẩn bị cho Phase 5). — ✅ 2026-12-13, `feat/password-changed-at`
+  - Files: `src/modules/users/entities/user.entity.ts`, `src/typeorm/migrations/1796880805000-AddPasswordChangedAt.ts`, `src/modules/users/users.repository.ts`, `src/modules/auth/handlers/password-reset.handler.ts`, `src/modules/auth/services/credentials.service.ts`, specs
+  - Done: reset và `POST /auth/password/change` ghi `password_changed_at`; rehash khi sign-in không đổi mốc này; migration thêm cột nullable cho hàng cũ.
 
 ### 1B. Chống brute force
 

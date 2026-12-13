@@ -172,10 +172,22 @@ describe('UsersRepository', () => {
         users.findCredentials('missing@example.com'),
       ).resolves.toBeUndefined();
     });
+
+    it('reads the credentials of a signed-in account by id', async () => {
+      const { users, qb } = createRepository();
+      qb.getOne.mockResolvedValue(row());
+
+      await expect(users.findCredentialsById('user')).resolves.toEqual({
+        id: 'user',
+        email: 'ada@example.com',
+        passwordHash: 'scrypt$hash',
+      });
+      expect(qb.where).toHaveBeenCalledWith('user.id = :id', { id: 'user' });
+    });
   });
 
   describe('writes', () => {
-    it('stores a new password hash', async () => {
+    it('stores a new password hash without marking the password changed', async () => {
       const { users, repository } = createRepository();
 
       await users.updatePasswordHash('user', 'scrypt$new');
@@ -184,6 +196,26 @@ describe('UsersRepository', () => {
         { id: 'user' },
         { passwordHash: 'scrypt$new' },
       );
+    });
+
+    it('marks when a new password was stored', async () => {
+      const { users, repository } = createRepository();
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-13T00:00:00.000Z'));
+
+      try {
+        await users.changePassword('user', 'scrypt$new');
+
+        expect(repository.update).toHaveBeenCalledWith(
+          { id: 'user' },
+          {
+            passwordHash: 'scrypt$new',
+            passwordChangedAt: new Date('2026-12-13T00:00:00.000Z'),
+          },
+        );
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('stores a normalized address and marks it unverified', async () => {

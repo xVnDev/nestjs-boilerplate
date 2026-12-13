@@ -93,23 +93,27 @@ export class UsersRepository {
   }
 
   async findCredentials(email: string): Promise<UserCredentials | undefined> {
-    const entity = await this.users
-      .createQueryBuilder('user')
-      .addSelect('user.passwordHash')
-      .where('user.email = :email', { email: normalizeEmail(email) })
-      .getOne();
-
-    return entity
-      ? {
-          id: entity.id,
-          email: entity.email,
-          passwordHash: entity.passwordHash,
-        }
-      : undefined;
+    return this.credentials('user.email = :email', {
+      email: normalizeEmail(email),
+    });
   }
 
+  /** The stored hash behind a signed-in account, for a password change. */
+  async findCredentialsById(id: string): Promise<UserCredentials | undefined> {
+    return this.credentials('user.id = :id', { id });
+  }
+
+  /** Rehashes the same password, keeping `password_changed_at` as it was. */
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.users.update({ id }, { passwordHash });
+  }
+
+  /** Stores a new password and marks when it changed. */
+  async changePassword(id: string, passwordHash: string): Promise<void> {
+    await this.users.update(
+      { id },
+      { passwordHash, passwordChangedAt: new Date() },
+    );
   }
 
   /** A changed address is unverified until the new one proves itself. */
@@ -146,5 +150,25 @@ export class UsersRepository {
     const entity = await this.users.findOneBy(where);
 
     return entity ? toUser(entity) : undefined;
+  }
+
+  /** Reads a row with its hash, matched by the address or the id. */
+  private async credentials(
+    where: string,
+    parameters: Record<string, string>,
+  ): Promise<UserCredentials | undefined> {
+    const entity = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where(where, parameters)
+      .getOne();
+
+    return entity
+      ? {
+          id: entity.id,
+          email: entity.email,
+          passwordHash: entity.passwordHash,
+        }
+      : undefined;
   }
 }

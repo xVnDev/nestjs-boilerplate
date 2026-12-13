@@ -32,6 +32,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiServiceUnavailableResponse,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -48,6 +49,7 @@ import {
   TokenPairDto,
   UserResponseDto,
 } from '../dto/auth-response.dto.js';
+import { ChangePasswordDto } from '../dto/change-password.dto.js';
 import { EmailVerificationDto } from '../dto/email-verification.dto.js';
 import { PasswordForgotDto } from '../dto/password-forgot.dto.js';
 import { PasswordResetDto } from '../dto/password-reset.dto.js';
@@ -124,7 +126,8 @@ export class AuthController {
     headers: { 'Set-Cookie': openApiHeaders.sessionCookie },
   })
   @ApiBadRequestResponse({
-    description: 'The body has no valid email address or password.',
+    description:
+      'The body has no valid email address, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach.',
   })
   @ApiConflictResponse({
     description: 'An account with this email address already exists.',
@@ -447,6 +450,53 @@ export class AuthController {
     this.accountMail.requestPasswordReset(body.email);
   }
 
+  /**
+   * Replaces the password of the signed-in account, then ends its other
+   * sessions. The session this request used stays live, so the browser that
+   * changed the password does not have to sign in again.
+   */
+  @Post('password/change')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ default: { limit: 10, ttl: minutes(15) } })
+  @ApiNoContentResponse({
+    description:
+      'The password changed and every other session of the account ended.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'The body is incomplete, or the new password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach. The password is unchanged.',
+  })
+  @ApiUnauthorizedResponse({
+    description:
+      'The request carried no valid session cookie or access token, or the current password is wrong.',
+  })
+  @ApiServiceUnavailableResponse({
+    description:
+      'A fail-closed breach check could not run, so the password is unchanged.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many password changes from this client.',
+    headers: { 'Retry-After': openApiHeaders.retryAfter },
+  })
+  async changePassword(
+    @Body() body: ChangePasswordDto,
+    @CurrentUser() user: User,
+    @CurrentSession() session: unknown,
+  ): Promise<void> {
+    await this.credentials.changePassword(
+      user.id,
+      body.currentPassword,
+      body.newPassword,
+    );
+
+    const currentId = sessionOf(session)?.id;
+
+    await this.sessions.revokeAll(
+      user.id,
+      currentId === undefined ? undefined : { except: currentId },
+    );
+  }
+
   /** Sets a new password from a reset link, and ends the account's sessions. */
   @Public()
   @Post('password/reset')
@@ -456,7 +506,12 @@ export class AuthController {
       'The password changed and the account sessions ended. Sign in again with the new password.',
   })
   @ApiBadRequestResponse({
-    description: 'The reset token is unknown, used, or expired.',
+    description:
+      'The reset token is unknown, used, or expired, or the password does not meet the policy: too short, too long, padded with whitespace, or found in a public breach. A refused password leaves the link usable.',
+  })
+  @ApiServiceUnavailableResponse({
+    description:
+      'A fail-closed breach check could not run, so the password was not changed and the link is still usable.',
   })
   async resetPassword(@Body() body: PasswordResetDto): Promise<void> {
     const result = await this.accountMail.resetPassword(

@@ -1,4 +1,5 @@
 ﻿import { Module } from '@nestjs/common';
+import { HttpClientModule } from '@nestjs/http-client';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
 import { ApiKeysController } from './controllers/api-keys.controller.js';
@@ -16,7 +17,12 @@ import { JwtAuth } from './providers/jwt-auth.provider.js';
 import { SessionAuth } from './providers/session-auth.provider.js';
 import { AccountMailService } from './services/account-mail.service.js';
 import { ApiKeysRepository } from './services/api-keys.repository.js';
+import {
+  BreachCheckService,
+  breachRangeUrl,
+} from './services/breach-check.service.js';
 import { CredentialsService } from './services/credentials.service.js';
+import { PasswordPolicyService } from './services/password-policy.service.js';
 import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.store.js';
 
 /**
@@ -27,7 +33,12 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
  * providers use.
  */
 @Module({
-  imports: [UsersModule, TypeOrmModule.forFeature([ApiKeyEntity])],
+  imports: [
+    UsersModule,
+    TypeOrmModule.forFeature([ApiKeyEntity]),
+    // The breach lookup talks to one host only: the range API.
+    HttpClientModule.register({ baseUrl: breachRangeUrl, name: 'hibp' }),
+  ],
   controllers: [
     AuthController,
     MfaController,
@@ -37,6 +48,8 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
   ],
   providers: [
     CredentialsService,
+    PasswordPolicyService,
+    BreachCheckService,
     AccountMailService,
     SessionAuth,
     JwtAuth,
