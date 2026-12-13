@@ -8,6 +8,7 @@ import { MfaController } from './controllers/mfa.controller.js';
 import { MagicLinkController } from './controllers/magic-link.controller.js';
 import { PasskeyController } from './controllers/passkey.controller.js';
 import { ApiKeyEntity } from './entities/api-key.entity.js';
+import { SecurityEventEntity } from './entities/security-event.entity.js';
 import { AuthEmailVerificationHandler } from './handlers/email-verification.handler.js';
 import { AuthPasswordResetHandler } from './handlers/password-reset.handler.js';
 import { AuthMagicLinkHandler } from './handlers/magic-link.handler.js';
@@ -36,7 +37,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
 @Module({
   imports: [
     UsersModule,
-    TypeOrmModule.forFeature([ApiKeyEntity]),
+    TypeOrmModule.forFeature([ApiKeyEntity, SecurityEventEntity]),
     // The breach lookup talks to one host only: the range API.
     HttpClientModule.register({ baseUrl: breachRangeUrl, name: 'hibp' }),
   ],
