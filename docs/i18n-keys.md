@@ -56,6 +56,20 @@ puts it in the `details[].code` of the response, next to the dotted
 `details[].field` and the values the message interpolates in `details[].params`.
 The client renders the message from the key, so the response carries no English.
 
+## Auth and mail keys
+
+`auth.json` holds the `auth.errors.<code>` messages the filter answers with and
+the `auth.password.<rule>` messages a refused password names
+(`required`, `whitespace`, `tooShort`, `tooLong`, `breached`,
+`checkUnavailable`). The password service returns those keys, with the bounds
+in `params`, so no sentence lives in the service.
+
+`mail.json` holds the subject of each mail, under the camelCase name of its
+class: `mail.verifyEmail.subject`, `mail.passwordReset.subject`,
+`mail.accountLocked.subject`. The body of a mail is a template in
+`src/mail/templates`, not a catalog entry: it needs a layout and a
+locale-specific file, and the mail class asks the catalog for its subject only.
+
 ## Locales
 
 The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,vi,pl`),
