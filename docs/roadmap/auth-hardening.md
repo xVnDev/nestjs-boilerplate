@@ -45,7 +45,7 @@
 - [x] **0.2** Thêm script đo: `scripts/bench-auth.sh` dùng `oha` (fallback `autocannon`), nhận `BASE_URL`, cookie/token mẫu. — ✅ 2026-12-13, `feat/phase-0-bench-auth`
   - Files: `scripts/bench-auth.sh`, `package.json` (`bench:auth`)
   - Done: chạy được trên máy có `oha`, in p50/p95/p99 + lỗi.
-- [ ] **0.3** Chạy baseline với Postgres + Redis thật, ghi số p50/p95, RPS, số query/request (log TypeORM `query` tạm thời).
+- [x] **0.3** Chạy baseline với Postgres + Redis thật, ghi số p50/p95, RPS, số query/request (log TypeORM `query` tạm thời). — ✅ 2026-12-13 local, `feat/phase-0-baseline-results`; staging chưa chạy
   - Files: `docs/perf/authz-baseline.md`
   - Done: có bảng số cho 3 route, kèm commit hash + cấu hình máy.
 - [ ] **0.4** Bật `npx @nestjs/observe link`, xem span auth → authz cho 1 request, ghi thời gian từng chặng.

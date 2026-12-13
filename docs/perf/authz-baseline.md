@@ -65,40 +65,69 @@ BASE_URL=http://localhost:3000 RATE=50 DURATION=30s npm run bench:auth
 ```
 
 `scripts/bench-auth.sh` (0.2) nhận `BASE_URL`, `BENCH_COOKIE`, `BENCH_TOKEN`,
-`RATE`, `DURATION` và in p50/p95/p99, RPS, số lỗi cho từng route.
+`BENCH_EMAIL`, `BENCH_PASSWORD`, `BENCH_ROUTES`, `RATE`, `DURATION` và in
+p50/p95/p99, RPS, số lỗi cho từng route.
 
 ### Số query mỗi request
 
-Bật tạm `DATABASE_LOGGING=true`, chạy 1 request cho mỗi route, đếm số dòng
-`query:` trong log (không commit thay đổi này). Ghi vào bảng kết quả:
-
-- `/me` dự kiến 1 query (`users` by id) + 1 lần session touch (có thể gộp).
-- `/auth/sign-in` dự kiến 1 query credentials + 1 insert session.
-- `/users` dự kiến 1 query list.
+Bật `DATABASE_LOGGING=true`, chạy 1 request cho mỗi route, đếm số dòng
+`query:` trong log (không commit thay đổi này). Kết quả thật ở mục 2.
 
 ## 2. Kết quả baseline (0.3)
 
-> Chờ chạy trên PostgreSQL 18 + Redis 7 thật. Không điền số ước lượng.
+> Chạy local ngày 2026-12-13 bằng `scripts/bench-auth.sh` (autocannon). Staging
+> chưa có môi trường: dòng staging trong mục 1 vẫn để trống cho tới khi có.
 
-| Route                | Mức    | p50 (ms) | p95 (ms) | p99 (ms) | RPS | Lỗi | Query/request |
-| -------------------- | ------ | -------- | -------- | -------- | --- | --- | ------------- |
-| `GET /me`            | 10 rps | —        | —        | —        | —   | —   | —             |
-| `GET /me`            | 50 rps | —        | —        | —        | —   | —   | —             |
-| `POST /auth/sign-in` | 10 rps | —        | —        | —        | —   | —   | —             |
-| `POST /auth/sign-in` | 50 rps | —        | —        | —        | —   | —   | —             |
-| `GET /users`         | 10 rps | —        | —        | —        | —   | —   | —             |
-| `GET /users`         | 50 rps | —        | —        | —        | —   | —   | —             |
+| Route                | Mức    | p50 (ms) | p95 (ms) | p99 (ms) | RPS  | Lỗi  | Query/request |
+| -------------------- | ------ | -------- | -------- | -------- | ---- | ---- | ------------- |
+| `GET /me`            | 10 rps | 5.00     | 17.00    | 21.00    | 10.0 | 0    | 2 đọc         |
+| `GET /me`            | 50 rps | 11.00    | 31.00    | 38.00    | 50.0 | 0    | 2 đọc         |
+| `GET /users`         | 10 rps | 6.00     | 14.00    | 18.00    | 10.0 | 0    | 3 đọc         |
+| `GET /users`         | 50 rps | 14.00    | 33.00    | 36.00    | 50.0 | 0    | 3 đọc         |
+| `POST /auth/sign-in` | 5 rps  | 134.00   | 382.00   | 401.00   | 5.0  | 0    | 5 (1 ghi)     |
+| `POST /auth/sign-in` | 10 rps | 2.00     | 7.00     | 8.00     | 10.0 | 300  | 0 (429)       |
+| `POST /auth/sign-in` | 50 rps | 3.00     | 10.00    | 12.00    | 50.0 | 1500 | 0 (429)       |
+
+Số query đếm bằng `DATABASE_LOGGING=true` với đúng một request mỗi route:
+
+- `GET /me`: 1 `SELECT` phiên + 1 `SELECT` user. Thêm tối đa 1 `UPDATE
+sessions` mỗi `AUTH_SESSION_TOUCH_INTERVAL` (mặc định 1 phút) cho mỗi
+  phiên, không phải mỗi request.
+- `GET /users`: 1 `SELECT` phiên + 1 `SELECT` user của guard + 1 `SELECT`
+  danh sách.
+- `POST /auth/sign-in`: 5 query — user theo email, user theo id, MFA
+  authenticator, `INSERT sessions`, và `DELETE sessions` hết hạn (dọn dẹp của
+  package).
+
+Hai dòng sign-in 10/50 rps là **hành vi rate limit**, không phải chi phí
+sign-in: route có `@Throttle({ account: { limit: 5, ttl: 15m } })`, nên sau 5
+lần đúng tài khoản, mọi request còn lại là `429` và không chạm scrypt/DB
+(`Query/request = 0`). Dòng 5 rps chạy trên hai tài khoản mới, đúng 5 lần
+được phép mỗi tài khoản, nên đo được đường scrypt thật: p50 ~134 ms (scrypt
+`logN=17`) và p95 ~382 ms khi 4 request chạy song song trên threadpool mặc
+định của libuv.
 
 ### Cấu hình lần chạy
 
-| Trường               | Giá trị |
-| -------------------- | ------- |
-| Commit               | —       |
-| CPU / RAM            | —       |
-| Node                 | —       |
-| PostgreSQL / Redis   | —       |
-| `DATABASE_POOL_SIZE` | —       |
-| Biến môi trường khác | —       |
+| Trường               | Giá trị                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Commit               | `c4f93a5` (dev) + `scripts/bench-auth.sh` của 0.2                                                                                                                                                |
+| CPU / RAM            | AMD Ryzen 5 9600X, 6 core / 12 thread, 31.1 GB                                                                                                                                                   |
+| Node                 | 26.13.0                                                                                                                                                                                          |
+| PostgreSQL / Redis   | `postgres:18-alpine`, `redis:7-alpine` (Docker, cùng máy)                                                                                                                                        |
+| `DATABASE_POOL_SIZE` | 10 (mặc định)                                                                                                                                                                                    |
+| Biến môi trường khác | `DATABASE_ENABLED=true`, `DATABASE_URL`, `CACHE_REDIS_URL`, `JWT_SECRET` 32 ký tự, `AUTH_SESSION_COOKIE_SECURE=false`, `THROTTLE_LIMIT=1000000`, `OBSERVE_APP_KEY`/`SECRET` bật (như production) |
+
+- `THROTTLE_LIMIT` nâng lên vì cửa sổ mặc định 100 request/phút làm mọi lần
+  chạy 30 giây ở 10 rps (300 request) đều bị `429` sau giây thứ 10.
+  `THROTTLE_ACCOUNT_LIMIT` không có tác dụng với sign-in: `@Throttle()` trên
+  handler ghi đè giá trị cấu hình.
+- Mỗi dòng chạy 30 giây (trừ dòng sign-in 5 rps), không có warm-up riêng
+  (autocannon giữ đúng tốc độ). Client và server chạy chung một máy, nên số
+  tuyệt đối thấp hơn staging; dùng để so sánh trước/sau trong cùng điều kiện.
+- Seed: hai tài khoản `customer`/`staff` tạo bằng `POST /auth/sign-up`; role
+  `staff` gán bằng `UPDATE users SET roles = '{staff}'`, vì repo chưa có tài
+  khoản admin nào để gọi `PATCH /users/:id/roles` (bootstrap admin chưa có).
 
 ## 3. Observe (0.4)
 
