@@ -1,22 +1,31 @@
 import { z } from 'zod';
 
-const redisEnvKeys = [
-  'REDIS_HOST',
-  'REDIS_PORT',
-  'REDIS_USERNAME',
-  'REDIS_PASSWORD',
-  'REDIS_DB',
-  'REDIS_TLS',
-] as const;
+/**
+ * The values `envValidationSchema` gives the shared `REDIS_*` settings when the
+ * environment omits them.
+ */
+const redisEnvDefaults = {
+  REDIS_HOST: '127.0.0.1',
+  REDIS_PORT: '6379',
+  REDIS_USERNAME: '',
+  REDIS_PASSWORD: '',
+  REDIS_DB: '0',
+  REDIS_TLS: 'false',
+} as const;
 
 /**
- * Whether any Redis setting is present in the environment. Defaults are not
- * applied here: a feature that reuses this connection must only do so when the
- * app was actually configured for Redis.
+ * Whether the environment configures Redis on purpose. A feature that reuses
+ * this connection must only do so when the app was actually configured for
+ * Redis, so a setting left at its default does not count: `@nestjs/config`
+ * writes the validated defaults into `process.env`, and `REDIS_TLS="false"` is
+ * a truthy string, which would otherwise make every app look configured.
  */
 export const hasRedisConnectionConfig = (
   env: NodeJS.ProcessEnv = process.env,
-): boolean => redisEnvKeys.some((key) => Boolean(env[key]));
+): boolean =>
+  Object.entries(redisEnvDefaults).some(
+    ([key, defaultValue]) => Boolean(env[key]) && env[key] !== defaultValue,
+  );
 
 export interface RedisConnectionOptions {
   host: string;

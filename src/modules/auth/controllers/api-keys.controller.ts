@@ -8,6 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import {
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -47,6 +48,7 @@ export class ApiKeysController {
 
   /** Creates a key that expires in a year. The only response with the key. */
   @Post()
+  @Can.Anyone()
   @ApiCreatedResponse({
     type: CreatedApiKeyDto.Output,
     description: 'The key, shown once. The table keeps only its hash.',
@@ -65,6 +67,7 @@ export class ApiKeysController {
 
   /** The account's keys, oldest first, without their secrets. */
   @Get()
+  @Can.Anyone()
   @ApiOkResponse({
     type: ApiKeysResponseDto.Output,
     description: "The account's API keys, oldest first.",
@@ -85,6 +88,7 @@ export class ApiKeysController {
   /** Revokes a key from the next request on. Another account's key is a 404. */
   @Delete(':id')
   @HttpCode(204)
+  @Can.Anyone()
   @ApiParam(apiKeyIdParam)
   @ApiNoContentResponse({ description: 'The key was revoked.' })
   @ApiUnauthorizedResponse({

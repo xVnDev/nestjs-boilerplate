@@ -8,8 +8,7 @@ import {
   type SentMailQuery,
 } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
-import { createCache } from 'cache-manager';
+import { createCache, type Cache } from 'cache-manager';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -146,11 +145,9 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query(`TRUNCATE TABLE "users" CASCADE`);
     mailbox.clear();
-    // Per-route budgets (sign-up is 10 an hour, for instance) would otherwise
-    // accumulate across the tests of one run.
-    (
-      app.get(ThrottlerStorage) as ThrottlerStorageService
-    ).onApplicationShutdown();
+    // Per-route budgets (sign-up is 10 an hour, for instance) live in the
+    // cache and would otherwise accumulate across the tests of one run.
+    await app.get<Cache>(CACHE_MANAGER).clear();
   });
 
   describe('sign-up and email verification', () => {
@@ -419,6 +416,61 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
         .post('/auth/password/reset')
         .send({ token: 'not-a-token', password: NEW_PASSWORD })
         .expect(400);
+    });
+  });
+
+  describe('API keys', () => {
+    it('lets a browser session manage the keys, and refuses a key itself', async () => {
+      const { cookie } = await signUp(email('api-keys'));
+      const stranger = await signUp(email('api-keys-other'));
+
+      const created = await request(http())
+        .post('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(201);
+      expect(created.body).toMatchObject({
+        id: expect.any(String),
+        key: expect.stringMatching(/^cat_/),
+        createdAt: expect.any(String),
+        expiresAt: expect.any(String),
+      });
+
+      // The key works as a bearer token, but managing keys needs a session.
+      await request(http())
+        .get('/me')
+        .set('Authorization', `Bearer ${created.body.key}`)
+        .expect(200);
+      await request(http())
+        .get('/auth/api-keys')
+        .set('Authorization', `Bearer ${created.body.key}`)
+        .expect(401);
+
+      const listed = await request(http())
+        .get('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(listed.body.map((key: { id: string }) => key.id)).toEqual([
+        created.body.id,
+      ]);
+
+      // Another account's key is a 404, not a 403 that confirms it exists.
+      await request(http())
+        .delete(`/auth/api-keys/${created.body.id}`)
+        .set('Cookie', stranger.cookie)
+        .expect(404);
+
+      await request(http())
+        .delete(`/auth/api-keys/${created.body.id}`)
+        .set('Cookie', cookie)
+        .expect(204);
+
+      const afterRevoke = await request(http())
+        .get('/auth/api-keys')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(afterRevoke.body).toEqual([]);
+
+      await request(http()).get('/auth/api-keys').expect(401);
     });
   });
 

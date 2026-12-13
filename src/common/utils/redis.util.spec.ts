@@ -36,8 +36,27 @@ describe('hasRedisConnectionConfig', () => {
     expect(hasRedisConnectionConfig()).toBe(false);
   });
 
+  it('is false when the validated defaults are present', () => {
+    Object.assign(process.env, {
+      REDIS_HOST: '127.0.0.1',
+      REDIS_PORT: '6379',
+      REDIS_USERNAME: '',
+      REDIS_PASSWORD: '',
+      REDIS_DB: '0',
+      REDIS_TLS: 'false',
+    });
+
+    expect(hasRedisConnectionConfig()).toBe(false);
+  });
+
   it('is true as soon as one Redis setting is present', () => {
     process.env.REDIS_PORT = '6380';
+
+    expect(hasRedisConnectionConfig()).toBe(true);
+  });
+
+  it('is true when a setting differs from its default', () => {
+    process.env.REDIS_DB = '1';
 
     expect(hasRedisConnectionConfig()).toBe(true);
   });

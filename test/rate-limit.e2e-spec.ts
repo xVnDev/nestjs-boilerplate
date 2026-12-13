@@ -1,5 +1,7 @@
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { createCache } from 'cache-manager';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -10,7 +12,12 @@ describe('Rate limiting (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      // The counters live in the shared cache now, and `.env` may point it at
+      // a Redis that keeps them across tests: give every test its own.
+      .overrideProvider(CACHE_MANAGER)
+      .useValue(createCache())
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
