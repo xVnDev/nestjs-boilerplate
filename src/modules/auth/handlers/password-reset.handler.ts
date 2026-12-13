@@ -37,6 +37,6 @@ export class AuthPasswordResetHandler extends PasswordResetHandler {
   }
 
   updatePassword(userId: string, passwordHash: string): Promise<void> {
-    return this.users.updatePasswordHash(userId, passwordHash);
+    return this.users.changePassword(userId, passwordHash);
   }
 }

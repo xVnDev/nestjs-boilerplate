@@ -103,8 +103,17 @@ export class UsersRepository {
     return this.credentials('user.id = :id', { id });
   }
 
+  /** Rehashes the same password, keeping `password_changed_at` as it was. */
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.users.update({ id }, { passwordHash });
+  }
+
+  /** Stores a new password and marks when it changed. */
+  async changePassword(id: string, passwordHash: string): Promise<void> {
+    await this.users.update(
+      { id },
+      { passwordHash, passwordChangedAt: new Date() },
+    );
   }
 
   /** A changed address is unverified until the new one proves itself. */
