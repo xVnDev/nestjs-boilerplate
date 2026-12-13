@@ -27,6 +27,7 @@ import { CredentialsService } from './services/credentials.service.js';
 import { LoginAttemptsService } from './services/login-attempts.service.js';
 import { PasswordPolicyService } from './services/password-policy.service.js';
 import { SecurityEventsRepository } from './services/security-events.repository.js';
+import { SecurityNotificationsService } from './services/security-notifications.service.js';
 import { SecurityEventsService } from './services/security-events.service.js';
 import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.store.js';
 
@@ -58,6 +59,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     LoginAttemptsService,
     SecurityEventsRepository,
     SecurityEventsService,
+    SecurityNotificationsService,
     AuthSecurityListener,
     AccountMailService,
     SessionAuth,

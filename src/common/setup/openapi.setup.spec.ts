@@ -17,6 +17,7 @@ import { AuthController } from '../../modules/auth/controllers/auth.controller.j
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
 import { CredentialsService } from '../../modules/auth/services/credentials.service.js';
 import { LoginAttemptsService } from '../../modules/auth/services/login-attempts.service.js';
+import { SecurityNotificationsService } from '../../modules/auth/services/security-notifications.service.js';
 import { MeController } from '../../modules/users/controllers/me.controller.js';
 import { UsersController } from '../../modules/users/controllers/users.controller.js';
 import { UsersRepository } from '../../modules/users/users.repository.js';
@@ -87,6 +88,7 @@ class ZodAppModule {}
     { provide: EmailVerificationService, useValue: {} },
     { provide: AccountMailService, useValue: {} },
     { provide: LoginAttemptsService, useValue: {} },
+    { provide: SecurityNotificationsService, useValue: {} },
     { provide: UsersRepository, useValue: {} },
     { provide: EventEmitter2, useValue: {} },
   ],
