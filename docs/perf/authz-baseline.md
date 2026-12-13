@@ -167,7 +167,21 @@ Chọn một trong ba hướng, ghi lý do bằng số đo ở trên và "stalen
 | B     | JWT mang `roles` + `userVersion`, 1 Redis GET | Không trễ role đã đổi; phụ thuộc version |
 | C     | Không cache; chỉ giảm I/O và index            | 0                                        |
 
-**Quyết định:** chưa chốt — chờ số của 0.3.
+**Quyết định: C — không cache.** Lý do bằng số:
+
+- `/me` chỉ 2 query đọc, p95 là 17 ms ở 10 rps và 31 ms ở 50 rps. Từ 10 lên
+  50 rps p95 tăng 14 ms, chưa chạm trần DB (pool 10, mỗi request 2 query
+  ngắn), nên không có chỗ để một cache 30 giây cắt được ≥ 20% p95.
+- A thêm 30 giây staleness cho `roles`: một tài khoản bị hạ quyền vẫn giữ
+  quyền staff tới 30 giây trên mọi instance, trừ khi mọi đường ghi role đều
+  invalidate. Đổi 17–31 ms p95 hiện tại lấy rủi ro đó là lỗ.
+- B phải đổi cả token (thêm `roles`, `userVersion`) và thêm 1 Redis GET mỗi
+  request; chỉ đáng khi p95 của `/me` bị chi phối bởi DB, mà số đo chưa cho
+  thấy điều đó.
+
+**Staleness budget: 0** — quyền luôn đọc từ DB trong cùng request. Nếu Phase
+4.8 trên staging cho `/me` p95 > 100 ms, hoặc policy mới làm số query tăng,
+mở lại quyết định với cùng script và ghi before/after.
 
 Điều kiện rollback: nếu p95 của `/me` không cải thiện ≥ 20% so với baseline,
 hoặc có bất kỳ test nào phụ thuộc timing, quay lại hướng trước đó và ghi lại
