@@ -8,8 +8,7 @@ import {
   type SentMailQuery,
 } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
-import { createCache } from 'cache-manager';
+import { createCache, type Cache } from 'cache-manager';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -146,11 +145,9 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query(`TRUNCATE TABLE "users" CASCADE`);
     mailbox.clear();
-    // Per-route budgets (sign-up is 10 an hour, for instance) would otherwise
-    // accumulate across the tests of one run.
-    (
-      app.get(ThrottlerStorage) as ThrottlerStorageService
-    ).onApplicationShutdown();
+    // Per-route budgets (sign-up is 10 an hour, for instance) live in the
+    // cache and would otherwise accumulate across the tests of one run.
+    await app.get<Cache>(CACHE_MANAGER).clear();
   });
 
   describe('sign-up and email verification', () => {

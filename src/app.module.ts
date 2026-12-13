@@ -15,6 +15,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { CacheThrottlerStorage } from './common/cache/cache-throttler.storage.js';
 import { AppCacheModule } from './common/cache/cache.module.js';
 import { AuthStackModule } from './modules/auth/auth-stack.module.js';
 import {
@@ -40,11 +41,17 @@ import {
   scheduleOptions,
   storageConfig,
   storageOptions,
+  type ThrottlerConfig,
   throttlerConfig,
   typeormConfig,
 } from './config/index.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
+/** The object form of the throttler options, which is what the config returns. */
+type ThrottlerOptionsObject = Extract<ThrottlerConfig, { throttlers: unknown }>;
+
+const throttlerProvider = throttlerConfig.asProvider();
 
 @Module({
   imports: [
@@ -79,9 +86,18 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AppCacheModule,
     // Per-client rate limits: `THROTTLE_LIMIT` requests per
     // `THROTTLE_TTL_MS` window, then a block for
-    // `THROTTLE_BLOCK_DURATION_MS`. Override a route with `@Throttle()` and
-    // skip it with `@SkipThrottle()`.
-    ThrottlerModule.forRootAsync(throttlerConfig.asProvider()),
+    // `THROTTLE_BLOCK_DURATION_MS`. Counters live in the shared cache, so
+    // several instances count together and a restart keeps the budget.
+    // Override a route with `@Throttle()` and skip it with `@SkipThrottle()`.
+    ThrottlerModule.forRootAsync({
+      ...throttlerProvider,
+      // The config token from `asProvider()`, plus the cache-backed storage.
+      inject: [...throttlerProvider.inject, CacheThrottlerStorage],
+      useFactory: (
+        options: ThrottlerOptionsObject,
+        storage: CacheThrottlerStorage,
+      ): ThrottlerConfig => ({ ...options, storage }),
+    }),
     // PostgreSQL through TypeORM: registered only with a reachable database, so
     // the app boots - and the tests run - until `DATABASE_ENABLED=true`.
     ConditionalModule.registerWhen(
