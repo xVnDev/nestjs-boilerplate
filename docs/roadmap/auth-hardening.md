@@ -120,9 +120,9 @@
 - [x] **1.15** Hằng số event + emit từ các luồng: sign-in ok/fail, sign-out, sign-out-everywhere, password reset/change, email change, MFA enroll/verify/fail, API key create/revoke, role change, account disable/delete. — ✅ 2026-12-13, `feat/security-event-emitters`
   - Files: `src/modules/auth/events/security-events.ts`, `security-events.spec.ts`, các controller liên quan
   - Done: `SecurityEventType` gồm 18 tên ổn định (`auth.sign_in.succeeded/failed`, `auth.sign_out(_everywhere)`, `auth.password.changed/reset`, `auth.email.changed`, `auth.mfa.enrollment_started/enrolled/enrollment_failed/verified/verification_failed/disabled`, `auth.api_key.created/revoked`, `auth.roles.changed`, `auth.account.disabled/deleted`); mọi sự kiện đi qua kênh `auth.security` bằng `emitSecurityEvent()` (không làm hỏng request, log lỗi listener không kèm payload) và mang `userId`, `ip`, `userAgent` từ request. Sign-in/token phát ok/fail (kể cả `locked_out`), sign-out/sign-out-everywhere, đổi/reset mật khẩu, đổi email, MFA enroll/verify/fail/disable, API key create/revoke và đổi role đã emit. `auth.account.disabled/deleted` có tên ổn định, sẽ được phát khi luồng disable/delete của Phase 5 (5.3/5.10) ra đời.
-- [ ] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash).
-  - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `src/config/logger.config.ts` (nếu cần)
-  - Done: event → 1 row; test log không chứa `password`/`token`.
+- [x] **1.16** `@OnEvent()` listener ghi audit + redaction log (không log mật khẩu/token/hash). — ✅ 2026-12-13, `feat/security-event-listener`
+  - Files: `src/modules/auth/listeners/auth-security.listener.ts`, `.spec.ts`, `src/config/logger.config.ts`
+  - Done: `AuthSecurityListener` nghe kênh `auth.security`, ghi đúng 1 row qua `SecurityEventsService.record()` rồi log `type`/`userId`/`ip`/`userAgent` cùng metadata đã `redactMetadata()`; logger config redact thêm `hash`, `credential`, `apiKey`, `api-key`, `session` (và `passwd`). Spec chứng minh event → 1 row, log không chứa mật khẩu/token/hash, metadata rỗng thành `null`, và lỗi ghi không chặn request.
 - [ ] **1.17** Mail cảnh báo đăng nhập mới/thiết bị mới (gộp IP + UA, không gửi lặp trong 24h).
   - Files: `src/modules/auth/services/security-notifications.service.ts`, mail class mới, specs
   - Done: sign-in từ UA mới → gửi 1 mail; sign-in lại cùng UA → không gửi.

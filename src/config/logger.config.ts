@@ -40,5 +40,17 @@ export const loggerConfig = {
   // Spread structured params into the root JSON object.
   flattenParams: false,
   // Mask sensitive properties at any depth (case-insensitive).
-  redact: ['password', 'secret', 'token', 'authorization', 'cookie'],
+  redact: [
+    'password',
+    'passwd',
+    'secret',
+    'token',
+    'hash',
+    'authorization',
+    'cookie',
+    'credential',
+    'apiKey',
+    'api-key',
+    'session',
+  ],
 } as const satisfies ConsoleLoggerOptions;
