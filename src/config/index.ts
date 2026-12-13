@@ -10,6 +10,7 @@ export * from './event-emitter.config.js';
 export * from './http-client.config.js';
 export * from './i18n.config.js';
 export * from './logger.config.js';
+export * from './login-attempts.config.js';
 export * from './mail.config.js';
 export * from './observe.config.js';
 export * from './password-policy.config.js';

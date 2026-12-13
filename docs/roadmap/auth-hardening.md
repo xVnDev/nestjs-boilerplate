@@ -95,18 +95,19 @@
 
 ### 1B. Chống brute force
 
-- [ ] **1.9** `loginAttemptsConfig` + `LoginAttemptsService`: key Redis `login:<account>:<ip>`, đếm fail, cửa sổ trượt.
+- [x] **1.9** `loginAttemptsConfig` + `LoginAttemptsService`: key Redis `login:<account>:<ip>`, đếm fail, cửa sổ trượt. — ✅ 2026-12-13, `feat/login-attempts-config`
   - Files: `src/config/login-attempts.config.ts`, `src/modules/auth/services/login-attempts.service.ts`, specs
-  - Done: spec đếm/trả `retryAfterMs`, key normalize email.
-- [ ] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục.
+  - Done: spec đếm/trả `retryAfterMs`, key normalize email (NFC + lowercase) và IP (IPv6 /64); chỉ giữ `maxAttempts` mốc mới nhất; TTL = window.
+  - Env: `AUTH_LOGIN_MAX_ATTEMPTS`, `AUTH_LOGIN_WINDOW`, `AUTH_LOGIN_LOCKOUT_TTL`, `AUTH_LOGIN_BACKOFF_BASE_MS`.
+- [x] **1.10** Backoff tiệm tiến + lockout tạm; fail-open khi Redis lỗi (có metric), không khoá cứng toàn cục. — ✅ 2026-12-13, `feat/login-attempts-backoff`
   - Files: `login-attempts.service.ts`, specs
-  - Done: chuỗi 5 fail → 429 với `Retry-After`; sau lockout reset đúng hạn.
-- [ ] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn.
+  - Done: chuỗi 5 fail → `blocked` với `retryAfterMs` = lockout; sau lockout reset đúng hạn; mỗi fail dưới ngưỡng trả backoff 500→1000→2000… (cap bằng window); Redis đọc/ghi/xoá lỗi → cho qua + `Logger.warn`, không log email/IP.
+- [x] **1.11** Nối vào sign-in, token, sign-up, password/forgot; trả 429 thay vì 401 khi bị chặn. — ✅ 2026-12-13, `feat/login-attempts-routes`
   - Files: `src/modules/auth/controllers/auth.controller.ts`, specs
-  - Done: sign-in fail lần 6 → 429; email đúng + mật khẩu đúng vẫn bị chặn trong lockout.
-- [ ] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric.
+  - Done: `sign-in` và `token` kiểm tra khoá trước khi verify (mật khẩu đúng vẫn bị chặn), fail dưới ngưỡng trả 401 kèm `Retry-After` backoff, đạt ngưỡng trả 429 + `Retry-After`; `sign-up` và `password/forgot` bị chặn khi key đang lockout; sign-in thành công xoá bộ đếm.
+- [x] **1.12** Phát hiện credential stuffing theo IP (ngưỡng riêng, cửa sổ dài hơn) + log/metric. — ✅ 2026-12-13, `feat/credential-stuffing`
   - Files: `login-attempts.service.ts`, `src/config/login-attempts.config.ts`, specs
-  - Done: nhiều account khác nhau cùng IP vượt ngưỡng → 429.
+  - Done: `stuffing:<normalized ip>` giữ các account khác nhau fail trong `AUTH_LOGIN_STUFFING_WINDOW` (mặc định 1h); đạt `AUTH_LOGIN_STUFFING_MAX_ACCOUNTS` (mặc định 10) → 429 cho sign-in/token/sign-up/password/forgot, hết hạn khi mốc cũ nhất rời cửa sổ, không gia hạn khi đang block; fail-open khi Redis lỗi; log một lần khi IP bắt đầu bị chặn, không chứa email/IP.
 
 ### 1C. Audit trail + cảnh báo
 
