@@ -13,6 +13,10 @@ import {
   type MfaStore,
   type OidcStateStore,
   type OidcTransaction,
+  type PasskeyAlgorithm,
+  type PasskeyChallengeRecord,
+  type PasskeyRecord,
+  type PasskeyStore,
   type RefreshTokenRecord,
   type RefreshTokenStore,
   type SessionRecord,
@@ -98,6 +102,28 @@ interface OidcLoginRow {
 
 interface IdRow {
   id: string;
+}
+
+interface PasskeyRow {
+  id: string;
+  user_id: string;
+  user_handle: string;
+  public_key: string;
+  algorithm: PasskeyAlgorithm;
+  // `bigint` arrives as a string: an unsigned 32-bit counter overflows int4.
+  counter: string;
+  transports: string[] | null;
+  created_at: Date;
+  last_used_at: Date | null;
+}
+
+interface PasskeyChallengeRow {
+  id: string;
+  type: 'registration' | 'authentication';
+  user_id: string | null;
+  user_handle: string | null;
+  created_at: Date;
+  expires_at: Date;
 }
 
 interface MfaAuthenticatorRow {
@@ -190,6 +216,29 @@ const oidcLoginFrom = (row: OidcLoginRow): OidcTransaction => ({
     : {}),
 });
 
+const passkeyFrom = (row: PasskeyRow): PasskeyRecord => ({
+  id: row.id,
+  userId: row.user_id,
+  userHandle: row.user_handle,
+  publicKey: row.public_key,
+  algorithm: row.algorithm,
+  counter: Number(row.counter),
+  createdAt: row.created_at,
+  ...(row.transports ? { transports: row.transports } : {}),
+  ...(row.last_used_at ? { lastUsedAt: row.last_used_at } : {}),
+});
+
+const passkeyChallengeFrom = (
+  row: PasskeyChallengeRow,
+): PasskeyChallengeRecord => ({
+  id: row.id,
+  type: row.type,
+  createdAt: row.created_at,
+  expiresAt: row.expires_at,
+  ...(row.user_id ? { userId: row.user_id } : {}),
+  ...(row.user_handle ? { userHandle: row.user_handle } : {}),
+});
+
 const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
   secret: row.secret,
   confirmed: row.confirmed,
@@ -198,19 +247,22 @@ const totpFrom = (row: MfaAuthenticatorRow): TotpRecord => ({
 });
 
 /**
- * Sessions, refresh-token families, emailed tokens and the pending state of
- * magic-link, handoff and OIDC sign-ins in PostgreSQL.
+ * Sessions, refresh-token families, emailed tokens, the pending state of
+ * magic-link, handoff and OIDC sign-ins, and passkeys in PostgreSQL.
  *
  * Every method is one statement where the package contract requires
  * atomicity: `markRefreshTokenUsed()` is a conditional update,
- * `deleteSession()` reads the row count of its delete, and
- * `consumeEmailToken()`, `consumeMagicLink()`, `consumeHandoff()` and
- * `consumeOidcState()` are `DELETE ... RETURNING`. A refresh-token family has
+ * `deleteSession()` reads the row count of its delete,
+ * `consumeEmailToken()`, `consumeMagicLink()`, `consumeHandoff()`,
+ * `consumeOidcState()` and `consumePasskeyChallenge()` are
+ * `DELETE ... RETURNING`, and `touchPasskey()` writes a counter only when it
+ * goes up. A refresh-token family has
  * its own row, so `revokeRefreshTokenFamily()` still covers tokens saved
  * after it: their family reads as revoked when the next refresh checks.
  *
- * Expired sessions, tokens, links, handoffs and logins are dropped as new
- * ones are saved, so the tables stay bounded without a scheduled job.
+ * Expired sessions, tokens, links, handoffs, logins and passkey challenges
+ * are dropped as new ones are saved, so the tables stay bounded without a
+ * scheduled job.
  */
 @Injectable()
 export class TypeOrmAuthenticationStore
@@ -222,7 +274,8 @@ export class TypeOrmAuthenticationStore
     MagicLinkStore,
     MagicLinkCodeStore,
     HandoffStore,
-    OidcStateStore
+    OidcStateStore,
+    PasskeyStore
 {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -239,6 +292,7 @@ export class TypeOrmAuthenticationStore
       magicLinkCodes: this,
       handoffs: this,
       oidcStates: this,
+      passkeys: this,
     });
   }
 
@@ -622,6 +676,113 @@ export class TypeOrmAuthenticationStore
     return rows[0] ? oidcLoginFrom(rows[0]) : undefined;
   }
 
+  // Passkeys
+
+  async savePasskeyChallenge(record: PasskeyChallengeRecord): Promise<void> {
+    await this.dataSource.query(
+      `INSERT INTO passkey_challenges
+         (id, type, user_id, user_handle, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        record.id,
+        record.type,
+        record.userId ?? null,
+        record.userHandle ?? null,
+        record.createdAt,
+        record.expiresAt,
+      ],
+    );
+    await this.trimPending('passkey_challenges', record.createdAt);
+  }
+
+  async consumePasskeyChallenge(
+    id: string,
+  ): Promise<PasskeyChallengeRecord | undefined> {
+    // TypeORM answers a DELETE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[PasskeyChallengeRow[], number]>(
+      `DELETE FROM passkey_challenges WHERE id = $1
+        RETURNING id, type, user_id, user_handle, created_at, expires_at`,
+      [id],
+    );
+
+    return rows[0] ? passkeyChallengeFrom(rows[0]) : undefined;
+  }
+
+  async savePasskey(record: PasskeyRecord): Promise<void> {
+    // The primary key refuses a credential id that is already taken.
+    await this.dataSource.query(
+      `INSERT INTO passkeys
+         (id, user_id, user_handle, public_key, algorithm, counter, transports,
+          created_at, last_used_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        record.id,
+        record.userId,
+        record.userHandle,
+        record.publicKey,
+        record.algorithm,
+        record.counter,
+        record.transports ?? null,
+        record.createdAt,
+        record.lastUsedAt ?? null,
+      ],
+    );
+  }
+
+  async getPasskey(id: string): Promise<PasskeyRecord | undefined> {
+    const rows = await this.dataSource.query<PasskeyRow[]>(
+      `SELECT id, user_id, user_handle, public_key, algorithm,
+              counter::text AS counter, transports, created_at, last_used_at
+         FROM passkeys
+        WHERE id = $1`,
+      [id],
+    );
+
+    return rows[0] ? passkeyFrom(rows[0]) : undefined;
+  }
+
+  async listUserPasskeys(userId: string): Promise<PasskeyRecord[]> {
+    const rows = await this.dataSource.query<PasskeyRow[]>(
+      `SELECT id, user_id, user_handle, public_key, algorithm,
+              counter::text AS counter, transports, created_at, last_used_at
+         FROM passkeys
+        WHERE user_id = $1
+        ORDER BY created_at, id`,
+      [userId],
+    );
+
+    return rows.map(passkeyFrom);
+  }
+
+  async touchPasskey(
+    id: string,
+    counter: number,
+    usedAt: Date,
+  ): Promise<boolean> {
+    // One conditional write, so of two answers with counters 6 and 5 the
+    // lower one loses whichever arrives first, or 6 could be replayed.
+    // TypeORM answers an UPDATE with RETURNING as `[rows, rowCount]`.
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
+      `UPDATE passkeys
+          SET counter = $2, last_used_at = $3
+        WHERE id = $1
+          AND (counter < $2 OR (counter = 0 AND $2 = 0))
+        RETURNING id`,
+      [id, counter, usedAt],
+    );
+
+    return rows.length > 0;
+  }
+
+  async deletePasskey(id: string, userId: string): Promise<boolean> {
+    const [rows] = await this.dataSource.query<[IdRow[], number]>(
+      `DELETE FROM passkeys WHERE id = $1 AND user_id = $2 RETURNING id`,
+      [id, userId],
+    );
+
+    return rows.length > 0;
+  }
+
   // MFA
 
   async getTotp(userId: string): Promise<TotpRecord | undefined> {
@@ -775,7 +936,8 @@ export class TypeOrmAuthenticationStore
       | 'magic_links'
       | 'magic_link_codes'
       | 'handoffs'
-      | 'oidc_logins',
+      | 'oidc_logins'
+      | 'passkey_challenges',
     now: Date,
   ): Promise<void> {
     await this.dataSource.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [

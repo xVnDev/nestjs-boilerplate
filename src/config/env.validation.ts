@@ -180,6 +180,10 @@ export const envValidationSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
 
+  AUTH_PASSKEY_RP_ID: z.string().default(''),
+  AUTH_PASSKEY_RP_NAME: z.string().default(''),
+  AUTH_PASSKEY_ORIGINS: z.string().default(''),
+
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   STORAGE_ROOT: z.string().default('storage'),
   STORAGE_SIGNING_KEY: z.string().default(''),

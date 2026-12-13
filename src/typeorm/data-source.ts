@@ -13,6 +13,8 @@ import { HandoffEntity } from '../modules/auth/entities/handoff.entity.js';
 import { MagicLinkCodeEntity } from '../modules/auth/entities/magic-link-code.entity.js';
 import { MagicLinkEntity } from '../modules/auth/entities/magic-link.entity.js';
 import { OidcLoginEntity } from '../modules/auth/entities/oidc-login.entity.js';
+import { PasskeyChallengeEntity } from '../modules/auth/entities/passkey-challenge.entity.js';
+import { PasskeyEntity } from '../modules/auth/entities/passkey.entity.js';
 import {
   RefreshTokenEntity,
   RefreshTokenFamilyEntity,
@@ -54,6 +56,8 @@ export const dataSourceOptions = (): DataSourceOptions => {
       HandoffEntity,
       UserIdentityEntity,
       OidcLoginEntity,
+      PasskeyEntity,
+      PasskeyChallengeEntity,
     ],
     migrations: [migrationFiles],
     // The CLI decides when to migrate; never on an ad-hoc connection.
