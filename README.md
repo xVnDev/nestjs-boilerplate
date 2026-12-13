@@ -262,7 +262,7 @@ Authorization is default-deny: every handler needs `@Can(Policy, 'ability')` fro
 
 Two roles exist: `staff` can list accounts and read any account, and `admin` can do everything, including changing roles. A customer can read their own account. See the [NestJS authentication](https://docs.nestjs.com/security/authentication) and [authorization](https://docs.nestjs.com/security/authorization) docs for the package API.
 
-The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. The default storage counts in memory, per process.
+The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. Counters live in the shared cache, so instances on the same Redis count together.
 
 ## Security
 
@@ -302,7 +302,9 @@ CORS is a browser policy: other clients are not blocked by it. See the [NestJS C
 
 A client over the limit gets `429 Too Many Requests`, with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` on every response and a `Retry-After` header once blocked. Override the limits on a controller or handler with `@Throttle({ default: { limit: 5, ttl: 60000 } })`, and skip one with `@SkipThrottle()`.
 
-The default storage counts in memory, per process: with several instances each one keeps its own counters, so pass a shared `storage` (Redis, for example) to count them together. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
+Counters are kept in the shared cache by `CacheThrottlerStorage` in `src/common/cache/cache-throttler.storage.ts`, registered as the `storage` of `ThrottlerModule`. With Redis configured, every instance counts against one budget and a restart or deploy does not reset it; without Redis the cache, and therefore the counters, stay in memory per process. Each counter is stored under `throttle:<throttler>:<key>`, where the key identifies the route and the tracked client, for as long as the window or the block lasts.
+
+Reading, counting and writing a counter are separate steps, so two instances handling the same client at the same instant can both read the same count and miss a hit. That slack is acceptable for abuse protection; when every request must be counted exactly, replace the class with one built on `ioredis` and a Lua script (`INCR` plus `PEXPIRE`) that increments atomically. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
 
 ## Caching
 
@@ -319,6 +321,8 @@ The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a U
 Configuring `CACHE_REDIS_READ_URLS` without any of those primary settings is a startup error, because there would be nowhere to send writes.
 
 When Redis is unreachable, a read is logged and treated as a cache miss: the caller gets `undefined` instead of an exception, so the app keeps serving requests and repopulates the cache once Redis returns. Writes are dropped (and logged) in the same way. Point `CACHE_REDIS_URL` at the primary and `CACHE_REDIS_READ_URLS` at replicas so reads are spread without splitting writes.
+
+The rate limit counters of `CacheThrottlerStorage` live in this cache too, so the same settings decide whether instances share one budget: Redis does, the in-memory default does not.
 
 Inject `CACHE_MANAGER` (or the `Cache` class) to `get()`, `set()` and `del()` entries, and bind `CacheInterceptor` with `@UseInterceptors()` to cache `GET` responses. Override the key or TTL per route with `@CacheKey()` and `@CacheTTL()`. See the [NestJS caching docs](https://docs.nestjs.com/data/caching) for stores and interceptors.
 
