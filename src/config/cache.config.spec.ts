@@ -191,6 +191,21 @@ describe('cacheConfig', () => {
     expect(loadConfig()).not.toHaveProperty('stores');
   });
 
+  it('keeps the in-memory store when the shared settings are at their defaults', () => {
+    // What `@nestjs/config` leaves in `process.env` when the app runs without
+    // a `.env` file: the settings exist, but nothing was configured.
+    Object.assign(process.env, {
+      REDIS_HOST: '127.0.0.1',
+      REDIS_PORT: '6379',
+      REDIS_USERNAME: '',
+      REDIS_PASSWORD: '',
+      REDIS_DB: '0',
+      REDIS_TLS: 'false',
+    });
+
+    expect(loadConfig()).not.toHaveProperty('stores');
+  });
+
   it('rejects a negative TTL', () => {
     process.env.CACHE_TTL_MS = '-1';
 

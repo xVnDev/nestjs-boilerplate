@@ -316,7 +316,7 @@ Reading, counting and writing a counter are separate steps, so two instances han
 - `REDIS_URL`: optional shared fallback. When `CACHE_REDIS_URL` is empty, the cache uses this URL instead.
 - `CACHE_REDIS_READ_URLS`: optional comma-separated list of read-only replica URLs. Every read starts at the next healthy replica (round-robin), so hits spread evenly and each request reads from one replica. Without it, reads use the primary. Replicas are copies of the primary, so a miss is answered by the primary instead of walking every replica. Only an unreachable replica is skipped, for a 30-second cooldown. Writes, deletes and clears only ever reach the primary; replicas follow it through Redis replication.
 
-The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those variables is non-empty, so leaving them unset keeps the in-memory default; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
+The primary is resolved in this order: `CACHE_REDIS_URL` → `REDIS_URL` → a URL built from the shared settings (`REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS`). The last step only applies when at least one of those settings differs from its default, so the validated defaults that `@nestjs/config` leaves in the environment keep the in-memory cache; it builds `rediss://` when `REDIS_TLS=true` and includes the database in the path.
 
 Configuring `CACHE_REDIS_READ_URLS` without any of those primary settings is a startup error, because there would be nowhere to send writes.
 
