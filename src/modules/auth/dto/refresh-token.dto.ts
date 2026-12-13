@@ -1,13 +1,18 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+import { validationMessages } from '../../../common/dto/validation-messages.js';
 import { openApiExamples } from '../../../common/openapi/examples.js';
 
 const refreshTokenSchema = z.object({
-  refreshToken: z.string().min(1).max(512).meta({
-    description:
-      'The refresh token from a previous `POST /auth/token` or refresh response.',
-    example: openApiExamples.refreshToken,
-  }),
+  refreshToken: z
+    .string()
+    .min(1, validationMessages.tooShort)
+    .max(512, validationMessages.tooLong)
+    .meta({
+      description:
+        'The refresh token from a previous `POST /auth/token` or refresh response.',
+      example: openApiExamples.refreshToken,
+    }),
 });
 
 /** What `POST /auth/token/refresh` accepts. */
