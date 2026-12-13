@@ -1,0 +1,50 @@
+# i18n keys
+
+Every user-facing string lives in a catalog under `src/i18n/<locale>/<namespace>.json`.
+The file name is the first segment of the key: `en/auth.json` holds the keys
+under `auth.*`, so its JSON never repeats `auth` at the root.
+
+## Convention
+
+```
+namespace.section.key
+```
+
+- **namespace**: the catalog file (`common`, `auth`, `errors`, `validation`,
+  `mail`).
+- **section**: the nested objects inside the file. A section groups the strings
+  of one screen or one rule (`auth.password`, `errors.http`).
+- **key**: the leaf. Error codes stay in `snake_case` so they match the
+  `errorCode` of a response (`errors.auth.invalid_credentials`); every other
+  segment is `lowerCamelCase` (`mail.verifyEmail.subject`).
+
+Examples:
+
+| Key                        | File              | Meaning                          |
+| -------------------------- | ----------------- | -------------------------------- |
+| `common.greeting`          | `common.json`     | greeting with a `{name}` slot    |
+| `auth.password.tooShort`   | `auth.json`       | password policy message          |
+| `errors.http.401`          | `errors.json`     | message for a `401` response     |
+| `validation.email.invalid` | `validation.json` | Zod message for an email field   |
+| `mail.verifyEmail.subject` | `mail.json`       | subject of the verification mail |
+
+## Rules
+
+- **Stable keys**: a key is never renamed once a release ships it; add a new key
+  instead. The `errorCode` of a response and the catalog keys move together.
+- **Placeholders** use `{name}` and are filled by `I18nService#t(key, params)`.
+  A key and its placeholders are one contract: changing the placeholders means
+  adding a new key.
+- **No English in code**: a schema, filter or mail class names a key, it does
+  not carry a sentence.
+- **Every locale has every namespace.** `en` is the default; `vi` and `pl` must
+  hold the same keys. A parity spec fails the build when one is missing.
+- **Empty namespaces are valid** (`{}`), so a catalog can land before its
+  strings.
+
+## Locales
+
+The supported list comes from `I18N_SUPPORTED_LOCALES` (default `en,pl`),
+`I18N_DEFAULT_LOCALE` picks the fallback. Outside production a missing key
+throws; in production it falls back to the default locale so a request never
+breaks over a translation.
