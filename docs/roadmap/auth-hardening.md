@@ -26,7 +26,7 @@
 | Phase                    | Số bước | Trạng thái |
 | ------------------------ | ------- | ---------- |
 | 0 — Baseline             | 5       | 🟨         |
-| 1 — Security core        | 20      | ⬜         |
+| 1 — Security core        | 20      | 🟨         |
 | 2 — i18n                 | 16      | ⬜         |
 | 3 — Email                | 13      | ⬜         |
 | 4 — Authorization speed  | 8       | ⬜         |
@@ -66,7 +66,7 @@
 
 ### 1A. Password policy + breach check
 
-- [ ] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod.
+- [x] **1.1** Tạo `passwordPolicyConfig` (`registerAs`) với default an toàn + schema Zod. — ✅ 2026-12-13, `feat/password-policy-config`
   - Files: `src/config/password-policy.config.ts`, `src/config/index.ts`, `src/config/env.validation.ts`, `.env.example`
   - Done: spec parse default/override/invalid.
 - [ ] **1.2** `PasswordPolicyService` phần cơ bản: min/max length, NFKC, từ chối khoảng trắng đầu/cuối, trả lỗi theo key i18n.

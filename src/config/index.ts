@@ -12,6 +12,7 @@ export * from './i18n.config.js';
 export * from './logger.config.js';
 export * from './mail.config.js';
 export * from './observe.config.js';
+export * from './password-policy.config.js';
 export * from './queue.config.js';
 export * from './schedule.config.js';
 export * from './security.config.js';
