@@ -12,6 +12,7 @@
     "string": "At most {maximum} characters long"
   },
   "too_small": {
+    "array": "Choose at least {minimum} item(s)",
     "string": "At least {minimum} characters long"
   },
   "url": {

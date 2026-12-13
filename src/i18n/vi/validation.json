@@ -12,6 +12,7 @@
     "string": "Tối đa {maximum} ký tự"
   },
   "too_small": {
+    "array": "Chọn ít nhất {minimum} mục",
     "string": "Ít nhất {minimum} ký tự"
   },
   "url": {

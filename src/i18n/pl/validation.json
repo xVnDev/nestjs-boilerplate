@@ -12,6 +12,7 @@
     "string": "Maksymalnie {maximum} znaków"
   },
   "too_small": {
+    "array": "Wybierz co najmniej {minimum} pozycji",
     "string": "Co najmniej {minimum} znaków"
   },
   "url": {

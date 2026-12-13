@@ -163,7 +163,7 @@
 - [x] **2.7** Chuyển message Zod của toàn bộ DTO auth sang key. — ✅ 2026-12-13, `feat/auth-zod-keys` (thêm `validation-messages.ts`; magic-link DTO tách sang `dto/magic-link.dto.ts`)
   - Files: `src/modules/auth/dto/*.ts`
   - Done: không còn câu tiếng Anh trong schema; unit snapshot lỗi.
-- [ ] **2.8** Chuyển message Zod của DTO users sang key.
+- [x] **2.8** Chuyển message Zod của DTO users sang key. — ✅ 2026-12-13, `feat/users-zod-keys` (`validation.too_small.array` cho danh sách role)
   - Files: `src/modules/users/dto/*.ts`
 - [ ] **2.9** `I18nExceptionFilter` phần HTTP: map `HttpException` status → `errors.http.<status>`, giữ `errorCode`.
   - Files: `src/common/filters/i18n-exception.filter.ts`, `.spec.ts`
