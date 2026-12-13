@@ -34,7 +34,19 @@ describe('loggerConfig', () => {
       breakLength: Infinity,
       structuredParams: true,
       flattenParams: false,
-      redact: ['password', 'secret', 'token', 'authorization', 'cookie'],
+      redact: [
+        'password',
+        'passwd',
+        'secret',
+        'token',
+        'hash',
+        'authorization',
+        'cookie',
+        'credential',
+        'apiKey',
+        'api-key',
+        'session',
+      ],
     });
   });
 
@@ -55,7 +67,19 @@ describe('loggerConfig', () => {
       breakLength: Infinity,
       structuredParams: true,
       flattenParams: false,
-      redact: ['password', 'secret', 'token', 'authorization', 'cookie'],
+      redact: [
+        'password',
+        'passwd',
+        'secret',
+        'token',
+        'hash',
+        'authorization',
+        'cookie',
+        'credential',
+        'apiKey',
+        'api-key',
+        'session',
+      ],
     });
   });
 
@@ -76,7 +100,19 @@ describe('loggerConfig', () => {
       breakLength: Infinity,
       structuredParams: true,
       flattenParams: false,
-      redact: ['password', 'secret', 'token', 'authorization', 'cookie'],
+      redact: [
+        'password',
+        'passwd',
+        'secret',
+        'token',
+        'hash',
+        'authorization',
+        'cookie',
+        'credential',
+        'apiKey',
+        'api-key',
+        'session',
+      ],
     });
   });
 
@@ -87,10 +123,16 @@ describe('loggerConfig', () => {
     expect(config.redact).toEqual(
       expect.arrayContaining([
         'password',
+        'passwd',
         'secret',
         'token',
+        'hash',
         'authorization',
         'cookie',
+        'credential',
+        'apiKey',
+        'api-key',
+        'session',
       ]),
     );
   });

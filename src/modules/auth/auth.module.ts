@@ -13,6 +13,7 @@ import { AuthEmailVerificationHandler } from './handlers/email-verification.hand
 import { AuthPasswordResetHandler } from './handlers/password-reset.handler.js';
 import { AuthMagicLinkHandler } from './handlers/magic-link.handler.js';
 import { PasskeyAccounts } from './handlers/passkey-accounts.handler.js';
+import { AuthSecurityListener } from './listeners/auth-security.listener.js';
 import { ApiKeyAuth } from './providers/api-key-auth.provider.js';
 import { JwtAuth } from './providers/jwt-auth.provider.js';
 import { SessionAuth } from './providers/session-auth.provider.js';
@@ -57,6 +58,7 @@ import { TypeOrmAuthenticationStore } from './services/typeorm-authentication.st
     LoginAttemptsService,
     SecurityEventsRepository,
     SecurityEventsService,
+    AuthSecurityListener,
     AccountMailService,
     SessionAuth,
     JwtAuth,
