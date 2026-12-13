@@ -5,6 +5,7 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { AppModule } from '../../app.module.js';
+import { ApiErrorDto } from '../dto/api-error.dto.js';
 import type {
   AppConfig,
   AuthConfig,
@@ -75,6 +76,7 @@ export function createOpenApiDocument(
     SwaggerModule.createDocument(app, config, {
       include: document.include ?? [AppModule],
       deepScanRoutes: true,
+      extraModels: [ApiErrorDto],
     }),
     { version: '3.1' },
   );

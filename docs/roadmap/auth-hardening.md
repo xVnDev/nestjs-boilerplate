@@ -151,9 +151,9 @@
 - [x] **2.3** `error-code.ts`: hằng số `errorCode` ổn định (`invalid_credentials`, `rate_limited`, `validation_failed`, `password_breached`, `account_locked`, ...). — ✅ 2026-12-13, `feat/error-codes`
   - Files: `src/common/constants/error-codes.ts` (+ spec), `src/modules/auth/controllers/auth.controller.ts`, `src/modules/auth/services/password-rejection.ts`
   - Done: `ErrorCode` giữ 8 mã ổn định (`invalid_credentials`, `validation_failed`, `rate_limited`, `account_locked`, `too_many_login_attempts`, `password_policy_violation`, `password_breached`, `password_check_unavailable`); key camelCase, value `snake_case`, không đổi tên sau khi ship. Controller lockout dùng `ErrorCode.tooManyLoginAttempts`, ba phản hồi mật khẩu dùng `passwordPolicyViolation`/`passwordBreached`/`passwordCheckUnavailable`; không còn chuỗi `errorCode` viết tay trong `src/` (spec vẫn dùng literal để khoá contract). Spec: pin từng giá trị wire, mã không trùng và đúng `snake_case`.
-- [ ] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`.
-  - Files: `src/common/dto/api-error.dto.ts`, `src/common/openapi/examples.ts`
-  - Done: xuất hiện trong OpenAPI, có example.
+- [x] **2.4** `ApiErrorDto` + schema OpenAPI `{ statusCode, errorCode, message, details?, requestId }`. — ✅ 2026-12-13, `feat/api-error-dto`
+  - Files: `src/common/dto/api-error.dto.ts` (+ spec), `src/common/openapi/examples.ts`, `src/common/setup/openapi.setup.ts` (+ spec)
+  - Done: Zod schema `ApiError` gồm `statusCode` (400–599), `errorCode`, `message`, `details?` (mảng `{ field, code, params? }`) và `requestId`; class `ApiErrorDto` export `schema`/`Output`. `extraModels` đưa schema vào cả document admin/user ngay cả khi chưa route nào khai báo, kèm example `validationError` (có `details`) trong `openApiResponseExamples`. Spec: parse envelope có/không `details`, từ chối thiếu `requestId`, status ngoài 400–599 hoặc không nguyên, detail thiếu `field`/`code`; document sinh ra có `schemas.ApiError` đúng example.
 - [ ] **2.5** `x-request-id`: middleware nhận header client hoặc sinh UUID, gắn vào response + `Vary: Accept-Language, x-lang`.
   - Files: `src/common/middleware/request-id.middleware.ts`, `src/main.ts`, specs
   - Done: header có trên mọi response, id khớp log.
