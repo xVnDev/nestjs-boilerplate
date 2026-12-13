@@ -1,6 +1,6 @@
 {
   "name": "nestjs-boilerplate",
-  "version": "2.0.0",
+  "version": "2.6.0",
   "description": "NestJS boilerplate preconfigured with common packages, modern architecture, high performance, and strong security",
   "author": "xVnDev <hi@vndev.top> (https://github.com/xVnDev)",
   "license": "MIT",
@@ -102,6 +102,9 @@
   },
   "overrides": {
     "tmp": "^0.2.7",
-    "undici": "^8.14.1"
+    "undici": "^8.14.1",
+    "@nestjs/cli": {
+      "minimatch": "11.0.13"
+    }
   }
 }

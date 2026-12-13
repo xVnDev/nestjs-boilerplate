@@ -15,7 +15,8 @@
 - [ ] I created this branch from the correct base branch
 - [ ] I followed the project code style and conventions
 - [ ] I added or updated tests for behavior changes
-- [ ] I ran relevant checks locally (`lint`, `typecheck`, `test`, `build`)
+- [ ] I ran `npm run format:check`, `npm run lint`, and `npm run typecheck`
+- [ ] I ran the relevant tests and `npm run build`
 - [ ] I updated documentation if needed
 
 ## Testing

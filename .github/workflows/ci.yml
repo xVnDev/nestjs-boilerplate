@@ -1,7 +1,14 @@
 name: CI
 
-# Only pull requests targeting `dev` or `master` run this pipeline.
+# Pull requests targeting `dev` or `master` run the full pipeline, and every
+# push to either branch runs it too: the default-branch runs keep the CodeQL
+# and SonarQube analyses (and their badges) current, and catch a problem that
+# landed through a direct merge.
 on:
+  push:
+    branches:
+      - dev
+      - master
   pull_request:
     branches:
       - dev
@@ -11,6 +18,7 @@ on:
       - synchronize
       - reopened
       - ready_for_review
+  workflow_dispatch:
 
 # Least privilege for the whole workflow. Jobs that need more ask for it
 # explicitly, so no action warns about a missing permission.
@@ -19,15 +27,18 @@ permissions:
 
 # A new push to the same PR cancels the run that is still in progress.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  # PR runs collapse by number; branch runs (push, manual) use the ref so a
+  # push to `dev` never cancels one to `master`.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
   NODE_OPTIONS: --max-old-space-size=4096
 
 jobs:
-  # Fast feedback when the PR is opened/updated: dependency and coding checks
-  # that do not need the build, with a comment on the PR when they fail.
+  # Fast feedback when the PR is opened/updated (and on every push to a
+  # protected branch): dependency and coding checks that do not need the build,
+  # with a comment on the PR when they fail.
   precheck:
     name: Precheck (dependencies & style)
     runs-on: ubuntu-latest
@@ -40,7 +51,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Dependency review compares the base and head dependency graphs, so it
+      # only exists on pull requests.
       - name: Dependency review
+        if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           # --- Safety -----------------------------------------------------
@@ -98,14 +112,17 @@ jobs:
         run: npm audit --audit-level=high
         continue-on-error: true
 
-      - name: Check formatting and lint
+      - name: Check types, formatting and lint
         id: style
         shell: bash
         run: |
           set -o pipefail
           {
+            echo '## TypeScript'
+            npm run typecheck
+            echo
             echo '## Prettier'
-            npx prettier --check "src/**/*.ts" "test/**/*.ts"
+            npm run format:check
             echo
             echo '## oxlint'
             npm run lint
@@ -115,7 +132,7 @@ jobs:
       # PR itself, without waiting for the build matrix. Skipped on fork PRs
       # because their token cannot write comments.
       - name: Comment coding errors on the PR
-        if: failure() && steps.style.outcome == 'failure' && github.event.pull_request.head.repo.full_name == github.repository
+        if: failure() && steps.style.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -208,7 +225,7 @@ jobs:
       # Fork PRs get a read-only token, so skip the report there instead of
       # failing with a permissions error.
       - name: Publish test results on the PR
-        if: ${{ !cancelled() && matrix.coverage && github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ !cancelled() && matrix.coverage && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         with:
           name: Tests (Node ${{ matrix.node-version }})
@@ -273,6 +290,10 @@ jobs:
   # the workflow identity and SonarQube Cloud issues a short-lived token, so no
   # SONAR_TOKEN secret is stored or rotated.
   #
+  # It runs for every push to `dev`/`master` and for manual runs (branch
+  # analysis imports the coverage and test execution reports, so the quality
+  # gate and the badges stay current), and for same-repository pull requests.
+  #
   # Prerequisites: the repository is bound to a SonarQube Cloud project and the
   # organization admin enabled secretless analysis. Secretless analysis cannot
   # run for PRs from forks, because GitHub gives them no id-token permission.
@@ -281,7 +302,7 @@ jobs:
   sonarqube:
     name: SonarQube (OIDC)
     needs: verify
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

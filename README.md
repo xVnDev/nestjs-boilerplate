@@ -1,114 +1,274 @@
 <p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+  <a href="https://nestjs.com/" target="_blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="NestJS logo" /></a>
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+<h1 align="center">NestJS Boilerplate</h1>
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<p align="center">
+  A production-ready NestJS 12 starter: typed configuration, PostgreSQL, Redis, authentication, observability, and a CI pipeline that runs tests, CodeQL, and SonarQube Cloud.
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+
+<p align="center">
+  <a href="https://github.com/xVnDev/nestjs-boilerplate/actions/workflows/ci.yml"><img src="https://github.com/xVnDev/nestjs-boilerplate/actions/workflows/ci.yml/badge.svg?branch=master&event=push" alt="CI" /></a>
+  <a href="https://github.com/xVnDev/nestjs-boilerplate/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-security--and--quality-2f6f9f" alt="CodeQL" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_nestjs-boilerplate"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_nestjs-boilerplate&metric=alert_status" alt="SonarQube quality gate" /></a>
+  <a href="https://github.com/xVnDev/nestjs-boilerplate/releases"><img src="https://img.shields.io/github/v/tag/xVnDev/nestjs-boilerplate?label=version" alt="Latest release" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D24-339933?logo=nodedotjs&logoColor=white" alt="Node.js >= 24" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/xVnDev/nestjs-boilerplate" alt="License" /></a>
+</p>
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+This is a working backend, not a hello-world: every feature below is wired into `src/app.module.ts`, covered by tests, and configured through `.env`. Modules that need an external service (PostgreSQL or Redis) stay off until their settings are present, so the app boots and the test suite passes with nothing installed.
 
-## Project setup
+- **NestJS 12** with **ESM**, strict TypeScript 6, typed configuration, and Zod-validated environment variables.
+- **Authentication** with browser sessions, JWT access and rotating refresh tokens, TOTP MFA, magic links, passkeys, Google sign-in, API keys, email verification, and password reset.
+- **Authorization** that is default-deny, with policies, roles, and per-route permissions.
+- **PostgreSQL** through TypeORM, migrations, read replicas, and an optional data source.
+- **Redis** for the shared cache, read replicas, single-flight reads, and BullMQ queues.
+- **Operational tooling**: structured logging, security headers, CORS, CSRF, rate limiting, i18n, mail, file storage, scheduled tasks, HTTP clients, and NestJS Observe.
+- **OpenAPI 3.1** with separate admin and user references served by Scalar.
+- **Quality gates**: Vitest unit and e2e tests, coverage thresholds, Prettier, oxlint, CodeQL, dependency review, SonarQube Cloud, commitlint, and Dependabot.
 
-```bash
-$ npm install
-```
+## Requirements
 
-## Compile and run the project
+- [Node.js](https://nodejs.org/) `>= 24` (the CI matrix also runs the current LTS, Node 26)
+- npm (the repository ships a `package-lock.json`)
+- Optional: PostgreSQL 16+ for the database and auth stack
+- Optional: Redis 7+ for shared caching and queues
+- Optional: Docker for the production image
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+## Getting started
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone https://github.com/xVnDev/nestjs-boilerplate.git
+cd nestjs-boilerplate
+npm ci
+cp .env.example .env
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Generate the secrets you plan to use, then put them in `.env`:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+openssl rand -base64 32 # JWT_SECRET
+openssl rand -base64 32 # STORAGE_SIGNING_KEY
+openssl rand -base64 32 # TOTP_ENCRYPTION_KEYS (enables MFA)
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Start the app:
 
 ```bash
-$ npx @nestjs/observe link
+# development with watch mode
+npm run start:dev
+
+# production build
+npm run build
+npm run start:prod
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+The root route answers without a database, so `GET http://localhost:3000/` works immediately.
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+### Enable PostgreSQL and authentication
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+The auth stack is registered only when a database is enabled. Start PostgreSQL, then set at least:
 
-## Logging
+```dotenv
+DATABASE_ENABLED=true
+DATABASE_HOST=127.0.0.1
+DATABASE_PORT=5432
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=postgres
+DATABASE_NAME=nestjs_boilerplate
+JWT_SECRET=<at least 32 bytes>
+```
 
-The built-in NestJS console logger is configured in `src/config/logger.config.ts` and enabled in `src/main.ts`:
+Apply the migrations and start the app again:
 
-- **Development/test (default):** colored text logs with timestamps for readability.
-- **Production (`NODE_ENV=production`):** structured JSON logs (`json: true`) for log collectors such as AWS ECS, which natively ingests JSON logs. `colors` and `timestamp` stay at their defaults (`true`) in config but are ignored when JSON is enabled (JSON records carry their own timestamp).
-- **Defaults:** `forceConsole: false`, `compact: false`, `maxArrayLength: 100`, `maxStringLength: 10000`, `sorted: false`, `depth: 5`, `showHidden: false`, `breakLength: Infinity`, `structuredParams: true`, `flattenParams: false`.
-- **Redaction:** sensitive fields are masked at any depth by default (`password`, `secret`, `token`, `authorization`, `cookie`).
+```bash
+npm run migration:run
+npm run start:dev
+```
 
-See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
+`npm run migration:generate -- src/typeorm/migrations/Name` creates a migration after an entity change. Use migrations instead of `DATABASE_SYNCHRONIZE=true` outside development.
 
-## CORS
+### API reference
+
+The Scalar API reference and its JSON definition are served under the configured `API_PREFIX` (default `api`). Application routes are mounted at the root.
+
+| Document | Reference                              | JSON                                        |
+| -------- | -------------------------------------- | ------------------------------------------- |
+| User     | `http://localhost:3000/api/docs/user`  | `http://localhost:3000/api/docs/user-json`  |
+| Admin    | `http://localhost:3000/api/docs/admin` | `http://localhost:3000/api/docs/admin-json` |
+
+The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
+
+## Scripts
+
+| Script                     | Description                                   |
+| -------------------------- | --------------------------------------------- |
+| `npm run start:dev`        | Start in watch mode, loading `.env`           |
+| `npm run start:debug`      | Start in watch mode with the Node.js debugger |
+| `npm run start:prod`       | Run the compiled app from `dist/`             |
+| `npm run build`            | Compile with the Nest CLI                     |
+| `npm run lint`             | Type-aware oxlint over `src/` and `test/`     |
+| `npm run lint:fix`         | Lint and auto-fix                             |
+| `npm run format`           | Format source, tests, and root config files   |
+| `npm run format:check`     | Check formatting without writing              |
+| `npm run typecheck`        | Type-check the project without emitting       |
+| `npm test`                 | Run unit tests                                |
+| `npm run test:watch`       | Run unit tests in watch mode                  |
+| `npm run test:cov`         | Run unit tests with V8 coverage               |
+| `npm run test:e2e`         | Run the e2e suite                             |
+| `npm run migration:run`    | Apply pending migrations                      |
+| `npm run migration:revert` | Revert the last migration                     |
+| `npm run migration:show`   | List applied and pending migrations           |
+| `npm run deploy`           | Deploy with NestJS Mau                        |
+
+## Project structure
+
+```text
+src/
+  common/       cache, setup (CORS, CSRF, OpenAPI), shared utilities
+  config/       typed config factories and Zod environment validation
+  i18n/         translation catalogs per locale
+  mail/         templates and mailable classes
+  modules/
+    auth/       providers, controllers, services, entities, handlers
+    authorization/
+    users/      accounts, roles, policies, repository
+  typeorm/      data source and migrations
+test/           e2e suites for app, auth, CORS, CSRF, and rate limiting
+```
+
+Placeholders under `src/common` and `src/modules` show where new decorators, guards, pipes, filters, and domain modules belong.
+
+## Configuration
+
+Every variable is validated at boot by `src/config/env.validation.ts`, and the full commented list lives in [`.env.example`](./.env.example). Each section below covers the module it configures.
+
+## Authentication and authorization
+
+Sign-in, sessions, emailed links, MFA, passkeys, and permissions come from `@nestjs/authentication` and `@nestjs/authorization`. `AuthStackModule` in `src/modules/auth/auth-stack.module.ts` registers them, and `src/app.module.ts` loads it with `ConditionalModule.registerWhen()` under the same `DATABASE_ENABLED` condition as TypeORM, so the app and its tests boot without a database.
+
+With the stack on, sessions, refresh tokens, email tokens, passkeys, MFA secrets, API keys, and accounts live in PostgreSQL, through the entities in `src/modules/auth/entities` and the migrations in `src/typeorm/migrations`. Run `npm run migration:run` before starting the app and `npm run migration:generate -- src/typeorm/migrations/Name` after changing an entity.
+
+### Credentials
+
+Three providers authenticate a request, tried in order:
+
+1. **Session** (`SessionAuth`, order 0): the `HttpOnly` session cookie, `__Host-sid` on HTTPS and `sid` otherwise.
+2. **JWT** (`JwtAuth`, order 1): `Authorization: Bearer <access token>` for mobile and API clients, with a rotating refresh token.
+3. **API key** (`ApiKeyAuth`, order 2): `Authorization: Bearer cat_<id>_<secret>` for scripts and partner systems. Only a hash is stored, and a key never satisfies an MFA requirement.
+
+Verification and reset mail link to `APP_URL` plus the configured page path, and that page posts the token back to the API. Passkeys, magic links, and Google sign-in round out the browser flows.
+
+| Method | Path                                    | Access                      |
+| ------ | --------------------------------------- | --------------------------- |
+| GET    | `/`                                     | public                      |
+| POST   | `/auth/sign-up`                         | public                      |
+| POST   | `/auth/sign-in`                         | public                      |
+| POST   | `/auth/sign-out`                        | public                      |
+| POST   | `/auth/sign-out-everywhere`             | authenticated               |
+| GET    | `/auth/sessions`                        | authenticated               |
+| DELETE | `/auth/sessions/:id`                    | authenticated               |
+| POST   | `/auth/token`                           | public                      |
+| POST   | `/auth/token/refresh`                   | public                      |
+| POST   | `/auth/token/revoke`                    | public                      |
+| POST   | `/auth/email/verify`                    | public                      |
+| POST   | `/auth/email/verification`              | authenticated               |
+| POST   | `/auth/password/forgot`                 | public                      |
+| POST   | `/auth/password/reset`                  | public                      |
+| POST   | `/auth/magic-link`                      | public                      |
+| POST   | `/auth/magic-link/consume`              | public                      |
+| POST   | `/auth/magic-link/code`                 | public                      |
+| POST   | `/auth/token/code`                      | public                      |
+| POST   | `/auth/magic-link/hand-off`             | public                      |
+| POST   | `/auth/token/handoff`                   | public                      |
+| POST   | `/auth/mfa/enroll`                      | authenticated               |
+| POST   | `/auth/mfa/replace`                     | authenticated, MFA verified |
+| POST   | `/auth/mfa/confirm`                     | authenticated               |
+| POST   | `/auth/mfa/disable`                     | authenticated, MFA verified |
+| POST   | `/auth/mfa/verify`                      | authenticated               |
+| GET    | `/auth/oidc/:provider/login`            | public                      |
+| GET    | `/auth/oidc/:provider/callback`         | public                      |
+| POST   | `/auth/passkeys/registration/options`   | authenticated               |
+| POST   | `/auth/passkeys/registration`           | authenticated               |
+| GET    | `/auth/passkeys`                        | authenticated               |
+| DELETE | `/auth/passkeys/:id`                    | authenticated               |
+| POST   | `/auth/passkeys/authentication/options` | public                      |
+| POST   | `/auth/passkeys/authentication`         | public                      |
+| POST   | `/auth/api-keys`                        | session cookie              |
+| GET    | `/auth/api-keys`                        | session cookie              |
+| DELETE | `/auth/api-keys/:id`                    | session cookie              |
+| GET    | `/me`                                   | authenticated               |
+| PATCH  | `/me/email`                             | authenticated               |
+| GET    | `/users`                                | staff, admin                |
+| GET    | `/users/:id`                            | owner, staff, admin         |
+| PATCH  | `/users/:id/roles`                      | admin                       |
+
+### Multi-factor authentication
+
+Set `TOTP_ENCRYPTION_KEYS` to a comma-separated list of 32+ character keys to enable TOTP. The first key encrypts new secrets; the rest remain valid for decryption during key rotation. Enrollment returns the secret and `otpauth://` URI, confirmation returns recovery codes, and enabling MFA revokes every other session and token while keeping the current verified browser session.
+
+- `AUTH_MFA_ISSUER` (default `nestjs-boilerplate`): issuer shown by authenticator apps.
+- `AUTH_MFA_WINDOW` (default `1`): accepted TOTP time steps on either side.
+- `AUTH_MFA_MAX_ATTEMPTS` (default `5`) and `AUTH_MFA_LOCKOUT_WINDOW` (default `15m`): second-factor attempt limit.
+- `AUTH_MFA_RECOVERY_CODES` (default `10`): recovery codes generated at confirmation.
+- `AUTH_MFA_PENDING_TTL` (default `10m`): lifetime of a pending enrollment or sign-in challenge.
+
+### Magic links and handoff
+
+`POST /auth/magic-link` mails a single-use link and, when enabled, a short code. Links are bound to the requesting browser by default, and the code path signs in without the link. The handoff endpoints move a browser session to a token client with PKCE, for desktop and mobile apps.
+
+- `AUTH_MAGIC_LINK_PATH` (default `/magic-link`), `AUTH_MAGIC_LINK_TTL` (default `15m`), `AUTH_MAGIC_LINK_BIND_TO_BROWSER` (default `true`).
+- `AUTH_MAGIC_LINK_CODE_ENABLED` (default `true`), `AUTH_MAGIC_LINK_CODE_LENGTH` (default `6`), `AUTH_MAGIC_LINK_CODE_MAX_ATTEMPTS` (default `5`), `AUTH_MAGIC_LINK_CODE_MAX_PER_EMAIL` (default `3`), `AUTH_MAGIC_LINK_CODE_TTL` (default `15m`).
+- `AUTH_HANDOFF_ALLOWED_REDIRECT_URIS` (empty by default), `AUTH_HANDOFF_TTL` (default `2m`), `AUTH_HANDOFF_MAX_PENDING_PER_USER` (default `5`).
+
+### Passkeys
+
+WebAuthn registration and authentication are on by default and bound to `APP_URL`, which works on `localhost`. Set the relying party explicitly behind a proxy or on a custom domain:
+
+- `AUTH_PASSKEY_RP_ID` (default: hostname of `APP_URL`)
+- `AUTH_PASSKEY_RP_NAME` (default: `APP_NAME`)
+- `AUTH_PASSKEY_ORIGINS` (default: `APP_URL`): comma-separated origins allowed to use passkeys.
+
+### Google sign-in
+
+Create a Web application OAuth client in the Google Cloud console and register `APP_URL` + `/auth/oidc/google/callback` as an authorized redirect URI. The OIDC module, its routes, and the account linker load only when both values are set:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+
+### API keys
+
+API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. The key is shown once at creation, stored as a hash, expires after one year, and can be revoked immediately.
+
+### Sessions and tokens
+
+- `JWT_SECRET`: signing key for access tokens, at least 32 bytes (`openssl rand -base64 32`). Required once the stack loads.
+- `AUTH_JWT_ISSUER` (default `APP_URL`), `AUTH_JWT_AUDIENCE` (default `nestjs-boilerplate`): access-token claims.
+- `AUTH_ACCESS_TOKEN_TTL` (default `15m`), `AUTH_REFRESH_TOKEN_TTL` (default `30d`), `AUTH_REFRESH_TOKEN_ABSOLUTE_TTL` (default `90d`): token lifetimes.
+- `AUTH_SESSION_ABSOLUTE_TTL` (default `7d`), `AUTH_SESSION_IDLE_TTL` (default `1d`), `AUTH_SESSION_TOUCH_INTERVAL` (default `1m`): session lifetimes and how often activity is written.
+- `AUTH_SESSION_COOKIE_NAME` (default `__Host-sid` or `sid`), `AUTH_SESSION_COOKIE_SECURE` (default `true`), `AUTH_SESSION_COOKIE_SAME_SITE` (default `lax`): session cookie. Set `secure` to `false` only for plain HTTP on a host other than localhost.
+- `AUTH_EMAIL_VERIFICATION_PATH` (default `/verify-email`), `AUTH_PASSWORD_RESET_PATH` (default `/reset-password`): pages the mailed links point at.
+- `AUTH_PASSWORD_LOG_N` (default `17`): scrypt cost, log2 of N. Lower it only in tests.
+- `AUTH_ALLOW_IN_MEMORY_STORAGE` (default `false`): lets production boot on in-memory auth storage. Never enable it there.
+
+Templates for the mails live in `src/mail/templates`, and `CSRF_TRUSTED_ORIGINS` also decides which origins may use the session cookie.
+
+### Authorization
+
+Authorization is default-deny: every handler needs `@Can(Policy, 'ability')` from `@nestjs/authorization`, `@Can.Anyone()` for a signed-in user without a specific permission, or `@Public()` for a guest route. `UserPolicy` in `src/modules/users/users.policy.ts` answers the account checks, and its `before()` lets an administrator through every one of them.
+
+Two roles exist: `staff` can list accounts and read any account, and `admin` can do everything, including changing roles. A customer can read their own account. See the [NestJS authentication](https://docs.nestjs.com/security/authentication) and [authorization](https://docs.nestjs.com/security/authorization) docs for the package API.
+
+The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. The default storage counts in memory, per process.
+
+## Security
+
+`app.useSecurityHeaders()` in `src/main.ts` applies the Helmet defaults Nest ships with a stricter framing policy and a CSP relaxed only for the Scalar reference. CORS, CSRF, and rate limiting are configured separately, and all secrets in configuration are validated at boot.
+
+### CORS
 
 Cross-origin requests are answered by `app.enableCors()` in `src/main.ts`, with the options from `src/config/cors.config.ts`, loaded in `src/app.module.ts`:
 
@@ -121,38 +281,28 @@ Cross-origin requests are answered by `app.enableCors()` in `src/main.ts`, with 
 
 CORS is a browser policy: other clients are not blocked by it. See the [NestJS CORS docs](https://docs.nestjs.com/security/cors) for the complete option list.
 
-## CSRF protection
+### CSRF protection
 
 `app.enableCsrfProtection()` is called in `src/main.ts` with the options from `src/config/csrf.config.ts`, loaded in `src/app.module.ts`. A state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`, ...) that a browser reports as cross-origin is rejected with a `403`; the check runs before middleware, body parsing, guards and handlers:
 
 - `CSRF_ENABLED` (default `true`): turns the check on; `false` answers without it.
 - `CSRF_TRUSTED_ORIGINS`: comma-separated origins that may send state-changing cross-origin requests, such as a separate admin front end. Each entry is a serialized origin like `https://admin.example.com`. Origins allowed by CORS are not trusted implicitly.
-- `CSRF_EXCLUDE`: comma-separated routes that skip the check, such as `webhooks/github` for a webhook sender that sets an `Origin` header. Routes are matched exactly and declared without the global API prefix.
+- `CSRF_EXCLUDE`: comma-separated routes that skip the check, such as `webhooks/github` for a webhook sender that sets an `Origin` header. Routes are matched exactly and declared without a leading slash, as in the route table above.
 
 `GET`, `HEAD` and `OPTIONS` requests always pass, and clients that send neither `Sec-Fetch-Site` nor `Origin` - curl, servers, tests - are allowed. Behind a proxy that rewrites `Host`, preserve the original header or list the public origin in `CSRF_TRUSTED_ORIGINS`. See the [NestJS CSRF docs](https://docs.nestjs.com/security/csrf) for exclusions by method, trusted origins and token-based protection.
 
-## Rate limiting
+### Rate limiting
 
 `ThrottlerModule.forRootAsync()` is registered in `src/app.module.ts` from `src/config/throttler.config.ts`, and `ThrottlerGuard` is bound app-wide as an `APP_GUARD`, so every route is limited per client:
 
 - `THROTTLE_TTL_MS` (default `60000`): length of the window in milliseconds.
 - `THROTTLE_LIMIT` (default `100`): requests a client may send per window.
 - `THROTTLE_BLOCK_DURATION_MS` (default `60000`): how long a client stays blocked after exceeding the limit; `0` blocks only until the window ends.
+- `THROTTLE_ACCOUNT_TTL_MS` (default `900000`) and `THROTTLE_ACCOUNT_LIMIT` (default `5`): the named `account` window used by the auth routes, counted by email address and client IP.
 
 A client over the limit gets `429 Too Many Requests`, with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` on every response and a `Retry-After` header once blocked. Override the limits on a controller or handler with `@Throttle({ default: { limit: 5, ttl: 60000 } })`, and skip one with `@SkipThrottle()`.
 
 The default storage counts in memory, per process: with several instances each one keeps its own counters, so pass a shared `storage` (Redis, for example) to count them together. Clients are identified by IP address, so behind a proxy enable `trust proxy` on the HTTP adapter. See the [NestJS rate limiting docs](https://docs.nestjs.com/security/rate-limiting) for named throttlers.
-
-## Events
-
-The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:
-
-- `EVENT_EMITTER_WILDCARD` (default `true`): enables namespaced listener patterns such as `order.*` and `**`.
-- `EVENT_EMITTER_DELIMITER` (default `.`): separates the segments of a namespaced event name.
-- `EVENT_EMITTER_MAX_LISTENERS` (default `20`): listener limit before a memory-leak warning.
-- `EVENT_EMITTER_VERBOSE_MEMORY_LEAK` (default `true`): name the event in that warning.
-
-Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
 
 ## Caching
 
@@ -197,6 +347,7 @@ The single flight is per process: with several app instances, each process runs 
 - `DATABASE_SSL` (default `false`): connects with TLS, accepting the server certificate. With `DATABASE_READ_URLS` it applies to the primary and every replica.
 - `DATABASE_POOL_SIZE` (default `10`): maximum connections in each pool, so the app can open `(1 + number of replicas) ×` this value in total.
 - `DATABASE_SYNCHRONIZE` (default `false`): lets TypeORM alter the schema on boot. Only enable it in development; use migrations in production.
+- `DATABASE_MIGRATIONS_RUN` (default `false`): applies pending migrations at startup. Safe for a single instance; prefer `npm run migration:run` when several instances start together.
 - `DATABASE_LOGGING` (default `false`): logs the SQL TypeORM runs.
 - `DATABASE_RETRY_ATTEMPTS` (default `10`) and `DATABASE_RETRY_DELAY_MS` (default `3000`): connection retry policy.
 
@@ -204,53 +355,12 @@ The primary is resolved from `DATABASE_URL` first, then from the discrete settin
 
 Entities registered with `TypeOrmModule.forFeature([Entity])` are loaded automatically, and repositories are injected with `@InjectRepository(Entity)`. Inject `DataSource` or `EntityManager` for transactions and queries that bypass a repository. See the [NestJS TypeORM docs](https://docs.nestjs.com/data/typeorm) for entities, relations and migrations.
 
-## Authentication and authorization
-
-Sign-in, sessions, emailed links and permissions come from `@nestjs/authentication` and `@nestjs/authorization`. `AuthStackModule` in `src/modules/auth/auth-stack.module.ts` registers them, and `src/app.module.ts` loads it with `ConditionalModule.registerWhen()` under the same `DATABASE_ENABLED` condition as TypeORM, so the app and its tests boot without a database. With it on, sessions, refresh tokens, email tokens and accounts live in PostgreSQL, through the entities in `src/modules/auth/entities` and the migration in `src/typeorm/migrations`; run `npm run migration:run` before starting the app and `npm run migration:generate -- src/typeorm/migrations/Name` after changing an entity.
-
-Web clients sign in with an `HttpOnly` session cookie, `__Host-sid` on HTTPS and `sid` otherwise; mobile and API clients exchange credentials for a JWT access token and a rotating refresh token. The package sets both credential providers, at order 0 (`SessionAuth`) and 1 (`JwtAuth`). Verification and reset mail link to `APP_URL` plus the configured page path, and that page posts the token back to the API.
-
-| Method | Path                        | Access        |
-| ------ | --------------------------- | ------------- |
-| POST   | `/auth/sign-up`             | public        |
-| POST   | `/auth/sign-in`             | public        |
-| POST   | `/auth/sign-out`            | public        |
-| POST   | `/auth/sign-out-everywhere` | authenticated |
-| GET    | `/auth/sessions`            | authenticated |
-| DELETE | `/auth/sessions/:id`        | authenticated |
-| POST   | `/auth/token`               | public        |
-| POST   | `/auth/token/refresh`       | public        |
-| POST   | `/auth/token/revoke`        | public        |
-| POST   | `/auth/email/verify`        | public        |
-| POST   | `/auth/email/verification`  | authenticated |
-| POST   | `/auth/password/forgot`     | public        |
-| POST   | `/auth/password/reset`      | public        |
-| GET    | `/me`                       | authenticated |
-| GET    | `/users`                    | staff, admin  |
-| GET    | `/users/:id`                | owner, staff  |
-| PATCH  | `/users/:id/roles`          | admin         |
-
-Authorization is default-deny: every handler needs `@Can(Policy, 'ability')` from `@nestjs/authorization`, `@Can.Anyone()` for a signed-in user without a specific permission, or `@Public()` for a guest route. `UserPolicy` in `src/modules/users/users.policy.ts` answers the account checks, and its `before()` lets an administrator through every one of them.
-
-The auth routes carry their own rate limits next to the app-wide throttler: sign-up allows 10 attempts an hour, sign-in and token issuance 30 per 15 minutes, and token refresh and password reset 10 per 15 minutes. A second, `account` throttler counts by `${email}|${ip}` where a body carries an email. The default storage counts in memory, per process.
-
-- `JWT_SECRET`: signing key for access tokens, at least 32 bytes (`openssl rand -base64 32`). Required once the stack loads.
-- `AUTH_JWT_ISSUER` (default `APP_URL`), `AUTH_JWT_AUDIENCE` (default `nestjs-boilerplate`): access-token claims.
-- `AUTH_ACCESS_TOKEN_TTL` (default `15m`), `AUTH_REFRESH_TOKEN_TTL` (default `30d`), `AUTH_REFRESH_TOKEN_ABSOLUTE_TTL` (default `90d`): token lifetimes.
-- `AUTH_SESSION_ABSOLUTE_TTL` (default `7d`), `AUTH_SESSION_IDLE_TTL` (default `1d`), `AUTH_SESSION_TOUCH_INTERVAL` (default `1m`): session lifetimes and how often activity is written.
-- `AUTH_SESSION_COOKIE_NAME` (default `__Host-sid` or `sid`), `AUTH_SESSION_COOKIE_SECURE` (default `true`), `AUTH_SESSION_COOKIE_SAME_SITE` (default `lax`): session cookie. Set `secure` to `false` only for plain HTTP on a host other than localhost.
-- `AUTH_EMAIL_VERIFICATION_PATH` (default `/verify-email`), `AUTH_PASSWORD_RESET_PATH` (default `/reset-password`): pages the mailed links point at.
-- `AUTH_PASSWORD_LOG_N` (default `17`): scrypt cost, log2 of N. Lower it only in tests.
-- `AUTH_ALLOW_IN_MEMORY_STORAGE` (default `false`): lets production boot on in-memory auth storage. Never enable it there.
-
-Templates for the two mails live in `src/mail/templates`, and `CSRF_TRUSTED_ORIGINS` also decides which origins may use the session cookie. See the [NestJS authentication](https://docs.nestjs.com/security/authentication) and [authorization](https://docs.nestjs.com/security/authorization) docs for the package API.
-
 ## Queues
 
 BullMQ runs background jobs on Redis. The root configuration is registered globally in `src/app.module.ts` from `src/config/queue.config.ts`, but stays off until `QUEUE_ENABLED=true` so the app boots - and the tests run - without a Redis instance:
 
 - `QUEUE_ENABLED` (default `false`): registers the BullMQ root configuration.
-- `QUEUE_PREFIX` (default `nestjs-boilerplate`): namespace of the keys BullMQ writes to Redis.
+- `QUEUE_PREFIX` (default `queue`): namespace of the keys BullMQ writes to Redis.
 - `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_TLS` (defaults `127.0.0.1`, `6379`, empty, empty, `0`, `false`): the connection.
 - `QUEUE_JOB_ATTEMPTS` (default `3`) and `QUEUE_JOB_BACKOFF_DELAY` (default `1000` ms): retry policy for failed jobs, using exponential backoff.
 - `QUEUE_REMOVE_ON_COMPLETE` (default `1000`) and `QUEUE_REMOVE_ON_FAIL` (default `5000`): how many finished jobs to keep.
@@ -318,30 +428,116 @@ Uploads reach a disk with `uploadToDisk()`, passed as the `storage` option of `F
 
 Signed downloads need a route that verifies them: add a controller that calls `serveSignedUrl(privateDisk, { req, res })` at the `APP_URL/files` path, and `serveFile()` for the public disk in development. In production a CDN serves the public bucket, so only the private route stays. See the [NestJS file storage docs](https://docs.nestjs.com/application/file-storage) for signed uploads, uploads straight to S3, validation and the production checklist.
 
-## Resources
+## Events
 
-Check out a few resources that may come in handy when working with NestJS:
+The in-process event bus is registered globally in `src/app.module.ts` with the options from `src/config/event-emitter.config.ts`:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- `EVENT_EMITTER_WILDCARD` (default `true`): enables namespaced listener patterns such as `order.*` and `**`.
+- `EVENT_EMITTER_DELIMITER` (default `.`): separates the segments of a namespaced event name.
+- `EVENT_EMITTER_MAX_LISTENERS` (default `20`): listener limit before a memory-leak warning.
+- `EVENT_EMITTER_VERBOSE_MEMORY_LEAK` (default `true`): name the event in that warning.
+
+Inject `EventEmitter2` to publish an event and decorate a method with `@OnEvent('order.created')` to handle it. See the [NestJS events docs](https://docs.nestjs.com/application/events) for details.
+
+## Logging
+
+The built-in NestJS console logger is configured in `src/config/logger.config.ts` and enabled in `src/main.ts`:
+
+- **Development/test (default):** colored text logs with timestamps for readability.
+- **Production (`NODE_ENV=production`):** structured JSON logs (`json: true`) for log collectors such as AWS ECS, which natively ingests JSON logs. `colors` and `timestamp` stay at their defaults (`true`) in config but are ignored when JSON is enabled (JSON records carry their own timestamp).
+- **Defaults:** `forceConsole: false`, `compact: false`, `maxArrayLength: 100`, `maxStringLength: 10000`, `sorted: false`, `depth: 5`, `showHidden: false`, `breakLength: Infinity`, `structuredParams: true`, `flattenParams: false`.
+- **Redaction:** sensitive fields are masked at any depth by default (`password`, `secret`, `token`, `authorization`, `cookie`).
+
+See the [NestJS logger docs](https://docs.nestjs.com/techniques/logger) for the available options.
+
+## Observability
+
+In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+
+[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+
+- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
+- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
+- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
+- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
+- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
+- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
+- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
+- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+
+This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+
+```bash
+npx @nestjs/observe link
+```
+
+It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+
+Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in. `OBSERVE_SERVICE_ID` (default `nestjs-boilerplate`) names the service in the dashboard.
+
+The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+
+## Quality and security
+
+Every pull request targeting `dev` or `master`, and every push to either branch, runs [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+
+| Job                     | What it checks                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Precheck                | Dependency review (high-severity vulnerabilities, license allow-list, OpenSSF Scorecard), advisory `npm audit`, Prettier, oxlint, `tsc` |
+| Verify (Node 24 and 26) | Build, unit tests, and e2e tests; the Node 24 leg also produces coverage and the Sonar test execution reports                           |
+| CodeQL                  | `javascript-typescript` and `actions` with the `security-and-quality` query suite, no build step                                        |
+| SonarQube (OIDC)        | Secretless branch and PR analysis that reuses the coverage and test reports from `Verify` and evaluates the quality gate                |
+
+Live dashboards:
+
+- **CI:** [GitHub Actions](https://github.com/xVnDev/nestjs-boilerplate/actions/workflows/ci.yml)
+- **CodeQL alerts:** [Security → Code scanning](https://github.com/xVnDev/nestjs-boilerplate/security/code-scanning)
+- **Quality gate and coverage:** [SonarQube Cloud](https://sonarcloud.io/dashboard?id=xVnDev_nestjs-boilerplate)
+- **Dependency updates:** [Dependabot](https://github.com/xVnDev/nestjs-boilerplate/security/dependabot)
+
+The latest local run has **583 unit tests** and **24 e2e tests** passing with no failures; the **37 storage-contract e2e tests** are skipped unless PostgreSQL is configured. Coverage is **100% lines and functions** and **90.9% branches**, against thresholds of 100% statements, 100% lines, 100% functions, and 80% branches in `vitest.config.ts`. The latest SonarQube Cloud analysis reports a passing quality gate with **0 bugs, 0 vulnerabilities, and 0 code smells**.
+
+Run the same checks before opening a pull request:
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:cov
+npm run test:e2e
+npm run build
+```
+
+CodeQL and SonarQube run in CI only: SonarQube uses GitHub OIDC for a short-lived token, so no `SONAR_TOKEN` secret is stored. Fork pull requests skip the SonarQube job and the PR annotations because GitHub gives them a read-only token.
+
+## Docker
+
+The `Dockerfile` builds a multi-stage image with production dependencies only, runs as the non-root `1000:1000` user, and listens on port 3000.
+
+```bash
+docker build -t nestjs-boilerplate .
+docker run --env-file .env -p 3000:3000 nestjs-boilerplate
+```
+
+Or use the included Compose file:
+
+```bash
+docker compose up --build
+```
+
+The container health check calls `GET /`, which answers without a database.
+
+## Contributing
+
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request. Changes land through pull requests to `dev` or `master`, CI must be green, and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## Support
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+- **Questions and usage help:** open a [GitHub Discussion](https://github.com/xVnDev/nestjs-boilerplate/discussions).
+- **Bugs and feature requests:** use the issue templates.
+- **Security issues:** follow [SECURITY.md](./SECURITY.md); do not open a public issue.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is [MIT licensed](./LICENSE).

@@ -9,5 +9,6 @@
 
 ## Before Opening an Issue
 
-- Check the README and existing issues.
+- Check the [README](./README.md) and existing issues.
 - Include reproduction steps, expected behavior, actual behavior, and environment details when reporting a bug.
+- For a failing CI run, link the run or include the failing job name and log excerpt.
