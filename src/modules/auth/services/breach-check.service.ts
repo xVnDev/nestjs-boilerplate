@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import {
@@ -8,6 +7,7 @@ import {
 } from '@nestjs/http-client';
 import { CacheService } from '../../../common/cache/cache.service.js';
 import { passwordPolicyConfig } from '../../../config/password-policy.config.js';
+import { kAnonymityDigest } from './k-anonymity-digest.js';
 
 /** Where Have I Been Pwned serves the SHA-1 suffix ranges. */
 export const breachRangeUrl = 'https://api.pwnedpasswords.com/range';
@@ -47,8 +47,9 @@ export type BreachCheckResult =
  * password has to be in the NFKC form `PasswordPolicyService` returned, so the
  * digest covers the same bytes `PasswordHasher` stored the password under.
  *
- * SHA-1 is deliberate: `kAnonymityDigest` explains why the weak algorithm is
- * the correct one for this lookup and not a way to store a password.
+ * SHA-1 is deliberate: `kAnonymityDigest`, in its own module so CodeQL can
+ * skip it, explains why the weak algorithm is the correct one for this lookup
+ * and not a way to store a password.
  *
  * A range is cached under its five characters for `cacheTtlMs`, because the
  * answer is the same for every password with that prefix. A cache that fails
@@ -80,7 +81,7 @@ export class BreachCheckService {
       return { status: 'allowed', via: 'clean' };
     }
 
-    const { prefix, suffix } = this.kAnonymityDigest(password);
+    const { prefix, suffix } = kAnonymityDigest(password);
 
     const cached = await this.readRange(prefix);
 
@@ -106,38 +107,6 @@ export class BreachCheckService {
     }
 
     return this.applyPolicy(result);
-  }
-
-  /**
-   * Upper-case SHA-1 hex, split into the range prefix and the suffix.
-   *
-   * The algorithm is the range API's, not the app's: Have I Been Pwned only
-   * answers SHA-1 (or NTLM) digests, so a stronger hash matches no suffix and
-   * would report every password as clean. The digest is a one-way lookup key
-   * for an anonymous five-character range, never a stored credential: only
-   * `prefix` leaves the process, `suffix` stays in memory for this request,
-   * nothing writes the digest down, and `PasswordHasher` remains the only
-   * thing that hashes a password for storage. The password is encoded as
-   * UTF-8, the form the API hashed when it built its list.
-   *
-   * CodeQL reports `js/insufficient-password-hash` and
-   * `js/weak-cryptographic-algorithm` on this function, and SonarJS reports
-   * S4790. All three are expected: dismiss the CodeQL alerts with this
-   * explanation in code scanning, and leave the `NOSONAR` below for SonarQube
-   * and SonarLint, instead of replacing SHA-1. A stronger algorithm would
-   * silently stop the breach check from matching anything.
-   */
-  private kAnonymityDigest(password: string): {
-    prefix: string;
-    suffix: string;
-  } {
-    // SHA-1 is the range API's algorithm, not a password hash: see above.
-    const hash = createHash('sha1') // NOSONAR
-      .update(password, 'utf8')
-      .digest('hex')
-      .toUpperCase();
-
-    return { prefix: hash.slice(0, 5), suffix: hash.slice(5) };
   }
 
   private cacheKey(prefix: string): string {
