@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { normalizeEmail } from '../../common/utils/account-email.util.js';
 import { UserEntity } from './entities/user.entity.js';
 import { UserIdentityEntity } from './entities/user-identity.entity.js';
 import type { Role, User, UserCredentials } from './users.types.js';
+
+/** PostgreSQL's SQLSTATE for a unique-constraint violation. */
+const UNIQUE_VIOLATION = '23505';
+
+const isDuplicateEmail = (error: unknown): boolean =>
+  error instanceof QueryFailedError &&
+  (error.driverError as { code?: string } | undefined)?.code ===
+    UNIQUE_VIOLATION;
 
 /** Removes the password hash from a row before it leaves the module. */
 const toUser = (entity: UserEntity): User => ({
@@ -116,12 +124,27 @@ export class UsersRepository {
     );
   }
 
-  /** A changed address is unverified until the new one proves itself. */
-  async updateEmail(id: string, email: string): Promise<void> {
-    await this.users.update(
-      { id },
-      { email: normalizeEmail(email), emailVerified: false },
-    );
+  /**
+   * A changed address is unverified until the new one proves itself.
+   *
+   * `false` means the address belongs to another account, which the route
+   * answers with a generic `409` so it cannot tell which addresses exist.
+   */
+  async updateEmail(id: string, email: string): Promise<boolean> {
+    try {
+      const result = await this.users.update(
+        { id },
+        { email: normalizeEmail(email), emailVerified: false },
+      );
+
+      return (result.affected ?? 0) > 0;
+    } catch (error) {
+      if (isDuplicateEmail(error)) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 
   /**

@@ -339,6 +339,58 @@ describe('CredentialsService', () => {
     });
   });
 
+  describe('verifyCurrentPassword', () => {
+    const credentials = {
+      id: 'user',
+      email: 'ada@example.com',
+      passwordHash: 'scrypt$old',
+    };
+
+    it('accepts the password the account signs in with', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+
+      await expect(
+        service.verifyCurrentPassword('user', 'correct horse'),
+      ).resolves.toBe(true);
+
+      expect(users.findCredentialsById).toHaveBeenCalledWith('user');
+      expect(hasher.verify).toHaveBeenCalledWith('correct horse', 'scrypt$old');
+    });
+
+    it('rejects a password that does not match the stored hash', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.verifyCurrentPassword('user', 'wrong password'),
+      ).resolves.toBe(false);
+    });
+
+    it('rejects an account without a password', async () => {
+      const { service, hasher } = createService();
+      hasher.verify.mockResolvedValue(false);
+
+      await expect(
+        service.verifyCurrentPassword('missing', 'correct horse'),
+      ).resolves.toBe(false);
+
+      expect(hasher.verify).toHaveBeenCalledWith('correct horse', undefined);
+    });
+
+    it('checks the password in its NFKC form', async () => {
+      const { service, users, hasher } = createService();
+      users.findCredentialsById.mockResolvedValue(credentials);
+      hasher.verify.mockResolvedValue(true);
+
+      await service.verifyCurrentPassword('user', 'e\u0301'.repeat(12));
+
+      expect(hasher.verify).toHaveBeenCalledWith('é'.repeat(12), 'scrypt$old');
+    });
+  });
+
   describe('changePassword', () => {
     const credentials = {
       id: 'user',

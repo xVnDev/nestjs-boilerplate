@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import type { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { EmailChangedOldMail } from '../../../mail/mails/email-changed-old.mail.js';
 import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
 import { PasswordChangedMail } from '../../../mail/mails/password-changed.mail.js';
@@ -246,16 +247,56 @@ describe('SecurityNotificationsService', () => {
     });
   });
 
-  it('mails an address change at the new address', async () => {
+  it('mails an address change at the new address only without the old one', async () => {
     const { notifications, mailer } = create();
 
     await expect(notifications.notifyEmailChanged(user)).resolves.toEqual({
       sent: true,
     });
 
+    expect(mailer.send).toHaveBeenCalledOnce();
     expect(mailer.send).toHaveBeenCalledWith(EmailChangedMail, {
       to: 'ada@example.com',
       data: { email: 'ada@example.com' },
     });
+  });
+
+  it('mails an address change at the old address too', async () => {
+    const { notifications, mailer } = create();
+
+    await expect(
+      notifications.notifyEmailChanged(user, 'old@example.com'),
+    ).resolves.toEqual({ sent: true });
+
+    expect(mailer.send).toHaveBeenCalledWith(EmailChangedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com' },
+    });
+    expect(mailer.send).toHaveBeenCalledWith(EmailChangedOldMail, {
+      to: 'old@example.com',
+      data: { email: 'old@example.com', newEmail: 'ada@example.com' },
+    });
+  });
+
+  it('does not mail the old address when it is the new one', async () => {
+    const { notifications, mailer } = create();
+
+    await notifications.notifyEmailChanged(user, 'ada@example.com');
+
+    expect(mailer.send).toHaveBeenCalledOnce();
+  });
+
+  it('still mails the new address when the old one fails', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const { notifications, mailer } = create();
+    mailer.send
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('smtp down'));
+
+    await expect(
+      notifications.notifyEmailChanged(user, 'old@example.com'),
+    ).resolves.toEqual({ sent: true });
+
+    expect(mailer.send).toHaveBeenCalledTimes(2);
   });
 });
