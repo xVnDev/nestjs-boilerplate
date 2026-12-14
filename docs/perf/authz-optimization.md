@@ -78,7 +78,46 @@ p95 có đổi không.
 
 ## 2. Hướng đã chốt và staleness (4.2)
 
-<!-- Điền ở bước 4.2. -->
+Theo mục 4 của [`authz-baseline.md`](./authz-baseline.md), hướng cho Phase 4 là
+**C — không cache user**, chỉ giảm I/O và bổ sung index:
+
+| Hướng | Nội dung                                      | Staleness tối đa  | Chọn  |
+| ----- | --------------------------------------------- | ----------------- | ----- |
+| A     | Cache user 30 giây trong `UsersRepository`    | 30 giây           | Không |
+| B     | JWT mang `roles` + `userVersion`, 1 Redis GET | Phụ thuộc version | Không |
+| C     | Không cache; giảm I/O và index                | **0**             | Có    |
+
+Lý do giữ nguyên như baseline: `/me` chỉ đọc 2 query và p95 17 ms (10 rps) /
+31 ms (50 rps); cache 30 giây không cắt được ≥ 20% p95 nhưng thêm 30 giây
+trễ quyền, còn JWT mang role đổi cả định dạng token và thêm một Redis GET cho
+mỗi request mà chưa có số đo nào cho thấy DB là nút cổ chai.
+
+**Staleness budget: 0.** Mọi quyết định `allow`/`deny` đọc user và role từ DB
+trong chính request đó; không có bản sao nào sống lâu hơn request. Vì vậy
+không có đường nào để một role bị hạ hoặc một tài khoản bị xoá còn hiệu lực ở
+request sau - kể cả khi chạy nhiều instance.
+
+**Hệ quả cho các bước sau:**
+
+- 4.3 và 4.4 (cache + invalidation) **không thực hiện**: chúng chỉ áp dụng
+  cho hướng A.
+- 4.5 (JWT mang role + version) **không thực hiện**: chỉ áp dụng cho hướng B.
+- Việc tối ưu còn lại là 4.6 (index cho query nóng), 4.7 (bỏ I/O không cần
+  thiết) và 4.8 (đo lại, kiểm tra user bị xoá).
+
+**Điều kiện mở lại quyết định** (ghi cùng script và before/after):
+
+1. `/me` p95 > 100 ms trên staging, hoặc
+2. một policy mới làm số query mỗi request tăng đáng kể, hoặc
+3. 4.8 cho thấy p95 không cải thiện ≥ 20% so với baseline sau 4.6/4.7.
+
+Khi mở lại, hướng A chỉ được chấp nhận nếu mọi đường ghi role/trạng thái
+(invalidate ở 4.4) đều có test; nếu không, giữ C.
+
+**Rollback:** nếu một thay đổi của Phase 4 làm p95 tệ hơn baseline, hoặc có
+test nào phụ thuộc timing, quay lại commit trước thay đổi đó và ghi số đo vào
+mục 4 của file này. Không có cache nào cần xoá khi rollback vì hướng C không
+tạo ra bản sao.
 
 ## 3. Index và query nóng (4.6)
 
