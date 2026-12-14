@@ -97,6 +97,11 @@
         .email__body a {
           color: #93c5fd !important;
         }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
       }
     </style>
   </head>
@@ -123,14 +128,9 @@
                   border-radius: 8px;
                 "
               >
-                <div class="email__header">nestjs-boilerplate</div>
+                {{> header}}
                 <div class="email__body">{{{ body }}}</div>
-                <div class="email__footer">
-                  Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na
-                  swoim koncie nestjs-boilerplate. Nie jest to wiadomość
-                  marketingowa i nie można zrezygnować z powiadomień o koncie.
-                  Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą techniczną.
-                </div>
+                {{> footer}}
               </td>
             </tr>
           </table>

@@ -1,0 +1,2 @@
+Security note: we never ask for your password by email. A message that does is
+not from us.

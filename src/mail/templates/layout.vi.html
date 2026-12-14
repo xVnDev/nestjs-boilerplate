@@ -97,6 +97,11 @@
         .email__body a {
           color: #93c5fd !important;
         }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
       }
     </style>
   </head>
@@ -123,14 +128,9 @@
                   border-radius: 8px;
                 "
               >
-                <div class="email__header">nestjs-boilerplate</div>
+                {{> header}}
                 <div class="email__body">{{{ body }}}</div>
-                <div class="email__footer">
-                  Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
-                  nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và
-                  không thể hủy nhận các thông báo về tài khoản. Nếu bạn không
-                  mong đợi thư này, hãy liên hệ bộ phận hỗ trợ.
-                </div>
+                {{> footer}}
               </td>
             </tr>
           </table>

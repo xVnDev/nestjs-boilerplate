@@ -100,6 +100,11 @@ exports[`mail layout > renders the en layout 1`] = `
         .email__body a {
           color: #93c5fd !important;
         }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
       }
     </style>
   </head>
@@ -126,18 +131,18 @@ exports[`mail layout > renders the en layout 1`] = `
                   border-radius: 8px;
                 "
               >
-                <div class="email__header">nestjs-boilerplate</div>
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
                 <div class="email__body"><p>Hello,</p>
 <p>Confirm your email address so we know this address is yours.</p>
 <p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
 <p>If you did not create an account, ignore this message.</p>
 </div>
-                <div class="email__footer">
-                  You are receiving this transactional message because of
-                  activity on your nestjs-boilerplate account. It is not
-                  marketing, and account notices cannot be unsubscribed from.
-                  If you did not expect it, contact support.
-                </div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
               </td>
             </tr>
           </table>
@@ -249,6 +254,11 @@ exports[`mail layout > renders the pl layout 1`] = `
         .email__body a {
           color: #93c5fd !important;
         }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
       }
     </style>
   </head>
@@ -275,18 +285,21 @@ exports[`mail layout > renders the pl layout 1`] = `
                   border-radius: 8px;
                 "
               >
-                <div class="email__header">nestjs-boilerplate</div>
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
                 <div class="email__body"><p>Hello,</p>
 <p>Confirm your email address so we know this address is yours.</p>
 <p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
 <p>If you did not create an account, ignore this message.</p>
 </div>
-                <div class="email__footer">
-                  Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na
-                  swoim koncie nestjs-boilerplate. Nie jest to wiadomość
-                  marketingowa i nie można zrezygnować z powiadomień o koncie.
-                  Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą techniczną.
-                </div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
               </td>
             </tr>
           </table>
@@ -398,6 +411,11 @@ exports[`mail layout > renders the vi layout 1`] = `
         .email__body a {
           color: #93c5fd !important;
         }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
       }
     </style>
   </head>
@@ -424,18 +442,19 @@ exports[`mail layout > renders the vi layout 1`] = `
                   border-radius: 8px;
                 "
               >
-                <div class="email__header">nestjs-boilerplate</div>
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
                 <div class="email__body"><p>Hello,</p>
 <p>Confirm your email address so we know this address is yours.</p>
 <p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
 <p>If you did not create an account, ignore this message.</p>
 </div>
-                <div class="email__footer">
-                  Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
-                  nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và
-                  không thể hủy nhận các thông báo về tài khoản. Nếu bạn không
-                  mong đợi thư này, hãy liên hệ bộ phận hỗ trợ.
-                </div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
               </td>
             </tr>
           </table>
