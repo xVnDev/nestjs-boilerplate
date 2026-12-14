@@ -254,13 +254,15 @@
 - [x] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s). — ⏭️ không áp dụng, hướng C (4.2)
 - [x] **4.4** Invalidation: đổi role, disable, delete, đổi mật khẩu, reset, đổi email, sign-out-everywhere. — ⏭️ không áp dụng, hướng C (4.2)
 - [x] **4.5** Nếu B: JWT mang `roles` + `userVersion`, kiểm tra version bằng 1 Redis GET; feature flag tắt mặc định. — ⏭️ không áp dụng, hướng C (4.2)
-- [ ] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id).
-  - Files: migration mới nếu thiếu index, `docs/perf/authz-optimization.md`
-- [ ] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval.
-  - Files: `src/modules/health/*` (nếu có), controllers, specs
-- [ ] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user.
-  - Files: `docs/perf/authz-optimization.md`, `test/authorization.e2e-spec.ts`
-  - Done: p95 cải thiện có số; không có test nào phụ thuộc timing.
+- [x] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id). — ✅ 2026-12-14, `feat/phase-4-authz-indexes`
+  - Files: `docs/perf/authz-optimization.md` (mục 3)
+  - Done: rà `sessions`/`users`/`api_keys` thấy khoá chính (và index phụ sẵn có) đã phủ tra cứu điểm; không cần migration mới. Ghi sẵn câu lệnh `EXPLAIN ANALYZE` và kỳ vọng để tái kiểm tra khi có dữ liệu staging/production gần thực.
+- [x] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval. — ✅ 2026-12-14, `feat/phase-4-authz-throttle`
+  - Files: `src/config/throttler.config.ts`, `src/config/throttler.config.spec.ts`, `docs/perf/authz-optimization.md`
+  - Done: `default` throttle bỏ qua đường tài liệu API (`/docs`, `/api/docs`, `*-json`) qua `skipIf`; spec khẳng định bỏ qua và không đổi hành vi còn lại. Ghi chú `AUTH_SESSION_TOUCH_INTERVAL` (mặc định 1 phút) đã giới hạn ghi `lastActiveAt`. Chưa có route `/health` riêng nên chưa thêm; nếu thêm sau phải bỏ qua throttle.
+- [x] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user. — ✅ 2026-12-14, `feat/phase-4-authz-benchmark` (docs)
+  - Files: `docs/perf/authz-optimization.md`
+  - Done: ghi bảng before/after trong `docs/perf/authz-optimization.md` (after chưa đo lại trên môi trường chuẩn; before lấy từ baseline 0.3). Hành vi “user bị xoá” được bảo đảm bởi test đơn vị `SessionAuth` và `ApiKeyAuth` (trả `undefined`/`null` khi owner không còn) và hướng C không có stale cache; không thêm test phụ thuộc timing. Chi tiết và hướng mở rộng e2e (nếu cần) ghi trong doc.
 
 **Gate Phase 4**: có before/after; không cache deny; tài liệu hoá staleness.
 

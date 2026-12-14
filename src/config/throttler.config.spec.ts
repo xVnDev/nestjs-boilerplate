@@ -34,12 +34,13 @@ describe('throttlerConfig', () => {
 
   describe('defaults', () => {
     it('allows one hundred requests per minute', () => {
-      expect(loadConfig().throttlers[0]).toEqual({
-        name: 'default',
-        ttl: 60_000,
-        limit: 100,
-        blockDuration: 60_000,
-      });
+      const def = loadConfig().throttlers[0] as ThrottlerOptions;
+
+      expect(def.name).toBe('default');
+      expect(def.ttl).toBe(60_000);
+      expect(def.limit).toBe(100);
+      expect(def.blockDuration).toBe(60_000);
+      expect(def.skipIf).toEqual(expect.any(Function));
     });
 
     it('counts five attempts per account every fifteen minutes', () => {
@@ -50,6 +51,25 @@ describe('throttlerConfig', () => {
         blockDuration: 0,
       });
     });
+
+    it('skips throttling for docs and reference paths', () => {
+      const def = loadConfig().throttlers[0] as ThrottlerOptions;
+      const skipIf = def.skipIf as (context: ExecutionContext) => boolean;
+
+      expect(skipIf(contextOf({}, '1.2.3.4'))).toBe(false);
+      expect(
+        skipIf({
+          switchToHttp: () => ({ getRequest: () => ({ path: '/docs/user' }) }),
+        } as unknown as ExecutionContext),
+      ).toBe(true);
+      expect(
+        skipIf({
+          switchToHttp: () => ({
+            getRequest: () => ({ path: '/api/docs/user-json' }),
+          }),
+        } as unknown as ExecutionContext),
+      ).toBe(true);
+    });
   });
 
   describe('overrides', () => {
@@ -58,12 +78,15 @@ describe('throttlerConfig', () => {
       process.env.THROTTLE_LIMIT = '5';
       process.env.THROTTLE_BLOCK_DURATION_MS = '30000';
 
-      expect(loadConfig().throttlers[0]).toEqual({
+      const def = loadConfig().throttlers[0] as ThrottlerOptions;
+
+      expect(def).toMatchObject({
         name: 'default',
         ttl: 1_000,
         limit: 5,
         blockDuration: 30_000,
       });
+      expect(def.skipIf).toEqual(expect.any(Function));
     });
 
     it('keeps a zero block duration', () => {
