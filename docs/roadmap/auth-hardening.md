@@ -194,28 +194,49 @@
 
 ## Phase 3 — Email (2–3 ngày)
 
-- [ ] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý.
-  - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`
-  - Done: snapshot render 3 locale.
-- [ ] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale).
-  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`
-- [ ] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn".
-  - Files: `src/mail/templates/verify-email*.{html,txt}`
-- [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
-- [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
-  - Files: `src/mail/mails/magic-link.mail.ts`, templates
-- [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
-- [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
-- [ ] **3.8** `account-locked` html + txt (3 locale).
-- [ ] **3.9** `api-key-created` html + txt (3 locale).
-- [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
+- [x] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý. — ✅ 2026-12-14, `feat/phase-3-layout`
+  - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`, `layout.spec.ts`
+  - Done: layout dùng table 600px (`width="600"` + `max-width`), preheader ẩn chỉ render khi mail truyền `preheader`, `color-scheme` + `@media (prefers-color-scheme: dark)` cho card/body/footer/link, `lang` đúng `en`/`vi`/`pl`, footer pháp lý theo locale. Snapshot 3 locale dùng `verify-email` để đi qua layout; spec chặn `<img>`/tracking pixel và khẳng định không còn `{{` chưa render.
+- [x] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale). — ✅ 2026-12-14, `feat/phase-3-partials`
+  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`, `layout.vi.txt`, `layout.pl.txt`, `partials.spec.ts`
+  - Done: header/footer/security-note có bản `.html` và `.txt` cho `en`/`vi`/`pl`; layout HTML dùng `{{> header}}`/`{{> footer}}`, layout text cùng partial và dấu `--`; security-note có style dark-mode trong layout. Spec render layout không bọc ngoài để lấy cả `html`/`text` 3 locale, kiểm tra bản dịch, không còn thẻ HTML trong text, và snapshot layout text + security note.
+- [x] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn". — ✅ 2026-12-14, `feat/phase-3-verify-email`
+  - Files: `src/mail/templates/verify-email*.{html,txt}`, `src/mail/mails/verify-email.mail.ts`, `verify-email.mail.spec.ts`
+  - Done: mỗi locale có `verify-email.html` + `.txt`, câu xác nhận nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "nếu không phải bạn" và partial `security-note`; `VerifyEmailMail` truyền `url`, `expiresAt` ISO và `preheader` vào context. Spec render cả `html`/`text` 3 locale, kiểm tra link, hạn dùng, câu opt-out và bản dịch.
+- [x] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua". — ✅ 2026-12-14, `feat/phase-3-password-reset`
+  - Files: `src/mail/templates/password-reset*.{html,txt}`, `src/mail/mails/password-reset.mail.ts`, `password-reset.mail.spec.ts`
+  - Done: mỗi locale có `password-reset.html` + `.txt` nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "mật khẩu vẫn không đổi nếu bỏ qua" và partial `security-note`; `PasswordResetMail` truyền `url`, `expiresAt` ISO và `preheader`. Spec kiểm tra context, render `html`/`text` 3 locale với link, hạn dùng, câu ghi chú và bản dịch.
+- [x] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class. — ✅ 2026-12-14, `feat/phase-3-magic-link`
+  - Files: `src/mail/mails/magic-link.mail.ts`, `magic-link.mail.spec.ts`, `src/mail/templates/magic-link*.{html,txt}`
+  - Done: mail class chỉ trả `MailTemplateContent` với `url`/`code`/`expiresAt`/`preheader`, không còn chuỗi HTML inline; 6 template 3 locale có link, mã tuỳ chọn (`{{#if code}}`) và hạn dùng, dùng partial `security-note`. Spec render `html`/`text` 3 locale cho cả trường hợp có/không mã.
+- [x] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-security-alert`
+  - Files: `src/mail/templates/new-sign-in*.{html,txt}`, `src/mail/mails/new-sign-in.mail.spec.ts`
+  - Done: `new-sign-in` có bản `.html`/`.txt` cho `en`/`vi`/`pl`, nêu địa chỉ, client, thời gian và hướng dẫn đổi mật khẩu/đăng xuất mọi nơi, kèm partial `security-note`. Spec render 3 locale cả HTML và text, kiểm tra chi tiết client, bản dịch và text không chứa thẻ HTML.
+- [x] **3.7** `password-changed` + `email-changed` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-changes`
+  - Files: `src/mail/templates/{password-changed,email-changed,email-changed-old}*.{html,txt}`, `src/mail/mails/{password-changed,email-changed,email-changed-old}.mail.ts`, specs
+  - Done: cả ba notice (mật khẩu đổi, email đổi, email cũ mất quyền) chuyển từ text dựng trong code sang 18 template `.html`/`.txt` cho `en`/`vi`/`pl`, kèm partial `security-note`; mail class chỉ truyền `email`/`newEmail`. Spec render 3 locale cả HTML và text, kiểm tra địa chỉ, câu hướng dẫn và text không chứa thẻ HTML.
+- [x] **3.8** `account-locked` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-locked`
+  - Files: `src/mail/templates/account-locked*.{html,txt}`, `src/mail/mails/account-locked.mail.ts`, `account-locked.mail.spec.ts`
+  - Done: notice khoá tạm thời chuyển sang template `.html`/`.txt` cho `en`/`vi`/`pl`, nêu tài khoản bị tạm dừng và lời khuyên đổi mật khẩu, kèm `security-note`; mail class chỉ truyền `email`. Spec render 3 locale cả hai body, kiểm tra bản dịch và text không chứa thẻ HTML.
+- [x] **3.9** `api-key-created` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-api-key-created`
+  - Files: `src/mail/mails/api-key-created.mail.ts`, templates, `security-notifications.service.ts`, `account-notifications.listener.ts`, specs
+  - Done: thêm mail báo tài khoản vừa tạo API key, context `email` + `keyId` (ẩn dòng mã khi event không mang id), template `.html`/`.txt` cho `en`/`vi`/`pl` với lời khuyên thu hồi khóa và `security-note`; `SecurityNotificationsService.notifyApiKeyCreated` gửi mail, listener `AccountNotificationsListener` phản ứng với `SecurityEventType.apiKeyCreated` (đã có sẵn event từ controller). Spec mail 3 locale, service và listener.
+- [x] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh. — ✅ 2026-12-14, `feat/phase-3-mail-subjects`
+  - Files: `src/mail/mails/*.mail.ts`, specs, `test/helpers/mail-i18n.ts`
+  - Done: cả 8 mail class inject `I18nService`, lấy subject từ `mail.<tên>.subject` theo `locale` mà `Mailer` truyền vào, đồng thời dùng subject làm preheader; không còn chuỗi tiếng Anh hard-code. Thêm helper test dựng `I18nService` thật trên catalog của app để spec khẳng định subject đúng cho `en`/`vi`/`pl`. Handler vẫn chưa truyền locale (bước 3.11) nên mặc định là `en`.
   - Files: `src/mail/mails/*.mail.ts`, specs
-- [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.
+- [x] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default. — ✅ 2026-12-14, `feat/phase-3-mail-locale`
+  - Files: `src/modules/auth/handlers/{email-verification,password-reset,magic-link}.handler.ts`, `src/modules/auth/services/security-notifications.service.ts`, specs
+  - Done: ba handler tra tài khoản (`findById` cho link xác minh/đặt lại, `findByEmail` cho magic link) và truyền `locale` vào `Mailer.send`; link vẫn mang `expiresAt` trong `data`. `SecurityNotificationsService` nhận `locale` tuỳ chọn trên người nhận và gửi mọi cảnh báo (đăng nhập mới, khoá, API key, đổi mật khẩu, đổi email) bằng locale đó. Thiếu tài khoản/locale thì `locale` là `undefined` và `I18nService` quay về mặc định `en`. Spec khẳng định locale được truyền và trường hợp fallback.
   - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
   - Done: mail reset/verify hiển thị đúng giờ hết hạn; user `vi` nhận mail tiếng Việt.
-- [ ] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định.
+- [x] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định. — ✅ 2026-12-14, `feat/phase-3-mail-snapshots`
+  - Files: `src/mail/mails/mail-snapshots.spec.ts`, `src/mail/mails/__snapshots__/mail-snapshots.spec.ts.snap`
+  - Done: thêm spec render cả 9 mail class với `I18nService` thật trong `en`/`vi`/`pl`, chụp snapshot HTML + text (27 snapshot) và khẳng định không có `<img>` (tracking pixel), `url(http…)`, stylesheet/iframe từ xa; text không chứa thẻ HTML.
   - Files: `src/mail/mails/*.spec.ts`, `src/mail/templates/*.spec.ts`
-- [ ] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi.
+- [x] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi. — ✅ 2026-12-14, `feat/phase-3-deliverability-docs`
+  - Files: `docs/security/email-deliverability.md`
+  - Done: tài liệu mô tả đường đi của mail, cấu hình transport/retry, bản ghi SPF/DKIM/DMARC kèm lộ trình `p=none` → `quarantine` → `reject`, Return-Path và xử lý hard/soft bounce, ba tầng rate limit, ngưỡng cảnh báo, checklist production và runbook khi bounce/DMARC/provider gặp sự cố.
   - Files: `docs/security/email-deliverability.md`
 
 **Gate Phase 3**: mọi mail có `text`, locale, expiry, escape đúng; snapshot xanh.

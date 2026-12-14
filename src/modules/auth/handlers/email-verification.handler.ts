@@ -25,9 +25,12 @@ export class AuthEmailVerificationHandler extends EmailVerificationHandler {
   }
 
   async send(link: EmailVerificationLink): Promise<void> {
+    const user = await this.users.findById(link.userId);
+
     await this.mailer.send(VerifyEmailMail, {
       to: link.email,
       data: link,
+      locale: user?.locale,
     });
   }
 

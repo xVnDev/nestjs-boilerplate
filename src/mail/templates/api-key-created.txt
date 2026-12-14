@@ -1,0 +1,9 @@
+Hello,
+
+A new API key was created for {{ email }}.
+{{#if keyId}}
+Key id: {{ keyId }}
+{{/if}}
+If this was not you, revoke the key in your account settings and contact support.
+
+{{> security-note}}

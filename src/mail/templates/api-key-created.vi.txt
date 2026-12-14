@@ -1,0 +1,10 @@
+Xin chào,
+
+Một khóa API mới vừa được tạo cho {{ email }}.
+{{#if keyId}}
+Mã khóa: {{ keyId }}
+{{/if}}
+Nếu không phải bạn, hãy thu hồi khóa trong phần cài đặt tài khoản và liên hệ bộ
+phận hỗ trợ.
+
+{{> security-note}}

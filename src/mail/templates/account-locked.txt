@@ -1,0 +1,9 @@
+Hello,
+
+Too many sign-in attempts failed for {{ email }} from one client, so sign-in from
+it is paused for a while.
+
+If this was not you, someone may be trying passwords. Change your password when
+you can sign in again.
+
+{{> security-note}}

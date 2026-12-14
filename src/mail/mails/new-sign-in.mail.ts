@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { Mailable, MailTemplateContent } from '@nestjs/mail';
+import { I18nService } from '@nestjs/i18n';
+import type {
+  Mailable,
+  MailRenderContext,
+  MailTemplateContent,
+} from '@nestjs/mail';
 
 /** The details of a sign-in the account has not seen before. */
 export interface NewSignInNotice {
@@ -12,14 +17,23 @@ export interface NewSignInNotice {
 /** Warns an account that a new client just signed in. */
 @Injectable()
 export class NewSignInMail implements Mailable<NewSignInNotice> {
-  render({ ip, userAgent, at }: NewSignInNotice): MailTemplateContent {
+  constructor(private readonly i18n: I18nService) {}
+
+  render(
+    { ip, userAgent, at }: NewSignInNotice,
+    { locale }: MailRenderContext,
+  ): MailTemplateContent {
+    const subject = this.i18n.t('mail.newSignIn.subject', { locale });
+
     return {
-      subject: 'New sign-in to your account',
+      subject,
       template: 'new-sign-in',
       context: {
         ip: ip ?? 'unknown',
         userAgent: userAgent ?? 'unknown',
         at: at.toISOString(),
+        preheader: subject,
+        lang: locale,
       },
     };
   }
