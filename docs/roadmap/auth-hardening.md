@@ -270,8 +270,12 @@
 
 ## Phase 5 — Entity / DTO / migration (3–4 ngày)
 
-- [ ] **5.1** Migration `UserSecurityFields`: `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` (nullable trước).
-- [ ] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`.
+- [x] **5.1** Migration `UserSecurityFields`: `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` (nullable trước). — ✅ 2026-12-14, `feat/phase-5-user-security-fields`
+  - Files: `src/typeorm/migrations/1796880808000-AddUserSecurityFields.ts`, `src/typeorm/add-user-security-fields.migration.spec.ts`
+  - Done: `AddUserSecurityFields` thêm ba cột còn thiếu (`last_login_at`, `disabled_at`, `email_verified_at`) dạng `timestamptz` nullable; `locale` và `password_changed_at` đã có từ 2.14/1.8 nên migration không thêm lại. `down` bỏ đúng ba cột theo thứ tự ngược.
+- [x] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`. — ✅ 2026-12-14, `feat/phase-5-user-security-fields`
+  - Files: `src/typeorm/migrations/1796880809000-BackfillUserSecurityFields.ts`, `src/typeorm/backfill-user-security-fields.migration.spec.ts`
+  - Done: `BackfillUserSecurityFields` đặt `locale='en'` cho hàng cũ và `email_verified_at=updated_at` cho tài khoản đã xác minh (mốc gần đúng, vì schema cũ chỉ giữ boolean); hàng chưa xác minh vẫn `NULL`. `down` giữ nguyên dữ liệu vì không phân biệt được giá trị backfill với giá trị app ghi. `locale` vẫn nullable; bước `NOT NULL` để release sau như roadmap.
 - [ ] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`).
   - Files: `src/modules/users/entities/user.entity.ts`, `users.types.ts`, `users.repository.ts`, specs
 - [ ] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`.
