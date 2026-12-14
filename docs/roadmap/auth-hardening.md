@@ -212,7 +212,9 @@
 - [x] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-security-alert`
   - Files: `src/mail/templates/new-sign-in*.{html,txt}`, `src/mail/mails/new-sign-in.mail.spec.ts`
   - Done: `new-sign-in` có bản `.html`/`.txt` cho `en`/`vi`/`pl`, nêu địa chỉ, client, thời gian và hướng dẫn đổi mật khẩu/đăng xuất mọi nơi, kèm partial `security-note`. Spec render 3 locale cả HTML và text, kiểm tra chi tiết client, bản dịch và text không chứa thẻ HTML.
-- [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
+- [x] **3.7** `password-changed` + `email-changed` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-changes`
+  - Files: `src/mail/templates/{password-changed,email-changed,email-changed-old}*.{html,txt}`, `src/mail/mails/{password-changed,email-changed,email-changed-old}.mail.ts`, specs
+  - Done: cả ba notice (mật khẩu đổi, email đổi, email cũ mất quyền) chuyển từ text dựng trong code sang 18 template `.html`/`.txt` cho `en`/`vi`/`pl`, kèm partial `security-note`; mail class chỉ truyền `email`/`newEmail`. Spec render 3 locale cả HTML và text, kiểm tra địa chỉ, câu hướng dẫn và text không chứa thẻ HTML.
 - [ ] **3.8** `account-locked` html + txt (3 locale).
 - [ ] **3.9** `api-key-created` html + txt (3 locale).
 - [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.

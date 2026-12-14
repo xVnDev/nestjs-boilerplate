@@ -1,0 +1,8 @@
+Xin chào,
+
+Địa chỉ email của tài khoản vừa đổi thành {{ email }}. Từ giờ hãy đăng nhập bằng
+địa chỉ mới.
+
+Nếu không phải bạn, hãy đặt lại mật khẩu của địa chỉ cũ và liên hệ bộ phận hỗ trợ.
+
+{{> security-note}}
