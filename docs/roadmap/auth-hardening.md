@@ -234,7 +234,9 @@
   - Files: `src/mail/mails/mail-snapshots.spec.ts`, `src/mail/mails/__snapshots__/mail-snapshots.spec.ts.snap`
   - Done: thêm spec render cả 9 mail class với `I18nService` thật trong `en`/`vi`/`pl`, chụp snapshot HTML + text (27 snapshot) và khẳng định không có `<img>` (tracking pixel), `url(http…)`, stylesheet/iframe từ xa; text không chứa thẻ HTML.
   - Files: `src/mail/mails/*.spec.ts`, `src/mail/templates/*.spec.ts`
-- [ ] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi.
+- [x] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi. — ✅ 2026-12-14, `feat/phase-3-deliverability-docs`
+  - Files: `docs/security/email-deliverability.md`
+  - Done: tài liệu mô tả đường đi của mail, cấu hình transport/retry, bản ghi SPF/DKIM/DMARC kèm lộ trình `p=none` → `quarantine` → `reject`, Return-Path và xử lý hard/soft bounce, ba tầng rate limit, ngưỡng cảnh báo, checklist production và runbook khi bounce/DMARC/provider gặp sự cố.
   - Files: `docs/security/email-deliverability.md`
 
 **Gate Phase 3**: mọi mail có `text`, locale, expiry, escape đúng; snapshot xanh.
