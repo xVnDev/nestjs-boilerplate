@@ -200,8 +200,9 @@
 - [x] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale). — ✅ 2026-12-14, `feat/phase-3-partials`
   - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`, `layout.vi.txt`, `layout.pl.txt`, `partials.spec.ts`
   - Done: header/footer/security-note có bản `.html` và `.txt` cho `en`/`vi`/`pl`; layout HTML dùng `{{> header}}`/`{{> footer}}`, layout text cùng partial và dấu `--`; security-note có style dark-mode trong layout. Spec render layout không bọc ngoài để lấy cả `html`/`text` 3 locale, kiểm tra bản dịch, không còn thẻ HTML trong text, và snapshot layout text + security note.
-- [ ] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn".
-  - Files: `src/mail/templates/verify-email*.{html,txt}`
+- [x] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn". — ✅ 2026-12-14, `feat/phase-3-verify-email`
+  - Files: `src/mail/templates/verify-email*.{html,txt}`, `src/mail/mails/verify-email.mail.ts`, `verify-email.mail.spec.ts`
+  - Done: mỗi locale có `verify-email.html` + `.txt`, câu xác nhận nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "nếu không phải bạn" và partial `security-note`; `VerifyEmailMail` truyền `url`, `expiresAt` ISO và `preheader` vào context. Spec render cả `html`/`text` 3 locale, kiểm tra link, hạn dùng, câu opt-out và bản dịch.
 - [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
 - [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
   - Files: `src/mail/mails/magic-link.mail.ts`, templates

@@ -1,0 +1,10 @@
+Xin chào,
+
+Xác nhận địa chỉ email để chúng tôi biết địa chỉ này thuộc về bạn. Liên kết hết
+hạn lúc {{ expiresAt }}.
+
+Xác minh địa chỉ email: {{ url }}
+
+Nếu bạn không tạo tài khoản, hãy bỏ qua thư này: không có gì thay đổi.
+
+{{> security-note}}

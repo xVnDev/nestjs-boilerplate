@@ -109,7 +109,7 @@ exports[`mail layout > renders the en layout 1`] = `
     </style>
   </head>
   <body>
-    
+    <div class="preheader">Confirm your email address</div>
     <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td align="center" style="padding: 24px 12px">
@@ -136,9 +136,28 @@ exports[`mail layout > renders the en layout 1`] = `
                   <span class="email__muted" style="font-weight: 400"> · Account notices</span>
                 </div>
                 <div class="email__body"><p>Hello,</p>
-<p>Confirm your email address so we know this address is yours.</p>
+<p>
+  Confirm your email address so we know this address is yours. The link expires
+  at 2026-01-02T00:00:00.000Z.
+</p>
 <p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
-<p>If you did not create an account, ignore this message.</p>
+<p>
+  If you did not create an account, ignore this message: nothing changes.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
 </div>
                 You are receiving this transactional message because of activity on your
                 nestjs-boilerplate account. It is not marketing, and account notices cannot be
@@ -263,7 +282,7 @@ exports[`mail layout > renders the pl layout 1`] = `
     </style>
   </head>
   <body>
-    
+    <div class="preheader">Confirm your email address</div>
     <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td align="center" style="padding: 24px 12px">
@@ -291,10 +310,29 @@ exports[`mail layout > renders the pl layout 1`] = `
                     · Powiadomienia o koncie</span
                   >
                 </div>
-                <div class="email__body"><p>Hello,</p>
-<p>Confirm your email address so we know this address is yours.</p>
-<p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
-<p>If you did not create an account, ignore this message.</p>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Potwierdź adres e-mail, abyśmy wiedzieli, że należy do Ciebie. Link wygasa
+  2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/verify-email?token=verify">Zweryfikuj adres e-mail</a></p>
+<p>
+  Jeśli nie zakładałeś konta, zignoruj tę wiadomość: nic się nie zmieni.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
 </div>
                 Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
                 nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
@@ -420,7 +458,7 @@ exports[`mail layout > renders the vi layout 1`] = `
     </style>
   </head>
   <body>
-    
+    <div class="preheader">Confirm your email address</div>
     <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td align="center" style="padding: 24px 12px">
@@ -446,10 +484,29 @@ exports[`mail layout > renders the vi layout 1`] = `
                   nestjs-boilerplate
                   <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
                 </div>
-                <div class="email__body"><p>Hello,</p>
-<p>Confirm your email address so we know this address is yours.</p>
-<p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
-<p>If you did not create an account, ignore this message.</p>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Xác nhận địa chỉ email để chúng tôi biết địa chỉ này thuộc về bạn. Liên kết
+  hết hạn lúc 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/verify-email?token=verify">Xác minh địa chỉ email</a></p>
+<p>
+  Nếu bạn không tạo tài khoản, hãy bỏ qua thư này: không có gì thay đổi.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
 </div>
                 Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
                 nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
