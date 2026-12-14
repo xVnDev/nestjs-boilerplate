@@ -102,7 +102,7 @@ The Scalar API reference and its JSON definition are served under the configured
 
 The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
 
-Request bodies are strict: a field a route does not name answers `400` with `validation.unrecognized_keys`, so a typo cannot silently become a no-op.
+Request bodies are strict: a field a route does not name answers `400` with `validation.unrecognized_keys`, so a typo cannot silently become a no-op. Query strings a route validates are strict the same way: `GET /users` reads only `limit` (1–100, default 20) and `cursor`, the `nextCursor` of the page before.
 
 ### Error responses
 

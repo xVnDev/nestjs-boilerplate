@@ -9,6 +9,7 @@ const faker = new Faker({ locale: [en, base] });
 faker.seed(20_260_101);
 
 const now = new Date('2026-01-01T00:00:00.000Z');
+const userId = faker.string.uuid();
 const createdAt = faker.date.past({ years: 1, refDate: now });
 const updatedAt = faker.date.between({ from: createdAt, to: now });
 const sessionCreatedAt = faker.date.recent({ days: 1, refDate: now });
@@ -20,12 +21,16 @@ const sessionExpiresAt = faker.date.future({ years: 1, refDate: now });
 
 /** The examples shared by the request and response schemas. */
 export const openApiExamples = {
-  userId: faker.string.uuid(),
+  userId,
   email: faker.internet
     .email({ provider: 'example.com', allowSpecialCharacters: false })
     .toLowerCase(),
   password: faker.internet.password({ length: 16, memorable: true }),
   token: faker.string.alphanumeric(64),
+  usersCursor: Buffer.from(
+    `${createdAt.toISOString()}|${userId}`,
+    'utf8',
+  ).toString('base64url'),
   accessToken: [
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
     'eyJzdWIiOiJhZGEiLCJpYXQiOjE3OTAwMDAwMDB9',
@@ -73,7 +78,7 @@ const session = {
 export const openApiResponseExamples = {
   user,
   userResponse: { user },
-  usersResponse: { users: [user] },
+  usersResponse: { users: [user], nextCursor: null },
   sessionsResponse: { sessions: [session] },
   tokenPair: {
     accessToken: openApiExamples.accessToken,

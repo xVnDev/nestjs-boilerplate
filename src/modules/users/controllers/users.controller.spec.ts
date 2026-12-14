@@ -1,9 +1,10 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Request } from 'express';
 import type { User } from '../users.types.js';
 import { UsersController } from './users.controller.js';
 import type { UsersRepository } from '../users.repository.js';
+import { encodeUsersCursor } from '../users-cursor.util.js';
 import {
   SECURITY_EVENT,
   SecurityEventType,
@@ -45,11 +46,60 @@ const createController = () => {
 };
 
 describe('UsersController', () => {
-  it('lists the accounts', async () => {
+  it('lists a page of accounts and the cursor that follows it', async () => {
     const { controller, users } = createController();
-    users.list.mockResolvedValue([user]);
+    const nextCursor = {
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      id: 'user',
+    };
+    users.list.mockResolvedValue({ users: [user], nextCursor });
 
-    await expect(controller.findAll()).resolves.toEqual({ users: [user] });
+    await expect(controller.findAll({ limit: 20 })).resolves.toEqual({
+      users: [user],
+      nextCursor: encodeUsersCursor(nextCursor),
+    });
+    expect(users.list).toHaveBeenCalledWith({ limit: 20, cursor: undefined });
+  });
+
+  it('answers the last page without a cursor', async () => {
+    const { controller, users } = createController();
+    users.list.mockResolvedValue({ users: [user], nextCursor: null });
+
+    await expect(controller.findAll({ limit: 20 })).resolves.toEqual({
+      users: [user],
+      nextCursor: null,
+    });
+  });
+
+  it('pages on from the cursor the request sends back', async () => {
+    const { controller, users } = createController();
+    const cursor = {
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      id: '019b0f6e-6b3a-7c1e-9e0a-1b2c3d4e5f60',
+    };
+    users.list.mockResolvedValue({ users: [], nextCursor: null });
+
+    await controller.findAll({
+      limit: 5,
+      cursor: encodeUsersCursor(cursor),
+    });
+
+    expect(users.list).toHaveBeenCalledWith({ limit: 5, cursor });
+  });
+
+  it('refuses a cursor this route did not issue', async () => {
+    const { controller, users } = createController();
+
+    const refusal = controller.findAll({ limit: 20, cursor: 'not-a-cursor' });
+
+    await expect(refusal).rejects.toBeInstanceOf(BadRequestException);
+    await expect(refusal).rejects.toMatchObject({
+      response: {
+        errorCode: 'validation_failed',
+        details: [{ field: 'cursor', code: 'validation.invalid_value' }],
+      },
+    });
+    expect(users.list).not.toHaveBeenCalled();
   });
 
   it('reads one account', async () => {

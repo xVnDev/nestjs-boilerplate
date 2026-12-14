@@ -15,6 +15,7 @@ import type { Role } from '../users.types.js';
  * or reset a password.
  */
 @Entity({ name: 'users' })
+@Index('users_created_at_id_idx', ['createdAt', 'id'])
 export class UserEntity {
   @PrimaryColumn({
     type: 'uuid',

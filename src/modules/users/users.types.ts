@@ -1,6 +1,19 @@
 /** The roles a user can hold. Policies read them to make decisions. */
 export type Role = 'customer' | 'staff' | 'admin';
 
+/** Where a page of the staff listing ended: the last account it returned. */
+export interface UsersCursor {
+  readonly createdAt: Date;
+  readonly id: string;
+}
+
+/** One page of the staff listing, oldest first. */
+export interface UserPage {
+  users: User[];
+  /** Where the next page starts, or `null` when this is the last one. */
+  nextCursor: UsersCursor | null;
+}
+
 /**
  * An account as the app passes it around. The password hash never travels
  * with it: only {@link UserCredentials} carries that, for sign-in and resets.
