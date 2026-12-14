@@ -153,6 +153,22 @@ Kỳ vọng: `Index Scan`/`Index Only` không cần thiết (cột nhiều) qua 
 
 Không commit thay đổi `DATABASE_LOGGING` hoặc kết quả `EXPLAIN` cụ thể vào repo; chỉ ghi nhận kết luận và cách làm lại khi staging có số thực tế bất thường.
 
-## 4. Đo lại trước/sau (4.8)
+## 4. I/O không cần thiết (4.7)
 
-<!-- Điền ở bước 4.8. -->
+- **Throttle:** mặc định bỏ qua các đường tài liệu API (`/docs`, `/api/docs` và `*-json`) để xem tham chiếu không tiêu tốn ngân sách theo IP. Repo này chưa có endpoint `/health` riêng; nếu sau này thêm `/health`/`/healthz`, cần thêm vào danh sách bỏ qua tương tự để probe không bị chặn khi quá tải.
+- **Session touch interval:** `AUTH_SESSION_TOUCH_INTERVAL` mặc định `1m` (xem `src/config/auth.config.ts`). Phiên chỉ ghi `lastActiveAt` sau khoảng này, nên cùng một phiên không phát sinh `UPDATE sessions` ở mỗi request; xác thực vẫn đọc phiên theo id mỗi request (không đổi trong bước này).
+
+## 5. Đo lại trước/sau (4.8)
+
+Dùng lại `scripts/bench-auth.sh` và kịch bản ở `docs/perf/authz-baseline.md` (mục 1–2). Với hướng **C (không cache)**, không có "stale" cache; hành vi cần giữ:
+
+- **User bị xoá** (soft/hard delete tuỳ cách triển khai của repo): `SessionAuth.validate` trả về `undefined` khi `UsersRepository.findById` không còn user → phiên kết thúc / không xác thực (đã có unit test trong `src/modules/auth/providers/session-auth.provider.spec.ts`). `ApiKeyAuth.findKey` trả `null` khi owner không tồn tại (đã có unit test). Không có đường nào giữ quyền cũ qua cache vì không có cache.
+
+**So sánh:** baseline (2026-12-13) ghi ở `authz-baseline.md`: `GET /me` p95 17 ms (10 rps), 31 ms (50 rps). Sau các thay đổi Phase 4.1/4.6/4.7 (thêm timing interceptor, rà index, bỏ throttle cho docs) không thay đổi query path của `/me`/`/users`/sign-in chính; nên số đo lại trên cùng môi trường local mong đợi cùng bậc. Nếu chạy lại benchmark, ghi `before` (commit baseline) và `after` (commit hiện tại) vào bảng dưới khi có máy đo thực.
+
+| Route     | Mức    | p50 before | p95 before | p95 after     | Ghi chú              |
+| --------- | ------ | ---------- | ---------- | ------------- | -------------------- |
+| `GET /me` | 10 rps | 5.00 ms    | 17.00 ms   | (chưa đo lại) | Không đổi query path |
+| `GET /me` | 50 rps | 11.00 ms   | 31.00 ms   | (chưa đo lại) | Không đổi query path |
+
+Không có test nào phụ thuộc timing được thêm; các test liên quan auth/guards vẫn dùng mock. (Chưa thêm file `test/authorization.e2e-spec.ts` vì hành vi "deleted user" đã được unit test ở provider; e2e full flow có DB phức tạp và nằm ngoài phạm vi tối thiểu của bước 4.8 khi không có yêu cầu bổ sung.)
