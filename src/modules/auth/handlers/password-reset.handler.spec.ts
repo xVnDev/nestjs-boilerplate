@@ -5,7 +5,11 @@ import type { UsersRepository } from '../../users/users.repository.js';
 import { AuthPasswordResetHandler } from './password-reset.handler.js';
 
 const createHandler = () => {
-  const users = { findCredentials: vi.fn(), changePassword: vi.fn() };
+  const users = {
+    findById: vi.fn(),
+    findCredentials: vi.fn(),
+    changePassword: vi.fn(),
+  };
   const mailer = { send: vi.fn() };
   const registry = { registerHandler: vi.fn() };
   const handler = new AuthPasswordResetHandler(
@@ -49,8 +53,9 @@ describe('AuthPasswordResetHandler', () => {
   });
 
   it('mails the link to the stored address', async () => {
-    const { handler, mailer } = createHandler();
+    const { handler, users, mailer } = createHandler();
     const expiresAt = new Date('2026-01-02T00:00:00.000Z');
+    users.findById.mockResolvedValue({ locale: 'pl' });
 
     await handler.send({
       userId: 'user',
@@ -61,6 +66,7 @@ describe('AuthPasswordResetHandler', () => {
 
     expect(mailer.send).toHaveBeenCalledWith(PasswordResetMail, {
       to: 'ada@example.com',
+      locale: 'pl',
       data: {
         userId: 'user',
         email: 'ada@example.com',
@@ -68,6 +74,22 @@ describe('AuthPasswordResetHandler', () => {
         expiresAt,
       },
     });
+  });
+
+  it('sends the link in the default locale when the account is gone', async () => {
+    const { handler, mailer } = createHandler();
+
+    await handler.send({
+      userId: 'missing',
+      email: 'ada@example.com',
+      url: 'https://app.test/reset-password?token=reset',
+      expiresAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(mailer.send).toHaveBeenCalledWith(
+      PasswordResetMail,
+      expect.objectContaining({ locale: undefined }),
+    );
   });
 
   it('stores the new password hash', async () => {

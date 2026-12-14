@@ -25,7 +25,13 @@ export class AuthMagicLinkHandler extends MagicLinkHandler {
   }
 
   async send(link: MagicLink): Promise<void> {
-    await this.mailer.send(MagicLinkMail, { to: link.email, data: link });
+    const user = await this.users.findByEmail(link.email);
+
+    await this.mailer.send(MagicLinkMail, {
+      to: link.email,
+      data: link,
+      locale: user?.locale,
+    });
   }
 
   async resolveUser(email: string): Promise<MagicLinkAccount | null> {

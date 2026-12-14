@@ -11,6 +11,7 @@ const user = {
   email: 'ada@example.com',
   emailVerified: true,
   roles: ['customer'] as const,
+  locale: 'vi',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
