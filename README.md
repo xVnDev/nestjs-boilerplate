@@ -271,7 +271,7 @@ API keys are created, listed, and revoked from the web app only: the routes acce
 
 ### Account deletion and activity
 
-`DELETE /me` needs the password and the word `DELETE` in the body, plus MFA verification when the account has it. It ends every session, refresh token and API key first, then soft-deletes the row: the address becomes `deleted-<id>@invalid`, the hash, roles and locale are cleared, and linked external identities are removed, so signing in with one again starts a new account. The audit trail keeps the id. `GET /auth/security-events` answers the newest 50 events of the signed-in account, newest first, with any credential or token in the details replaced by `[redacted]`.
+`DELETE /me` needs the password and the word `DELETE` in the body, plus MFA verification when the account has it. It ends every session and refresh token, disables MFA and removes its recovery codes and passkeys, revokes every API key, then soft-deletes the row: the address becomes `deleted-<id>@invalid`, the hash, roles and locale are cleared, and linked external identities are removed, so signing in with one again starts a new account. The audit trail keeps the id. `GET /auth/security-events` answers the newest 50 events of the signed-in account, newest first, with any credential or token in the details replaced by `[redacted]`.
 
 ### Sessions and tokens
 
