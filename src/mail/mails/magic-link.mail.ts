@@ -1,19 +1,32 @@
-import type { Mailable, MailContent } from '@nestjs/mail';
 import type { MagicLink } from '@nestjs/authentication';
+import { Injectable } from '@nestjs/common';
+import { I18nService } from '@nestjs/i18n';
+import type {
+  Mailable,
+  MailRenderContext,
+  MailTemplateContent,
+} from '@nestjs/mail';
 
+/** The sign-in link, and the code when one was issued. */
+@Injectable()
 export class MagicLinkMail implements Mailable<MagicLink> {
-  readonly subject = 'Sign in to your account';
+  constructor(private readonly i18n: I18nService) {}
 
-  render({ url, code, expiresAt }: MagicLink): MailContent {
-    const codeLine = code ? `\n\nOr enter this code: ${code}` : '';
+  render(
+    { url, code, expiresAt }: MagicLink,
+    { locale }: MailRenderContext,
+  ): MailTemplateContent {
+    const subject = this.i18n.t('mail.magicLink.subject', { locale });
+
     return {
-      subject: this.subject,
-      text:
-        `Sign in by opening this link (expires ${expiresAt.toISOString()}):\n\n${url}${codeLine}\n\n` +
-        'If you did not request this, you can ignore this email.',
-      html: `<p>Sign in by opening this link (expires ${expiresAt.toISOString()}):</p>
-<p><a href="${url}">${url}</a></p>${code ? `<p>Or enter this code: <strong>${code}</strong></p>` : ''}
-<p>If you did not request this, you can ignore this email.</p>`,
+      subject,
+      template: 'magic-link',
+      context: {
+        url,
+        code,
+        expiresAt: expiresAt.toISOString(),
+        preheader: subject,
+      },
     };
   }
 }

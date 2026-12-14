@@ -118,6 +118,7 @@ describe('requestIdMiddleware', () => {
     const { req, headers, next } = run(undefined);
 
     expect(req.requestId).toMatch(UUID);
+    expect(req.requestStartedAt).toEqual(expect.any(Number));
     expect(headers.get(REQUEST_ID_HEADER)).toBe(req.requestId);
     expect(next).toHaveBeenCalledOnce();
     expect(next).toHaveBeenCalledWith();

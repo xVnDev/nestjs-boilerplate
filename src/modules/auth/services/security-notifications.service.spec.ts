@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import type { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { ApiKeyCreatedMail } from '../../../mail/mails/api-key-created.mail.js';
 import { EmailChangedOldMail } from '../../../mail/mails/email-changed-old.mail.js';
 import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
@@ -34,6 +35,22 @@ const keyPattern = /^auth:new-sign-in:user:[0-9a-f]{64}$/;
 describe('SecurityNotificationsService', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('sends every notice in the account locale', async () => {
+    const { notifications, mailer } = create();
+    const localized = { ...user, locale: 'vi' };
+
+    await notifications.notifyNewSignIn(localized, client);
+    await notifications.notifyAccountLocked(localized);
+    await notifications.notifyApiKeyCreated(localized, 'key');
+    await notifications.notifyPasswordChanged(localized);
+    await notifications.notifyEmailChanged(localized, 'old@example.com');
+
+    expect(mailer.send).toHaveBeenCalledTimes(6);
+    for (const [, options] of mailer.send.mock.calls) {
+      expect(options).toMatchObject({ locale: 'vi' });
+    }
   });
 
   it('warns the account the first time a client signs in', async () => {
@@ -232,6 +249,30 @@ describe('SecurityNotificationsService', () => {
 
     expect(mailer.send).not.toHaveBeenCalled();
     expect(cache.set).not.toHaveBeenCalled();
+  });
+
+  it('mails the account when it creates an API key', async () => {
+    const { notifications, mailer } = create();
+
+    await expect(
+      notifications.notifyApiKeyCreated(user, '0123456789abcdef'),
+    ).resolves.toEqual({ sent: true });
+
+    expect(mailer.send).toHaveBeenCalledWith(ApiKeyCreatedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com', keyId: '0123456789abcdef' },
+    });
+  });
+
+  it('mails the account when the key id is unknown', async () => {
+    const { notifications, mailer } = create();
+
+    await notifications.notifyApiKeyCreated(user);
+
+    expect(mailer.send).toHaveBeenCalledWith(ApiKeyCreatedMail, {
+      to: 'ada@example.com',
+      data: { email: 'ada@example.com', keyId: undefined },
+    });
   });
 
   it('mails a password change', async () => {
