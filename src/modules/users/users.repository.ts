@@ -4,7 +4,13 @@ import { IsNull, Not, QueryFailedError, Repository } from 'typeorm';
 import { normalizeEmail } from '../../common/utils/account-email.util.js';
 import { UserEntity } from './entities/user.entity.js';
 import { UserIdentityEntity } from './entities/user-identity.entity.js';
-import type { Role, User, UserCredentials } from './users.types.js';
+import type {
+  Role,
+  User,
+  UserCredentials,
+  UserPage,
+  UsersCursor,
+} from './users.types.js';
 
 /** PostgreSQL's SQLSTATE for a unique-constraint violation. */
 const UNIQUE_VIOLATION = '23505';
@@ -70,11 +76,40 @@ export class UsersRepository {
     return this.findOne({ id });
   }
 
-  /** Every account, oldest first: the staff listing. */
-  async list(): Promise<User[]> {
-    const entities = await this.users.find({ order: { createdAt: 'ASC' } });
+  /**
+   * One page of accounts, oldest first. The cursor names the last account of
+   * the page before, so the query reads from there and never skips a row that
+   * shares a creation time with it.
+   */
+  async list(query: {
+    limit: number;
+    cursor?: UsersCursor;
+  }): Promise<UserPage> {
+    const builder = this.users
+      .createQueryBuilder('user')
+      .orderBy('user.createdAt', 'ASC')
+      .addOrderBy('user.id', 'ASC')
+      // One extra row tells whether another page follows.
+      .take(query.limit + 1);
 
-    return entities.map(toUser);
+    if (query.cursor) {
+      builder.where('(user.createdAt, user.id) > (:createdAt, :id)', {
+        createdAt: query.cursor.createdAt,
+        id: query.cursor.id,
+      });
+    }
+
+    const entities = await builder.getMany();
+    const page = entities.slice(0, query.limit);
+    const last = page[page.length - 1];
+
+    return {
+      users: page.map(toUser),
+      nextCursor:
+        entities.length > query.limit && last
+          ? { createdAt: last.createdAt, id: last.id }
+          : null,
+    };
   }
 
   async findByEmail(email: string): Promise<User | undefined> {

@@ -29,11 +29,14 @@ const createRepository = () => {
     addSelect: vi.fn().mockReturnThis(),
     where: vi.fn().mockReturnThis(),
     getOne: vi.fn(),
+    orderBy: vi.fn().mockReturnThis(),
+    addOrderBy: vi.fn().mockReturnThis(),
+    take: vi.fn().mockReturnThis(),
+    getMany: vi.fn(),
   };
   const repository = {
     create: vi.fn((input: Partial<UserEntity>) => input),
     save: vi.fn(async (entity: Partial<UserEntity>) => row(entity)),
-    find: vi.fn(),
     findOneBy: vi.fn(),
     update: vi.fn(),
     exists: vi.fn(),
@@ -171,16 +174,65 @@ describe('UsersRepository', () => {
       );
     });
 
-    it('lists the accounts oldest first, without the hashes', async () => {
-      const { users, repository } = createRepository();
-      repository.find.mockResolvedValue([row(), row({ id: 'other' })]);
+    it('lists the first page oldest first, without the hashes', async () => {
+      const { users, repository, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row(), row({ id: 'other' })]);
 
-      await expect(users.list()).resolves.toEqual([
-        expect.objectContaining({ id: 'user' }),
-        expect.objectContaining({ id: 'other' }),
-      ]);
-      expect(repository.find).toHaveBeenCalledWith({
-        order: { createdAt: 'ASC' },
+      await expect(users.list({ limit: 20 })).resolves.toEqual({
+        users: [
+          expect.objectContaining({ id: 'user' }),
+          expect.objectContaining({ id: 'other' }),
+        ],
+        nextCursor: null,
+      });
+      expect(repository.createQueryBuilder).toHaveBeenCalledWith('user');
+      expect(qb.orderBy).toHaveBeenCalledWith('user.createdAt', 'ASC');
+      expect(qb.addOrderBy).toHaveBeenCalledWith('user.id', 'ASC');
+      expect(qb.take).toHaveBeenCalledWith(21);
+      expect(qb.where).not.toHaveBeenCalled();
+    });
+
+    it('reads the next page after the account the cursor names', async () => {
+      const { users, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row()]);
+      const cursor = {
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        id: 'user',
+      };
+
+      await users.list({ limit: 1, cursor });
+
+      expect(qb.where).toHaveBeenCalledWith(
+        '(user.createdAt, user.id) > (:createdAt, :id)',
+        cursor,
+      );
+      expect(qb.take).toHaveBeenCalledWith(2);
+    });
+
+    it('names the last account of the page when another page follows', async () => {
+      const { users, qb } = createRepository();
+      const second = row({
+        id: 'other',
+        createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      });
+      qb.getMany.mockResolvedValue([row(), second, row({ id: 'third' })]);
+
+      await expect(users.list({ limit: 2 })).resolves.toEqual({
+        users: [
+          expect.objectContaining({ id: 'user' }),
+          expect.objectContaining({ id: 'other' }),
+        ],
+        nextCursor: { createdAt: second.createdAt, id: 'other' },
+      });
+    });
+
+    it('answers a single account without a next cursor', async () => {
+      const { users, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row()]);
+
+      await expect(users.list({ limit: 20 })).resolves.toMatchObject({
+        users: [expect.objectContaining({ id: 'user' })],
+        nextCursor: null,
       });
     });
 

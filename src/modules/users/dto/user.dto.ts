@@ -48,7 +48,11 @@ export class UserDto extends createZodDto(userSchema) {}
 
 const usersResponseSchema = z.object({
   users: z.array(userSchema).meta({
-    description: 'Every account, oldest first.',
+    description: 'One page of accounts, oldest first.',
+  }),
+  nextCursor: z.string().nullable().meta({
+    description:
+      'Where the next page starts, or `null` on the last page. Send it back as `?cursor=`.',
   }),
 });
 
