@@ -232,6 +232,11 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
       );
       expect(current).toBeDefined();
       expect(other).toBeDefined();
+      // The session knows the client it was created from, for the "your
+      // sessions" page: the address at least, and the user agent when sent.
+      expect(current.metadata).toEqual(
+        expect.objectContaining({ ip: expect.any(String) }),
+      );
 
       await request(http()).get('/me').set('Cookie', second).expect(200);
 
