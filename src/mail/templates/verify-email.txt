@@ -1,0 +1,10 @@
+Hello,
+
+Confirm your email address so we know this address is yours. The link expires at
+{{ expiresAt }}.
+
+Verify email address: {{ url }}
+
+If you did not create an account, ignore this message: nothing changes.
+
+{{> security-note}}

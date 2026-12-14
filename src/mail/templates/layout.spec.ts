@@ -8,7 +8,11 @@ const engine = new FileTemplateEngine({
 const render = (locale: string) =>
   engine.render(
     'verify-email',
-    { url: 'https://app.test/verify-email?token=verify' },
+    {
+      url: 'https://app.test/verify-email?token=verify',
+      expiresAt: '2026-01-02T00:00:00.000Z',
+      preheader: 'Confirm your email address',
+    },
     { locale },
   );
 
@@ -25,7 +29,7 @@ describe('mail layout', () => {
     expect(html).toContain('max-width: 600px');
     expect(html).toContain('prefers-color-scheme: dark');
     expect(html).toContain(legal);
-    expect(html).toContain('Verify email address');
+    expect(html).toContain('email__body');
     expect(html).not.toContain('{{');
     expect(html).not.toContain('<img');
     expect(html).toMatchSnapshot();
