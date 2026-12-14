@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { Mailable, MailTemplateContent } from '@nestjs/mail';
+import { I18nService } from '@nestjs/i18n';
+import type {
+  Mailable,
+  MailRenderContext,
+  MailTemplateContent,
+} from '@nestjs/mail';
 
 /** The account that just had too many failed sign-ins. */
 export interface AccountLockedNotice {
@@ -9,11 +14,18 @@ export interface AccountLockedNotice {
 /** Warns the account that sign-in from one client was paused. */
 @Injectable()
 export class AccountLockedMail implements Mailable<AccountLockedNotice> {
-  render({ email }: AccountLockedNotice): MailTemplateContent {
+  constructor(private readonly i18n: I18nService) {}
+
+  render(
+    { email }: AccountLockedNotice,
+    { locale }: MailRenderContext,
+  ): MailTemplateContent {
+    const subject = this.i18n.t('mail.accountLocked.subject', { locale });
+
     return {
-      subject: 'Sign-in attempts to your account are paused',
+      subject,
       template: 'account-locked',
-      context: { email },
+      context: { email, preheader: subject },
     };
   }
 }
