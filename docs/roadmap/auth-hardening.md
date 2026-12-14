@@ -209,7 +209,9 @@
 - [x] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class. — ✅ 2026-12-14, `feat/phase-3-magic-link`
   - Files: `src/mail/mails/magic-link.mail.ts`, `magic-link.mail.spec.ts`, `src/mail/templates/magic-link*.{html,txt}`
   - Done: mail class chỉ trả `MailTemplateContent` với `url`/`code`/`expiresAt`/`preheader`, không còn chuỗi HTML inline; 6 template 3 locale có link, mã tuỳ chọn (`{{#if code}}`) và hạn dùng, dùng partial `security-note`. Spec render `html`/`text` 3 locale cho cả trường hợp có/không mã.
-- [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
+- [x] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-security-alert`
+  - Files: `src/mail/templates/new-sign-in*.{html,txt}`, `src/mail/mails/new-sign-in.mail.spec.ts`
+  - Done: `new-sign-in` có bản `.html`/`.txt` cho `en`/`vi`/`pl`, nêu địa chỉ, client, thời gian và hướng dẫn đổi mật khẩu/đăng xuất mọi nơi, kèm partial `security-note`. Spec render 3 locale cả HTML và text, kiểm tra chi tiết client, bản dịch và text không chứa thẻ HTML.
 - [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
 - [ ] **3.8** `account-locked` html + txt (3 locale).
 - [ ] **3.9** `api-key-created` html + txt (3 locale).

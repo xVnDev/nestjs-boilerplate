@@ -1,0 +1,12 @@
+Xin chào,
+
+Một thiết bị mới vừa đăng nhập vào tài khoản của bạn.
+
+Địa chỉ: {{ ip }}
+Thiết bị: {{ userAgent }}
+Thời gian: {{ at }}
+
+Nếu là bạn, hãy bỏ qua thư này. Nếu không phải, hãy đổi mật khẩu và đăng xuất khỏi
+mọi nơi.
+
+{{> security-note}}
