@@ -123,6 +123,12 @@ describe('CreateApiKeyDto', () => {
   it('refuses a name that is not a string', () => {
     expect(CreateApiKeyDto.schema.safeParse({ name: 42 }).success).toBe(false);
   });
+
+  it('refuses a field this route does not accept', () => {
+    expect(CreateApiKeyDto.schema.safeParse({ admin: true }).success).toBe(
+      false,
+    );
+  });
 });
 
 describe('CreatedApiKeyDto', () => {

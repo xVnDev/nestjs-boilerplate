@@ -15,6 +15,7 @@
     "array": "Wybierz co najmniej {minimum} pozycji",
     "string": "Co najmniej {minimum} znaków"
   },
+  "unrecognized_keys": "Żądanie zawiera pole, którego ta trasa nie przyjmuje",
   "url": {
     "invalid": "Podaj prawidłowy adres URL"
   }

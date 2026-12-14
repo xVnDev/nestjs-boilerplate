@@ -102,6 +102,8 @@ The Scalar API reference and its JSON definition are served under the configured
 
 The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
 
+Request bodies are strict: a field a route does not name answers `400` with `validation.unrecognized_keys`, so a typo cannot silently become a no-op.
+
 ### Error responses
 
 Every refused request answers with the same envelope, documented as `ApiError` in both references:
@@ -263,7 +265,7 @@ Create a Web application OAuth client in the Google Cloud console and register `
 
 ### API keys
 
-API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. The key is shown once at creation, stored as a hash, expires after one year, and can be revoked immediately.
+API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. A key carries an optional name and its scopes (`read`, `write`), is shown once at creation, stored as a hash, and expires after ninety days. Revoking is soft: the key stops authenticating from the next request on, while its row and revoke time stay in the list. Every use writes `lastUsedAt` at most once a minute.
 
 ### Sessions and tokens
 

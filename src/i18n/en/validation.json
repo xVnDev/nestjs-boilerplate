@@ -15,6 +15,7 @@
     "array": "Choose at least {minimum} item(s)",
     "string": "At least {minimum} characters long"
   },
+  "unrecognized_keys": "The request carries a field this route does not accept",
   "url": {
     "invalid": "Enter a valid URL"
   }

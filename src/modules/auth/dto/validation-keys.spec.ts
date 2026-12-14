@@ -214,6 +214,63 @@ const refusals: readonly Refusal[] = [
       { field: 'secondFactor.code', code: 'validation.too_small.string' },
     ],
   },
+  {
+    name: 'a long passkey attestation',
+    dto: PasskeyRegistrationDto,
+    body: {
+      id: 'id',
+      rawId: 'raw',
+      type: 'public-key',
+      response: {
+        clientDataJSON: 'json',
+        attestationObject: 'a'.repeat(65_537),
+      },
+    },
+    details: [
+      {
+        field: 'response.attestationObject',
+        code: 'validation.too_big.string',
+      },
+    ],
+  },
+  {
+    name: 'an unknown sign-up field',
+    dto: SignUpDto,
+    body: { email, password, admin: true },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
+  {
+    name: 'a long magic-link redirect target',
+    dto: MagicLinkRequestDto,
+    body: { email, redirectTo: 'a'.repeat(2049) },
+    details: [{ field: 'redirectTo', code: 'validation.too_big.string' }],
+  },
+  {
+    name: 'a long magic-link handoff challenge',
+    dto: MagicLinkRequestDto,
+    body: {
+      email,
+      handoff: {
+        redirectUri: 'https://app.example.com/callback',
+        codeChallenge: 'a'.repeat(129),
+      },
+    },
+    details: [
+      { field: 'handoff.codeChallenge', code: 'validation.too_big.string' },
+    ],
+  },
+  {
+    name: 'a long handoff exchange verifier',
+    dto: HandoffExchangeDto,
+    body: { code: 'code', codeVerifier: 'a'.repeat(129) },
+    details: [{ field: 'codeVerifier', code: 'validation.too_big.string' }],
+  },
+  {
+    name: 'a long magic-link consume token',
+    dto: MagicLinkConsumeDto,
+    body: { token: 'a'.repeat(513) },
+    details: [{ field: 'token', code: 'validation.too_big.string' }],
+  },
 ];
 
 const errorBody = (
