@@ -163,6 +163,7 @@ describe('i18n catalogs', () => {
         'too_big.string',
         'too_small.array',
         'too_small.string',
+        'unrecognized_keys',
         'url.invalid',
       ],
     } as const;

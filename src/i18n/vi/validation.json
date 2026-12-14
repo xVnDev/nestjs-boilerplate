@@ -15,6 +15,7 @@
     "array": "Chọn ít nhất {minimum} mục",
     "string": "Ít nhất {minimum} ký tự"
   },
+  "unrecognized_keys": "Yêu cầu chứa trường mà route này không nhận",
   "url": {
     "invalid": "URL không hợp lệ"
   }

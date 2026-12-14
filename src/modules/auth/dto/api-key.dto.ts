@@ -60,28 +60,30 @@ const createdApiKeySchema = apiKeySchema.extend({
 /** A key just created: the only response that carries the secret. */
 export class CreatedApiKeyDto extends createZodDto(createdApiKeySchema) {}
 
-const createApiKeySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, validationMessages.tooShort)
-    .max(apiKeyNameMaxLength, validationMessages.tooLong)
-    .optional()
-    .meta({
-      description: 'An optional label for the key, at most 64 characters.',
-      example: 'Deploy script',
-    }),
-  scopes: z
-    .array(apiKeyScopeSchema)
-    .min(1, validationMessages.tooFew)
-    .max(apiKeyScopes.length, validationMessages.tooLong)
-    .optional()
-    .meta({
-      description:
-        'What the key may do. Both scopes when omitted, which is what keys had before scopes existed.',
-      example: ['read'],
-    }),
-});
+const createApiKeySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, validationMessages.tooShort)
+      .max(apiKeyNameMaxLength, validationMessages.tooLong)
+      .optional()
+      .meta({
+        description: 'An optional label for the key, at most 64 characters.',
+        example: 'Deploy script',
+      }),
+    scopes: z
+      .array(apiKeyScopeSchema)
+      .min(1, validationMessages.tooFew)
+      .max(apiKeyScopes.length, validationMessages.tooLong)
+      .optional()
+      .meta({
+        description:
+          'What the key may do. Both scopes when omitted, which is what keys had before scopes existed.',
+        example: ['read'],
+      }),
+  })
+  .strict();
 
 /** What `POST /auth/api-keys` accepts. */
 export class CreateApiKeyDto extends createZodDto(createApiKeySchema) {}
