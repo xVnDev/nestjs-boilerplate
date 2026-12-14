@@ -245,8 +245,9 @@
 
 ## Phase 4 — Authorization speed (2–3 ngày, sau Phase 0)
 
-- [ ] **4.1** Thêm timing/span quanh `AuthenticationGuard` → `AuthorizationGuard` → handler (Observe hoặc interceptor tạm).
-  - Files: `src/common/interceptors/timing.interceptor.ts` (nếu cần), `docs/perf/authz-optimization.md`
+- [x] **4.1** Thêm timing/span quanh `AuthenticationGuard` → `AuthorizationGuard` → handler (Observe hoặc interceptor tạm). — ✅ 2026-12-14, `feat/phase-4-authz-timing`
+  - Files: `src/common/interceptors/timing.interceptor.ts`, `src/common/middleware/request-id.middleware.ts`, `docs/perf/authz-optimization.md`
+  - Done: middleware ghi `requestStartedAt` trước guard; interceptor toàn cục chỉ hoạt động khi request gửi `x-authz-timing: 1`, trả `Server-Timing: auth;dur=…, handler;dur=…` và một dòng debug có `requestId`, mặc định pass-through. Observe vẫn tự đặt span cho hai guard và handler khi app được link; tài liệu ghi cách đọc cả hai nguồn và cách suy ra chặng nào tốn thời gian.
 - [ ] **4.2** Chốt hướng theo 0.5; ghi rõ "staleness budget" và điều kiện rollback.
 - [ ] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s).
   - Files: `src/modules/users/users.repository.ts`, `src/config/cache.config.ts`, specs

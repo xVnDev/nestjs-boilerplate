@@ -17,7 +17,11 @@ export const LOCALE_VARY_HEADERS = ['Accept-Language', 'x-lang'] as const;
 export type TraceIdProvider = () => string | null;
 
 /** An Express request carrying the id the middleware resolved. */
-export type RequestWithId = Request & { requestId?: string };
+export type RequestWithId = Request & {
+  requestId?: string;
+  /** When the request entered the app, for the timing interceptor. */
+  requestStartedAt?: number;
+};
 
 /**
  * Keeps a client id that is a single short token and mints a UUID otherwise.
@@ -82,6 +86,9 @@ export function requestIdMiddleware(traceId?: TraceIdProvider): RequestHandler {
     const id = traceId?.() ?? resolveRequestId(req.headers[REQUEST_ID_HEADER]);
 
     (req as RequestWithId).requestId = id;
+    // Before the guards: the timing interceptor measures the auth path from
+    // here, and the handler from its own entry.
+    (req as RequestWithId).requestStartedAt = performance.now();
     res.setHeader(REQUEST_ID_HEADER, id);
     res.setHeader(
       'Vary',

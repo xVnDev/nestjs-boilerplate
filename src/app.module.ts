@@ -19,6 +19,7 @@ import { CacheThrottlerStorage } from './common/cache/cache-throttler.storage.js
 import { AppCacheModule } from './common/cache/cache.module.js';
 import { I18nExceptionFilter } from './common/filters/i18n-exception.filter.js';
 import { LocalizedZodValidationPipe } from './common/pipes/localized-zod-validation.pipe.js';
+import { TimingInterceptor } from './common/interceptors/timing.interceptor.js';
 import { AuthStackModule } from './modules/auth/auth-stack.module.js';
 import {
   appConfig,
@@ -160,6 +161,9 @@ const throttlerProvider = throttlerConfig.asProvider();
     // Answer every HTTP, authentication and throttler error with the same
     // envelope, in the language of the request.
     { provide: APP_FILTER, useClass: I18nExceptionFilter },
+    // Split a request's time between the guards and the handler when it asks
+    // with `x-authz-timing: 1`; a pass-through otherwise.
+    { provide: APP_INTERCEPTOR, useClass: TimingInterceptor },
     // Serialize responses annotated with `@ZodSerializerDto`.
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     // Count every request of a client and reject the ones over the limit.
