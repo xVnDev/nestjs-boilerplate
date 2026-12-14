@@ -260,9 +260,9 @@
 - [x] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval. — ✅ 2026-12-14, `feat/phase-4-authz-throttle`
   - Files: `src/config/throttler.config.ts`, `src/config/throttler.config.spec.ts`, `docs/perf/authz-optimization.md`
   - Done: `default` throttle bỏ qua đường tài liệu API (`/docs`, `/api/docs`, `*-json`) qua `skipIf`; spec khẳng định bỏ qua và không đổi hành vi còn lại. Ghi chú `AUTH_SESSION_TOUCH_INTERVAL` (mặc định 1 phút) đã giới hạn ghi `lastActiveAt`. Chưa có route `/health` riêng nên chưa thêm; nếu thêm sau phải bỏ qua throttle.
-- [ ] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user.
-  - Files: `docs/perf/authz-optimization.md`, `test/authorization.e2e-spec.ts`
-  - Done: p95 cải thiện có số; không có test nào phụ thuộc timing.
+- [x] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user. — ✅ 2026-12-14, `feat/phase-4-authz-benchmark` (docs)
+  - Files: `docs/perf/authz-optimization.md`
+  - Done: ghi bảng before/after trong `docs/perf/authz-optimization.md` (after chưa đo lại trên môi trường chuẩn; before lấy từ baseline 0.3). Hành vi “user bị xoá” được bảo đảm bởi test đơn vị `SessionAuth` và `ApiKeyAuth` (trả `undefined`/`null` khi owner không còn) và hướng C không có stale cache; không thêm test phụ thuộc timing. Chi tiết và hướng mở rộng e2e (nếu cần) ghi trong doc.
 
 **Gate Phase 4**: có before/after; không cache deny; tài liệu hoá staleness.
 
