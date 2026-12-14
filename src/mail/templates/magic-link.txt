@@ -1,0 +1,11 @@
+Hello,
+
+Open the link below to sign in. It expires at {{ expiresAt }}.
+
+Sign in to your account: {{ url }}
+{{#if code}}
+Or enter this code: {{ code }}
+{{/if}}
+If you did not request this, ignore this message.
+
+{{> security-note}}
