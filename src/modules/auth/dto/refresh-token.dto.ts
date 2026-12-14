@@ -16,7 +16,8 @@ const refreshTokenSchema = z
         example: openApiExamples.refreshToken,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'RefreshToken' });
 
 /** What `POST /auth/token/refresh` accepts. */
 export class RefreshTokenDto extends createZodDto(refreshTokenSchema) {}

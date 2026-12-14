@@ -15,7 +15,8 @@ const emailVerificationSchema = z
         example: openApiExamples.token,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'EmailVerification' });
 
 /** What `POST /auth/email/verify` accepts. */
 export class EmailVerificationDto extends createZodDto(

@@ -20,7 +20,8 @@ const signInSchema = z
       .max(64, validationMessages.tooLong)
       .optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'SignIn' });
 
 /** What `POST /auth/sign-in` and `POST /auth/token` accept. */
 export class SignInDto extends createZodDto(signInSchema) {}

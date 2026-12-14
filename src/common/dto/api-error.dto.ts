@@ -6,24 +6,26 @@ import {
 } from '../openapi/examples.js';
 
 /** One refused field inside an error response. */
-export const apiErrorDetailSchema = z.object({
-  field: z.string().meta({
-    description: 'The request field the error is about.',
-    example: 'email',
-  }),
-  code: z.string().meta({
-    description:
-      'The i18n key of the message, such as `validation.email.invalid`.',
-    example: 'validation.email.invalid',
-  }),
-  params: z
-    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
-    .optional()
-    .meta({
-      description: 'The values the message interpolates.',
-      example: { min: 12 },
+export const apiErrorDetailSchema = z
+  .object({
+    field: z.string().meta({
+      description: 'The request field the error is about.',
+      example: 'email',
     }),
-});
+    code: z.string().meta({
+      description:
+        'The i18n key of the message, such as `validation.email.invalid`.',
+      example: 'validation.email.invalid',
+    }),
+    params: z
+      .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+      .optional()
+      .meta({
+        description: 'The values the message interpolates.',
+        example: { min: 12 },
+      }),
+  })
+  .meta({ id: 'ApiErrorDetail' });
 
 const apiErrorSchema = z
   .object({

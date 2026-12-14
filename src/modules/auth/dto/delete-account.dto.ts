@@ -33,7 +33,8 @@ const deleteAccountSchema = z
         example: deleteAccountConfirmation,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'DeleteAccount' });
 
 /** What `DELETE /me` accepts: the password and an explicit confirmation. */
 export class DeleteAccountDto extends createZodDto(deleteAccountSchema) {}

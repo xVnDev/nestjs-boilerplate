@@ -55,11 +55,13 @@ const securityEventSchema = z
 /** One event of the account's security history. */
 export class SecurityEventDto extends createZodDto(securityEventSchema) {}
 
-const securityEventsResponseSchema = z.object({
-  events: z.array(securityEventSchema).meta({
-    description: 'The newest events of the account, newest first.',
-  }),
-});
+const securityEventsResponseSchema = z
+  .object({
+    events: z.array(securityEventSchema).meta({
+      description: 'The newest events of the account, newest first.',
+    }),
+  })
+  .meta({ id: 'SecurityEventsResponse' });
 
 /** The account's security history. */
 export class SecurityEventsResponseDto extends createZodDto(

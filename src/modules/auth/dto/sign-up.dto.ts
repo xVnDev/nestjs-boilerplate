@@ -7,7 +7,8 @@ const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'SignUp' });
 
 /** What `POST /auth/sign-up` accepts. */
 export class SignUpDto extends createZodDto(signUpSchema) {}
