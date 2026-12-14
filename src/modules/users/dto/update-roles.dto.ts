@@ -20,7 +20,8 @@ const updateRolesSchema = z
         example: openApiExamples.roles,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'UpdateRoles' });
 
 /** What `PATCH /users/:id/roles` accepts: at least one role. */
 export class UpdateRolesDto extends createZodDto(updateRolesSchema) {}

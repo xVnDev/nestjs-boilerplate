@@ -15,7 +15,8 @@ const revokeTokenSchema = z
         example: openApiExamples.refreshToken,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'RevokeToken' });
 
 /** What `POST /auth/token/revoke` accepts. */
 export class RevokeTokenDto extends createZodDto(revokeTokenSchema) {}

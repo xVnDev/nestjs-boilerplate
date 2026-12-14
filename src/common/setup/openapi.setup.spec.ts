@@ -270,6 +270,63 @@ describe('documented controllers', () => {
     responses: Record<string, ResponseDoc>;
   }
 
+  type DocumentedSchema = {
+    $ref?: string;
+    type?: string;
+    format?: string;
+    items?: DocumentedSchema;
+    anyOf?: DocumentedSchema[];
+    properties?: Record<string, DocumentedSchema>;
+    required?: string[];
+  };
+
+  /** The stable part of a schema: its shape, without descriptions or examples. */
+  const schemaShape = (schema: DocumentedSchema | undefined): unknown => {
+    if (!schema) {
+      return undefined;
+    }
+
+    if (schema.$ref) {
+      return schema.$ref;
+    }
+
+    const shape: Record<string, unknown> = {};
+
+    if (schema.type) {
+      shape.type = schema.type;
+    }
+
+    if (schema.format) {
+      shape.format = schema.format;
+    }
+
+    if (schema.items) {
+      shape.items = schemaShape(schema.items);
+    }
+
+    if (schema.anyOf) {
+      shape.anyOf = schema.anyOf.map(schemaShape);
+    }
+
+    if (schema.properties) {
+      shape.properties = Object.fromEntries(
+        Object.entries(schema.properties).map(([name, property]) => [
+          name,
+          schemaShape(property),
+        ]),
+      );
+    }
+
+    if (schema.required) {
+      shape.required = schema.required;
+    }
+
+    return shape;
+  };
+
+  const byName = ([a]: [string, unknown], [b]: [string, unknown]): number =>
+    a.localeCompare(b);
+
   beforeEach(async () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [DocumentedControllersModule],
@@ -300,10 +357,10 @@ describe('documented controllers', () => {
     const signIn = paths['/auth/sign-in'].post!;
     const signedIn = signIn.responses['200'];
     const user = schemas.User_Output.properties!;
-    const signInBody = schemas.SignInDto.properties!;
+    const signInBody = schemas.SignIn.properties!;
 
     expect(signedIn.content?.['application/json'].schema).toEqual({
-      $ref: '#/components/schemas/UserResponseDto_Output',
+      $ref: '#/components/schemas/UserResponse_Output',
     });
     expect(signedIn.content?.['application/json'].example).toBeDefined();
     expect(signedIn.headers?.['Set-Cookie'].example).toBeDefined();
@@ -349,5 +406,93 @@ describe('documented controllers', () => {
     }
 
     expect(checked).toBeGreaterThan(0);
+  });
+
+  it('keeps the documented shapes stable', () => {
+    const document = createOpenApiDocument(app, {
+      ...adminOpenApiDocument,
+      include: [DocumentedControllersModule],
+    });
+
+    const paths = document.paths as unknown as Record<
+      string,
+      Record<
+        string,
+        | {
+            parameters?: {
+              name: string;
+              in: string;
+              required?: boolean;
+              schema?: DocumentedSchema;
+            }[];
+            requestBody?: {
+              content?: Record<string, { schema?: DocumentedSchema }>;
+            };
+            responses: Record<string, ResponseDoc>;
+          }
+        | undefined
+      >
+    >;
+    const schemas = document.components!.schemas as unknown as Record<
+      string,
+      DocumentedSchema
+    >;
+
+    const summary = {
+      paths: Object.fromEntries(
+        Object.entries(paths)
+          .sort(byName)
+          .map(([path, operations]) => [
+            path,
+            Object.fromEntries(
+              Object.entries(operations)
+                .sort(byName)
+                .map(([method, operation]) => [
+                  method,
+                  {
+                    parameters: operation?.parameters?.map((parameter) => ({
+                      name: parameter.name,
+                      in: parameter.in,
+                      required: parameter.required ?? false,
+                      schema: schemaShape(parameter.schema),
+                    })),
+                    request: schemaShape(
+                      operation?.requestBody?.content?.['application/json']
+                        ?.schema,
+                    ),
+                    responses: Object.fromEntries(
+                      Object.entries(operation?.responses ?? {})
+                        .sort(byName)
+                        .map(([status, response]) => [
+                          status,
+                          {
+                            body: schemaShape(
+                              response.content?.['application/json']?.schema as
+                                DocumentedSchema | undefined,
+                            ),
+                            headers: response.headers
+                              ? Object.keys(response.headers).sort()
+                              : undefined,
+                          },
+                        ]),
+                    ),
+                  },
+                ]),
+            ),
+          ]),
+      ),
+      schemas: Object.fromEntries(
+        Object.entries(schemas)
+          .sort(byName)
+          .map(([name, schema]) => [name, schemaShape(schema)]),
+      ),
+    };
+
+    expect(summary).toMatchSnapshot();
+
+    for (const name of Object.keys(schemas)) {
+      // A component named after its class is a schema that forgot its `id`.
+      expect(name).not.toContain('Dto');
+    }
   });
 });

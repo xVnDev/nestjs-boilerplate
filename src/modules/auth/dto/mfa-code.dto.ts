@@ -10,6 +10,7 @@ const mfaCodeSchema = z
       .min(1, validationMessages.tooShort)
       .max(32, validationMessages.tooLong),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'MfaCode' });
 
 export class MfaCodeDto extends createZodDto(mfaCodeSchema) {}

@@ -21,7 +21,8 @@ const emailSchema = z
         example: openApiExamples.password,
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'UpdateEmail' });
 
 /** What `PATCH /me/email` accepts. */
 export class UpdateEmailDto extends createZodDto(emailSchema) {}

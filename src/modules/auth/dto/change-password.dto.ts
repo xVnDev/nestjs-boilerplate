@@ -17,7 +17,8 @@ const changePasswordSchema = z
       }),
     newPassword: passwordSchema,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'ChangePassword' });
 
 /** What `POST /auth/password/change` accepts. */
 export class ChangePasswordDto extends createZodDto(changePasswordSchema) {}

@@ -32,7 +32,8 @@ const listUsersQuerySchema = z
           'The `nextCursor` of the page before. Omit it for the first page.',
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'ListUsersQuery' });
 
 /** What `GET /users` reads from the query string. */
 export class ListUsersQueryDto extends createZodDto(listUsersQuerySchema) {}

@@ -57,7 +57,8 @@ const registrationResponseSchema = z
       })
       .strict(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'PasskeyRegistration' });
 
 /** What `PublicKeyCredential.toJSON()` returns after `credentials.get()`. */
 const authenticationResponseSchema = z
@@ -83,7 +84,8 @@ const authenticationResponseSchema = z
       })
       .strict(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'PasskeyAuthentication' });
 
 export class PasskeyRegistrationDto extends createZodDto(
   registrationResponseSchema,

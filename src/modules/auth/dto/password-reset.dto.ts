@@ -16,7 +16,8 @@ const passwordResetSchema = z
       }),
     password: passwordSchema,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'PasswordReset' });
 
 /** What `POST /auth/password/reset` accepts. */
 export class PasswordResetDto extends createZodDto(passwordResetSchema) {}

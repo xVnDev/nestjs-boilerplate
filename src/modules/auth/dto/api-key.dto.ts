@@ -49,13 +49,15 @@ export const apiKeySchema = z
 /** One API key, without its secret. */
 export class ApiKeyDto extends createZodDto(apiKeySchema) {}
 
-const createdApiKeySchema = apiKeySchema.extend({
-  key: z.string().meta({
-    description:
-      'The whole key. It is shown once and stored nowhere, so a customer who loses it revokes it and creates another.',
-    example: 'cat_0123456789abcdef_zJ3k9Qx7v1Tb8mR2',
-  }),
-});
+const createdApiKeySchema = apiKeySchema
+  .extend({
+    key: z.string().meta({
+      description:
+        'The whole key. It is shown once and stored nowhere, so a customer who loses it revokes it and creates another.',
+      example: 'cat_0123456789abcdef_zJ3k9Qx7v1Tb8mR2',
+    }),
+  })
+  .meta({ id: 'CreatedApiKey' });
 
 /** A key just created: the only response that carries the secret. */
 export class CreatedApiKeyDto extends createZodDto(createdApiKeySchema) {}
@@ -83,12 +85,14 @@ const createApiKeySchema = z
         example: ['read'],
       }),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'CreateApiKey' });
 
 /** What `POST /auth/api-keys` accepts. */
 export class CreateApiKeyDto extends createZodDto(createApiKeySchema) {}
 
 const apiKeysResponseSchema = z.array(apiKeySchema).meta({
+  id: 'ApiKeysResponse',
   description: "The account's API keys, oldest first.",
 });
 

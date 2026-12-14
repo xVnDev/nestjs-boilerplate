@@ -48,7 +48,8 @@ const magicLinkRequestSchema = z
       .strict()
       .optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'MagicLinkRequest' });
 
 /** What `POST /auth/magic-link` accepts. */
 export class MagicLinkRequestDto extends createZodDto(magicLinkRequestSchema) {}
@@ -60,7 +61,8 @@ const magicLinkConsumeSchema = z
       .min(1, validationMessages.tooShort)
       .max(maxTokenLength, validationMessages.tooLong),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'MagicLinkConsume' });
 
 /** What `POST /auth/magic-link/consume` accepts. */
 export class MagicLinkConsumeDto extends createZodDto(magicLinkConsumeSchema) {}
@@ -74,7 +76,8 @@ const magicLinkCodeSchema = z
       .min(1, validationMessages.tooShort)
       .max(32, validationMessages.tooLong),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'MagicLinkCode' });
 
 /** What `POST /auth/magic-link/code` and `POST /auth/token/code` accept. */
 export class MagicLinkCodeDto extends createZodDto(magicLinkCodeSchema) {}
@@ -89,7 +92,8 @@ const magicLinkHandOffSchema = z
     codeChallenge: codeChallengeSchema,
     state: stateSchema,
   })
-  .strict();
+  .strict()
+  .meta({ id: 'MagicLinkHandOff' });
 
 /** What `POST /auth/magic-link/hand-off` accepts. */
 export class MagicLinkHandOffDto extends createZodDto(magicLinkHandOffSchema) {}
@@ -122,7 +126,8 @@ const handoffExchangeSchema = z
       .strict()
       .optional(),
   })
-  .strict();
+  .strict()
+  .meta({ id: 'HandoffExchange' });
 
 /** What `POST /auth/token/handoff` accepts. */
 export class HandoffExchangeDto extends createZodDto(handoffExchangeSchema) {}
