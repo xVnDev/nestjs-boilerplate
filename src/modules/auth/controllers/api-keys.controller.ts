@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -22,7 +23,12 @@ import {
   ApiNotFoundError,
   ApiUnauthorizedError,
 } from '../../../common/openapi/api-error-responses.js';
-import { ApiKeysResponseDto, CreatedApiKeyDto } from '../dto/api-key.dto.js';
+import { defaultApiKeyScopes } from '../api-key.types.js';
+import {
+  ApiKeysResponseDto,
+  CreateApiKeyDto,
+  CreatedApiKeyDto,
+} from '../dto/api-key.dto.js';
 import {
   SecurityEventType,
   clientDetails,
@@ -32,7 +38,7 @@ import { ApiKeyAuth } from '../providers/api-key-auth.provider.js';
 import { SessionAuth } from '../providers/session-auth.provider.js';
 import { ApiKeysRepository } from '../services/api-keys.repository.js';
 
-const ONE_YEAR = 365 * 24 * 60 * 60 * 1000;
+const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
 
 const apiKeyIdParam = {
   name: 'id',
@@ -57,7 +63,7 @@ export class ApiKeysController {
     private readonly events: EventEmitter2,
   ) {}
 
-  /** Creates a key that expires in a year. The only response with the key. */
+  /** Creates a key that expires in ninety days. The only response with it. */
   @Post()
   @Can.Anyone()
   @ApiCreatedResponse({
@@ -67,11 +73,25 @@ export class ApiKeysController {
   @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie.',
   })
-  async create(@CurrentUser('id') userId: string, @Req() request: Request) {
+  async create(
+    @CurrentUser('id') userId: string,
+    @Body() input: CreateApiKeyDto,
+    @Req() request: Request,
+  ) {
     const { key, id, hash } = this.apiKeyAuth.generate();
     const createdAt = new Date();
-    const expiresAt = new Date(createdAt.getTime() + ONE_YEAR);
-    await this.apiKeys.create({ id, userId, hash, createdAt, expiresAt });
+    const expiresAt = new Date(createdAt.getTime() + NINETY_DAYS);
+    const name = input.name ?? null;
+    const scopes = [...(input.scopes ?? defaultApiKeyScopes)];
+    await this.apiKeys.create({
+      id,
+      userId,
+      hash,
+      name,
+      scopes,
+      createdAt,
+      expiresAt,
+    });
 
     emitSecurityEvent(this.events, {
       type: SecurityEventType.apiKeyCreated,
@@ -80,7 +100,16 @@ export class ApiKeysController {
       metadata: { apiKeyId: id },
     });
 
-    return { id, key, createdAt, expiresAt };
+    return {
+      id,
+      key,
+      name,
+      scopes,
+      createdAt,
+      expiresAt,
+      lastUsedAt: null,
+      revokedAt: null,
+    };
   }
 
   /** The account's keys, oldest first, without their secrets. */
@@ -96,14 +125,20 @@ export class ApiKeysController {
   async list(@CurrentUser('id') userId: string) {
     const keys = await this.apiKeys.listByUser(userId);
 
-    return keys.map(({ id, createdAt, expiresAt }) => ({
-      id,
-      createdAt,
-      expiresAt,
-    }));
+    return keys.map(
+      ({ id, name, scopes, createdAt, expiresAt, lastUsedAt, revokedAt }) => ({
+        id,
+        name,
+        scopes,
+        createdAt,
+        expiresAt,
+        lastUsedAt,
+        revokedAt,
+      }),
+    );
   }
 
-  /** Revokes a key from the next request on. Another account's key is a 404. */
+  /** Revokes a key from the next request on, keeping its row. */
   @Delete(':id')
   @HttpCode(204)
   @Can.Anyone()
@@ -112,7 +147,9 @@ export class ApiKeysController {
   @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie.',
   })
-  @ApiNotFoundError({ description: 'No key of this account has this id.' })
+  @ApiNotFoundError({
+    description: 'No unrevoked key of this account has this id.',
+  })
   async revoke(
     @CurrentUser('id') userId: string,
     @Param('id') id: string,

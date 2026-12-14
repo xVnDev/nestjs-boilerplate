@@ -33,7 +33,7 @@ const createController = () => {
 };
 
 describe('ApiKeysController', () => {
-  it('creates a key that expires in a year, and returns it once', async () => {
+  it('creates a key that expires in ninety days, and returns it once', async () => {
     const { controller, apiKeys, apiKeyAuth, events } = createController();
     apiKeyAuth.generate.mockReturnValue({
       key: 'cat_id_secret',
@@ -41,21 +41,31 @@ describe('ApiKeysController', () => {
       hash: 'hash',
     });
 
-    const result = await controller.create('user', request);
+    const result = await controller.create(
+      'user',
+      { name: 'Deploy script', scopes: ['read'] },
+      request,
+    );
 
     expect(result).toEqual({
       id: 'id',
       key: 'cat_id_secret',
+      name: 'Deploy script',
+      scopes: ['read'],
       createdAt: expect.any(Date),
       expiresAt: expect.any(Date),
+      lastUsedAt: null,
+      revokedAt: null,
     });
     expect(result.expiresAt.getTime() - result.createdAt.getTime()).toBe(
-      365 * 24 * 60 * 60 * 1000,
+      90 * 24 * 60 * 60 * 1000,
     );
     expect(apiKeys.create).toHaveBeenCalledWith({
       id: 'id',
       userId: 'user',
       hash: 'hash',
+      name: 'Deploy script',
+      scopes: ['read'],
       createdAt: result.createdAt,
       expiresAt: result.expiresAt,
     });
@@ -71,14 +81,46 @@ describe('ApiKeysController', () => {
     );
   });
 
+  it('gives a key without a name the default scopes', async () => {
+    const { controller, apiKeyAuth } = createController();
+    apiKeyAuth.generate.mockReturnValue({
+      key: 'cat_id_secret',
+      id: 'id',
+      hash: 'hash',
+    });
+
+    const result = await controller.create('user', {}, request);
+
+    expect(result.name).toBeNull();
+    expect(result.scopes).toEqual(['read', 'write']);
+  });
+
   it("lists the account's keys without their hashes", async () => {
     const { controller, apiKeys } = createController();
     apiKeys.listByUser.mockResolvedValue([
-      { id: 'id', userId: 'user', hash: 'hash', createdAt, expiresAt },
+      {
+        id: 'id',
+        userId: 'user',
+        hash: 'hash',
+        name: 'Deploy script',
+        scopes: ['read'],
+        createdAt,
+        expiresAt,
+        lastUsedAt: null,
+        revokedAt: null,
+      },
     ]);
 
     await expect(controller.list('user')).resolves.toEqual([
-      { id: 'id', createdAt, expiresAt },
+      {
+        id: 'id',
+        name: 'Deploy script',
+        scopes: ['read'],
+        createdAt,
+        expiresAt,
+        lastUsedAt: null,
+        revokedAt: null,
+      },
     ]);
     expect(apiKeys.listByUser).toHaveBeenCalledWith('user');
   });
