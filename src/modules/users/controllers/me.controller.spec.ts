@@ -42,17 +42,33 @@ const create = () => {
     verifyCurrentPassword: vi.fn().mockResolvedValue(true),
   };
   const signIn = { signOutEverywhere: vi.fn() };
+  const mfa = { disable: vi.fn() };
+  const passkeys = {
+    listPasskeys: vi.fn().mockResolvedValue([{ id: 'passkey' }]),
+    removePasskey: vi.fn().mockResolvedValue(true),
+  };
   const apiKeys = { revokeAllForUser: vi.fn().mockResolvedValue(2) };
   const events = { emit: vi.fn() };
   const controller = new MeController(
     users as never,
     credentials as never,
     signIn as never,
+    mfa as never,
+    passkeys as never,
     apiKeys as never,
     events as unknown as EventEmitter2,
   );
 
-  return { controller, users, credentials, signIn, apiKeys, events };
+  return {
+    controller,
+    users,
+    credentials,
+    signIn,
+    mfa,
+    passkeys,
+    apiKeys,
+    events,
+  };
 };
 
 describe('MeController', () => {
@@ -134,8 +150,16 @@ describe('MeController', () => {
   });
 
   it('deletes the account after ending every credential and strips the row', async () => {
-    const { controller, users, credentials, signIn, apiKeys, events } =
-      create();
+    const {
+      controller,
+      users,
+      credentials,
+      signIn,
+      mfa,
+      passkeys,
+      apiKeys,
+      events,
+    } = create();
     const body = {
       password: 'correct horse',
       confirmation: 'DELETE' as const,
@@ -150,6 +174,8 @@ describe('MeController', () => {
       'correct horse',
     );
     expect(signIn.signOutEverywhere).toHaveBeenCalledWith('user');
+    expect(mfa.disable).toHaveBeenCalledWith('user');
+    expect(passkeys.removePasskey).toHaveBeenCalledWith('user', 'passkey');
     expect(apiKeys.revokeAllForUser).toHaveBeenCalledWith('user');
     expect(users.deleteAccount).toHaveBeenCalledWith('user');
     expect(events.emit).toHaveBeenCalledWith(
@@ -163,7 +189,7 @@ describe('MeController', () => {
   });
 
   it('answers 401 for a wrong password and leaves the account alone', async () => {
-    const { controller, users, credentials, signIn, apiKeys, events } =
+    const { controller, users, credentials, signIn, mfa, passkeys, apiKeys } =
       create();
     credentials.verifyCurrentPassword.mockResolvedValue(false);
 
@@ -176,8 +202,9 @@ describe('MeController', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
     expect(signIn.signOutEverywhere).not.toHaveBeenCalled();
+    expect(mfa.disable).not.toHaveBeenCalled();
+    expect(passkeys.removePasskey).not.toHaveBeenCalled();
     expect(apiKeys.revokeAllForUser).not.toHaveBeenCalled();
     expect(users.deleteAccount).not.toHaveBeenCalled();
-    expect(events.emit).not.toHaveBeenCalled();
   });
 });

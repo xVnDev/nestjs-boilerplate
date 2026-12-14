@@ -13,6 +13,8 @@ import {
 import {
   Authenticate,
   CurrentUser,
+  MfaService,
+  PasskeyService,
   SignInService,
 } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
@@ -50,6 +52,8 @@ export class MeController {
     private readonly users: UsersRepository,
     private readonly credentials: CredentialsService,
     private readonly signIn: SignInService,
+    private readonly mfa: MfaService,
+    private readonly passkeys: PasskeyService,
     private readonly apiKeys: ApiKeysRepository,
     private readonly events: EventEmitter2,
   ) {}
@@ -125,9 +129,10 @@ export class MeController {
    * both required, and MFA must be verified when the account has it.
    *
    * The order is fail-closed: every session, refresh token and API key stops
-   * working before the row is touched, so a failure halfway still leaves no
-   * usable credential. The row stays as a soft-deleted tombstone with the
-   * personal data stripped, so the audit trail keeps an id to point at.
+   * working before the row is touched, and the second factor and passkeys are
+   * removed with them, so a failure halfway still leaves no usable
+   * credential. The row stays as a soft-deleted tombstone with the personal
+   * data stripped, so the audit trail keeps an id to point at.
    */
   @Delete()
   @Authenticate({ mfa: true })
@@ -163,6 +168,12 @@ export class MeController {
     }
 
     await this.signIn.signOutEverywhere(user.id);
+    await this.mfa.disable(user.id);
+
+    for (const passkey of await this.passkeys.listPasskeys(user.id)) {
+      await this.passkeys.removePasskey(user.id, passkey.id);
+    }
+
     const apiKeysRevoked = await this.apiKeys.revokeAllForUser(user.id);
     await this.users.deleteAccount(user.id);
 

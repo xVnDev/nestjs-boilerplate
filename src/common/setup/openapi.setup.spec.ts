@@ -1,5 +1,7 @@
 import {
   EmailVerificationService,
+  MfaService,
+  PasskeyService,
   SessionService,
   SignInService,
   TokenService,
@@ -87,6 +89,8 @@ class ZodAppModule {}
   providers: [
     { provide: CredentialsService, useValue: {} },
     { provide: SignInService, useValue: {} },
+    { provide: MfaService, useValue: {} },
+    { provide: PasskeyService, useValue: {} },
     { provide: TokenService, useValue: {} },
     { provide: SessionService, useValue: {} },
     { provide: EmailVerificationService, useValue: {} },
