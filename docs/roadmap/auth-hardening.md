@@ -206,8 +206,9 @@
 - [x] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua". — ✅ 2026-12-14, `feat/phase-3-password-reset`
   - Files: `src/mail/templates/password-reset*.{html,txt}`, `src/mail/mails/password-reset.mail.ts`, `password-reset.mail.spec.ts`
   - Done: mỗi locale có `password-reset.html` + `.txt` nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "mật khẩu vẫn không đổi nếu bỏ qua" và partial `security-note`; `PasswordResetMail` truyền `url`, `expiresAt` ISO và `preheader`. Spec kiểm tra context, render `html`/`text` 3 locale với link, hạn dùng, câu ghi chú và bản dịch.
-- [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
-  - Files: `src/mail/mails/magic-link.mail.ts`, templates
+- [x] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class. — ✅ 2026-12-14, `feat/phase-3-magic-link`
+  - Files: `src/mail/mails/magic-link.mail.ts`, `magic-link.mail.spec.ts`, `src/mail/templates/magic-link*.{html,txt}`
+  - Done: mail class chỉ trả `MailTemplateContent` với `url`/`code`/`expiresAt`/`preheader`, không còn chuỗi HTML inline; 6 template 3 locale có link, mã tuỳ chọn (`{{#if code}}`) và hạn dùng, dùng partial `security-note`. Spec render `html`/`text` 3 locale cho cả trường hợp có/không mã.
 - [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
 - [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
 - [ ] **3.8** `account-locked` html + txt (3 locale).
