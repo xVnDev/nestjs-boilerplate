@@ -531,6 +531,8 @@ Live dashboards:
 
 The latest local run has **583 unit tests** and **24 e2e tests** passing with no failures; the **37 storage-contract e2e tests** are skipped unless PostgreSQL is configured. Coverage is **100% lines and functions** and **90.9% branches**, against thresholds of 100% statements, 100% lines, 100% functions, and 80% branches in `vitest.config.ts`. The latest SonarQube Cloud analysis reports a passing quality gate with **0 bugs, 0 vulnerabilities, and 0 code smells**.
 
+`test/migrations.e2e-spec.ts` also needs PostgreSQL. It applies every migration to an empty schema and to rows written before the Phase 5 fields, checks the backfill and the new index, then reverts each one; it is skipped, like the storage contract, when `DATABASE_ENABLED` is off.
+
 Run the same checks before opening a pull request:
 
 ```bash
