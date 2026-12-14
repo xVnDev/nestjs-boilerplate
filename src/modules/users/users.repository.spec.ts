@@ -14,8 +14,11 @@ const row = (overrides: Partial<UserEntity> = {}): UserEntity =>
     id: 'user',
     email: 'ada@example.com',
     emailVerified: false,
+    emailVerifiedAt: null,
     roles: ['customer'],
     passwordHash: 'scrypt$hash',
+    lastLoginAt: null,
+    disabledAt: null,
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     ...overrides,
@@ -33,6 +36,7 @@ const createRepository = () => {
     find: vi.fn(),
     findOneBy: vi.fn(),
     update: vi.fn(),
+    exists: vi.fn(),
     createQueryBuilder: vi.fn(() => qb),
   };
   const identities = {
@@ -61,6 +65,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: 'scrypt$hash',
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['customer'],
         locale: 'en',
       });
@@ -68,8 +73,11 @@ describe('UsersRepository', () => {
         id: 'user',
         email: 'ada@example.com',
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['customer'],
         locale: 'en',
+        lastLoginAt: null,
+        disabledAt: null,
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
       });
@@ -89,6 +97,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: null,
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['staff'],
         locale: 'en',
       });
@@ -122,6 +131,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: null,
         emailVerified: true,
+        emailVerifiedAt: expect.any(Date),
         roles: ['customer'],
         locale: 'en',
       });
@@ -255,7 +265,11 @@ describe('UsersRepository', () => {
 
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user' },
-        { email: 'new@example.com', emailVerified: false },
+        {
+          email: 'new@example.com',
+          emailVerified: false,
+          emailVerifiedAt: null,
+        },
       );
     });
 
@@ -296,7 +310,7 @@ describe('UsersRepository', () => {
       ).resolves.toBe(true);
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user', email: 'ada@example.com' },
-        { emailVerified: true },
+        { emailVerified: true, emailVerifiedAt: expect.any(Date) },
       );
     });
 
@@ -316,6 +330,89 @@ describe('UsersRepository', () => {
       await expect(
         users.markEmailVerified('user', 'ada@example.com'),
       ).resolves.toBe(false);
+    });
+
+    it('stores the language an account reads', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+
+      await expect(users.updateLocale('user', 'vi')).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { locale: 'vi' },
+      );
+    });
+
+    it('reports a user whose locale could not be stored', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.updateLocale('missing', 'vi')).resolves.toBe(false);
+    });
+
+    it('records when an account last signed in', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T08:00:00.000Z');
+
+      await expect(users.touchLastLogin('user', at)).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { lastLoginAt: at },
+      );
+    });
+
+    it('defaults the last login time to now', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-14T09:00:00.000Z'));
+
+      try {
+        await users.touchLastLogin('user');
+        expect(repository.update).toHaveBeenCalledWith(
+          { id: 'user' },
+          { lastLoginAt: new Date('2026-12-14T09:00:00.000Z') },
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('disables an account while keeping the row', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T10:00:00.000Z');
+
+      await expect(users.disable('user', at)).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { disabledAt: at },
+      );
+    });
+
+    it('reports a user that disappeared before being disabled', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.disable('missing')).resolves.toBe(false);
+    });
+
+    it('asks whether an account carries a disable time', async () => {
+      const { users, repository } = createRepository();
+      repository.exists.mockResolvedValue(true);
+
+      await expect(users.isDisabled('user')).resolves.toBe(true);
+      expect(repository.exists).toHaveBeenCalledWith({
+        where: { id: 'user', disabledAt: expect.anything() },
+      });
+    });
+
+    it('reports an account that is not disabled', async () => {
+      const { users, repository } = createRepository();
+      repository.exists.mockResolvedValue(false);
+
+      await expect(users.isDisabled('user')).resolves.toBe(false);
     });
 
     it('replaces the roles of a user', async () => {

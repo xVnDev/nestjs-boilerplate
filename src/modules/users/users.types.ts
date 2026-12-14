@@ -10,9 +10,15 @@ export interface User {
   /** Stored trimmed, in Unicode NFC and lowercased. */
   email: string;
   emailVerified: boolean;
+  /** When the address was proved, or `null` while it is not. */
+  emailVerifiedAt: Date | null;
   roles: Role[];
   /** The language the account reads; the default locale when never chosen. */
   locale: string;
+  /** When the account last proved its password, or `null` if it never did. */
+  lastLoginAt: Date | null;
+  /** When the account was disabled, or `null` while it may sign in. */
+  disabledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
