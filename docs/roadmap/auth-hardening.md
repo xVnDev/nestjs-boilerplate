@@ -279,7 +279,9 @@
 - [x] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`). — ✅ 2026-12-14, `feat/phase-5-user-state`
   - Files: `src/modules/users/entities/user.entity.ts`, `users.types.ts`, `users.repository.ts`, specs
   - Done: entity khai báo `last_login_at`, `disabled_at`, `email_verified_at`; `User` mang `emailVerifiedAt`, `lastLoginAt`, `disabledAt`; `toUser` map đủ và `locale` vẫn fallback `en`. Repo thêm `updateLocale`, `touchLastLogin`, `disable`, `isDisabled` (`disabled_at IS NOT NULL`), đồng thời đặt `email_verified_at` khi xác minh và xoá về `NULL` khi đổi email; `create` với `emailVerified: true` cũng ghi mốc. Spec phủ từng method, mốc mặc định `now`, và fixture `User` cập nhật theo.
-- [ ] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`.
+- [x] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`. — ✅ 2026-12-14, `feat/phase-5-api-key-metadata`
+  - Files: `src/typeorm/migrations/1796880810000-AddApiKeyMetadata.ts`, `src/typeorm/add-api-key-metadata.migration.spec.ts`
+  - Done: thêm `name varchar(64)` nullable, `scopes text[] NOT NULL DEFAULT '{read,write}'` (key cũ giữ nguyên quyền), `last_used_at` và `revoked_at` nullable; `down` bỏ đúng thứ tự ngược. Thu hồi mềm dùng `revoked_at` ở bước 5.5.
 - [ ] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày.
 - [ ] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần.
 - [ ] **5.7** `.strict()` + giới hạn độ dài cho toàn bộ DTO auth; ghi chú breaking change.
