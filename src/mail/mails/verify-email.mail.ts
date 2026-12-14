@@ -16,13 +16,16 @@ export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
     { url, expiresAt }: EmailVerificationLink,
     { locale }: MailRenderContext,
   ): MailTemplateContent {
+    const subject = this.i18n.t('mail.verifyEmail.subject', { locale });
+
     return {
-      subject: this.i18n.t('mail.verifyEmail.subject', { locale }),
+      subject,
       template: 'verify-email',
       context: {
         url,
         expiresAt: expiresAt.toISOString(),
-        preheader: this.i18n.t('mail.verifyEmail.subject', { locale }),
+        preheader: subject,
+        lang: locale,
       },
     };
   }

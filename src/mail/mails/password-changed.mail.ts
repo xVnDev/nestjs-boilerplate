@@ -25,7 +25,7 @@ export class PasswordChangedMail implements Mailable<PasswordChangedNotice> {
     return {
       subject,
       template: 'password-changed',
-      context: { email, preheader: subject },
+      context: { email, preheader: subject, lang: locale },
     };
   }
 }

@@ -25,7 +25,7 @@ export class EmailChangedMail implements Mailable<EmailChangedNotice> {
     return {
       subject,
       template: 'email-changed',
-      context: { email, preheader: subject },
+      context: { email, preheader: subject, lang: locale },
     };
   }
 }

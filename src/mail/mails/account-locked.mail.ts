@@ -25,7 +25,7 @@ export class AccountLockedMail implements Mailable<AccountLockedNotice> {
     return {
       subject,
       template: 'account-locked',
-      context: { email, preheader: subject },
+      context: { email, preheader: subject, lang: locale },
     };
   }
 }

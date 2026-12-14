@@ -29,7 +29,7 @@ export class EmailChangedOldMail implements Mailable<EmailChangedOldNotice> {
     return {
       subject,
       template: 'email-changed-old',
-      context: { email, newEmail, preheader: subject },
+      context: { email, newEmail, preheader: subject, lang: locale },
     };
   }
 }

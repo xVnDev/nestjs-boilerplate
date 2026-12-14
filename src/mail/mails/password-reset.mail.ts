@@ -25,6 +25,7 @@ export class PasswordResetMail implements Mailable<PasswordResetLink> {
         url,
         expiresAt: expiresAt.toISOString(),
         preheader: subject,
+        lang: locale,
       },
     };
   }

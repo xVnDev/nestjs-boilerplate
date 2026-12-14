@@ -33,6 +33,7 @@ export class NewSignInMail implements Mailable<NewSignInNotice> {
         userAgent: userAgent ?? 'unknown',
         at: at.toISOString(),
         preheader: subject,
+        lang: locale,
       },
     };
   }

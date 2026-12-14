@@ -26,6 +26,7 @@ export class MagicLinkMail implements Mailable<MagicLink> {
         code,
         expiresAt: expiresAt.toISOString(),
         preheader: subject,
+        lang: locale,
       },
     };
   }

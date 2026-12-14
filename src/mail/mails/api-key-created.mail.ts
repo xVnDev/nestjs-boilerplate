@@ -26,7 +26,7 @@ export class ApiKeyCreatedMail implements Mailable<ApiKeyCreatedNotice> {
     return {
       subject,
       template: 'api-key-created',
-      context: { email, keyId, preheader: subject },
+      context: { email, keyId, preheader: subject, lang: locale },
     };
   }
 }

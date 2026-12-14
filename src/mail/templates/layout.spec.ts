@@ -12,6 +12,7 @@ const render = (locale: string) =>
       url: 'https://app.test/verify-email?token=verify',
       expiresAt: '2026-01-02T00:00:00.000Z',
       preheader: 'Confirm your email address',
+      lang: locale,
     },
     { locale },
   );
