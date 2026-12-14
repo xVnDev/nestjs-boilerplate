@@ -862,6 +862,9 @@ describe('TypeOrmAuthenticationStore', () => {
       ]);
       expect(query.mock.calls[1][1]).toEqual([createdAt]);
       expect(query.mock.calls[2][1]).toEqual([4]);
+      // `oidc_logins` is keyed by `state`, unlike the other pending tables.
+      expect(query.mock.calls[2][0]).toContain('state IN');
+      expect(query.mock.calls[2][0]).not.toContain('id IN');
     });
 
     it('stores a sign-in login without the optional columns', async () => {
