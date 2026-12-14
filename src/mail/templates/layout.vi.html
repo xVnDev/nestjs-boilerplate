@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {{#if preheader}}<div class="preheader">{{ preheader }}</div>{{/if}}
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">nestjs-boilerplate</div>
+                <div class="email__body">{{{ body }}}</div>
+                <div class="email__footer">
+                  Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                  nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và
+                  không thể hủy nhận các thông báo về tài khoản. Nếu bạn không
+                  mong đợi thư này, hãy liên hệ bộ phận hỗ trợ.
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
