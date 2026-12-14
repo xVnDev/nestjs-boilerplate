@@ -111,6 +111,18 @@ describe('ApiKeysRepository', () => {
     await expect(repository.revoke('key', 'other')).resolves.toBe(false);
   });
 
+  it('revokes every live key of an account being deleted', async () => {
+    const { repository, apiKeys } = createRepository();
+    apiKeys.update.mockResolvedValue({ affected: 3 });
+    const at = new Date('2026-12-14T10:00:00.000Z');
+
+    await expect(repository.revokeAllForUser('user', at)).resolves.toBe(3);
+    expect(apiKeys.update).toHaveBeenCalledWith(
+      { userId: 'user', revokedAt: expect.anything() },
+      { revokedAt: at },
+    );
+  });
+
   it('records the last use, at most once per interval', async () => {
     const { repository, qb } = createRepository();
     const at = new Date('2026-12-14T10:00:00.000Z');

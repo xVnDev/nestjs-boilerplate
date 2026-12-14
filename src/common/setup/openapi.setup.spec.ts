@@ -17,8 +17,10 @@ import { openApiResponseExamples } from '../../common/openapi/examples.js';
 import { adminOpenApiDocument } from '../../config/index.js';
 import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
+import { ApiKeysRepository } from '../../modules/auth/services/api-keys.repository.js';
 import { CredentialsService } from '../../modules/auth/services/credentials.service.js';
 import { LoginAttemptsService } from '../../modules/auth/services/login-attempts.service.js';
+import { SecurityEventsService } from '../../modules/auth/services/security-events.service.js';
 import { SecurityNotificationsService } from '../../modules/auth/services/security-notifications.service.js';
 import { MeController } from '../../modules/users/controllers/me.controller.js';
 import { UsersController } from '../../modules/users/controllers/users.controller.js';
@@ -91,6 +93,8 @@ class ZodAppModule {}
     { provide: AccountMailService, useValue: {} },
     { provide: LoginAttemptsService, useValue: {} },
     { provide: SecurityNotificationsService, useValue: {} },
+    { provide: SecurityEventsService, useValue: {} },
+    { provide: ApiKeysRepository, useValue: {} },
     { provide: UsersRepository, useValue: {} },
     { provide: EventEmitter2, useValue: {} },
     { provide: I18nContext, useValue: {} },

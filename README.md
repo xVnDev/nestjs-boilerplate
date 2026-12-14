@@ -195,6 +195,7 @@ Verification and reset mail link to `APP_URL` plus the configured page path, and
 | POST   | `/auth/sign-out-everywhere`             | authenticated               |
 | GET    | `/auth/sessions`                        | authenticated               |
 | DELETE | `/auth/sessions/:id`                    | authenticated               |
+| GET    | `/auth/security-events`                 | authenticated               |
 | POST   | `/auth/token`                           | public                      |
 | POST   | `/auth/token/refresh`                   | public                      |
 | POST   | `/auth/token/revoke`                    | public                      |
@@ -226,6 +227,7 @@ Verification and reset mail link to `APP_URL` plus the configured page path, and
 | DELETE | `/auth/api-keys/:id`                    | session cookie              |
 | GET    | `/me`                                   | authenticated               |
 | PATCH  | `/me/email`                             | authenticated               |
+| DELETE | `/me`                                   | authenticated, MFA verified |
 | GET    | `/users`                                | staff, admin                |
 | GET    | `/users/:id`                            | owner, staff, admin         |
 | PATCH  | `/users/:id/roles`                      | admin                       |
@@ -266,6 +268,10 @@ Create a Web application OAuth client in the Google Cloud console and register `
 ### API keys
 
 API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. A key carries an optional name and its scopes (`read`, `write`), is shown once at creation, stored as a hash, and expires after ninety days. Revoking is soft: the key stops authenticating from the next request on, while its row and revoke time stay in the list. Every use writes `lastUsedAt` at most once a minute.
+
+### Account deletion and activity
+
+`DELETE /me` needs the password and the word `DELETE` in the body, plus MFA verification when the account has it. It ends every session, refresh token and API key first, then soft-deletes the row: the address becomes `deleted-<id>@invalid`, the hash, roles and locale are cleared, and linked external identities are removed, so signing in with one again starts a new account. The audit trail keeps the id. `GET /auth/security-events` answers the newest 50 events of the signed-in account, newest first, with any credential or token in the details replaced by `[redacted]`.
 
 ### Sessions and tokens
 

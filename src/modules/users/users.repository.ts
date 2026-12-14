@@ -243,6 +243,41 @@ export class UsersRepository {
     return (result.affected ?? 0) > 0;
   }
 
+  /**
+   * Deletes an account softly and strips the personal data nothing needs
+   * afterwards: the address becomes a tombstone, the hash, roles and locale
+   * go, and the row keeps its id and timestamps so the audit trail still
+   * points somewhere. External identities are unlinked, so signing in with
+   * one again starts a new account instead of reviving this row.
+   *
+   * `false` means the account was already deleted, so a retry does not look
+   * like a fresh deletion.
+   */
+  async deleteAccount(id: string, at = new Date()): Promise<boolean> {
+    const result = await this.users.update(
+      { id, deletedAt: IsNull() },
+      {
+        email: `deleted-${id}@invalid`,
+        passwordHash: null,
+        emailVerified: false,
+        emailVerifiedAt: null,
+        roles: [],
+        locale: null,
+        lastLoginAt: null,
+        disabledAt: at,
+        deletedAt: at,
+      },
+    );
+
+    if ((result.affected ?? 0) === 0) {
+      return false;
+    }
+
+    await this.identities.delete({ userId: id });
+
+    return true;
+  }
+
   private async findOne(
     where: { id: string } | { email: string },
   ): Promise<User | undefined> {
