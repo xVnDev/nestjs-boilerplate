@@ -225,7 +225,9 @@
   - Files: `src/mail/mails/*.mail.ts`, specs, `test/helpers/mail-i18n.ts`
   - Done: cả 8 mail class inject `I18nService`, lấy subject từ `mail.<tên>.subject` theo `locale` mà `Mailer` truyền vào, đồng thời dùng subject làm preheader; không còn chuỗi tiếng Anh hard-code. Thêm helper test dựng `I18nService` thật trên catalog của app để spec khẳng định subject đúng cho `en`/`vi`/`pl`. Handler vẫn chưa truyền locale (bước 3.11) nên mặc định là `en`.
   - Files: `src/mail/mails/*.mail.ts`, specs
-- [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.
+- [x] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default. — ✅ 2026-12-14, `feat/phase-3-mail-locale`
+  - Files: `src/modules/auth/handlers/{email-verification,password-reset,magic-link}.handler.ts`, `src/modules/auth/services/security-notifications.service.ts`, specs
+  - Done: ba handler tra tài khoản (`findById` cho link xác minh/đặt lại, `findByEmail` cho magic link) và truyền `locale` vào `Mailer.send`; link vẫn mang `expiresAt` trong `data`. `SecurityNotificationsService` nhận `locale` tuỳ chọn trên người nhận và gửi mọi cảnh báo (đăng nhập mới, khoá, API key, đổi mật khẩu, đổi email) bằng locale đó. Thiếu tài khoản/locale thì `locale` là `undefined` và `I18nService` quay về mặc định `en`. Spec khẳng định locale được truyền và trường hợp fallback.
   - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
   - Done: mail reset/verify hiển thị đúng giờ hết hạn; user `vi` nhận mail tiếng Việt.
 - [ ] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định.

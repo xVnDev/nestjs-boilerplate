@@ -30,9 +30,12 @@ export class AuthPasswordResetHandler extends PasswordResetHandler {
   }
 
   async send(link: PasswordResetLink): Promise<void> {
+    const user = await this.users.findById(link.userId);
+
     await this.mailer.send(PasswordResetMail, {
       to: link.email,
       data: link,
+      locale: user?.locale,
     });
   }
 

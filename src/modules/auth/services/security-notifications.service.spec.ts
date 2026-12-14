@@ -37,6 +37,22 @@ describe('SecurityNotificationsService', () => {
     vi.restoreAllMocks();
   });
 
+  it('sends every notice in the account locale', async () => {
+    const { notifications, mailer } = create();
+    const localized = { ...user, locale: 'vi' };
+
+    await notifications.notifyNewSignIn(localized, client);
+    await notifications.notifyAccountLocked(localized);
+    await notifications.notifyApiKeyCreated(localized, 'key');
+    await notifications.notifyPasswordChanged(localized);
+    await notifications.notifyEmailChanged(localized, 'old@example.com');
+
+    expect(mailer.send).toHaveBeenCalledTimes(6);
+    for (const [, options] of mailer.send.mock.calls) {
+      expect(options).toMatchObject({ locale: 'vi' });
+    }
+  });
+
   it('warns the account the first time a client signs in', async () => {
     const { notifications, mailer, cache } = create();
 
