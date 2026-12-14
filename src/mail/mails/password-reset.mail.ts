@@ -5,11 +5,15 @@ import type { Mailable, MailTemplateContent } from '@nestjs/mail';
 /** The link with which a user chooses a new password. */
 @Injectable()
 export class PasswordResetMail implements Mailable<PasswordResetLink> {
-  render({ url }: PasswordResetLink): MailTemplateContent {
+  render({ url, expiresAt }: PasswordResetLink): MailTemplateContent {
     return {
       subject: 'Reset your password',
       template: 'password-reset',
-      context: { url },
+      context: {
+        url,
+        expiresAt: expiresAt.toISOString(),
+        preheader: 'Reset your password',
+      },
     };
   }
 }

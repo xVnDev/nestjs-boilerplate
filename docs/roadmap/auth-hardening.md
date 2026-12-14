@@ -203,7 +203,9 @@
 - [x] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn". — ✅ 2026-12-14, `feat/phase-3-verify-email`
   - Files: `src/mail/templates/verify-email*.{html,txt}`, `src/mail/mails/verify-email.mail.ts`, `verify-email.mail.spec.ts`
   - Done: mỗi locale có `verify-email.html` + `.txt`, câu xác nhận nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "nếu không phải bạn" và partial `security-note`; `VerifyEmailMail` truyền `url`, `expiresAt` ISO và `preheader` vào context. Spec render cả `html`/`text` 3 locale, kiểm tra link, hạn dùng, câu opt-out và bản dịch.
-- [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
+- [x] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua". — ✅ 2026-12-14, `feat/phase-3-password-reset`
+  - Files: `src/mail/templates/password-reset*.{html,txt}`, `src/mail/mails/password-reset.mail.ts`, `password-reset.mail.spec.ts`
+  - Done: mỗi locale có `password-reset.html` + `.txt` nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "mật khẩu vẫn không đổi nếu bỏ qua" và partial `security-note`; `PasswordResetMail` truyền `url`, `expiresAt` ISO và `preheader`. Spec kiểm tra context, render `html`/`text` 3 locale với link, hạn dùng, câu ghi chú và bản dịch.
 - [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
   - Files: `src/mail/mails/magic-link.mail.ts`, templates
 - [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
