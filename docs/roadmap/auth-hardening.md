@@ -230,7 +230,9 @@
   - Done: ba handler tra tài khoản (`findById` cho link xác minh/đặt lại, `findByEmail` cho magic link) và truyền `locale` vào `Mailer.send`; link vẫn mang `expiresAt` trong `data`. `SecurityNotificationsService` nhận `locale` tuỳ chọn trên người nhận và gửi mọi cảnh báo (đăng nhập mới, khoá, API key, đổi mật khẩu, đổi email) bằng locale đó. Thiếu tài khoản/locale thì `locale` là `undefined` và `I18nService` quay về mặc định `en`. Spec khẳng định locale được truyền và trường hợp fallback.
   - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
   - Done: mail reset/verify hiển thị đúng giờ hết hạn; user `vi` nhận mail tiếng Việt.
-- [ ] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định.
+- [x] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định. — ✅ 2026-12-14, `feat/phase-3-mail-snapshots`
+  - Files: `src/mail/mails/mail-snapshots.spec.ts`, `src/mail/mails/__snapshots__/mail-snapshots.spec.ts.snap`
+  - Done: thêm spec render cả 9 mail class với `I18nService` thật trong `en`/`vi`/`pl`, chụp snapshot HTML + text (27 snapshot) và khẳng định không có `<img>` (tracking pixel), `url(http…)`, stylesheet/iframe từ xa; text không chứa thẻ HTML.
   - Files: `src/mail/mails/*.spec.ts`, `src/mail/templates/*.spec.ts`
 - [ ] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi.
   - Files: `docs/security/email-deliverability.md`

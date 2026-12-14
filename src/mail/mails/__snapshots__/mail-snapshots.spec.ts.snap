@@ -1,0 +1,5300 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mail snapshots > renders account-locked in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Sign-in attempts to your account are paused</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  Too many sign-in attempts failed for ada@example.com from one client, so sign-in
+  from it is paused for a while.
+</p>
+<p>
+  If this was not you, someone may be trying passwords. Change your password
+  when you can sign in again.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+Too many sign-in attempts failed for ada@example.com from one client, so sign-in from
+it is paused for a while.
+
+If this was not you, someone may be trying passwords. Change your password when
+you can sign in again.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders account-locked in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Próby logowania do Twojego konta zostały wstrzymane</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Zbyt wiele prób logowania do ada@example.com z jednego klienta nie powiodło się,
+  więc logowanie z niego jest na jakiś czas wstrzymane.
+</p>
+<p>
+  Jeśli to nie Ty, ktoś może zgadywać hasła. Zmień hasło, gdy znów będziesz mógł
+  się zalogować.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Zbyt wiele prób logowania do ada@example.com z jednego klienta nie powiodło się, więc
+logowanie z niego jest na jakiś czas wstrzymane.
+
+Jeśli to nie Ty, ktoś może zgadywać hasła. Zmień hasło, gdy znów będziesz mógł się
+zalogować.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders account-locked in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Các lần đăng nhập vào tài khoản đang tạm dừng</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Quá nhiều lần đăng nhập thất bại cho ada@example.com từ một thiết bị, nên việc đăng
+  nhập từ thiết bị đó tạm dừng một lúc.
+</p>
+<p>
+  Nếu không phải bạn, có thể ai đó đang thử mật khẩu. Hãy đổi mật khẩu khi bạn
+  đăng nhập lại được.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Quá nhiều lần đăng nhập thất bại cho ada@example.com từ một thiết bị, nên việc đăng
+nhập từ thiết bị đó tạm dừng một lúc.
+
+Nếu không phải bạn, có thể ai đó đang thử mật khẩu. Hãy đổi mật khẩu khi bạn đăng
+nhập lại được.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders api-key-created in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">A new API key was created</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>A new API key was created for ada@example.com.</p>
+<p>Key id: <code>0123456789abcdef</code></p>
+<p>
+  If this was not you, revoke the key in your account settings and contact
+  support.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+A new API key was created for ada@example.com.
+Key id: 0123456789abcdef
+If this was not you, revoke the key in your account settings and contact support.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders api-key-created in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Utworzono nowy klucz API</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>Utworzono nowy klucz API dla ada@example.com.</p>
+<p>Identyfikator klucza: <code>0123456789abcdef</code></p>
+<p>
+  Jeśli to nie Ty, unieważnij klucz w ustawieniach konta i skontaktuj się z
+  pomocą techniczną.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Utworzono nowy klucz API dla ada@example.com.
+Identyfikator klucza: 0123456789abcdef
+Jeśli to nie Ty, unieważnij klucz w ustawieniach konta i skontaktuj się z pomocą
+techniczną.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders api-key-created in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Đã tạo khóa API mới</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>Một khóa API mới vừa được tạo cho ada@example.com.</p>
+<p>Mã khóa: <code>0123456789abcdef</code></p>
+<p>
+  Nếu không phải bạn, hãy thu hồi khóa trong phần cài đặt tài khoản và liên hệ bộ
+  phận hỗ trợ.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Một khóa API mới vừa được tạo cho ada@example.com.
+Mã khóa: 0123456789abcdef
+Nếu không phải bạn, hãy thu hồi khóa trong phần cài đặt tài khoản và liên hệ bộ
+phận hỗ trợ.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Your email address changed</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  The email address of your account just changed to new@example.com. Sign in with
+  the new address from now on.
+</p>
+<p>
+  If this was not you, reset the password of the old address and contact
+  support.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+The email address of your account just changed to new@example.com. Sign in with the
+new address from now on.
+
+If this was not you, reset the password of the old address and contact support.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Twój adres e-mail został zmieniony</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Adres e-mail Twojego konta został właśnie zmieniony na new@example.com. Od teraz
+  loguj się nowym adresem.
+</p>
+<p>
+  Jeśli to nie Ty, zresetuj hasło starego adresu i skontaktuj się z pomocą
+  techniczną.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Adres e-mail Twojego konta został właśnie zmieniony na new@example.com. Od teraz loguj
+się nowym adresem.
+
+Jeśli to nie Ty, zresetuj hasło starego adresu i skontaktuj się z pomocą techniczną.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Địa chỉ email của bạn đã thay đổi</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Địa chỉ email của tài khoản vừa đổi thành new@example.com. Từ giờ hãy đăng nhập
+  bằng địa chỉ mới.
+</p>
+<p>
+  Nếu không phải bạn, hãy đặt lại mật khẩu của địa chỉ cũ và liên hệ bộ phận hỗ
+  trợ.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Địa chỉ email của tài khoản vừa đổi thành new@example.com. Từ giờ hãy đăng nhập bằng
+địa chỉ mới.
+
+Nếu không phải bạn, hãy đặt lại mật khẩu của địa chỉ cũ và liên hệ bộ phận hỗ trợ.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed-old in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Your email address changed</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  The account that used old@example.com now signs in with new@example.com. This
+  address no longer reaches the account.
+</p>
+<p>If this was not you, contact support now.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+The account that used old@example.com now signs in with new@example.com. This address
+no longer reaches the account.
+
+If this was not you, contact support now.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed-old in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Twój adres e-mail został zmieniony</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Konto, które używało old@example.com, loguje się teraz jako new@example.com. Ten
+  adres nie ma już dostępu do konta.
+</p>
+<p>Jeśli to nie Ty, skontaktuj się teraz z pomocą techniczną.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Konto, które używało old@example.com, loguje się teraz jako new@example.com. Ten adres
+nie ma już dostępu do konta.
+
+Jeśli to nie Ty, skontaktuj się teraz z pomocą techniczną.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders email-changed-old in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Địa chỉ email của bạn đã thay đổi</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Tài khoản từng dùng old@example.com nay đăng nhập bằng new@example.com. Địa chỉ này
+  không còn truy cập được tài khoản.
+</p>
+<p>Nếu không phải bạn, hãy liên hệ bộ phận hỗ trợ ngay.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Tài khoản từng dùng old@example.com nay đăng nhập bằng new@example.com. Địa chỉ này
+không còn truy cập được tài khoản.
+
+Nếu không phải bạn, hãy liên hệ bộ phận hỗ trợ ngay.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders magic-link in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Sign in to your account</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  Open the link below to sign in. It expires at 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/magic-link?token=magic">Sign in to your account</a></p>
+<p>Or enter this code: <strong>123456</strong></p>
+<p>If you did not request this, ignore this message.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+Open the link below to sign in. It expires at 2026-01-02T00:00:00.000Z.
+
+Sign in to your account: https://app.test/magic-link?token=magic
+Or enter this code: 123456
+If you did not request this, ignore this message.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders magic-link in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Zaloguj się do swojego konta</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Otwórz poniższy link, aby się zalogować. Wygasa 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/magic-link?token=magic">Zaloguj się do swojego konta</a></p>
+<p>Albo wpisz ten kod: <strong>123456</strong></p>
+<p>Jeśli to nie Ty, zignoruj tę wiadomość.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Otwórz poniższy link, aby się zalogować. Wygasa 2026-01-02T00:00:00.000Z.
+
+Zaloguj się do swojego konta: https://app.test/magic-link?token=magic
+Albo wpisz ten kod: 123456
+Jeśli to nie Ty, zignoruj tę wiadomość.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders magic-link in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Đăng nhập vào tài khoản của bạn</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Mở liên kết bên dưới để đăng nhập. Liên kết hết hạn lúc 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/magic-link?token=magic">Đăng nhập vào tài khoản của bạn</a></p>
+<p>Hoặc nhập mã này: <strong>123456</strong></p>
+<p>Nếu bạn không yêu cầu, hãy bỏ qua thư này.</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Mở liên kết bên dưới để đăng nhập. Liên kết hết hạn lúc 2026-01-02T00:00:00.000Z.
+
+Đăng nhập vào tài khoản của bạn: https://app.test/magic-link?token=magic
+Hoặc nhập mã này: 123456
+Nếu bạn không yêu cầu, hãy bỏ qua thư này.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders new-sign-in in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">New sign-in to your account</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>A new client just signed in to your account.</p>
+<ul>
+  <li>Address: 203.0.113.7</li>
+  <li>Client: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0</li>
+  <li>Time: 2026-01-02T03:04:05.000Z</li>
+</ul>
+<p>
+  If this was you, you can ignore this message. If it was not, change your
+  password and sign out everywhere.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+A new client just signed in to your account.
+
+Address: 203.0.113.7
+Client: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0
+Time: 2026-01-02T03:04:05.000Z
+
+If this was you, you can ignore this message. If it was not, change your password
+and sign out everywhere.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders new-sign-in in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Nowe logowanie do Twojego konta</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>Nowe urządzenie właśnie zalogowało się do Twojego konta.</p>
+<ul>
+  <li>Adres: 203.0.113.7</li>
+  <li>Klient: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0</li>
+  <li>Czas: 2026-01-02T03:04:05.000Z</li>
+</ul>
+<p>
+  Jeśli to Ty, zignoruj tę wiadomość. Jeśli nie, zmień hasło i wyloguj się
+  wszędzie.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Nowe urządzenie właśnie zalogowało się do Twojego konta.
+
+Adres: 203.0.113.7
+Klient: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0
+Czas: 2026-01-02T03:04:05.000Z
+
+Jeśli to Ty, zignoruj tę wiadomość. Jeśli nie, zmień hasło i wyloguj się wszędzie.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders new-sign-in in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Đăng nhập mới vào tài khoản của bạn</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>Một thiết bị mới vừa đăng nhập vào tài khoản của bạn.</p>
+<ul>
+  <li>Địa chỉ: 203.0.113.7</li>
+  <li>Thiết bị: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0</li>
+  <li>Thời gian: 2026-01-02T03:04:05.000Z</li>
+</ul>
+<p>
+  Nếu là bạn, hãy bỏ qua thư này. Nếu không phải, hãy đổi mật khẩu và đăng xuất
+  khỏi mọi nơi.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Một thiết bị mới vừa đăng nhập vào tài khoản của bạn.
+
+Địa chỉ: 203.0.113.7
+Thiết bị: Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0
+Thời gian: 2026-01-02T03:04:05.000Z
+
+Nếu là bạn, hãy bỏ qua thư này. Nếu không phải, hãy đổi mật khẩu và đăng xuất khỏi
+mọi nơi.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-changed in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Your password changed</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  The password of ada@example.com just changed, and every other session was signed
+  out.
+</p>
+<p>
+  If this was not you, reset your password now and contact support.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+The password of ada@example.com just changed, and every other session was signed out.
+
+If this was not you, reset your password now and contact support.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-changed in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Twoje hasło zostało zmienione</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Hasło do ada@example.com zostało właśnie zmienione, a wszystkie inne sesje
+  wylogowane.
+</p>
+<p>
+  Jeśli to nie Ty, zresetuj teraz hasło i skontaktuj się z pomocą techniczną.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Hasło do ada@example.com zostało właśnie zmienione, a wszystkie inne sesje wylogowane.
+
+Jeśli to nie Ty, zresetuj teraz hasło i skontaktuj się z pomocą techniczną.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-changed in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Mật khẩu của bạn đã thay đổi</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Mật khẩu của ada@example.com vừa thay đổi và mọi phiên khác đã bị đăng xuất.
+</p>
+<p>
+  Nếu không phải bạn, hãy đặt lại mật khẩu ngay và liên hệ bộ phận hỗ trợ.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Mật khẩu của ada@example.com vừa thay đổi và mọi phiên khác đã bị đăng xuất.
+
+Nếu không phải bạn, hãy đặt lại mật khẩu ngay và liên hệ bộ phận hỗ trợ.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-reset in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Reset your password</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  Someone asked to reset the password of this account. Choose a new one with the
+  link below. The link expires at 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/reset-password?token=reset">Reset password</a></p>
+<p>
+  If you did not ask for this, ignore this message: your password stays
+  unchanged.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+Someone asked to reset the password of this account. Choose a new one with the
+link below. The link expires at 2026-01-02T00:00:00.000Z.
+
+Reset password: https://app.test/reset-password?token=reset
+
+If you did not ask for this, ignore this message: your password stays unchanged.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-reset in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Zresetuj hasło</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Ktoś poprosił o zresetowanie hasła do tego konta. Wybierz nowe, korzystając z
+  linku poniżej. Link wygasa 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/reset-password?token=reset">Zresetuj hasło</a></p>
+<p>
+  Jeśli to nie Ty, zignoruj tę wiadomość: Twoje hasło pozostaje bez zmian.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Ktoś poprosił o zresetowanie hasła do tego konta. Wybierz nowe, korzystając z
+linku poniżej. Link wygasa 2026-01-02T00:00:00.000Z.
+
+Zresetuj hasło: https://app.test/reset-password?token=reset
+
+Jeśli to nie Ty, zignoruj tę wiadomość: Twoje hasło pozostaje bez zmian.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders password-reset in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Đặt lại mật khẩu</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Ai đó đã yêu cầu đặt lại mật khẩu của tài khoản này. Hãy chọn mật khẩu mới qua
+  liên kết bên dưới. Liên kết hết hạn lúc 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/reset-password?token=reset">Đặt lại mật khẩu</a></p>
+<p>
+  Nếu bạn không yêu cầu, hãy bỏ qua thư này: mật khẩu của bạn vẫn không đổi.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Ai đó đã yêu cầu đặt lại mật khẩu của tài khoản này. Hãy chọn mật khẩu mới qua
+liên kết bên dưới. Liên kết hết hạn lúc 2026-01-02T00:00:00.000Z.
+
+Đặt lại mật khẩu: https://app.test/reset-password?token=reset
+
+Nếu bạn không yêu cầu, hãy bỏ qua thư này: mật khẩu của bạn vẫn không đổi.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
+
+exports[`mail snapshots > renders verify-email in en 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Verify your email address</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Account notices</span>
+                </div>
+                <div class="email__body"><p>Hello,</p>
+<p>
+  Confirm your email address so we know this address is yours. The link expires
+  at 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/verify-email?token=verify">Verify email address</a></p>
+<p>
+  If you did not create an account, ignore this message: nothing changes.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+</div>
+                You are receiving this transactional message because of activity on your
+                nestjs-boilerplate account. It is not marketing, and account notices cannot be
+                unsubscribed from. If you did not expect it, contact support.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Account notices
+
+Hello,
+
+Confirm your email address so we know this address is yours. The link expires at
+2026-01-02T00:00:00.000Z.
+
+Verify email address: https://app.test/verify-email?token=verify
+
+If you did not create an account, ignore this message: nothing changes.
+
+Security note: we never ask for your password by email. A message that does is
+not from us.
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+",
+}
+`;
+
+exports[`mail snapshots > renders verify-email in pl 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Zweryfikuj adres e-mail</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400">
+                    · Powiadomienia o koncie</span
+                  >
+                </div>
+                <div class="email__body"><p>Cześć,</p>
+<p>
+  Potwierdź adres e-mail, abyśmy wiedzieli, że należy do Ciebie. Link wygasa
+  2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/verify-email?token=verify">Zweryfikuj adres e-mail</a></p>
+<p>
+  Jeśli nie zakładałeś konta, zignoruj tę wiadomość: nic się nie zmieni.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+</div>
+                Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+                nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+                z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+                techniczną.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Powiadomienia o koncie
+
+Cześć,
+
+Potwierdź adres e-mail, abyśmy wiedzieli, że należy do Ciebie. Link wygasa
+2026-01-02T00:00:00.000Z.
+
+Zweryfikuj adres e-mail: https://app.test/verify-email?token=verify
+
+Jeśli nie zakładałeś konta, zignoruj tę wiadomość: nic się nie zmieni.
+
+Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+",
+}
+`;
+
+exports[`mail snapshots > renders verify-email in vi 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>nestjs-boilerplate</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f5f7;
+      }
+      .email {
+        width: 100%;
+        border-collapse: collapse;
+        background: #f4f5f7;
+      }
+      .email__container {
+        width: 600px;
+        max-width: 600px;
+      }
+      .email__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .email__header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+      }
+      .email__body {
+        padding: 32px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #111827;
+      }
+      .email__body a {
+        color: #2563eb;
+      }
+      .email__footer {
+        padding: 24px 32px;
+        border-top: 1px solid #e5e7eb;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #6b7280;
+      }
+      .email__muted {
+        color: #6b7280;
+      }
+      .preheader {
+        display: none !important;
+        visibility: hidden;
+        mso-hide: all;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+        font-size: 1px;
+        line-height: 1px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        .email {
+          background: #0b1120 !important;
+        }
+        .email__card {
+          background: #111827 !important;
+          border-color: #374151 !important;
+        }
+        .email__header,
+        .email__body {
+          color: #f9fafb !important;
+        }
+        .email__header,
+        .email__footer {
+          border-color: #374151 !important;
+        }
+        .email__footer,
+        .email__muted {
+          color: #9ca3af !important;
+        }
+        .email__body a {
+          color: #93c5fd !important;
+        }
+        .email__security-note {
+          background: #1e3a8a !important;
+          color: #dbeafe !important;
+          border-left-color: #93c5fd !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">Xác minh địa chỉ email</div>
+    <table role="presentation" class="email" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            class="email__container"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 600px; max-width: 600px"
+          >
+            <tr>
+              <td
+                class="email__card"
+                style="
+                  background: #ffffff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                "
+              >
+                <div class="email__header">
+                  nestjs-boilerplate
+                  <span class="email__muted" style="font-weight: 400"> · Thông báo tài khoản</span>
+                </div>
+                <div class="email__body"><p>Xin chào,</p>
+<p>
+  Xác nhận địa chỉ email để chúng tôi biết địa chỉ này thuộc về bạn. Liên kết
+  hết hạn lúc 2026-01-02T00:00:00.000Z.
+</p>
+<p><a href="https://app.test/verify-email?token=verify">Xác minh địa chỉ email</a></p>
+<p>
+  Nếu bạn không tạo tài khoản, hãy bỏ qua thư này: không có gì thay đổi.
+</p>
+<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+</div>
+                Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+                nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+                các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+                hỗ trợ.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "text": "nestjs-boilerplate - Thông báo tài khoản
+
+Xin chào,
+
+Xác nhận địa chỉ email để chúng tôi biết địa chỉ này thuộc về bạn. Liên kết hết
+hạn lúc 2026-01-02T00:00:00.000Z.
+
+Xác minh địa chỉ email: https://app.test/verify-email?token=verify
+
+Nếu bạn không tạo tài khoản, hãy bỏ qua thư này: không có gì thay đổi.
+
+Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+",
+}
+`;
