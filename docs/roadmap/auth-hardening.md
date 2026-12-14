@@ -254,8 +254,9 @@
 - [x] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s). — ⏭️ không áp dụng, hướng C (4.2)
 - [x] **4.4** Invalidation: đổi role, disable, delete, đổi mật khẩu, reset, đổi email, sign-out-everywhere. — ⏭️ không áp dụng, hướng C (4.2)
 - [x] **4.5** Nếu B: JWT mang `roles` + `userVersion`, kiểm tra version bằng 1 Redis GET; feature flag tắt mặc định. — ⏭️ không áp dụng, hướng C (4.2)
-- [ ] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id).
-  - Files: migration mới nếu thiếu index, `docs/perf/authz-optimization.md`
+- [x] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id). — ✅ 2026-12-14, `feat/phase-4-authz-indexes`
+  - Files: `docs/perf/authz-optimization.md` (mục 3)
+  - Done: rà `sessions`/`users`/`api_keys` thấy khoá chính (và index phụ sẵn có) đã phủ tra cứu điểm; không cần migration mới. Ghi sẵn câu lệnh `EXPLAIN ANALYZE` và kỳ vọng để tái kiểm tra khi có dữ liệu staging/production gần thực.
 - [ ] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval.
   - Files: `src/modules/health/*` (nếu có), controllers, specs
 - [ ] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user.

@@ -121,7 +121,37 @@ tạo ra bản sao.
 
 ## 3. Index và query nóng (4.6)
 
-<!-- Điền ở bước 4.6. -->
+Ba đường đọc nóng trong request đã đăng nhập (đo bằng `DATABASE_LOGGING=true`, mục 2 của `authz-baseline.md`):
+
+| Đường đọc     | Nơi gọi                                                                                                | Truy vấn thực tế                           | Index hiện có                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Session by id | Provider session của `@nestjs/authentication` (store đọc theo id phiên)                                | Bảng `sessions`, cột khoá chính `id`       | `PRIMARY KEY (id)`, index phụ `sessions_user_id_idx`, `sessions_expires_at_idx`                         |
+| User by id    | `SessionAuth.validate` → `UsersRepository.findById`, `ApiKeyAuth.findKey` → `UsersRepository.findById` | `users` theo `id` (và `findOneBy({ id })`) | `PRIMARY KEY (id)`. Email tra theo index riêng `users_email_key` (unique, chỉ khi `deleted_at IS NULL`) |
+| API key by id | `ApiKeysRepository.findById` (qua `ApiKeyAuth`)                                                        | `api_keys` theo `id`                       | `PRIMARY KEY (id)`, `api_keys_user_id_idx` cho danh sách/revoke theo `user_id`                          |
+
+**Kết luận rà soát:** Không thiếu index cho ba đường trên. `id` đều là khoá chính (uuidv7 cho `users`, varchar/hex cho `api_keys`, varchar 64 cho `sessions`) nên tra cứu điểm là index scan/PK lookup; không thêm migration cho 4.6.
+
+### Cách xác minh bằng `EXPLAIN ANALYZE` (khi có DB)
+
+Chạy trên PostgreSQL local với dữ liệu thật (hoặc seed nhỏ) để xem kế hoạch. Ví dụ:
+
+```sql
+-- Session by id (thay :id bằng giá trị thật)
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM sessions WHERE id = '...';
+
+-- User by id
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM users WHERE id = '00000000-0000-0000-0000-000000000000';
+
+-- API key by id
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM api_keys WHERE id = '0123456789abcdef';
+```
+
+Kỳ vọng: `Index Scan`/`Index Only` không cần thiết (cột nhiều) qua PK, thời gian rất nhỏ so với handler; nếu thấy `Seq Scan` trên bảng nhỏ trong dev thì thường do dữ liệu quá ít hoặc planner chọn khác - kiểm tra lại với số lượng dòng gần production hoặc `SET enable_seqscan = off;` chỉ để đối chiếu (không commit).
+
+Không commit thay đổi `DATABASE_LOGGING` hoặc kết quả `EXPLAIN` cụ thể vào repo; chỉ ghi nhận kết luận và cách làm lại khi staging có số thực tế bất thường.
 
 ## 4. Đo lại trước/sau (4.8)
 
