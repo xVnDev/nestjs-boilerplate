@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { IsNull, Not, QueryFailedError, Repository } from 'typeorm';
 import { normalizeEmail } from '../../common/utils/account-email.util.js';
 import { UserEntity } from './entities/user.entity.js';
 import { UserIdentityEntity } from './entities/user-identity.entity.js';
@@ -19,9 +19,12 @@ const toUser = (entity: UserEntity): User => ({
   id: entity.id,
   email: entity.email,
   emailVerified: entity.emailVerified,
+  emailVerifiedAt: entity.emailVerifiedAt,
   roles: entity.roles,
-  // Rows written before the locale column existed are backfilled in Phase 5.
+  // The column stays nullable until a release tightens it after the backfill.
   locale: entity.locale ?? 'en',
+  lastLoginAt: entity.lastLoginAt,
+  disabledAt: entity.disabledAt,
   createdAt: entity.createdAt,
   updatedAt: entity.updatedAt,
 });
@@ -50,10 +53,12 @@ export class UsersRepository {
     roles?: Role[];
     locale?: string;
   }): Promise<User> {
+    const emailVerified = input.emailVerified ?? false;
     const entity = this.users.create({
       email: normalizeEmail(input.email),
       passwordHash: input.passwordHash,
-      emailVerified: input.emailVerified ?? false,
+      emailVerified,
+      emailVerifiedAt: emailVerified ? new Date() : null,
       roles: input.roles ?? ['customer'],
       locale: input.locale ?? 'en',
     });
@@ -138,7 +143,11 @@ export class UsersRepository {
     try {
       const result = await this.users.update(
         { id },
-        { email: normalizeEmail(email), emailVerified: false },
+        {
+          email: normalizeEmail(email),
+          emailVerified: false,
+          emailVerifiedAt: null,
+        },
       );
 
       return (result.affected ?? 0) > 0;
@@ -153,15 +162,43 @@ export class UsersRepository {
 
   /**
    * One conditional update, so a link works only while the account still
-   * holds the address it was sent to.
+   * holds the address it was sent to. The time records when it passed.
    */
   async markEmailVerified(id: string, email: string): Promise<boolean> {
     const result = await this.users.update(
       { id, email: normalizeEmail(email) },
-      { emailVerified: true },
+      { emailVerified: true, emailVerifiedAt: new Date() },
     );
 
     return (result.affected ?? 0) > 0;
+  }
+
+  /** Stores the language an account reads. */
+  async updateLocale(id: string, locale: string): Promise<boolean> {
+    const result = await this.users.update({ id }, { locale });
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /** Records when the account last proved its password. */
+  async touchLastLogin(id: string, at = new Date()): Promise<boolean> {
+    const result = await this.users.update({ id }, { lastLoginAt: at });
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /** Disables an account while keeping its row and audit trail. */
+  async disable(id: string, at = new Date()): Promise<boolean> {
+    const result = await this.users.update({ id }, { disabledAt: at });
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /** True while the account's row carries a disable time. */
+  async isDisabled(id: string): Promise<boolean> {
+    return this.users.exists({
+      where: { id, disabledAt: Not(IsNull()) },
+    });
   }
 
   /** Resolves `false` when the user is gone, so a route can answer 404. */

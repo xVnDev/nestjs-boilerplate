@@ -276,8 +276,9 @@
 - [x] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`. — ✅ 2026-12-14, `feat/phase-5-user-security-fields`
   - Files: `src/typeorm/migrations/1796880809000-BackfillUserSecurityFields.ts`, `src/typeorm/backfill-user-security-fields.migration.spec.ts`
   - Done: `BackfillUserSecurityFields` đặt `locale='en'` cho hàng cũ và `email_verified_at=updated_at` cho tài khoản đã xác minh (mốc gần đúng, vì schema cũ chỉ giữ boolean); hàng chưa xác minh vẫn `NULL`. `down` giữ nguyên dữ liệu vì không phân biệt được giá trị backfill với giá trị app ghi. `locale` vẫn nullable; bước `NOT NULL` để release sau như roadmap.
-- [ ] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`).
+- [x] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`). — ✅ 2026-12-14, `feat/phase-5-user-state`
   - Files: `src/modules/users/entities/user.entity.ts`, `users.types.ts`, `users.repository.ts`, specs
+  - Done: entity khai báo `last_login_at`, `disabled_at`, `email_verified_at`; `User` mang `emailVerifiedAt`, `lastLoginAt`, `disabledAt`; `toUser` map đủ và `locale` vẫn fallback `en`. Repo thêm `updateLocale`, `touchLastLogin`, `disable`, `isDisabled` (`disabled_at IS NOT NULL`), đồng thời đặt `email_verified_at` khi xác minh và xoá về `NULL` khi đổi email; `create` với `emailVerified: true` cũng ghi mốc. Spec phủ từng method, mốc mặc định `now`, và fixture `User` cập nhật theo.
 - [ ] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`.
 - [ ] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày.
 - [ ] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần.

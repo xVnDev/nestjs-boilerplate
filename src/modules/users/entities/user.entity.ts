@@ -35,8 +35,9 @@ export class UserEntity {
 
   /**
    * The language the account reads. A sign-up stores the locale the request
-   * resolved to; rows written before the column existed stay `NULL` until
-   * Phase 5 backfills them, so readers fall back to the default locale.
+   * resolved to. The backfill gives old rows `en`, but the column stays
+   * nullable until a later release can tighten it, so readers still fall
+   * back to the default locale.
    */
   @Column({ type: 'varchar', length: 16, nullable: true })
   locale!: string | null;
@@ -61,6 +62,25 @@ export class UserEntity {
     nullable: true,
   })
   passwordChangedAt!: Date | null;
+
+  /** When the account last proved its password, for `touchLastLogin`. */
+  @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
+  lastLoginAt!: Date | null;
+
+  /**
+   * When the account was disabled, or `NULL` while it may sign in. Disabling
+   * keeps the row, its history and its audit trail.
+   */
+  @Column({ name: 'disabled_at', type: 'timestamptz', nullable: true })
+  disabledAt!: Date | null;
+
+  /**
+   * When the address was proved. The boolean stays for reads that only care
+   * whether it is verified; this column orders the event and survives a
+   * change of address going back to unverified.
+   */
+  @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
+  emailVerifiedAt!: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
