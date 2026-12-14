@@ -282,7 +282,9 @@
 - [x] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`. — ✅ 2026-12-14, `feat/phase-5-api-key-metadata`
   - Files: `src/typeorm/migrations/1796880810000-AddApiKeyMetadata.ts`, `src/typeorm/add-api-key-metadata.migration.spec.ts`
   - Done: thêm `name varchar(64)` nullable, `scopes text[] NOT NULL DEFAULT '{read,write}'` (key cũ giữ nguyên quyền), `last_used_at` và `revoked_at` nullable; `down` bỏ đúng thứ tự ngược. Thu hồi mềm dùng `revoked_at` ở bước 5.5.
-- [ ] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày.
+- [x] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày. — ✅ 2026-12-14, `feat/phase-5-api-key-lifecycle`
+  - Files: `src/modules/auth/api-key.types.ts`, `entities/api-key.entity.ts`, `services/api-keys.repository.ts`, `dto/api-key.dto.ts`, `controllers/api-keys.controller.ts`, `providers/api-key-auth.provider.ts`, `test/auth.e2e-spec.ts`, specs
+  - Done: `ApiKeyEntity` mang `name` (nullable, 64 ký tự), `scopes text[]` (`read`/`write`, mặc định cả hai), `lastUsedAt` và `revokedAt`. Repo `create` nhận metadata, `listByUser` trả cả key đã thu hồi (giữ lịch sử), `revoke` là update mềm chỉ khi key của đúng chủ và chưa thu hồi, `touchLastUsed` ghi tối đa mỗi 60 giây để script polling không tạo `UPDATE` mỗi request. Provider bỏ qua key đã thu hồi và ghi `last_used_at` sau khi package xác thực (lỗi ghi không làm hỏng request). DTO/controller nhận `name` + `scopes`, trả `name`, `scopes`, `lastUsedAt`, `revokedAt`; key mới hết hạn sau 90 ngày thay vì 1 năm. Scope mới được lưu và kiểm tra khi tạo; việc **cưỡng chế** scope theo method để e2e 6.10. E2E cập nhật: key thu hồi vẫn nằm trong danh sách kèm `revokedAt` và bị từ chối khi dùng làm bearer.
 - [ ] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần.
 - [ ] **5.7** `.strict()` + giới hạn độ dài cho toàn bộ DTO auth; ghi chú breaking change.
   - Files: `src/modules/auth/dto/*.ts`

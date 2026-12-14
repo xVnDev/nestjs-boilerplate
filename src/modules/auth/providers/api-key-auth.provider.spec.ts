@@ -1,3 +1,4 @@
+import type { ExecutionContext } from '@nestjs/common';
 import type { AuthenticationRegistry } from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
 import type { UsersRepository } from '../../users/users.repository.js';
@@ -21,7 +22,10 @@ const createdAt = new Date('2026-01-01T00:00:00.000Z');
 const expiresAt = new Date('2027-01-01T00:00:00.000Z');
 
 const createProvider = () => {
-  const apiKeys = { findById: vi.fn() };
+  const apiKeys = {
+    findById: vi.fn(),
+    touchLastUsed: vi.fn().mockResolvedValue(undefined),
+  };
   const users = { findById: vi.fn() };
   const registry = { registerProvider: vi.fn() };
   const provider = new ApiKeyAuth(
@@ -43,6 +47,14 @@ const findKey = (provider: ApiKeyAuth, id: string) =>
       } | null>;
     }
   ).findKey(id);
+
+const contextWith = (authorization: string) =>
+  ({
+    getType: () => 'http',
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { authorization } }),
+    }),
+  }) as unknown as ExecutionContext;
 
 describe('ApiKeyAuth', () => {
   it('registers third in the provider chain', () => {
@@ -102,5 +114,70 @@ describe('ApiKeyAuth', () => {
     users.findById.mockResolvedValue(undefined);
 
     await expect(findKey(provider, 'key')).resolves.toBeNull();
+  });
+
+  it('rejects a revoked key without reading a user', async () => {
+    const { provider, apiKeys, users } = createProvider();
+    apiKeys.findById.mockResolvedValue({
+      id: 'key',
+      userId: 'user',
+      hash: 'hash',
+      createdAt,
+      expiresAt,
+      revokedAt: new Date('2026-06-01T00:00:00.000Z'),
+    });
+
+    await expect(findKey(provider, 'key')).resolves.toBeNull();
+    expect(users.findById).not.toHaveBeenCalled();
+  });
+
+  it('records the last use once a key authenticates', async () => {
+    const { provider, apiKeys, users } = createProvider();
+    const generated = provider.generate();
+    apiKeys.findById.mockResolvedValue({
+      id: generated.id,
+      userId: 'user',
+      hash: generated.hash,
+      createdAt,
+      expiresAt,
+      revokedAt: null,
+    });
+    users.findById.mockResolvedValue(user);
+    const context = contextWith(`Bearer ${generated.key}`);
+
+    await expect(provider.authenticate(context)).resolves.toMatchObject({
+      user,
+      session: { method: 'api-key', keyId: generated.id },
+    });
+    expect(apiKeys.touchLastUsed).toHaveBeenCalledWith(generated.id);
+  });
+
+  it('never fails the request when only the last use cannot be written', async () => {
+    const { provider, apiKeys, users } = createProvider();
+    const generated = provider.generate();
+    apiKeys.findById.mockResolvedValue({
+      id: generated.id,
+      userId: 'user',
+      hash: generated.hash,
+      createdAt,
+      expiresAt,
+      revokedAt: null,
+    });
+    apiKeys.touchLastUsed.mockRejectedValue(new Error('connection lost'));
+    users.findById.mockResolvedValue(user);
+
+    await expect(
+      provider.authenticate(contextWith(`Bearer ${generated.key}`)),
+    ).resolves.toMatchObject({ user });
+  });
+
+  it('writes nothing when the key is refused', async () => {
+    const { provider, apiKeys, users } = createProvider();
+    apiKeys.findById.mockResolvedValue(null);
+    const context = contextWith('Bearer cat_0123456789abcdef_secret');
+
+    await expect(provider.authenticate(context)).rejects.toThrow();
+    expect(users.findById).not.toHaveBeenCalled();
+    expect(apiKeys.touchLastUsed).not.toHaveBeenCalled();
   });
 });
