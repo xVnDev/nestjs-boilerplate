@@ -197,8 +197,9 @@
 - [x] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý. — ✅ 2026-12-14, `feat/phase-3-layout`
   - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`, `layout.spec.ts`
   - Done: layout dùng table 600px (`width="600"` + `max-width`), preheader ẩn chỉ render khi mail truyền `preheader`, `color-scheme` + `@media (prefers-color-scheme: dark)` cho card/body/footer/link, `lang` đúng `en`/`vi`/`pl`, footer pháp lý theo locale. Snapshot 3 locale dùng `verify-email` để đi qua layout; spec chặn `<img>`/tracking pixel và khẳng định không còn `{{` chưa render.
-- [ ] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale).
-  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`
+- [x] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale). — ✅ 2026-12-14, `feat/phase-3-partials`
+  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`, `layout.vi.txt`, `layout.pl.txt`, `partials.spec.ts`
+  - Done: header/footer/security-note có bản `.html` và `.txt` cho `en`/`vi`/`pl`; layout HTML dùng `{{> header}}`/`{{> footer}}`, layout text cùng partial và dấu `--`; security-note có style dark-mode trong layout. Spec render layout không bọc ngoài để lấy cả `html`/`text` 3 locale, kiểm tra bản dịch, không còn thẻ HTML trong text, và snapshot layout text + security note.
 - [ ] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn".
   - Files: `src/mail/templates/verify-email*.{html,txt}`
 - [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
