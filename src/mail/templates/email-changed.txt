@@ -1,0 +1,8 @@
+Hello,
+
+The email address of your account just changed to {{ email }}. Sign in with the
+new address from now on.
+
+If this was not you, reset the password of the old address and contact support.
+
+{{> security-note}}

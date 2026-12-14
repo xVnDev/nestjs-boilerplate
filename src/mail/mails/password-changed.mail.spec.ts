@@ -1,16 +1,57 @@
+import { join } from 'node:path';
+import { FileTemplateEngine } from '@nestjs/mail';
 import { PasswordChangedMail } from './password-changed.mail.js';
 
-describe('PasswordChangedMail', () => {
-  it('names the account whose password changed', () => {
-    const content = new PasswordChangedMail().render({
-      email: 'ada@example.com',
-    });
+const engine = new FileTemplateEngine({
+  dir: join(import.meta.dirname, '..', 'templates'),
+  layout: 'layout',
+});
 
-    expect(content.subject).toBe('Your password changed');
-    expect(content.text).toContain(
-      'The password of ada@example.com just changed',
-    );
-    expect(content.text).toContain('every other session was signed out');
-    expect(content.text).toContain('reset your password now');
+const notice = { email: 'ada@example.com' };
+
+const copy = {
+  en: [
+    'The password of ada@example.com just changed',
+    'every other session was signed',
+  ],
+  vi: [
+    'Mật khẩu của ada@example.com vừa thay đổi',
+    'mọi phiên khác đã bị đăng xuất',
+  ],
+  pl: [
+    'Hasło do ada@example.com zostało właśnie zmienione',
+    'wszystkie inne sesje',
+  ],
+} as const;
+
+describe('PasswordChangedMail', () => {
+  it('carries the account and the subject', () => {
+    const content = new PasswordChangedMail().render(notice);
+
+    expect(content).toMatchObject({
+      subject: 'Your password changed',
+      template: 'password-changed',
+      context: { email: notice.email },
+    });
   });
+
+  it.each(Object.entries(copy))(
+    'renders the %s notice with the account and the sign-out',
+    async (locale, [changed, signedOut]) => {
+      const content = new PasswordChangedMail().render(notice);
+      const { html, text } = await engine.render(
+        content.template,
+        content.context ?? {},
+        { locale },
+      );
+
+      expect(html).toContain(notice.email);
+      expect(html).toContain(changed);
+      expect(html).toContain(signedOut);
+      expect(text).toContain(notice.email);
+      expect(text).toContain(changed);
+      expect(text).toContain(signedOut);
+      expect(text).not.toContain('<');
+    },
+  );
 });

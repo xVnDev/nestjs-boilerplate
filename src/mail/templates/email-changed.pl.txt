@@ -1,0 +1,8 @@
+Cześć,
+
+Adres e-mail Twojego konta został właśnie zmieniony na {{ email }}. Od teraz loguj
+się nowym adresem.
+
+Jeśli to nie Ty, zresetuj hasło starego adresu i skontaktuj się z pomocą techniczną.
+
+{{> security-note}}

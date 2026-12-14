@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Mailable, MailContent } from '@nestjs/mail';
+import type { Mailable, MailTemplateContent } from '@nestjs/mail';
 
 /** The address the account no longer signs in with. */
 export interface EmailChangedOldNotice {
@@ -13,14 +13,11 @@ export interface EmailChangedOldNotice {
  */
 @Injectable()
 export class EmailChangedOldMail implements Mailable<EmailChangedOldNotice> {
-  render({ email, newEmail }: EmailChangedOldNotice): MailContent {
+  render({ email, newEmail }: EmailChangedOldNotice): MailTemplateContent {
     return {
       subject: 'Your email address changed',
-      text:
-        `Hello,\n\n` +
-        `The account that used ${email} now signs in with ${newEmail}. This ` +
-        `address no longer reaches the account.\n\n` +
-        `If this was not you, contact support now.\n`,
+      template: 'email-changed-old',
+      context: { email, newEmail },
     };
   }
 }
