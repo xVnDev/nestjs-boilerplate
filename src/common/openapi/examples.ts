@@ -48,6 +48,7 @@ export const openApiExamples = {
   sessionExpiresAt: sessionExpiresAt.toISOString(),
   userAgent: faker.internet.userAgent(),
   ipAddress: faker.internet.ipv4(),
+  securityEventId: faker.string.uuid(),
   sent: true,
   requestId: faker.string.uuid(),
 };
@@ -74,12 +75,23 @@ const session = {
   current: true,
 };
 
+const securityEvent = {
+  id: openApiExamples.securityEventId,
+  userId: openApiExamples.userId,
+  type: 'auth.sign_in.succeeded',
+  ip: openApiExamples.ipAddress,
+  userAgent: openApiExamples.userAgent,
+  metadata: { method: 'password' },
+  createdAt: openApiExamples.createdAt,
+};
+
 /** The concrete bodies the response decorators show in the reference. */
 export const openApiResponseExamples = {
   user,
   userResponse: { user },
   usersResponse: { users: [user], nextCursor: null },
   sessionsResponse: { sessions: [session] },
+  securityEventsResponse: { events: [securityEvent] },
   tokenPair: {
     accessToken: openApiExamples.accessToken,
     expiresIn: openApiExamples.expiresIn,

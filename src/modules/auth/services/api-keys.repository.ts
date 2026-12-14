@@ -65,6 +65,19 @@ export class ApiKeysRepository {
   }
 
   /**
+   * Revokes every key of an account that is still live, as deleting the
+   * account does. Answers how many stopped working.
+   */
+  async revokeAllForUser(userId: string, at = new Date()): Promise<number> {
+    const { affected } = await this.apiKeys.update(
+      { userId, revokedAt: IsNull() },
+      { revokedAt: at },
+    );
+
+    return affected ?? 0;
+  }
+
+  /**
    * Records that a key authenticated. A key in constant use writes at most
    * once per {@link API_KEY_LAST_USED_TOUCH_INTERVAL_MS}, so a script that
    * polls does not turn every request into an `UPDATE`.

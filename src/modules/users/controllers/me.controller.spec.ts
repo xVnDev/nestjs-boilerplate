@@ -36,18 +36,23 @@ const create = () => {
   const users = {
     updateEmail: vi.fn().mockResolvedValue(true),
     findById: vi.fn().mockResolvedValue(updated),
+    deleteAccount: vi.fn().mockResolvedValue(true),
   };
   const credentials = {
     verifyCurrentPassword: vi.fn().mockResolvedValue(true),
   };
+  const signIn = { signOutEverywhere: vi.fn() };
+  const apiKeys = { revokeAllForUser: vi.fn().mockResolvedValue(2) };
   const events = { emit: vi.fn() };
   const controller = new MeController(
     users as never,
     credentials as never,
+    signIn as never,
+    apiKeys as never,
     events as unknown as EventEmitter2,
   );
 
-  return { controller, users, credentials, events };
+  return { controller, users, credentials, signIn, apiKeys, events };
 };
 
 describe('MeController', () => {
@@ -125,6 +130,54 @@ describe('MeController', () => {
       error: 'Conflict',
     });
     expect(users.findById).not.toHaveBeenCalled();
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
+  it('deletes the account after ending every credential and strips the row', async () => {
+    const { controller, users, credentials, signIn, apiKeys, events } =
+      create();
+    const body = {
+      password: 'correct horse',
+      confirmation: 'DELETE' as const,
+    };
+
+    await expect(
+      controller.deleteAccount(user, body, request),
+    ).resolves.toBeUndefined();
+
+    expect(credentials.verifyCurrentPassword).toHaveBeenCalledWith(
+      'user',
+      'correct horse',
+    );
+    expect(signIn.signOutEverywhere).toHaveBeenCalledWith('user');
+    expect(apiKeys.revokeAllForUser).toHaveBeenCalledWith('user');
+    expect(users.deleteAccount).toHaveBeenCalledWith('user');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.accountDeleted,
+        userId: 'user',
+        metadata: { apiKeysRevoked: 2 },
+      }),
+    );
+  });
+
+  it('answers 401 for a wrong password and leaves the account alone', async () => {
+    const { controller, users, credentials, signIn, apiKeys, events } =
+      create();
+    credentials.verifyCurrentPassword.mockResolvedValue(false);
+
+    await expect(
+      controller.deleteAccount(
+        user,
+        { password: 'wrong password', confirmation: 'DELETE' },
+        request,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(signIn.signOutEverywhere).not.toHaveBeenCalled();
+    expect(apiKeys.revokeAllForUser).not.toHaveBeenCalled();
+    expect(users.deleteAccount).not.toHaveBeenCalled();
     expect(events.emit).not.toHaveBeenCalled();
   });
 });

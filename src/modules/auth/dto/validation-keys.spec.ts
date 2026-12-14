@@ -5,6 +5,7 @@ import { I18nContext, I18nModule } from '@nestjs/i18n';
 import { LocalizedZodValidationPipe } from '../../../common/pipes/localized-zod-validation.pipe.js';
 import { i18nOptions } from '../../../config/i18n.config.js';
 import { ChangePasswordDto } from './change-password.dto.js';
+import { DeleteAccountDto } from './delete-account.dto.js';
 import { EmailVerificationDto } from './email-verification.dto.js';
 import {
   HandoffExchangeDto,
@@ -213,6 +214,36 @@ const refusals: readonly Refusal[] = [
     details: [
       { field: 'secondFactor.code', code: 'validation.too_small.string' },
     ],
+  },
+  {
+    name: 'an account deletion without a password',
+    dto: DeleteAccountDto,
+    body: { confirmation: 'DELETE' },
+    details: [{ field: 'password', code: 'validation.invalid_type' }],
+  },
+  {
+    name: 'an account deletion with a blank password',
+    dto: DeleteAccountDto,
+    body: { password: '', confirmation: 'DELETE' },
+    details: [{ field: 'password', code: 'validation.too_small.string' }],
+  },
+  {
+    name: 'an account deletion without the confirmation word',
+    dto: DeleteAccountDto,
+    body: { password },
+    details: [{ field: 'confirmation', code: 'validation.invalid_type' }],
+  },
+  {
+    name: 'an account deletion with the wrong confirmation word',
+    dto: DeleteAccountDto,
+    body: { password, confirmation: 'delete' },
+    details: [{ field: 'confirmation', code: 'validation.invalid_value' }],
+  },
+  {
+    name: 'an account deletion with an extra field',
+    dto: DeleteAccountDto,
+    body: { password, confirmation: 'DELETE', reason: 'moving on' },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
   },
   {
     name: 'a long passkey attestation',

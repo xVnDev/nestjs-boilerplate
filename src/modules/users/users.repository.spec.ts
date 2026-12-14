@@ -45,6 +45,7 @@ const createRepository = () => {
   const identities = {
     findOneBy: vi.fn(),
     upsert: vi.fn().mockResolvedValue({}),
+    delete: vi.fn().mockResolvedValue({ affected: 1 }),
   };
   const users = new UsersRepository(
     repository as unknown as ConstructorParameters<typeof UsersRepository>[0],
@@ -487,6 +488,38 @@ describe('UsersRepository', () => {
       await expect(users.updateRoles('missing', ['staff'])).resolves.toBe(
         false,
       );
+    });
+
+    it('soft-deletes an account and strips the personal data', async () => {
+      const { users, repository, identities } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T10:00:00.000Z');
+
+      await expect(users.deleteAccount('user', at)).resolves.toBe(true);
+
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user', deletedAt: expect.anything() },
+        {
+          email: 'deleted-user@invalid',
+          passwordHash: null,
+          emailVerified: false,
+          emailVerifiedAt: null,
+          roles: [],
+          locale: null,
+          lastLoginAt: null,
+          disabledAt: at,
+          deletedAt: at,
+        },
+      );
+      expect(identities.delete).toHaveBeenCalledWith({ userId: 'user' });
+    });
+
+    it('does not unlink identities of an account already deleted', async () => {
+      const { users, repository, identities } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.deleteAccount('user')).resolves.toBe(false);
+      expect(identities.delete).not.toHaveBeenCalled();
     });
   });
 
