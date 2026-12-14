@@ -18,6 +18,7 @@ const user = {
 const create = () => {
   const users = { findById: vi.fn(), findByEmail: vi.fn() };
   const notifications = {
+    notifyApiKeyCreated: vi.fn(),
     notifyPasswordChanged: vi.fn(),
     notifyEmailChanged: vi.fn(),
     notifyAccountLocked: vi.fn(),
@@ -114,6 +115,49 @@ describe('AccountNotificationsListener', () => {
     expect(notifications.notifyPasswordChanged).not.toHaveBeenCalled();
   });
 
+  it('mails the account after an API key is created', async () => {
+    const { listener, users, notifications } = create();
+
+    await listener.handle({
+      type: SecurityEventType.apiKeyCreated,
+      userId: 'user',
+      metadata: { apiKeyId: '0123456789abcdef' },
+    });
+
+    expect(users.findById).toHaveBeenCalledWith('user');
+    expect(notifications.notifyApiKeyCreated).toHaveBeenCalledWith(
+      user,
+      '0123456789abcdef',
+    );
+  });
+
+  it('mails the account when the event carries no key id', async () => {
+    const { listener, notifications } = create();
+
+    await listener.handle({
+      type: SecurityEventType.apiKeyCreated,
+      userId: 'user',
+      metadata: { apiKeyId: 42 },
+    } as unknown as SecurityEvent);
+
+    expect(notifications.notifyApiKeyCreated).toHaveBeenCalledWith(
+      user,
+      undefined,
+    );
+  });
+
+  it('ignores an API key event without an account', async () => {
+    const { listener, users, notifications } = create();
+    users.findById.mockResolvedValue(undefined);
+
+    await listener.handle({
+      type: SecurityEventType.apiKeyCreated,
+      userId: 'missing',
+    });
+
+    expect(notifications.notifyApiKeyCreated).not.toHaveBeenCalled();
+  });
+
   it('mails the account a lockout belongs to', async () => {
     const { listener, users, notifications } = create();
 
@@ -184,6 +228,7 @@ describe('AccountNotificationsListener', () => {
 
     expect(users.findById).not.toHaveBeenCalled();
     expect(users.findByEmail).not.toHaveBeenCalled();
+    expect(notifications.notifyApiKeyCreated).not.toHaveBeenCalled();
     expect(notifications.notifyPasswordChanged).not.toHaveBeenCalled();
     expect(notifications.notifyEmailChanged).not.toHaveBeenCalled();
     expect(notifications.notifyAccountLocked).not.toHaveBeenCalled();

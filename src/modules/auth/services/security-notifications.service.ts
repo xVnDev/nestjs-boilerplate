@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { ApiKeyCreatedMail } from '../../../mail/mails/api-key-created.mail.js';
 import { EmailChangedOldMail } from '../../../mail/mails/email-changed-old.mail.js';
 import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
@@ -98,6 +99,19 @@ export class SecurityNotificationsService {
             data: { email: user.email },
           }),
         ),
+    );
+  }
+
+  /** Tells the account that a new API key now acts as it. */
+  notifyApiKeyCreated(
+    user: NoticeRecipient,
+    keyId?: string,
+  ): Promise<{ sent: boolean }> {
+    return this.deliver(user, () =>
+      this.mailer.send(ApiKeyCreatedMail, {
+        to: user.email,
+        data: { email: user.email, keyId },
+      }),
     );
   }
 
