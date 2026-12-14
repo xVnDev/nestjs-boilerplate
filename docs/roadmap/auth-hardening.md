@@ -215,7 +215,9 @@
 - [x] **3.7** `password-changed` + `email-changed` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-changes`
   - Files: `src/mail/templates/{password-changed,email-changed,email-changed-old}*.{html,txt}`, `src/mail/mails/{password-changed,email-changed,email-changed-old}.mail.ts`, specs
   - Done: cả ba notice (mật khẩu đổi, email đổi, email cũ mất quyền) chuyển từ text dựng trong code sang 18 template `.html`/`.txt` cho `en`/`vi`/`pl`, kèm partial `security-note`; mail class chỉ truyền `email`/`newEmail`. Spec render 3 locale cả HTML và text, kiểm tra địa chỉ, câu hướng dẫn và text không chứa thẻ HTML.
-- [ ] **3.8** `account-locked` html + txt (3 locale).
+- [x] **3.8** `account-locked` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-locked`
+  - Files: `src/mail/templates/account-locked*.{html,txt}`, `src/mail/mails/account-locked.mail.ts`, `account-locked.mail.spec.ts`
+  - Done: notice khoá tạm thời chuyển sang template `.html`/`.txt` cho `en`/`vi`/`pl`, nêu tài khoản bị tạm dừng và lời khuyên đổi mật khẩu, kèm `security-note`; mail class chỉ truyền `email`. Spec render 3 locale cả hai body, kiểm tra bản dịch và text không chứa thẻ HTML.
 - [ ] **3.9** `api-key-created` html + txt (3 locale).
 - [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
   - Files: `src/mail/mails/*.mail.ts`, specs
