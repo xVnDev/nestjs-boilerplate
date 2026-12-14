@@ -44,6 +44,10 @@ class CustomDto extends createZodDto(
   z.object({ code: z.string().refine((value) => value === 'ok') }),
 ) {}
 
+class OptionalBodyDto extends createZodDto(
+  z.object({ label: z.string().optional() }).strict(),
+) {}
+
 class MalformedKeyDto extends createZodDto(
   z.object({ email: z.email('$i18n:validation.email.invalid|not json') }),
 ) {}
@@ -66,6 +70,11 @@ class ValidationController {
 
   @Post('coerced')
   coerced(@Body() body: CoercedDto): CoercedDto {
+    return body;
+  }
+
+  @Post('optional')
+  optional(@Body() body: OptionalBodyDto): OptionalBodyDto {
     return body;
   }
 
@@ -204,6 +213,14 @@ describe('LocalizedZodValidationPipe', () => {
       ]);
     });
 
+    it('treats a request without a body as an empty one', async () => {
+      const response = await request(app.getHttpServer())
+        .post('/validation/optional')
+        .expect(201);
+
+      expect(response.body).toEqual({});
+    });
+
     it('leaves a parameter without a schema alone', async () => {
       const response = await request(app.getHttpServer())
         .get('/validation/query')
@@ -245,6 +262,12 @@ describe('LocalizedZodValidationPipe', () => {
           params: { expected: 'object' },
         },
       ]);
+    });
+
+    it('passes an absent body to a schema whose fields are optional', async () => {
+      await expect(
+        transform(undefined, bodyMetadata(OptionalBodyDto)),
+      ).resolves.toEqual({});
     });
 
     it('takes a plain catalog key used as the message', async () => {
