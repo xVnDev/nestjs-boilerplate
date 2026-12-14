@@ -1,18 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import type { EmailVerificationLink } from '@nestjs/authentication';
-import type { Mailable, MailTemplateContent } from '@nestjs/mail';
+import { I18nService } from '@nestjs/i18n';
+import type {
+  Mailable,
+  MailRenderContext,
+  MailTemplateContent,
+} from '@nestjs/mail';
 
-/** The link that proves an address belongs to its owner. */
+/** The verification link sent to a new address. */
 @Injectable()
 export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
-  render({ url, expiresAt }: EmailVerificationLink): MailTemplateContent {
+  constructor(private readonly i18n: I18nService) {}
+
+  render(
+    { url, expiresAt }: EmailVerificationLink,
+    { locale }: MailRenderContext,
+  ): MailTemplateContent {
     return {
-      subject: 'Verify your email address',
+      subject: this.i18n.t('mail.verifyEmail.subject', { locale }),
       template: 'verify-email',
       context: {
         url,
         expiresAt: expiresAt.toISOString(),
-        preheader: 'Confirm your email address',
+        preheader: this.i18n.t('mail.verifyEmail.subject', { locale }),
       },
     };
   }

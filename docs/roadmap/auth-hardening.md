@@ -221,7 +221,9 @@
 - [x] **3.9** `api-key-created` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-api-key-created`
   - Files: `src/mail/mails/api-key-created.mail.ts`, templates, `security-notifications.service.ts`, `account-notifications.listener.ts`, specs
   - Done: thêm mail báo tài khoản vừa tạo API key, context `email` + `keyId` (ẩn dòng mã khi event không mang id), template `.html`/`.txt` cho `en`/`vi`/`pl` với lời khuyên thu hồi khóa và `security-note`; `SecurityNotificationsService.notifyApiKeyCreated` gửi mail, listener `AccountNotificationsListener` phản ứng với `SecurityEventType.apiKeyCreated` (đã có sẵn event từ controller). Spec mail 3 locale, service và listener.
-- [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
+- [x] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh. — ✅ 2026-12-14, `feat/phase-3-mail-subjects`
+  - Files: `src/mail/mails/*.mail.ts`, specs, `test/helpers/mail-i18n.ts`
+  - Done: cả 8 mail class inject `I18nService`, lấy subject từ `mail.<tên>.subject` theo `locale` mà `Mailer` truyền vào, đồng thời dùng subject làm preheader; không còn chuỗi tiếng Anh hard-code. Thêm helper test dựng `I18nService` thật trên catalog của app để spec khẳng định subject đúng cho `en`/`vi`/`pl`. Handler vẫn chưa truyền locale (bước 3.11) nên mặc định là `en`.
   - Files: `src/mail/mails/*.mail.ts`, specs
 - [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.
   - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
