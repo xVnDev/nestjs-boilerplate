@@ -1,0 +1,10 @@
+Cześć,
+
+Utworzono nowy klucz API dla {{ email }}.
+{{#if keyId}}
+Identyfikator klucza: {{ keyId }}
+{{/if}}
+Jeśli to nie Ty, unieważnij klucz w ustawieniach konta i skontaktuj się z pomocą
+techniczną.
+
+{{> security-note}}

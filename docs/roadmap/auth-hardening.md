@@ -218,7 +218,9 @@
 - [x] **3.8** `account-locked` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-locked`
   - Files: `src/mail/templates/account-locked*.{html,txt}`, `src/mail/mails/account-locked.mail.ts`, `account-locked.mail.spec.ts`
   - Done: notice khoá tạm thời chuyển sang template `.html`/`.txt` cho `en`/`vi`/`pl`, nêu tài khoản bị tạm dừng và lời khuyên đổi mật khẩu, kèm `security-note`; mail class chỉ truyền `email`. Spec render 3 locale cả hai body, kiểm tra bản dịch và text không chứa thẻ HTML.
-- [ ] **3.9** `api-key-created` html + txt (3 locale).
+- [x] **3.9** `api-key-created` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-api-key-created`
+  - Files: `src/mail/mails/api-key-created.mail.ts`, templates, `security-notifications.service.ts`, `account-notifications.listener.ts`, specs
+  - Done: thêm mail báo tài khoản vừa tạo API key, context `email` + `keyId` (ẩn dòng mã khi event không mang id), template `.html`/`.txt` cho `en`/`vi`/`pl` với lời khuyên thu hồi khóa và `security-note`; `SecurityNotificationsService.notifyApiKeyCreated` gửi mail, listener `AccountNotificationsListener` phản ứng với `SecurityEventType.apiKeyCreated` (đã có sẵn event từ controller). Spec mail 3 locale, service và listener.
 - [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
   - Files: `src/mail/mails/*.mail.ts`, specs
 - [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.

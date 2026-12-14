@@ -33,6 +33,9 @@ export class AccountNotificationsListener {
       case SecurityEventType.emailChanged:
         await this.afterEmailChange(event);
         return;
+      case SecurityEventType.apiKeyCreated:
+        await this.afterApiKeyCreated(event);
+        return;
       case SecurityEventType.signInFailed:
         await this.afterSignInFailure(event);
         return;
@@ -58,6 +61,21 @@ export class AccountNotificationsListener {
       await this.notifications.notifyEmailChanged(
         user,
         typeof previousEmail === 'string' ? previousEmail : undefined,
+      );
+    }
+  }
+
+  private async afterApiKeyCreated(event: SecurityEvent): Promise<void> {
+    const user = event.userId
+      ? await this.users.findById(event.userId)
+      : undefined;
+
+    if (user) {
+      const keyId = event.metadata?.apiKeyId;
+
+      await this.notifications.notifyApiKeyCreated(
+        user,
+        typeof keyId === 'string' ? keyId : undefined,
       );
     }
   }
