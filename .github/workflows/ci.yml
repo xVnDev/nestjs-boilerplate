@@ -108,7 +108,8 @@ jobs:
 
       # Compliance evidence: a CycloneDX SBOM of the locked dependency graph.
       # The license gate already runs in Dependency review above, so this only
-      # publishes the inventory used for supply-chain review/audits.
+      # publishes the inventory used for supply-chain review/audits. The file
+      # is generated, so .prettierignore excludes it from the format check.
       - name: Generate CycloneDX SBOM
         shell: bash
         run: |
