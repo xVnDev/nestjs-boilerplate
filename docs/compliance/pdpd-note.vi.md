@@ -56,7 +56,7 @@ Yêu cầu đến qua kênh hỗ trợ/disclosure trong
 [`SECURITY.md`](../../SECURITY.md) hoặc kênh quyền riêng tư của bên vận hành.
 Xác minh dan tính ngoài app trước khi xử lý; không dùng response API để xác nhận
 tài khoản tồn tại. Ghi ticket id, operator, thời điểm, user id và hệ thống đã
-kiểm tra (xem [`docs/security/data-retention.md`](./data-retention.md)).
+kiểm tra (xem [`docs/security/data-retention.md`](../security/data-retention.vi.md)).
 
 ## Đồng ý và giới hạn mục đích
 
@@ -72,14 +72,14 @@ kiểm tra (xem [`docs/security/data-retention.md`](./data-retention.md)).
 ## Lưu trữ, chuyển dữ liệu và sự cố
 
 - Thời hạn lưu trữ theo bảng trên và
-  [`docs/security/data-retention.md`](./data-retention.md); TTL là mặc định và
+  [`docs/security/data-retention.md`](../security/data-retention.vi.md); TTL là mặc định và
   có thể bị biến môi trường ghi đè.
 - Backup, nền tảng log, metrics/traces và retention của nhà cung cấp mail nằm
   **ngoài repo**, cần Ops/Legal tài liệu hóa.
 - Có thể phát sinh chuyển dữ liệu ra nước ngoài qua nhà cung cấp DB/log/mail/OIDC.
   Cần danh mục chuyển dữ liệu và hợp đồng phù hợp ngoài repo.
 - Khi xác nhận sự cố lộ dữ liệu cá nhân, theo
-  [`docs/security/incident-response.md`](./incident-response.md). Mục tiêu:
+  [`docs/security/incident-response.md`](../security/incident-response.vi.md). Mục tiêu:
   thông báo cơ quan có thẩm quyền trong 72 giờ kể từ khi xác nhận và thông báo
   cá nhân bị ảnh hưởng trong thời gian hợp lý, theo xác nhận của Pháp chế.
 

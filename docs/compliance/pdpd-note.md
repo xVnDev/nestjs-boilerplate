@@ -58,7 +58,7 @@ Requests arrive through the support/disclosure channel in
 [`SECURITY.md`](../../SECURITY.md) or the operator's privacy channel. Verify
 identity out of band before acting; do not use API responses to confirm account
 existence. Record ticket id, operator, timestamp, affected user id and systems
-checked (see [`docs/security/data-retention.md`](./data-retention.md)).
+checked (see [`docs/security/data-retention.md`](../security/data-retention.md)).
 
 ## Consent and purpose limitation
 
@@ -75,7 +75,7 @@ checked (see [`docs/security/data-retention.md`](./data-retention.md)).
 ## Retention, transfer, and breach handling
 
 - Retention follows the inventory above and
-  [`docs/security/data-retention.md`](./data-retention.md); TTLs are defaults
+  [`docs/security/data-retention.md`](../security/data-retention.md); TTLs are defaults
   and may be overridden by environment configuration.
 - Backups, log platform, metrics/traces, and mail-provider retention are
   **outside repo** and must be documented by Ops/Legal.
@@ -83,7 +83,7 @@ checked (see [`docs/security/data-retention.md`](./data-retention.md)).
   providers. Maintain a transfer register and appropriate contracts outside
   this repo.
 - For a confirmed personal-data breach, follow
-  [`docs/security/incident-response.md`](./incident-response.md). Target: notify
+  [`docs/security/incident-response.md`](../security/incident-response.md). Target: notify
   the competent authority within 72 hours of confirmation and affected
   individuals without undue delay, subject to Legal confirmation of the exact
   statutory requirement.

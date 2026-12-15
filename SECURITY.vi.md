@@ -87,3 +87,4 @@ quét trong [`.github/workflows/ci.yml`](./.github/workflows/ci.yml):
 - [Lưu giữ và xóa dữ liệu](./docs/security/data-retention.md)
 - [Rà soát truy cập đặc quyền](./docs/security/access-review.md)
 - [Ma trận OWASP ASVS L2](./docs/compliance/owasp-asvs-l2.md)
+- [Chỉ mục bằng chứng](./docs/compliance/evidence-index.vi.md)
