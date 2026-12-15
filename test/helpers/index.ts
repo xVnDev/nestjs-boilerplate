@@ -17,6 +17,16 @@ export {
   type SignedUpUser,
 } from './auth.js';
 export {
+  createAdmin,
+  createApiKeyRow,
+  createCustomer,
+  createSecurityEventRow,
+  createStaff,
+  createUser,
+  type TestRole,
+  type TestUser,
+} from './factories.js';
+export {
   cookieOf,
   http,
   testEmail,
