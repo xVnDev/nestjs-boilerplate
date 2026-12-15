@@ -352,7 +352,9 @@
 - [x] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`. — ✅ 2026-12-15, `feat/phase-6-i18n-e2e`
   - Files: `test/i18n.e2e-spec.ts`
   - Done: mở rộng suite hiện có với nhóm fallback: locale không được hỗ trợ (`de`) trả message tiếng Anh cho validation 400, missing credentials 401 và rate limit 429; giữ nguyên các case `vi`/`pl` cũ.
-- [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
+- [x] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel. — ✅ 2026-12-15, `feat/phase-6-mail-e2e`
+  - Files: `test/mail.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT): mail xác nhận theo locale của account (`vi`, `pl`) cả subject/body HTML lẫn text, thời điểm hết hạn xuất hiện ở cả hai phần, có phần plaintext và không có inline attachment hay `<img>` tracking pixel.
 - [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
 - [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
 - [ ] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới.
