@@ -371,7 +371,7 @@
 
 ## Phase 7 — Compliance docs (3–5 ngày)
 
-- [ ] **7.1** `docs/compliance/owasp-asvs-l2.md`: bảng `ID | control | status | evidence | owner` cho các mục áp dụng (V2, V3, V4, V5, V6, V7, V8, V9, V11, V13, V14).
+- [x] **7.1** `docs/compliance/owasp-asvs-l2.md`: bảng `ID | control | status | evidence | owner` cho các mục áp dụng (V2, V3, V4, V5, V6, V7, V8, V9, V11, V13, V14). — ✅ 2026-12-15, `feat/phase-7-owasp-asvs-l2`
 - [ ] **7.2** `docs/compliance/iso-27001-readiness.md`: map Annex A (A.5, A.8) với control trong repo/CI.
 - [ ] **7.3** `docs/compliance/soc2-readiness.md`: map TSC (CC6, CC7, CC8) + evidence.
 - [ ] **7.4** `docs/security/data-retention.md`: thời hạn user/session/token/audit/log, quy trình xoá theo yêu cầu.
