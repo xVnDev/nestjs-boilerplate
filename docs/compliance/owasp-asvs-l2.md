@@ -117,19 +117,20 @@
 
 ## V14 — Configuration
 
-| ID      | Control (summary)                                          | Status  | Evidence                                                                                                                                   | Owner          |
-| ------- | ---------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| V14.1.1 | Build/deploy has automated quality controls                | Met     | CI runs typecheck/format/lint, unit+coverage, migrations, e2e, CodeQL, SonarQube; dependency review (`.github/workflows/ci.yml`).          | DevEx/Security |
-| V14.1.5 | Pipeline detects security misconfiguration issues          | Partial | CodeQL/dep review/Sonar/lint exist; no dedicated SAST policy beyond CodeQL/Sonar and no DAST.                                              | DevEx/Security |
-| V14.2.1 | Dependencies are managed and updated                       | Met     | `package-lock.json`, Dependabot, dependency review action, advisory npm audit (`.github/dependabot.yml`, `ci.yml`).                        | DevEx          |
-| V14.2.2 | No secrets/sensitive config in repo                        | Met     | `.env.example` is a template only; `.env` is ignored; secrets come from env/runtime; gitleaks workflow (`.github/workflows/gitleaks.yml`). | DevEx/Security |
-| V14.3.2 | Secure response headers by default                         | Met     | Security headers middleware + config + test (`security.config.ts`, `main.ts`, `test/security.e2e-spec.ts`).                                | Backend        |
-| V14.4.1 | Error responses use safe content and do not leak internals | Met     | Nest JSON response + `ApiError` envelope; no stack trace/original message.                                                                 | Backend        |
+| ID      | Control (summary)                                          | Status  | Evidence                                                                                                                                                                                                                        | Owner          |
+| ------- | ---------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| V14.1.1 | Build/deploy has automated quality controls                | Met     | CI runs typecheck/format/lint, unit+coverage, migrations, e2e, CodeQL, SonarQube; dependency review (`.github/workflows/ci.yml`).                                                                                               | DevEx/Security |
+| V14.1.5 | Pipeline detects security misconfiguration issues          | Partial | CodeQL/dep review/Sonar/lint exist; no dedicated SAST policy beyond CodeQL/Sonar and no DAST.                                                                                                                                   | DevEx/Security |
+| V14.2.1 | Dependencies are managed and updated                       | Met     | `package-lock.json`, Dependabot, dependency review action, advisory npm audit (`.github/dependabot.yml`, `ci.yml`).                                                                                                             | DevEx          |
+| V14.2.2 | No secrets/sensitive config in repo                        | Partial | `.env.example` is a template only; `.env` is ignored; secrets come from env/runtime. No repository secret-scan workflow is committed; GitHub native secret scanning may be enabled in settings, which is outside repo evidence. | DevEx/Security |
+| V14.3.2 | Secure response headers by default                         | Met     | Security headers middleware + config + test (`security.config.ts`, `main.ts`, `test/security.e2e-spec.ts`).                                                                                                                     | Backend        |
+| V14.4.1 | Error responses use safe content and do not leak internals | Met     | Nest JSON response + `ApiError` envelope; no stack trace/original message.                                                                                                                                                      | Backend        |
 
 ## Priority Gaps
 
 1. **Mandatory MFA for admin/staff**: MFA capability exists but there is no role-based MFA enforcement policy.
 2. **Email-change disclosure policy**: the generic 409 avoids revealing the owner but still confirms the address cannot be used; needs product/compliance decision.
 3. **Post-deletion data purge**: tombstone/expired-token purge and backup/log process need to be completed per 7.4.
-4. **Operational processes**: incident/rotation/access-review runbooks are missing (7.5/7.6/7.8).
+4. **Operational ownership**: incident/rotation/access-review runbooks now exist (7.5/7.6/7.8), but on-call ownership, alert thresholds and key-rotation execution remain outside repo.
 5. **Infrastructure evidence**: real TLS, production SMTP, and out-of-repo backup/retention need to be captured in Phase 7.4/7.5/7.11.
+6. **Secret scanning**: no committed gitleaks/secret-scan workflow; confirm GitHub native scanning in repository settings or add a workflow.

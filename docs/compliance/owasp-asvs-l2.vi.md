@@ -117,19 +117,20 @@
 
 ## V14 — Configuration
 
-| ID      | Control (tóm tắt)                                           | Status   | Evidence                                                                                                                          | Owner          |
-| ------- | ----------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| V14.1.1 | Build/deploy có kiểm soát chất lượng tự động                | Đáp ứng  | CI chạy typecheck/format/lint, unit+coverage, migrations, e2e, CodeQL, SonarQube; dependency review (`.github/workflows/ci.yml`). | DevEx/Security |
-| V14.1.5 | Có cơ chế phát hiện lỗi cấu hình bảo mật trong pipeline     | Một phần | Có CodeQL/dep review/Sonar/lint; chưa có SAST policy riêng ngoài CodeQL/Sonar và chưa có DAST.                                    | DevEx/Security |
-| V14.2.1 | Dependency được quản lý và cập nhật                         | Đáp ứng  | `package-lock.json`, Dependabot, dependency review action, npm audit advisory (`.github/dependabot.yml`, `ci.yml`).               | DevEx          |
-| V14.2.2 | Không để secret/config nhạy cảm trong repo                  | Đáp ứng  | `.env.example` chỉ là mẫu; `.env` bị ignore; secret đọc từ env/runtime; gitleaks workflow (`.github/workflows/gitleaks.yml`).     | DevEx/Security |
-| V14.3.2 | Header phản hồi bảo mật mặc định                            | Đáp ứng  | Security headers middleware + config + test (`security.config.ts`, `main.ts`, `test/security.e2e-spec.ts`).                       | Backend        |
-| V14.4.1 | Mọi response lỗi có charset/type an toàn và không lộ nội bộ | Đáp ứng  | Nest JSON response + `ApiError` envelope; không trả stack trace/message gốc.                                                      | Backend        |
+| ID      | Control (tóm tắt)                                           | Status   | Evidence                                                                                                                                                                                       | Owner          |
+| ------- | ----------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| V14.1.1 | Build/deploy có kiểm soát chất lượng tự động                | Đáp ứng  | CI chạy typecheck/format/lint, unit+coverage, migrations, e2e, CodeQL, SonarQube; dependency review (`.github/workflows/ci.yml`).                                                              | DevEx/Security |
+| V14.1.5 | Có cơ chế phát hiện lỗi cấu hình bảo mật trong pipeline     | Một phần | Có CodeQL/dep review/Sonar/lint; chưa có SAST policy riêng ngoài CodeQL/Sonar và chưa có DAST.                                                                                                 | DevEx/Security |
+| V14.2.1 | Dependency được quản lý và cập nhật                         | Đáp ứng  | `package-lock.json`, Dependabot, dependency review action, npm audit advisory (`.github/dependabot.yml`, `ci.yml`).                                                                            | DevEx          |
+| V14.2.2 | Không để secret/config nhạy cảm trong repo                  | Một phần | `.env.example` chỉ là mẫu; `.env` bị ignore; secret đọc từ env/runtime. Chưa có workflow quét secret trong repo; GitHub secret scanning có thể bật ở settings nhưng nằm ngoài bằng chứng repo. | DevEx/Security |
+| V14.3.2 | Header phản hồi bảo mật mặc định                            | Đáp ứng  | Security headers middleware + config + test (`security.config.ts`, `main.ts`, `test/security.e2e-spec.ts`).                                                                                    | Backend        |
+| V14.4.1 | Mọi response lỗi có charset/type an toàn và không lộ nội bộ | Đáp ứng  | Nest JSON response + `ApiError` envelope; không trả stack trace/message gốc.                                                                                                                   | Backend        |
 
 ## Khoảng trống ưu tiên
 
 1. **Bắt buộc MFA cho admin/staff**: hiện có khả năng MFA nhưng chưa có policy bắt buộc theo vai trò.
 2. **Chính sách đổi email**: phản hồi 409 chung tránh lộ chủ sở hữu nhưng vẫn lộ trạng thái "không dùng được"; cần quyết định sản phẩm/compliance.
 3. **Xóa dữ liệu sau khi xóa tài khoản**: cần purge tombstone/token đã hết hạn và quy trình backup/log theo 7.4.
-4. **Quy trình vận hành**: chưa có runbook incident/rotation/access review (7.5/7.6/7.8).
+4. **Ownership vận hành**: runbook incident/rotation/access review đã có (7.5/7.6/7.8), nhưng on-call, ngưỡng alert và thực thi rotate key vẫn nằm ngoài repo.
 5. **Bằng chứng hạ tầng**: TLS thực tế, SMTP production, backup/retention bên ngoài repo cần được bổ sung ở Phase 7.4/7.5/7.11.
+6. **Quét secret**: chưa có workflow gitleaks/secret-scan trong repo; cần xác nhận GitHub native secret scanning trong settings hoặc bổ sung workflow.
