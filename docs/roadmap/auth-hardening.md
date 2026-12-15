@@ -376,7 +376,7 @@
 - [x] **7.3** `docs/compliance/soc2-readiness.md`: map TSC (CC6, CC7, CC8) + evidence. — ✅ 2026-12-15, `feat/phase-7-soc2-readiness`
 - [x] **7.4** `docs/security/data-retention.md`: thời hạn user/session/token/audit/log, quy trình xoá theo yêu cầu. — ✅ 2026-12-15, `feat/phase-7-data-retention`
 - [x] **7.5** `docs/security/incident-response.md`: phân loại, kênh báo, SLA, runbook revoke/rotate. — ✅ 2026-12-15, `feat/phase-7-incident-response`
-- [ ] **7.6** `docs/security/access-review.md`: quy trình review role admin/staff định kỳ, evidence từ audit log.
+- [x] **7.6** `docs/security/access-review.md`: quy trình review role admin/staff định kỳ, evidence từ audit log. — ✅ 2026-12-15, `feat/phase-7-access-review`
 - [ ] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu.
 - [ ] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ.
 - [ ] **7.9** Threat model STRIDE cho auth (sign-in, reset, MFA, API key, OIDC, passkey) + biện pháp tương ứng.
