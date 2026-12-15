@@ -326,7 +326,9 @@
 - [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. � ? 2026-12-15, `feat/phase-6-auth-sessions-e2e`
   - Files: `test/auth-sessions.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thi?u DB/JWT_SECRET): list/revoke 1 session (session kh�c c�n s?ng), sign-out-everywhere revoke c? hai, session h?t idle TTL b? 401, session h?t absolute TTL (d� v?a active) b? 401, revoke id/session ngu?i kh�c tr? 404, sign-out guest idempotent.
-- [ ] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn.
+- [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
+  - Files: `test/auth-tokens.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
 - [ ] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key.
 - [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
 - [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
