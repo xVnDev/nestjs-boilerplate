@@ -322,10 +322,12 @@
 - [x] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper. — ✅ 2026-12-15, `feat/phase-6-test-helpers`
   - Files: `test/helpers/*.ts`
   - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
-- [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
-- [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. � ? 2026-12-15, `feat/phase-6-auth-sessions-e2e`
+- [x] **6.4** Factories: user (customer/staff/admin), api key, security event. — ✅ 2026-12-15, `feat/phase-6-test-factories`
+  - Files: `test/helpers/factories.ts`, `test/helpers/index.ts`
+  - Done: factory dùng DB thật cho user/customer/staff/admin và hàng api_keys/security_events, re-export qua `test/helpers/index.ts`, để các suite authorization/audit seed trạng thái không đi qua luồng không liên quan.
+- [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. — ✅ 2026-12-15, `feat/phase-6-auth-sessions-e2e`
   - Files: `test/auth-sessions.e2e-spec.ts`
-  - Done: e2e DB-backed (skip khi thi?u DB/JWT_SECRET): list/revoke 1 session (session kh�c c�n s?ng), sign-out-everywhere revoke c? hai, session h?t idle TTL b? 401, session h?t absolute TTL (d� v?a active) b? 401, revoke id/session ngu?i kh�c tr? 404, sign-out guest idempotent.
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): list/revoke 1 session (session khác vẫn sống), sign-out-everywhere thu hồi cả hai, session hết idle TTL bị 401, session hết absolute TTL (dù vừa active) bị 401, revoke id/session người khác trả 404, sign-out guest idempotent.
 - [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
   - Files: `test/auth-tokens.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
@@ -335,7 +337,9 @@
 - [x] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown. — ✅ 2026-12-15, `feat/phase-6-auth-magic-link-e2e`
   - Files: `test/auth-magic-link.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; bật code + browser binding, giới hạn 2 guesses/1 code pending): consume link trong browser yêu cầu kèm redirectTo, reuse bị 401; link/code ở browser khác bị 401 `not_this_browser` nhưng vẫn dùng được ở browser gốc; code đăng nhập rồi tiêu cả link; link/code hết hạn bị 401; quá ngưỡng pending chỉ gửi link, sai code quá ngưỡng thì khóa.
-- [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
+- [x] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó). — ✅ 2026-12-15, `feat/phase-6-auth-passkey-e2e`
+  - Files: `test/auth-passkey.e2e-spec.ts`, `test/helpers/webauthn.ts`
+  - Done: e2e DB-backed với authenticator ES256 giả lập (CBOR attestation `none`, UV/UP, sign counter): registration options → register → list → authentication options → assertion → session `/me` → remove; assertion ở browser khác bị 401 nhưng challenge vẫn dùng được ở browser gốc.
 - [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
 - [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
 - [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
