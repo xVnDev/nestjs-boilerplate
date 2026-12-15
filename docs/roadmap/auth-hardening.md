@@ -377,7 +377,7 @@
 - [x] **7.4** `docs/security/data-retention.md`: thời hạn user/session/token/audit/log, quy trình xoá theo yêu cầu. — ✅ 2026-12-15, `feat/phase-7-data-retention`
 - [x] **7.5** `docs/security/incident-response.md`: phân loại, kênh báo, SLA, runbook revoke/rotate. — ✅ 2026-12-15, `feat/phase-7-incident-response`
 - [x] **7.6** `docs/security/access-review.md`: quy trình review role admin/staff định kỳ, evidence từ audit log. — ✅ 2026-12-15, `feat/phase-7-access-review`
-- [ ] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu.
+- [x] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu. — ✅ 2026-12-15, `feat/phase-7-ci-sbom` (license gate đã có trong dependency-review)
 - [ ] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ.
 - [ ] **7.9** Threat model STRIDE cho auth (sign-in, reset, MFA, API key, OIDC, passkey) + biện pháp tương ứng.
 - [ ] **7.10** Ghi chú PDPD (Nghị định 13/2023/NĐ-CP): dữ liệu cá nhân nào lưu, mục đích, thời hạn, cơ chế đồng ý/xoá.
