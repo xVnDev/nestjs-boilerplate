@@ -6,6 +6,7 @@ import { Test } from '@nestjs/testing';
 import { createCache, type Cache } from 'cache-manager';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module.js';
+import { setupOpenApi } from '../../src/common/setup/index.js';
 import { isTypeormEnabled } from '../../src/config/index.js';
 
 export interface TestAppContext {
@@ -24,7 +25,9 @@ export function isDbE2eEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
  * Boots the real app with the in-memory mailbox, a cheap password hasher and a
  * fresh in-process cache, then runs migrations. Use only when `isDbE2eEnabled()`.
  */
-export async function createTestApp(): Promise<TestAppContext> {
+export async function createTestApp(
+  options: { setupOpenApi?: boolean } = {},
+): Promise<TestAppContext> {
   const mailbox = new InMemoryMailTransport();
   const cache = createCache();
 
@@ -43,6 +46,11 @@ export async function createTestApp(): Promise<TestAppContext> {
     .compile();
 
   const app = moduleFixture.createNestApplication();
+  // `main.ts` mounts the references on boot; suites that inspect them ask for
+  // the same wiring here instead of building a second app.
+  if (options.setupOpenApi) {
+    setupOpenApi(app);
+  }
   await app.init();
 
   const dataSource = app.get(DataSource);
