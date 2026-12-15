@@ -346,7 +346,9 @@
 - [x] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên. — ✅ 2026-12-15, `feat/phase-6-authorization-e2e`
   - Files: `test/authorization.e2e-spec.ts`
   - Done: e2e DB-backed: không có session 401, customer/staff/admin đúng ma trận `/users` và `/users/:id` (403 khi bị từ chối), staff không đổi role được; đổi role trong DB có hiệu lực ngay trên session cũ (admin → customer → staff); session của account đã xoá bị 401.
-- [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
+- [x] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối. — ✅ 2026-12-15, `feat/phase-6-security-e2e`
+  - Files: `test/security.e2e-spec.ts`
+  - Done: e2e cho lớp bảo vệ: header Helmet/CSP, CSRF chặn request cross-site, body >100kb bị 413, field lạ → 400 `validation.unrecognized_keys`; phần DB-backed (skip khi thiếu DB/JWT) kiểm tra forgot trả 202 như nhau cho email có/không có account, mock HIBP từ chối password breached trước khi tạo user, và lockout đăng nhập trả 429 kèm `Retry-After` (kể cả password đúng trong lúc khoá).
 - [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
 - [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
 - [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
