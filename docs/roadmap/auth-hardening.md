@@ -316,7 +316,9 @@
 - [x] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`. — ✅ 2026-12-15, `feat/phase-6-ci-services`
   - Files: `.github/workflows/ci.yml`
   - Done: job `verify` có service `postgres:18` và `redis:7` (healthcheck), env `DATABASE_ENABLED`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (≥32 ký tự) nên các e2e suite có điều kiện bật lên trên CI.
-- [ ] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên.
+- [x] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên. — ✅ 2026-12-15, `feat/phase-6-ci-migrations`
+  - Files: `.github/workflows/ci.yml`
+  - Done: job `verify` chạy `npm run migration:run` trước `npm run test:e2e` để schema thực được áp dụng trên Postgres service; bước cache npm (`actions/setup-node` cache) giữ nguyên.
 - [ ] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper.
   - Files: `test/helpers/*.ts`
 - [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.

@@ -245,6 +245,9 @@ jobs:
         if: ${{ matrix.coverage }}
         run: npm run test:cov
 
+      - name: Run migrations
+        run: npm run migration:run
+
       - name: E2E tests
         run: npm run test:e2e
 
