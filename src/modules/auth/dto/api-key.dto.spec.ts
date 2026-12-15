@@ -1,13 +1,22 @@
 import {
   ApiKeyDto,
   ApiKeysResponseDto,
+  CreateApiKeyDto,
   CreatedApiKeyDto,
 } from './api-key.dto.js';
 
 const createdAt = '2026-12-13T10:00:00.000Z';
 const expiresAt = '2027-12-13T10:00:00.000Z';
 
-const key = { id: '0123456789abcdef', createdAt, expiresAt };
+const key = {
+  id: '0123456789abcdef',
+  name: 'Deploy script',
+  scopes: ['read'],
+  createdAt,
+  expiresAt,
+  lastUsedAt: null,
+  revokedAt: null,
+};
 
 describe('ApiKeyDto', () => {
   it('describes one key without its secret', () => {
@@ -17,12 +26,34 @@ describe('ApiKeyDto', () => {
     expect(result.data).toEqual(key);
   });
 
-  it('requires the id and both timestamps', () => {
-    for (const field of ['id', 'createdAt', 'expiresAt'] as const) {
+  it('requires the id, the scopes and both timestamps', () => {
+    for (const field of ['id', 'scopes', 'createdAt', 'expiresAt'] as const) {
       const { [field]: _omitted, ...rest } = key;
 
       expect(ApiKeyDto.schema.safeParse(rest).success).toBe(false);
     }
+  });
+
+  it('accepts a key created before names existed', () => {
+    expect(ApiKeyDto.schema.safeParse({ ...key, name: null }).success).toBe(
+      true,
+    );
+  });
+
+  it('accepts only the read and write scopes', () => {
+    expect(
+      ApiKeyDto.schema.safeParse({ ...key, scopes: ['admin'] }).success,
+    ).toBe(false);
+  });
+
+  it('allows an unused key without a use or revoke time', () => {
+    expect(
+      ApiKeyDto.schema.safeParse({
+        ...key,
+        lastUsedAt: createdAt,
+        revokedAt: expiresAt,
+      }).success,
+    ).toBe(true);
   });
 
   it('accepts the timestamps only as ISO 8601 strings', () => {
@@ -31,6 +62,9 @@ describe('ApiKeyDto', () => {
     ).toBe(false);
     expect(
       ApiKeyDto.schema.safeParse({ ...key, expiresAt: 'next year' }).success,
+    ).toBe(false);
+    expect(
+      ApiKeyDto.schema.safeParse({ ...key, lastUsedAt: 'just now' }).success,
     ).toBe(false);
   });
 
@@ -44,6 +78,56 @@ describe('ApiKeyDto', () => {
 
   it('builds the input through create', () => {
     expect(ApiKeyDto.create(key)).toEqual(key);
+  });
+});
+
+describe('CreateApiKeyDto', () => {
+  it('accepts no body, which asks for both scopes', () => {
+    expect(CreateApiKeyDto.schema.safeParse({}).success).toBe(true);
+  });
+
+  it('trims the name and keeps at most 64 characters', () => {
+    const parsed = CreateApiKeyDto.schema.safeParse({ name: '  Deploy  ' });
+
+    expect(parsed.success).toBe(true);
+    expect(parsed.data).toEqual({ name: 'Deploy' });
+    expect(
+      CreateApiKeyDto.schema.safeParse({ name: 'a'.repeat(65) }).success,
+    ).toBe(false);
+  });
+
+  it('refuses an empty name', () => {
+    expect(CreateApiKeyDto.schema.safeParse({ name: '   ' }).success).toBe(
+      false,
+    );
+  });
+
+  it('accepts one or both scopes, and refuses an empty list', () => {
+    expect(
+      CreateApiKeyDto.schema.safeParse({ scopes: ['write'] }).success,
+    ).toBe(true);
+    expect(
+      CreateApiKeyDto.schema.safeParse({ scopes: ['read', 'write'] }).success,
+    ).toBe(true);
+    expect(CreateApiKeyDto.schema.safeParse({ scopes: [] }).success).toBe(
+      false,
+    );
+  });
+
+  it('refuses a scope a key cannot hold', () => {
+    expect(
+      CreateApiKeyDto.schema.safeParse({ scopes: ['admin'] }).success,
+    ).toBe(false);
+  });
+
+  it('refuses a name that is not a string', () => {
+    expect(CreateApiKeyDto.schema.safeParse({ name: 42 }).success).toBe(false);
+  });
+
+  it('refuses a field this route does not accept', () => {
+    expect(CreateApiKeyDto.schema.safeParse({ admin: true }).success).toBe(
+      false,
+    );
   });
 });
 

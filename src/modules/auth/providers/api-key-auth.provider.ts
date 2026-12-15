@@ -1,8 +1,11 @@
+import type { ExecutionContext } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import {
   ApiKeyProvider,
   AuthenticationRegistry,
   type ApiKeyRecord,
+  type ApiKeySession,
+  type AuthenticationResult,
 } from '@nestjs/authentication';
 import type { User } from '../../users/users.types.js';
 import { UsersRepository } from '../../users/users.repository.js';
@@ -30,11 +33,35 @@ export class ApiKeyAuth extends ApiKeyProvider<User> {
     registry.registerProvider(this, { order: 2 });
   }
 
-  // Called with the id part of a key. Returning null (no such key, or its
-  // owner was deleted) rejects the key.
+  /**
+   * Records that the key worked once the package accepts it. A failed hash,
+   * an expired key or a revoked one writes nothing. The update is throttled
+   * by the repository, and its failure never fails the request.
+   */
+  async authenticate(
+    context: ExecutionContext,
+  ): Promise<AuthenticationResult<User, ApiKeySession> | null> {
+    const result = await super.authenticate(context);
+
+    if (result?.session) {
+      void this.apiKeys
+        .touchLastUsed(result.session.keyId)
+        .catch(() => undefined);
+    }
+
+    return result;
+  }
+
+  // Called with the id part of a key. Returning null (no such key, a revoked
+  // key, or its owner was deleted) rejects the key.
   protected async findKey(id: string): Promise<ApiKeyRecord<User> | null> {
     const key = await this.apiKeys.findById(id);
-    const user = key && (await this.users.findById(key.userId));
+
+    if (!key || key.revokedAt) {
+      return null;
+    }
+
+    const user = await this.users.findById(key.userId);
 
     return user ? { hash: key.hash, user, expiresAt: key.expiresAt } : null;
   }

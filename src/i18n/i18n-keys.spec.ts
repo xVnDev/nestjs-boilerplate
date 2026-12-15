@@ -160,9 +160,13 @@ describe('i18n catalogs', () => {
         'invalid_type',
         'invalid_value',
         'mfa.codeOrRecovery',
+        'too_big.array',
+        'too_big.number',
         'too_big.string',
         'too_small.array',
+        'too_small.number',
         'too_small.string',
+        'unrecognized_keys',
         'url.invalid',
       ],
     } as const;

@@ -9,12 +9,16 @@
     "codeOrRecovery": "Podaj kod albo kod odzyskiwania"
   },
   "too_big": {
+    "array": "Maksymalnie {maximum} pozycji",
+    "number": "Maksymalnie {maximum}",
     "string": "Maksymalnie {maximum} znaków"
   },
   "too_small": {
     "array": "Wybierz co najmniej {minimum} pozycji",
+    "number": "Co najmniej {minimum}",
     "string": "Co najmniej {minimum} znaków"
   },
+  "unrecognized_keys": "Żądanie zawiera pole, którego ta trasa nie przyjmuje",
   "url": {
     "invalid": "Podaj prawidłowy adres URL"
   }

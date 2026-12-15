@@ -1,0 +1,10 @@
+Cześć,
+
+Potwierdź adres e-mail, abyśmy wiedzieli, że należy do Ciebie. Link wygasa
+{{ expiresAt }}.
+
+Zweryfikuj adres e-mail: {{ url }}
+
+Jeśli nie zakładałeś konta, zignoruj tę wiadomość: nic się nie zmieni.
+
+{{> security-note}}

@@ -92,15 +92,19 @@ export class LocalizedZodValidationPipe extends I18nStandardSchemaValidationPipe
     }
 
     this.stripProtoKeys(value);
+    // A body-less request reaches the handler as `undefined`; for an object
+    // schema it means "no fields", which is what a DTO with only optional
+    // fields expects. A JSON `null` stays a value and is still refused.
+    const input = metadata.type === 'body' && value === undefined ? {} : value;
     const result = await schema['~standard'].validate(
-      value,
+      input,
       this.validateOptions,
     );
     if (result.issues) {
       throw this.exceptionFactory(result.issues);
     }
 
-    return this.isTransformEnabled ? (result.value as T) : value;
+    return this.isTransformEnabled ? (result.value as T) : (input as T);
   }
 
   /** The body every refused request answers with. */

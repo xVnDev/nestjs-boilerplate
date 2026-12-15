@@ -9,12 +9,16 @@
     "codeOrRecovery": "Chỉ cung cấp code hoặc recoveryCode"
   },
   "too_big": {
+    "array": "Tối đa {maximum} mục",
+    "number": "Tối đa {maximum}",
     "string": "Tối đa {maximum} ký tự"
   },
   "too_small": {
     "array": "Chọn ít nhất {minimum} mục",
+    "number": "Ít nhất {minimum}",
     "string": "Ít nhất {minimum} ký tự"
   },
+  "unrecognized_keys": "Yêu cầu chứa trường mà route này không nhận",
   "url": {
     "invalid": "URL không hợp lệ"
   }

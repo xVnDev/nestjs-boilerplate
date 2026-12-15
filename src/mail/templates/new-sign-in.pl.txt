@@ -1,0 +1,11 @@
+Cześć,
+
+Nowe urządzenie właśnie zalogowało się do Twojego konta.
+
+Adres: {{ ip }}
+Klient: {{ userAgent }}
+Czas: {{ at }}
+
+Jeśli to Ty, zignoruj tę wiadomość. Jeśli nie, zmień hasło i wyloguj się wszędzie.
+
+{{> security-note}}

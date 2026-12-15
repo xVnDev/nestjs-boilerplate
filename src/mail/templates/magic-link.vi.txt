@@ -1,0 +1,11 @@
+Xin chào,
+
+Mở liên kết bên dưới để đăng nhập. Liên kết hết hạn lúc {{ expiresAt }}.
+
+Đăng nhập vào tài khoản của bạn: {{ url }}
+{{#if code}}
+Hoặc nhập mã này: {{ code }}
+{{/if}}
+Nếu bạn không yêu cầu, hãy bỏ qua thư này.
+
+{{> security-note}}

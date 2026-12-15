@@ -661,7 +661,7 @@ export class TypeOrmAuthenticationStore
         transaction.expiresAt,
       ],
     );
-    await this.trimPending('oidc_logins', transaction.createdAt);
+    await this.trimPending('oidc_logins', transaction.createdAt, 'state');
   }
 
   async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
@@ -928,7 +928,8 @@ export class TypeOrmAuthenticationStore
 
   /**
    * Deletes what expired by `now`, and past `maxPendingTokens`, what expires
-   * first: the cap every pending-state table shares.
+   * first: the cap every pending-state table shares. `oidc_logins` is keyed by
+   * its `state` instead of an `id`; every other pending-state table has `id`.
    */
   private async trimPending(
     table:
@@ -939,15 +940,16 @@ export class TypeOrmAuthenticationStore
       | 'oidc_logins'
       | 'passkey_challenges',
     now: Date,
+    keyColumn: 'id' | 'state' = 'id',
   ): Promise<void> {
     await this.dataSource.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [
       now,
     ]);
     await this.dataSource.query(
       `DELETE FROM ${table}
-        WHERE id IN (
-          SELECT id FROM ${table}
-           ORDER BY expires_at DESC, created_at DESC, id DESC
+        WHERE ${keyColumn} IN (
+          SELECT ${keyColumn} FROM ${table}
+           ORDER BY expires_at DESC, created_at DESC, ${keyColumn} DESC
            OFFSET $1
         )`,
       [this.maxPendingTokens],

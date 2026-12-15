@@ -1,0 +1,8 @@
+<p>Xin chào,</p>
+<p>
+  Mở liên kết bên dưới để đăng nhập. Liên kết hết hạn lúc {{ expiresAt }}.
+</p>
+<p><a href="{{ url }}">Đăng nhập vào tài khoản của bạn</a></p>
+{{#if code}}<p>Hoặc nhập mã này: <strong>{{ code }}</strong></p>{{/if}}
+<p>Nếu bạn không yêu cầu, hãy bỏ qua thư này.</p>
+{{> security-note}}

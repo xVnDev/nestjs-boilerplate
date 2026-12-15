@@ -10,6 +10,26 @@ const positive = (value: string | undefined, fallback: number) =>
   z.coerce.number().int().positive().default(fallback).parse(value);
 
 /**
+ * Paths that must never be rate limited: probes and the public API reference.
+ * Checked against the request path without the global prefix.
+ */
+const SKIP_THROTTLE_PREFIXES = ['/api/docs', '/docs'];
+
+/** True when the request path is a throttling exception. */
+const shouldSkipThrottlePath = (path: string | undefined): boolean => {
+  if (!path) {
+    return false;
+  }
+
+  return SKIP_THROTTLE_PREFIXES.some(
+    (prefix) =>
+      path === prefix ||
+      path.startsWith(`${prefix}/`) ||
+      path.startsWith(`${prefix}-json`),
+  );
+};
+
+/**
  * Defaults for rate limiting.
  *
  * Two named windows:
@@ -48,6 +68,9 @@ export const throttlerConfig = registerAs<ThrottlerConfig>('throttler', () => {
           .min(0)
           .default(60_000)
           .parse(process.env.THROTTLE_BLOCK_DURATION_MS),
+        // Probes and the API reference should not burn the client budget.
+        skipIf: (context) =>
+          shouldSkipThrottlePath(context.switchToHttp().getRequest().path),
       },
       {
         name: 'account',

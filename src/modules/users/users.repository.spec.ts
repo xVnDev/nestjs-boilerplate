@@ -14,8 +14,11 @@ const row = (overrides: Partial<UserEntity> = {}): UserEntity =>
     id: 'user',
     email: 'ada@example.com',
     emailVerified: false,
+    emailVerifiedAt: null,
     roles: ['customer'],
     passwordHash: 'scrypt$hash',
+    lastLoginAt: null,
+    disabledAt: null,
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     ...overrides,
@@ -26,18 +29,23 @@ const createRepository = () => {
     addSelect: vi.fn().mockReturnThis(),
     where: vi.fn().mockReturnThis(),
     getOne: vi.fn(),
+    orderBy: vi.fn().mockReturnThis(),
+    addOrderBy: vi.fn().mockReturnThis(),
+    take: vi.fn().mockReturnThis(),
+    getMany: vi.fn(),
   };
   const repository = {
     create: vi.fn((input: Partial<UserEntity>) => input),
     save: vi.fn(async (entity: Partial<UserEntity>) => row(entity)),
-    find: vi.fn(),
     findOneBy: vi.fn(),
     update: vi.fn(),
+    exists: vi.fn(),
     createQueryBuilder: vi.fn(() => qb),
   };
   const identities = {
     findOneBy: vi.fn(),
     upsert: vi.fn().mockResolvedValue({}),
+    delete: vi.fn().mockResolvedValue({ affected: 1 }),
   };
   const users = new UsersRepository(
     repository as unknown as ConstructorParameters<typeof UsersRepository>[0],
@@ -61,6 +69,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: 'scrypt$hash',
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['customer'],
         locale: 'en',
       });
@@ -68,8 +77,11 @@ describe('UsersRepository', () => {
         id: 'user',
         email: 'ada@example.com',
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['customer'],
         locale: 'en',
+        lastLoginAt: null,
+        disabledAt: null,
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
       });
@@ -89,6 +101,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: null,
         emailVerified: false,
+        emailVerifiedAt: null,
         roles: ['staff'],
         locale: 'en',
       });
@@ -122,6 +135,7 @@ describe('UsersRepository', () => {
         email: 'ada@example.com',
         passwordHash: null,
         emailVerified: true,
+        emailVerifiedAt: expect.any(Date),
         roles: ['customer'],
         locale: 'en',
       });
@@ -161,16 +175,65 @@ describe('UsersRepository', () => {
       );
     });
 
-    it('lists the accounts oldest first, without the hashes', async () => {
-      const { users, repository } = createRepository();
-      repository.find.mockResolvedValue([row(), row({ id: 'other' })]);
+    it('lists the first page oldest first, without the hashes', async () => {
+      const { users, repository, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row(), row({ id: 'other' })]);
 
-      await expect(users.list()).resolves.toEqual([
-        expect.objectContaining({ id: 'user' }),
-        expect.objectContaining({ id: 'other' }),
-      ]);
-      expect(repository.find).toHaveBeenCalledWith({
-        order: { createdAt: 'ASC' },
+      await expect(users.list({ limit: 20 })).resolves.toEqual({
+        users: [
+          expect.objectContaining({ id: 'user' }),
+          expect.objectContaining({ id: 'other' }),
+        ],
+        nextCursor: null,
+      });
+      expect(repository.createQueryBuilder).toHaveBeenCalledWith('user');
+      expect(qb.orderBy).toHaveBeenCalledWith('user.createdAt', 'ASC');
+      expect(qb.addOrderBy).toHaveBeenCalledWith('user.id', 'ASC');
+      expect(qb.take).toHaveBeenCalledWith(21);
+      expect(qb.where).not.toHaveBeenCalled();
+    });
+
+    it('reads the next page after the account the cursor names', async () => {
+      const { users, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row()]);
+      const cursor = {
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        id: 'user',
+      };
+
+      await users.list({ limit: 1, cursor });
+
+      expect(qb.where).toHaveBeenCalledWith(
+        '(user.createdAt, user.id) > (:createdAt, :id)',
+        cursor,
+      );
+      expect(qb.take).toHaveBeenCalledWith(2);
+    });
+
+    it('names the last account of the page when another page follows', async () => {
+      const { users, qb } = createRepository();
+      const second = row({
+        id: 'other',
+        createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      });
+      qb.getMany.mockResolvedValue([row(), second, row({ id: 'third' })]);
+
+      await expect(users.list({ limit: 2 })).resolves.toEqual({
+        users: [
+          expect.objectContaining({ id: 'user' }),
+          expect.objectContaining({ id: 'other' }),
+        ],
+        nextCursor: { createdAt: second.createdAt, id: 'other' },
+      });
+    });
+
+    it('answers a single account without a next cursor', async () => {
+      const { users, qb } = createRepository();
+      qb.getMany.mockResolvedValue([row()]);
+
+      await expect(users.list({ limit: 20 })).resolves.toMatchObject({
+        users: [expect.objectContaining({ id: 'user' })],
+        nextCursor: null,
       });
     });
 
@@ -255,7 +318,11 @@ describe('UsersRepository', () => {
 
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user' },
-        { email: 'new@example.com', emailVerified: false },
+        {
+          email: 'new@example.com',
+          emailVerified: false,
+          emailVerifiedAt: null,
+        },
       );
     });
 
@@ -296,7 +363,7 @@ describe('UsersRepository', () => {
       ).resolves.toBe(true);
       expect(repository.update).toHaveBeenCalledWith(
         { id: 'user', email: 'ada@example.com' },
-        { emailVerified: true },
+        { emailVerified: true, emailVerifiedAt: expect.any(Date) },
       );
     });
 
@@ -316,6 +383,89 @@ describe('UsersRepository', () => {
       await expect(
         users.markEmailVerified('user', 'ada@example.com'),
       ).resolves.toBe(false);
+    });
+
+    it('stores the language an account reads', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+
+      await expect(users.updateLocale('user', 'vi')).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { locale: 'vi' },
+      );
+    });
+
+    it('reports a user whose locale could not be stored', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.updateLocale('missing', 'vi')).resolves.toBe(false);
+    });
+
+    it('records when an account last signed in', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T08:00:00.000Z');
+
+      await expect(users.touchLastLogin('user', at)).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { lastLoginAt: at },
+      );
+    });
+
+    it('defaults the last login time to now', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-14T09:00:00.000Z'));
+
+      try {
+        await users.touchLastLogin('user');
+        expect(repository.update).toHaveBeenCalledWith(
+          { id: 'user' },
+          { lastLoginAt: new Date('2026-12-14T09:00:00.000Z') },
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('disables an account while keeping the row', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T10:00:00.000Z');
+
+      await expect(users.disable('user', at)).resolves.toBe(true);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user' },
+        { disabledAt: at },
+      );
+    });
+
+    it('reports a user that disappeared before being disabled', async () => {
+      const { users, repository } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.disable('missing')).resolves.toBe(false);
+    });
+
+    it('asks whether an account carries a disable time', async () => {
+      const { users, repository } = createRepository();
+      repository.exists.mockResolvedValue(true);
+
+      await expect(users.isDisabled('user')).resolves.toBe(true);
+      expect(repository.exists).toHaveBeenCalledWith({
+        where: { id: 'user', disabledAt: expect.anything() },
+      });
+    });
+
+    it('reports an account that is not disabled', async () => {
+      const { users, repository } = createRepository();
+      repository.exists.mockResolvedValue(false);
+
+      await expect(users.isDisabled('user')).resolves.toBe(false);
     });
 
     it('replaces the roles of a user', async () => {
@@ -338,6 +488,38 @@ describe('UsersRepository', () => {
       await expect(users.updateRoles('missing', ['staff'])).resolves.toBe(
         false,
       );
+    });
+
+    it('soft-deletes an account and strips the personal data', async () => {
+      const { users, repository, identities } = createRepository();
+      repository.update.mockResolvedValue({ affected: 1 });
+      const at = new Date('2026-12-14T10:00:00.000Z');
+
+      await expect(users.deleteAccount('user', at)).resolves.toBe(true);
+
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user', deletedAt: expect.anything() },
+        {
+          email: 'deleted-user@invalid',
+          passwordHash: null,
+          emailVerified: false,
+          emailVerifiedAt: null,
+          roles: [],
+          locale: null,
+          lastLoginAt: null,
+          disabledAt: at,
+          deletedAt: at,
+        },
+      );
+      expect(identities.delete).toHaveBeenCalledWith({ userId: 'user' });
+    });
+
+    it('does not unlink identities of an account already deleted', async () => {
+      const { users, repository, identities } = createRepository();
+      repository.update.mockResolvedValue({ affected: 0 });
+
+      await expect(users.deleteAccount('user')).resolves.toBe(false);
+      expect(identities.delete).not.toHaveBeenCalled();
     });
   });
 

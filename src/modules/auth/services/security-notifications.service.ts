@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { CacheService } from '../../../common/cache/cache.service.js';
 import { AccountLockedMail } from '../../../mail/mails/account-locked.mail.js';
+import { ApiKeyCreatedMail } from '../../../mail/mails/api-key-created.mail.js';
 import { EmailChangedOldMail } from '../../../mail/mails/email-changed-old.mail.js';
 import { EmailChangedMail } from '../../../mail/mails/email-changed.mail.js';
 import { NewSignInMail } from '../../../mail/mails/new-sign-in.mail.js';
@@ -19,6 +20,8 @@ export const ACCOUNT_LOCKED_COOLDOWN_MS = 60 * 60 * 1_000;
 interface NoticeRecipient {
   id: string;
   email: string;
+  /** The language the account reads; the default when never chosen. */
+  locale?: string | null;
 }
 
 /**
@@ -76,6 +79,7 @@ export class SecurityNotificationsService {
         this.deliver(user, () =>
           this.mailer.send(NewSignInMail, {
             to: user.email,
+            locale: user.locale ?? undefined,
             data: { email: user.email, ...client, at: new Date() },
           }),
         ),
@@ -95,9 +99,24 @@ export class SecurityNotificationsService {
         this.deliver(user, () =>
           this.mailer.send(AccountLockedMail, {
             to: user.email,
+            locale: user.locale ?? undefined,
             data: { email: user.email },
           }),
         ),
+    );
+  }
+
+  /** Tells the account that a new API key now acts as it. */
+  notifyApiKeyCreated(
+    user: NoticeRecipient,
+    keyId?: string,
+  ): Promise<{ sent: boolean }> {
+    return this.deliver(user, () =>
+      this.mailer.send(ApiKeyCreatedMail, {
+        to: user.email,
+        locale: user.locale ?? undefined,
+        data: { email: user.email, keyId },
+      }),
     );
   }
 
@@ -106,6 +125,7 @@ export class SecurityNotificationsService {
     return this.deliver(user, () =>
       this.mailer.send(PasswordChangedMail, {
         to: user.email,
+        locale: user.locale ?? undefined,
         data: { email: user.email },
       }),
     );
@@ -124,6 +144,7 @@ export class SecurityNotificationsService {
     const sent = await this.deliver(user, () =>
       this.mailer.send(EmailChangedMail, {
         to: user.email,
+        locale: user.locale ?? undefined,
         data: { email: user.email },
       }),
     );
@@ -132,6 +153,7 @@ export class SecurityNotificationsService {
       await this.deliver(user, () =>
         this.mailer.send(EmailChangedOldMail, {
           to: previousEmail,
+          locale: user.locale ?? undefined,
           data: { email: previousEmail, newEmail: user.email },
         }),
       );

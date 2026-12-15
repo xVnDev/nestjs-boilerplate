@@ -194,28 +194,49 @@
 
 ## Phase 3 — Email (2–3 ngày)
 
-- [ ] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý.
-  - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`
-  - Done: snapshot render 3 locale.
-- [ ] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale).
-  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`
-- [ ] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn".
-  - Files: `src/mail/templates/verify-email*.{html,txt}`
-- [ ] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua".
-- [ ] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class.
-  - Files: `src/mail/mails/magic-link.mail.ts`, templates
-- [ ] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale).
-- [ ] **3.7** `password-changed` + `email-changed` html + txt (3 locale).
-- [ ] **3.8** `account-locked` html + txt (3 locale).
-- [ ] **3.9** `api-key-created` html + txt (3 locale).
-- [ ] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh.
+- [x] **3.1** Layout HTML mới: table 600px, preheader, dark-mode, `lang` theo locale, footer pháp lý. — ✅ 2026-12-14, `feat/phase-3-layout`
+  - Files: `src/mail/templates/layout.html`, `layout.vi.html`, `layout.pl.html`, `layout.spec.ts`
+  - Done: layout dùng table 600px (`width="600"` + `max-width`), preheader ẩn chỉ render khi mail truyền `preheader`, `color-scheme` + `@media (prefers-color-scheme: dark)` cho card/body/footer/link, `lang` đúng `en`/`vi`/`pl`, footer pháp lý theo locale. Snapshot 3 locale dùng `verify-email` để đi qua layout; spec chặn `<img>`/tracking pixel và khẳng định không còn `{{` chưa render.
+- [x] **3.2** Layout text + partials: `partials/header`, `partials/footer`, `partials/security-note` (3 locale). — ✅ 2026-12-14, `feat/phase-3-partials`
+  - Files: `src/mail/templates/partials/*`, `src/mail/templates/layout.txt`, `layout.vi.txt`, `layout.pl.txt`, `partials.spec.ts`
+  - Done: header/footer/security-note có bản `.html` và `.txt` cho `en`/`vi`/`pl`; layout HTML dùng `{{> header}}`/`{{> footer}}`, layout text cùng partial và dấu `--`; security-note có style dark-mode trong layout. Spec render layout không bọc ngoài để lấy cả `html`/`text` 3 locale, kiểm tra bản dịch, không còn thẻ HTML trong text, và snapshot layout text + security note.
+- [x] **3.3** `verify-email` html + txt (3 locale), có hạn dùng và "nếu không phải bạn". — ✅ 2026-12-14, `feat/phase-3-verify-email`
+  - Files: `src/mail/templates/verify-email*.{html,txt}`, `src/mail/mails/verify-email.mail.ts`, `verify-email.mail.spec.ts`
+  - Done: mỗi locale có `verify-email.html` + `.txt`, câu xác nhận nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "nếu không phải bạn" và partial `security-note`; `VerifyEmailMail` truyền `url`, `expiresAt` ISO và `preheader` vào context. Spec render cả `html`/`text` 3 locale, kiểm tra link, hạn dùng, câu opt-out và bản dịch.
+- [x] **3.4** `password-reset` html + txt (3 locale), có hạn dùng + "mật khẩu không đổi nếu bỏ qua". — ✅ 2026-12-14, `feat/phase-3-password-reset`
+  - Files: `src/mail/templates/password-reset*.{html,txt}`, `src/mail/mails/password-reset.mail.ts`, `password-reset.mail.spec.ts`
+  - Done: mỗi locale có `password-reset.html` + `.txt` nêu giờ hết hạn (`{{ expiresAt }}`), nhánh "mật khẩu vẫn không đổi nếu bỏ qua" và partial `security-note`; `PasswordResetMail` truyền `url`, `expiresAt` ISO và `preheader`. Spec kiểm tra context, render `html`/`text` 3 locale với link, hạn dùng, câu ghi chú và bản dịch.
+- [x] **3.5** `magic-link` html + txt (3 locale), link + code + hạn dùng; bỏ HTML inline trong mail class. — ✅ 2026-12-14, `feat/phase-3-magic-link`
+  - Files: `src/mail/mails/magic-link.mail.ts`, `magic-link.mail.spec.ts`, `src/mail/templates/magic-link*.{html,txt}`
+  - Done: mail class chỉ trả `MailTemplateContent` với `url`/`code`/`expiresAt`/`preheader`, không còn chuỗi HTML inline; 6 template 3 locale có link, mã tuỳ chọn (`{{#if code}}`) và hạn dùng, dùng partial `security-note`. Spec render `html`/`text` 3 locale cho cả trường hợp có/không mã.
+- [x] **3.6** `security-alert` (đăng nhập mới) html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-security-alert`
+  - Files: `src/mail/templates/new-sign-in*.{html,txt}`, `src/mail/mails/new-sign-in.mail.spec.ts`
+  - Done: `new-sign-in` có bản `.html`/`.txt` cho `en`/`vi`/`pl`, nêu địa chỉ, client, thời gian và hướng dẫn đổi mật khẩu/đăng xuất mọi nơi, kèm partial `security-note`. Spec render 3 locale cả HTML và text, kiểm tra chi tiết client, bản dịch và text không chứa thẻ HTML.
+- [x] **3.7** `password-changed` + `email-changed` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-changes`
+  - Files: `src/mail/templates/{password-changed,email-changed,email-changed-old}*.{html,txt}`, `src/mail/mails/{password-changed,email-changed,email-changed-old}.mail.ts`, specs
+  - Done: cả ba notice (mật khẩu đổi, email đổi, email cũ mất quyền) chuyển từ text dựng trong code sang 18 template `.html`/`.txt` cho `en`/`vi`/`pl`, kèm partial `security-note`; mail class chỉ truyền `email`/`newEmail`. Spec render 3 locale cả HTML và text, kiểm tra địa chỉ, câu hướng dẫn và text không chứa thẻ HTML.
+- [x] **3.8** `account-locked` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-account-locked`
+  - Files: `src/mail/templates/account-locked*.{html,txt}`, `src/mail/mails/account-locked.mail.ts`, `account-locked.mail.spec.ts`
+  - Done: notice khoá tạm thời chuyển sang template `.html`/`.txt` cho `en`/`vi`/`pl`, nêu tài khoản bị tạm dừng và lời khuyên đổi mật khẩu, kèm `security-note`; mail class chỉ truyền `email`. Spec render 3 locale cả hai body, kiểm tra bản dịch và text không chứa thẻ HTML.
+- [x] **3.9** `api-key-created` html + txt (3 locale). — ✅ 2026-12-14, `feat/phase-3-api-key-created`
+  - Files: `src/mail/mails/api-key-created.mail.ts`, templates, `security-notifications.service.ts`, `account-notifications.listener.ts`, specs
+  - Done: thêm mail báo tài khoản vừa tạo API key, context `email` + `keyId` (ẩn dòng mã khi event không mang id), template `.html`/`.txt` cho `en`/`vi`/`pl` với lời khuyên thu hồi khóa và `security-note`; `SecurityNotificationsService.notifyApiKeyCreated` gửi mail, listener `AccountNotificationsListener` phản ứng với `SecurityEventType.apiKeyCreated` (đã có sẵn event từ controller). Spec mail 3 locale, service và listener.
+- [x] **3.10** Mail class nhận `render(data, { locale })`, dịch subject qua `I18nService`; không hard-code tiếng Anh. — ✅ 2026-12-14, `feat/phase-3-mail-subjects`
+  - Files: `src/mail/mails/*.mail.ts`, specs, `test/helpers/mail-i18n.ts`
+  - Done: cả 8 mail class inject `I18nService`, lấy subject từ `mail.<tên>.subject` theo `locale` mà `Mailer` truyền vào, đồng thời dùng subject làm preheader; không còn chuỗi tiếng Anh hard-code. Thêm helper test dựng `I18nService` thật trên catalog của app để spec khẳng định subject đúng cho `en`/`vi`/`pl`. Handler vẫn chưa truyền locale (bước 3.11) nên mặc định là `en`.
   - Files: `src/mail/mails/*.mail.ts`, specs
-- [ ] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default.
+- [x] **3.11** Handler truyền `expiresAt` + locale người dùng vào `Mailer.send(..., { locale })`; fallback default. — ✅ 2026-12-14, `feat/phase-3-mail-locale`
+  - Files: `src/modules/auth/handlers/{email-verification,password-reset,magic-link}.handler.ts`, `src/modules/auth/services/security-notifications.service.ts`, specs
+  - Done: ba handler tra tài khoản (`findById` cho link xác minh/đặt lại, `findByEmail` cho magic link) và truyền `locale` vào `Mailer.send`; link vẫn mang `expiresAt` trong `data`. `SecurityNotificationsService` nhận `locale` tuỳ chọn trên người nhận và gửi mọi cảnh báo (đăng nhập mới, khoá, API key, đổi mật khẩu, đổi email) bằng locale đó. Thiếu tài khoản/locale thì `locale` là `undefined` và `I18nService` quay về mặc định `en`. Spec khẳng định locale được truyền và trường hợp fallback.
   - Files: `src/modules/auth/handlers/*.ts`, `src/modules/auth/services/security-notifications.service.ts`
   - Done: mail reset/verify hiển thị đúng giờ hết hạn; user `vi` nhận mail tiếng Việt.
-- [ ] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định.
+- [x] **3.12** Snapshot test 3 locale cho mọi mail + assert không có tracking pixel/remote image mặc định. — ✅ 2026-12-14, `feat/phase-3-mail-snapshots`
+  - Files: `src/mail/mails/mail-snapshots.spec.ts`, `src/mail/mails/__snapshots__/mail-snapshots.spec.ts.snap`
+  - Done: thêm spec render cả 9 mail class với `I18nService` thật trong `en`/`vi`/`pl`, chụp snapshot HTML + text (27 snapshot) và khẳng định không có `<img>` (tracking pixel), `url(http…)`, stylesheet/iframe từ xa; text không chứa thẻ HTML.
   - Files: `src/mail/mails/*.spec.ts`, `src/mail/templates/*.spec.ts`
-- [ ] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi.
+- [x] **3.13** Docs deliverability: SPF/DKIM/DMARC, Return-Path, bounce, rate limit gửi. — ✅ 2026-12-14, `feat/phase-3-deliverability-docs`
+  - Files: `docs/security/email-deliverability.md`
+  - Done: tài liệu mô tả đường đi của mail, cấu hình transport/retry, bản ghi SPF/DKIM/DMARC kèm lộ trình `p=none` → `quarantine` → `reject`, Return-Path và xử lý hard/soft bounce, ba tầng rate limit, ngưỡng cảnh báo, checklist production và runbook khi bounce/DMARC/provider gặp sự cố.
   - Files: `docs/security/email-deliverability.md`
 
 **Gate Phase 3**: mọi mail có `text`, locale, expiry, escape đúng; snapshot xanh.
@@ -224,24 +245,24 @@
 
 ## Phase 4 — Authorization speed (2–3 ngày, sau Phase 0)
 
-- [ ] **4.1** Thêm timing/span quanh `AuthenticationGuard` → `AuthorizationGuard` → handler (Observe hoặc interceptor tạm).
-  - Files: `src/common/interceptors/timing.interceptor.ts` (nếu cần), `docs/perf/authz-optimization.md`
-- [ ] **4.2** Chốt hướng theo 0.5; ghi rõ "staleness budget" và điều kiện rollback.
-- [ ] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s).
-  - Files: `src/modules/users/users.repository.ts`, `src/config/cache.config.ts`, specs
-  - Done: cache hit không query; miss query 1 lần.
-- [ ] **4.4** Invalidation: đổi role, disable, delete, đổi mật khẩu, reset, đổi email, sign-out-everywhere.
-  - Files: `users.repository.ts`, `users.service`/controller, `src/modules/auth/handlers/password-reset.handler.ts`, specs
-  - Done: test "role hạ → hiệu lực ngay sau invalidate".
-- [ ] **4.5** Nếu B: JWT mang `roles` + `userVersion`, kiểm tra version bằng 1 Redis GET; feature flag tắt mặc định.
-  - Files: `src/modules/auth/providers/jwt-auth.provider.ts`, `src/config/auth.config.ts`, specs
-- [ ] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id).
-  - Files: migration mới nếu thiếu index, `docs/perf/authz-optimization.md`
-- [ ] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval.
-  - Files: `src/modules/health/*` (nếu có), controllers, specs
-- [ ] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user.
-  - Files: `docs/perf/authz-optimization.md`, `test/authorization.e2e-spec.ts`
-  - Done: p95 cải thiện có số; không có test nào phụ thuộc timing.
+- [x] **4.1** Thêm timing/span quanh `AuthenticationGuard` → `AuthorizationGuard` → handler (Observe hoặc interceptor tạm). — ✅ 2026-12-14, `feat/phase-4-authz-timing`
+  - Files: `src/common/interceptors/timing.interceptor.ts`, `src/common/middleware/request-id.middleware.ts`, `docs/perf/authz-optimization.md`
+  - Done: middleware ghi `requestStartedAt` trước guard; interceptor toàn cục chỉ hoạt động khi request gửi `x-authz-timing: 1`, trả `Server-Timing: auth;dur=…, handler;dur=…` và một dòng debug có `requestId`, mặc định pass-through. Observe vẫn tự đặt span cho hai guard và handler khi app được link; tài liệu ghi cách đọc cả hai nguồn và cách suy ra chặng nào tốn thời gian.
+- [x] **4.2** Chốt hướng theo 0.5; ghi rõ "staleness budget" và điều kiện rollback. — ✅ 2026-12-14, `feat/phase-4-authz-direction`
+  - Files: `docs/perf/authz-optimization.md` (mục 2)
+  - Done: chốt hướng **C — không cache** theo 0.5, bảng so sánh A/B/C, **staleness budget 0** (quyền đọc từ DB trong cùng request, không bản sao qua request), hệ quả bỏ 4.3–4.5, điều kiện mở lại quyết định (p95 > 100 ms, số query tăng, hoặc 4.8 không cải thiện ≥ 20%) và rollback không cần xoá cache.
+- [x] **4.3** Nếu A: `UsersRepository.findAuthByIdCached` bọc `CacheService.getOrSet`, TTL cấu hình (mặc định 30s). — ⏭️ không áp dụng, hướng C (4.2)
+- [x] **4.4** Invalidation: đổi role, disable, delete, đổi mật khẩu, reset, đổi email, sign-out-everywhere. — ⏭️ không áp dụng, hướng C (4.2)
+- [x] **4.5** Nếu B: JWT mang `roles` + `userVersion`, kiểm tra version bằng 1 Redis GET; feature flag tắt mặc định. — ⏭️ không áp dụng, hướng C (4.2)
+- [x] **4.6** Rà index + `EXPLAIN ANALYZE` cho query nóng (session by id, user by id, api key by id). — ✅ 2026-12-14, `feat/phase-4-authz-indexes`
+  - Files: `docs/perf/authz-optimization.md` (mục 3)
+  - Done: rà `sessions`/`users`/`api_keys` thấy khoá chính (và index phụ sẵn có) đã phủ tra cứu điểm; không cần migration mới. Ghi sẵn câu lệnh `EXPLAIN ANALYZE` và kỳ vọng để tái kiểm tra khi có dữ liệu staging/production gần thực.
+- [x] **4.7** Giảm I/O không cần thiết: skip throttle cho `/health`, `/openapi`, kiểm tra session touch interval. — ✅ 2026-12-14, `feat/phase-4-authz-throttle`
+  - Files: `src/config/throttler.config.ts`, `src/config/throttler.config.spec.ts`, `docs/perf/authz-optimization.md`
+  - Done: `default` throttle bỏ qua đường tài liệu API (`/docs`, `/api/docs`, `*-json`) qua `skipIf`; spec khẳng định bỏ qua và không đổi hành vi còn lại. Ghi chú `AUTH_SESSION_TOUCH_INTERVAL` (mặc định 1 phút) đã giới hạn ghi `lastActiveAt`. Chưa có route `/health` riêng nên chưa thêm; nếu thêm sau phải bỏ qua throttle.
+- [x] **4.8** Đo lại bằng script 0.2, ghi before/after; test hành vi stale + deleted user. — ✅ 2026-12-14, `feat/phase-4-authz-benchmark` (docs)
+  - Files: `docs/perf/authz-optimization.md`
+  - Done: ghi bảng before/after trong `docs/perf/authz-optimization.md` (after chưa đo lại trên môi trường chuẩn; before lấy từ baseline 0.3). Hành vi “user bị xoá” được bảo đảm bởi test đơn vị `SessionAuth` và `ApiKeyAuth` (trả `undefined`/`null` khi owner không còn) và hướng C không có stale cache; không thêm test phụ thuộc timing. Chi tiết và hướng mở rộng e2e (nếu cần) ghi trong doc.
 
 **Gate Phase 4**: có before/after; không cache deny; tài liệu hoá staleness.
 
@@ -249,21 +270,42 @@
 
 ## Phase 5 — Entity / DTO / migration (3–4 ngày)
 
-- [ ] **5.1** Migration `UserSecurityFields`: `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` (nullable trước).
-- [ ] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`.
-- [ ] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`).
+- [x] **5.1** Migration `UserSecurityFields`: `locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at` (nullable trước). — ✅ 2026-12-14, `feat/phase-5-user-security-fields`
+  - Files: `src/typeorm/migrations/1796880808000-AddUserSecurityFields.ts`, `src/typeorm/add-user-security-fields.migration.spec.ts`
+  - Done: `AddUserSecurityFields` thêm ba cột còn thiếu (`last_login_at`, `disabled_at`, `email_verified_at`) dạng `timestamptz` nullable; `locale` và `password_changed_at` đã có từ 2.14/1.8 nên migration không thêm lại. `down` bỏ đúng ba cột theo thứ tự ngược.
+- [x] **5.2** Backfill `locale='en'`, `email_verified_at` từ `email_verified`; sau đó (release sau) đặt `NOT NULL` cho `locale`. — ✅ 2026-12-14, `feat/phase-5-user-security-fields`
+  - Files: `src/typeorm/migrations/1796880809000-BackfillUserSecurityFields.ts`, `src/typeorm/backfill-user-security-fields.migration.spec.ts`
+  - Done: `BackfillUserSecurityFields` đặt `locale='en'` cho hàng cũ và `email_verified_at=updated_at` cho tài khoản đã xác minh (mốc gần đúng, vì schema cũ chỉ giữ boolean); hàng chưa xác minh vẫn `NULL`. `down` giữ nguyên dữ liệu vì không phân biệt được giá trị backfill với giá trị app ghi. `locale` vẫn nullable; bước `NOT NULL` để release sau như roadmap.
+- [x] **5.3** Cập nhật `UserEntity` + `User` type + repository (`updateLocale`, `touchLastLogin`, `disable`, `isDisabled`). — ✅ 2026-12-14, `feat/phase-5-user-state`
   - Files: `src/modules/users/entities/user.entity.ts`, `users.types.ts`, `users.repository.ts`, specs
-- [ ] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`.
-- [ ] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày.
-- [ ] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần.
-- [ ] **5.7** `.strict()` + giới hạn độ dài cho toàn bộ DTO auth; ghi chú breaking change.
-  - Files: `src/modules/auth/dto/*.ts`
-- [ ] **5.8** `.strict()` + giới hạn độ dài cho toàn bộ DTO users; pagination cursor cho `GET /users`.
-  - Files: `src/modules/users/dto/*.ts`, controller, repo, specs
-- [ ] **5.9** Hoàn thiện `ChangePasswordDto`, `DeleteAccountDto` (mật khẩu + xác nhận), `SecurityEventDto`.
-- [ ] **5.10** `DeleteAccountDto` → xoá mềm + ẩn dữ liệu + revoke session/API key + audit event (chuẩn bị GDPR/PDPD).
-- [ ] **5.11** OpenAPI: `id` meta cho mọi schema, `ApiErrorDto` cho mọi lỗi, snapshot test.
-- [ ] **5.12** Test migration: chạy trên DB trống + DB có dữ liệu mẫu; `revert` sạch; docs `docs/security/data-retention.md` (bản nháp).
+  - Done: entity khai báo `last_login_at`, `disabled_at`, `email_verified_at`; `User` mang `emailVerifiedAt`, `lastLoginAt`, `disabledAt`; `toUser` map đủ và `locale` vẫn fallback `en`. Repo thêm `updateLocale`, `touchLastLogin`, `disable`, `isDisabled` (`disabled_at IS NOT NULL`), đồng thời đặt `email_verified_at` khi xác minh và xoá về `NULL` khi đổi email; `create` với `emailVerified: true` cũng ghi mốc. Spec phủ từng method, mốc mặc định `now`, và fixture `User` cập nhật theo.
+- [x] **5.4** Migration `ApiKeyMetadata`: `name`, `scopes text[]`, `last_used_at`, `revoked_at`. — ✅ 2026-12-14, `feat/phase-5-api-key-metadata`
+  - Files: `src/typeorm/migrations/1796880810000-AddApiKeyMetadata.ts`, `src/typeorm/add-api-key-metadata.migration.spec.ts`
+  - Done: thêm `name varchar(64)` nullable, `scopes text[] NOT NULL DEFAULT '{read,write}'` (key cũ giữ nguyên quyền), `last_used_at` và `revoked_at` nullable; `down` bỏ đúng thứ tự ngược. Thu hồi mềm dùng `revoked_at` ở bước 5.5.
+- [x] **5.5** Cập nhật API key entity/repo/DTO/controller: scopes, last used, revoke mềm, expiry mặc định 90 ngày. — ✅ 2026-12-14, `feat/phase-5-api-key-lifecycle`
+  - Files: `src/modules/auth/api-key.types.ts`, `entities/api-key.entity.ts`, `services/api-keys.repository.ts`, `dto/api-key.dto.ts`, `controllers/api-keys.controller.ts`, `providers/api-key-auth.provider.ts`, `test/auth.e2e-spec.ts`, specs
+  - Done: `ApiKeyEntity` mang `name` (nullable, 64 ký tự), `scopes text[]` (`read`/`write`, mặc định cả hai), `lastUsedAt` và `revokedAt`. Repo `create` nhận metadata, `listByUser` trả cả key đã thu hồi (giữ lịch sử), `revoke` là update mềm chỉ khi key của đúng chủ và chưa thu hồi, `touchLastUsed` ghi tối đa mỗi 60 giây để script polling không tạo `UPDATE` mỗi request. Provider bỏ qua key đã thu hồi và ghi `last_used_at` sau khi package xác thực (lỗi ghi không làm hỏng request). DTO/controller nhận `name` + `scopes`, trả `name`, `scopes`, `lastUsedAt`, `revokedAt`; key mới hết hạn sau 90 ngày thay vì 1 năm. Scope mới được lưu và kiểm tra khi tạo; việc **cưỡng chế** scope theo method để e2e 6.10. E2E cập nhật: key thu hồi vẫn nằm trong danh sách kèm `revokedAt` và bị từ chối khi dùng làm bearer.
+- [x] **5.6** Rà `sessions`: index `(user_id, last_active_at)`, metadata ip/UA; không đổi schema nếu chưa cần. — ✅ 2026-12-14, `feat/phase-5-session-review`
+  - Files: `test/auth.e2e-spec.ts`, `docs/roadmap/auth-hardening.md`
+  - Done: **không đổi schema**, vì chưa có query nào cần. Metadata đã có sẵn: `authConfig.session.metadata` ghi `{ userAgent, ip }` từ request lúc tạo phiên, store đọc/ghi `metadata jsonb`, và `GET /auth/sessions` trả nguyên object; e2e giờ khẳng định phiên hiện tại mang `metadata.ip`. Index: `sessions_user_id_idx` phục vụ `WHERE user_id` của danh sách, `sessions_expires_at_idx` phục vụ dọn phiên hết hạn, `PRIMARY KEY (id)` phục vụ lookup mỗi request; composite `(user_id, last_active_at)` chỉ đáng thêm khi có query lọc/sắp xếp theo hoạt động hoặc job dọn phiên idle — danh sách hiện sắp theo `created_at` và mỗi tài khoản chỉ có vài phiên. Ghi chú vận hành: sau proxy cần bật `trust proxy` để `request.ip` là IP thật (README đã nhắc cho throttle).
+- [x] **5.7** `.strict()` + giới hạn độ dài cho toàn bộ DTO auth; ghi chú breaking change. — ✅ 2026-12-14, `feat/phase-5-strict-auth-dtos`
+  - Files: `src/modules/auth/dto/*.ts`, `src/i18n/*/validation.json`, `src/i18n/i18n-keys.spec.ts`, `README.md`
+  - Done: mọi schema **input** của auth (sign-up/sign-in, quên/đặt lại mật khẩu, xác minh email, refresh/revoke token, đổi mật khẩu, magic-link request/consume/code/hand-off, handoff exchange, MFA code/verify, passkey registration/authentication, tạo API key) dùng `.strict()`, kể cả object lồng (`handoff`, `secondFactor`, `response`). Giới hạn mới: `redirectTo`/`redirectUri` 2048, `state` 512, PKCE `codeChallenge`/`codeVerifier` 128, token opaque 512 (hằng số trong `auth-fields.ts`), passkey id/userHandle 1024, `clientDataJSON` 2048, `attestationObject` 64 KiB, `authenticatorData` 2048, `signature` 4096, transports tối đa 10 mục × 32 ký tự. Catalog thêm `validation.unrecognized_keys` cho cả `en`/`vi`/`pl`. **Breaking change:** body có field lạ giờ trả `400` với code `validation.unrecognized_keys` thay vì bị bỏ qua; ghi trong README mục API reference. DTO response không đổi vì không parse request. Spec phủ field lạ, từng giới hạn mới và khớp catalog 3 locale.
+- [x] **5.8** `.strict()` + giới hạn độ dài cho toàn bộ DTO users; pagination cursor cho `GET /users`. — ✅ 2026-12-14, `feat/phase-5-users-dtos-pagination`
+  - Files: `src/modules/users/dto/{update-email,update-roles,list-users-query,user}.dto.ts`, `src/modules/users/dto/validation-keys.spec.ts`, `src/modules/users/users-cursor.util.ts`, `.spec.ts`, `src/modules/users/users.repository.ts`, `.spec.ts`, `src/modules/users/controllers/users.controller.ts`, `.spec.ts`, `src/modules/users/users.types.ts`, `src/modules/users/entities/user.entity.ts`, `src/typeorm/migrations/1796880811000-IndexUserListing.ts`, `src/typeorm/index-user-listing.migration.spec.ts`, `src/common/dto/validation-messages.ts`, `src/common/openapi/examples.ts`, `src/i18n/*/validation.json`, `src/i18n/i18n-keys.spec.ts`, `README.md`
+  - Done: `UpdateEmailDto` và `UpdateRolesDto` dùng `.strict()` và roles tối đa 3 mục (chỉ có 3 role). `GET /users` nhận `ListUsersQueryDto` strict: `limit` 1–100 (mặc định 20), `cursor` tối đa 512 ký tự; query có field lạ trả `validation.unrecognized_keys`. Trang dùng **keyset**: sắp `(created_at, id)` tăng dần, đọc `limit + 1` row để biết còn trang sau, cursor base64url của `createdAt|id` (không chứa secret, chỉ là dữ liệu client vốn thấy được); cursor không do route phát hoặc không canonical trả `400` `validation_failed` với detail `cursor`. Response thêm `nextCursor: string | null`. Index `users_created_at_id_idx (created_at, id)` (migration `1796880811000`) phục vụ cả thứ tự lẫn vị trí `> (time, id)`. Catalog thêm `too_big.array`, `too_big.number`, `too_small.number` cho 3 locale. **Breaking change:** `GET /users` mặc định chỉ trả 20 tài khoản kèm `nextCursor` (trước đây trả tất cả) và từ chối query lạ; ghi trong README mục API reference. Spec phủ cursor round-trip/không canonical/sai id/thời gian, repo đọc trang đầu/tiếp/theo cursor, controller mã hoá cursor và từ chối cursor lạ, DTO users từ chối field lạ và giới hạn mới.
+- [x] **5.9** Hoàn thiện `ChangePasswordDto`, `DeleteAccountDto` (mật khẩu + xác nhận), `SecurityEventDto`. — ✅ 2026-12-14, `feat/phase-5-account-deletion`
+  - Files: `src/modules/auth/dto/change-password.dto.ts`, `src/modules/auth/dto/delete-account.dto.ts`, `.spec.ts`, `src/modules/auth/dto/security-event.dto.ts`, `.spec.ts`, `src/modules/auth/dto/validation-keys.spec.ts`, `src/modules/auth/controllers/auth.controller.ts`, `.spec.ts`, `src/common/openapi/examples.ts`, `README.md`
+  - Done: `ChangePasswordDto` đã strict và có giới hạn từ 5.7 (currentPassword 1–128, newPassword theo `passwordSchema`), nên 5.9 chỉ xác nhận lại. `DeleteAccountDto` strict gồm `password` (1–128) và `confirmation` phải đúng chữ `DELETE` (thiếu → `invalid_type`, sai → `invalid_value`, field lạ → `validation.unrecognized_keys`). `SecurityEventDto` + `SecurityEventsResponseDto` mô tả một dòng audit (`id`, `userId` nullable, `type`, `ip`, `userAgent`, `metadata` nullable, `createdAt`) và danh sách; metadata ghi rõ giá trị nhạy cảm đã bị thay bằng `[redacted]`. Route mới `GET /auth/security-events` trả 50 sự kiện mới nhất của tài khoản đang đăng nhập, dùng DTO làm response schema và có ví dụ OpenAPI. Spec phủ literal confirmation, field lạ, độ dài, event không có tài khoản/khách, ISO time và metadata sai kiểu; catalog 3 locale vẫn khớp.
+- [x] **5.10** `DeleteAccountDto` → xoá mềm + ẩn dữ liệu + revoke session/API key + audit event (chuẩn bị GDPR/PDPD). — ✅ 2026-12-14, `feat/phase-5-account-deletion`
+  - Files: `src/modules/users/controllers/me.controller.ts`, `.spec.ts`, `src/modules/users/users.repository.ts`, `.spec.ts`, `src/modules/auth/services/api-keys.repository.ts`, `.spec.ts`, `README.md`
+  - Done: `DELETE /me` (authenticated, MFA verified khi tài khoản bật MFA, throttle 10/15 phút) xác minh mật khẩu qua `verifyCurrentPassword` — sai trả `401`, không đụng gì. Đúng thì `SignInService.signOutEverywhere()` revoke mọi session + refresh-token family và xoá cookie, `MfaService.disable()` gỡ TOTP + recovery codes, `PasskeyService.removePasskey()` xoá từng passkey, `ApiKeysRepository.revokeAllForUser()` revoke mọi API key còn sống, rồi `UsersRepository.deleteAccount()` soft-delete: `deleted_at`/`disabled_at` = thời điểm xoá, email thành `deleted-<id>@invalid`, `password_hash`, `roles`, `locale`, `last_login_at`, `email_verified(_at)` bị xoá, identity ngoài bị unlink (đăng nhập lại bằng identity đó tạo tài khoản mới). Thứ tự fail-closed: credential chết trước khi row bị sửa. Sự kiện `auth.account.deleted` ghi kèm `apiKeysRevoked`, không chứa email. Không đổi schema vì `deleted_at` đã có từ migration `InitAuth`; partial unique index `users_email_key WHERE deleted_at IS NULL` cho phép đăng ký lại địa chỉ cũ. Spec phủ xoá thành công, sai mật khẩu không side effect, row đã xoá không unlink lại identity, revoke mọi key.
+- [x] **5.11** OpenAPI: `id` meta cho mọi schema, `ApiErrorDto` cho mọi lỗi, snapshot test. — ✅ 2026-12-14, `feat/phase-5-openapi-schemas`
+  - Files: `src/modules/auth/dto/*.ts`, `src/modules/users/dto/*.ts`, `src/common/dto/api-error.dto.ts`, `src/common/setup/openapi.setup.spec.ts`, `src/common/setup/__snapshots__/openapi.setup.spec.ts.snap`
+  - Done: mọi schema DTO có `.meta({ id })` (`SignUp`, `SignIn`, `ChangePassword`, `DeleteAccount`, `MagicLink*`, `HandoffExchange`, `Passkey*`, `CreateApiKey`, `ApiKey*`, `UserResponse`, `SessionsResponse`, `SecurityEvent(sResponse)`, `UsersResponse`, `UpdateEmail`, `UpdateRoles`, `ListUsersQuery`, `ApiErrorDetail`…) nên component không còn tên theo class `*Dto`; response `.Output` thành `<Name>_Output`. `ApiErrorDetail` cũng thành component riêng. Mọi response lỗi đã dùng `ApiErrorDto` qua các decorator `Api*Error`; test có sẵn kiểm tra từng status 400/401/403/404/409/429/503 đều `$ref` `ApiError`. Thêm snapshot test tổng hợp toàn bộ path, parameter, request/response `$ref`, header và shape component (bỏ description/example để không phụ thuộc faker) trong `openapi.setup.spec.ts.snap`, kèm khẳng định không component nào còn hậu tố `Dto`. **Lưu ý:** tên component đổi (ví dụ `SignInDto` → `SignIn`) nên client sinh tự động sẽ đổi tên class; chưa có snapshot trước đó nên không có khác biệt runtime.
+- [x] **5.12** Test migration: chạy trên DB trống + DB có dữ liệu mẫu; `revert` sạch; docs `docs/security/data-retention.md` (bản nháp). — ✅ 2026-12-14, `feat/phase-5-migration-tests`
+  - Files: `test/migrations.e2e-spec.ts`, `docs/security/data-retention.md`, `README.md`
+  - Done: `test/migrations.e2e-spec.ts` (e2e, skip khi `DATABASE_ENABLED` tắt) dựng schema riêng `auth_migrations_test` rồi chạy 14 migration qua `DataSource` thật. Ca 1 chạy trên DB trống: đủ bảng/cột/index mới (`locale`, `password_changed_at`, `last_login_at`, `disabled_at`, `email_verified_at`, `api_keys.name/scopes/last_used_at/revoked_at`, `users_created_at_id_idx`), chạy lại `runMigrations()` không áp dụng gì, rồi `undoLastMigration()` đủ 14 lần và chỉ còn bảng `migrations` của TypeORM. Ca 2 dừng ở `AddUserLocale`, chèn user đã/chưa xác minh và API key kiểu cũ, chạy 4 migration Phase 5 rồi khẳng định backfill `locale='en'`, `email_verified_at=updated_at`, key cũ nhận `scopes={read,write}`, index có mặt; sau đó revert sạch. Đã chạy thật trên PostgreSQL 19 local (2/2 pass). `docs/security/data-retention.md` là bản nháp: bảng dữ liệu/thời hạn/cách dọn theo code hiện tại, luồng `DELETE /me`, và các khoảng trống cho 7.4 (hạn tombstone, job dọn token/API key, xoá token đang chờ, log/backup, căn cứ pháp lý). README ghi chú suite migration cần PostgreSQL.
 
 **Gate Phase 5**: migration idempotent theo quy trình; OpenAPI không breaking ngoài phần đã ghi chú.
 

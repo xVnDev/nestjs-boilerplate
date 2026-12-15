@@ -21,6 +21,7 @@ import { AuthController } from './auth.controller.js';
 import type { AccountMailService } from '../services/account-mail.service.js';
 import type { CredentialsService } from '../services/credentials.service.js';
 import type { LoginAttemptsService } from '../services/login-attempts.service.js';
+import type { SecurityEventsService } from '../services/security-events.service.js';
 import type { SecurityNotificationsService } from '../services/security-notifications.service.js';
 import {
   SECURITY_EVENT,
@@ -33,6 +34,9 @@ const user: User = {
   emailVerified: false,
   roles: ['customer'],
   locale: 'en',
+  emailVerifiedAt: null,
+  lastLoginAt: null,
+  disabledAt: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
@@ -98,6 +102,7 @@ const createController = () => {
   loginAttempts.clear.mockResolvedValue(undefined);
   const notifications = { notifyNewSignIn: vi.fn() };
   notifications.notifyNewSignIn.mockResolvedValue({ sent: true });
+  const securityEvents = { record: vi.fn(), listForUser: vi.fn() };
   const events = { emit: vi.fn() };
   const i18n = { locale: 'en' };
   const request = { ip: '203.0.113.7' } as unknown as Request;
@@ -112,6 +117,7 @@ const createController = () => {
     accountMail as unknown as AccountMailService,
     loginAttempts as unknown as LoginAttemptsService,
     notifications as unknown as SecurityNotificationsService,
+    securityEvents as unknown as SecurityEventsService,
     events as unknown as EventEmitter2,
     i18n as unknown as I18nContext,
   );
@@ -126,6 +132,7 @@ const createController = () => {
     accountMail,
     loginAttempts,
     notifications,
+    securityEvents,
     events,
     i18n,
     request,
@@ -469,6 +476,19 @@ describe('AuthController', () => {
     const { sessions: listed } = await controller.listSessions(user, null);
 
     expect(listed[0]?.current).toBe(false);
+  });
+
+  it('lists the newest security events of the user', async () => {
+    const { controller, securityEvents } = createController();
+    const history = [
+      { id: 'event', type: SecurityEventType.signInSucceeded, userId: 'user' },
+    ];
+    securityEvents.listForUser.mockResolvedValue(history);
+
+    await expect(controller.listSecurityEvents(user)).resolves.toEqual({
+      events: history,
+    });
+    expect(securityEvents.listForUser).toHaveBeenCalledWith('user');
   });
 
   it('ends one of the user sessions', async () => {

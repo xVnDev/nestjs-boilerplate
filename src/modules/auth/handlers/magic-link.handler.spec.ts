@@ -25,20 +25,37 @@ describe('AuthMagicLinkHandler', () => {
   });
 
   it('mails the link to the address', async () => {
-    const { handler, mailer } = createHandler();
+    const { handler, users, mailer } = createHandler();
     const link = {
       email: 'ada@example.com',
       url: 'https://app.test/magic-link?token=abc',
       expiresAt: new Date('2026-01-02T00:00:00.000Z'),
       code: '123456',
     };
+    users.findByEmail.mockResolvedValue({ locale: 'vi' });
 
     await handler.send(link);
 
     expect(mailer.send).toHaveBeenCalledWith(MagicLinkMail, {
       to: 'ada@example.com',
+      locale: 'vi',
       data: link,
     });
+  });
+
+  it('sends the link in the default locale when the account is gone', async () => {
+    const { handler, mailer } = createHandler();
+
+    await handler.send({
+      email: 'missing@example.com',
+      url: 'https://app.test/magic-link?token=abc',
+      expiresAt: new Date('2026-01-02T00:00:00.000Z'),
+    });
+
+    expect(mailer.send).toHaveBeenCalledWith(
+      MagicLinkMail,
+      expect.objectContaining({ locale: undefined }),
+    );
   });
 
   it('resolves a verified account', async () => {

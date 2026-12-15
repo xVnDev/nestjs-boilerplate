@@ -6,6 +6,7 @@ import { LocalizedZodValidationPipe } from '../../../common/pipes/localized-zod-
 import { i18nOptions } from '../../../config/i18n.config.js';
 import { UpdateEmailDto } from './update-email.dto.js';
 import { UpdateRolesDto } from './update-roles.dto.js';
+import { ListUsersQueryDto } from './list-users-query.dto.js';
 
 const email = 'user@example.com';
 const password = 'correct horse battery staple';
@@ -19,6 +20,8 @@ interface Refusal {
     readonly field: string;
     readonly code: string;
   }[];
+  /** Where the value comes from: a body by default, a query string for pages. */
+  readonly type?: 'body' | 'query';
 }
 
 const refusals: readonly Refusal[] = [
@@ -81,6 +84,59 @@ const refusals: readonly Refusal[] = [
     body: { roles: ['customer', 'owner'] },
     details: [{ field: 'roles.1', code: 'validation.invalid_value' }],
   },
+  {
+    name: 'more roles than exist',
+    dto: UpdateRolesDto,
+    body: { roles: ['customer', 'customer', 'staff', 'admin'] },
+    details: [{ field: 'roles', code: 'validation.too_big.array' }],
+  },
+  {
+    name: 'a field the email route does not accept',
+    dto: UpdateEmailDto,
+    body: { email, currentPassword: password, roles: ['admin'] },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
+  {
+    name: 'a field the roles route does not accept',
+    dto: UpdateRolesDto,
+    body: { roles: ['staff'], email },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
+  {
+    name: 'a page size of zero',
+    dto: ListUsersQueryDto,
+    type: 'query',
+    body: { limit: '0' },
+    details: [{ field: 'limit', code: 'validation.too_small.number' }],
+  },
+  {
+    name: 'a page size above the cap',
+    dto: ListUsersQueryDto,
+    type: 'query',
+    body: { limit: '101' },
+    details: [{ field: 'limit', code: 'validation.too_big.number' }],
+  },
+  {
+    name: 'a page size that is not a number',
+    dto: ListUsersQueryDto,
+    type: 'query',
+    body: { limit: 'many' },
+    details: [{ field: 'limit', code: 'validation.invalid_type' }],
+  },
+  {
+    name: 'a long cursor',
+    dto: ListUsersQueryDto,
+    type: 'query',
+    body: { cursor: 'a'.repeat(513) },
+    details: [{ field: 'cursor', code: 'validation.too_big.string' }],
+  },
+  {
+    name: 'a query parameter the listing does not accept',
+    dto: ListUsersQueryDto,
+    type: 'query',
+    body: { page: '2' },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
 ];
 
 const errorBody = (
@@ -102,9 +158,10 @@ async function refusal(
   pipe: LocalizedZodValidationPipe,
   dto: Type<unknown>,
   body: unknown,
+  type: 'body' | 'query' = 'body',
 ): Promise<ReturnType<typeof errorBody>> {
   try {
-    await pipe.transform(body, { type: 'body', metatype: dto });
+    await pipe.transform(body, { type, metatype: dto });
   } catch (error) {
     return errorBody(error);
   }
@@ -145,8 +202,10 @@ describe('users DTO validation keys', () => {
 
   it.each(refusals)(
     'answers a translated envelope for $name',
-    async ({ dto, body, details }) => {
-      const response = await context.run('vi', () => refusal(pipe, dto, body));
+    async ({ dto, body, details, type }) => {
+      const response = await context.run('vi', () =>
+        refusal(pipe, dto, body, type),
+      );
 
       expect(response.message).toBe('Yêu cầu không hợp lệ');
       expect(

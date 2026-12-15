@@ -1,0 +1,8 @@
+Hello,
+
+The account that used {{ email }} now signs in with {{ newEmail }}. This address
+no longer reaches the account.
+
+If this was not you, contact support now.
+
+{{> security-note}}

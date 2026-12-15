@@ -1,0 +1,11 @@
+Cześć,
+
+Otwórz poniższy link, aby się zalogować. Wygasa {{ expiresAt }}.
+
+Zaloguj się do swojego konta: {{ url }}
+{{#if code}}
+Albo wpisz ten kod: {{ code }}
+{{/if}}
+Jeśli to nie Ty, zignoruj tę wiadomość.
+
+{{> security-note}}

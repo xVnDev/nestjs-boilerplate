@@ -1,0 +1,8 @@
+<p>Cześć,</p>
+<p>
+  Otwórz poniższy link, aby się zalogować. Wygasa {{ expiresAt }}.
+</p>
+<p><a href="{{ url }}">Zaloguj się do swojego konta</a></p>
+{{#if code}}<p>Albo wpisz ten kod: <strong>{{ code }}</strong></p>{{/if}}
+<p>Jeśli to nie Ty, zignoruj tę wiadomość.</p>
+{{> security-note}}

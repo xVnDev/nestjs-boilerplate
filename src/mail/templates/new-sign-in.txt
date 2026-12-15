@@ -1,0 +1,12 @@
+Hello,
+
+A new client just signed in to your account.
+
+Address: {{ ip }}
+Client: {{ userAgent }}
+Time: {{ at }}
+
+If this was you, you can ignore this message. If it was not, change your password
+and sign out everywhere.
+
+{{> security-note}}

@@ -1,0 +1,930 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`documented controllers > keeps the documented shapes stable 1`] = `
+{
+  "paths": {
+    "/auth/email/verification": {
+      "post": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "202": {
+            "body": "#/components/schemas/EmailVerificationSent_Output",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/email/verify": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/EmailVerification",
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/password/change": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/ChangePassword",
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+          "503": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/password/forgot": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/PasswordForgot",
+        "responses": {
+          "202": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/password/reset": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/PasswordReset",
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "503": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/security-events": {
+      "get": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/SecurityEventsResponse_Output",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/sessions": {
+      "get": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/SessionsResponse_Output",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/sessions/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+            },
+          },
+        ],
+        "request": undefined,
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "404": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/sign-in": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/SignIn",
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/UserResponse_Output",
+            "headers": [
+              "Set-Cookie",
+            ],
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/sign-out": {
+      "post": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": [
+              "Set-Cookie",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/sign-out-everywhere": {
+      "post": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": [
+              "Set-Cookie",
+            ],
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/auth/sign-up": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/SignUp",
+        "responses": {
+          "201": {
+            "body": "#/components/schemas/UserResponse_Output",
+            "headers": [
+              "Set-Cookie",
+            ],
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "409": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/token": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/SignIn",
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/TokenPair_Output",
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/token/refresh": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/RefreshToken",
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/TokenPair_Output",
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+    },
+    "/auth/token/revoke": {
+      "post": {
+        "parameters": [],
+        "request": "#/components/schemas/RevokeToken",
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/me": {
+      "delete": {
+        "parameters": [],
+        "request": "#/components/schemas/DeleteAccount",
+        "responses": {
+          "204": {
+            "body": undefined,
+            "headers": [
+              "Set-Cookie",
+            ],
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "429": {
+            "body": "#/components/schemas/ApiError",
+            "headers": [
+              "Retry-After",
+            ],
+          },
+        },
+      },
+      "get": {
+        "parameters": [],
+        "request": undefined,
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/User_Output",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/me/email": {
+      "patch": {
+        "parameters": [],
+        "request": "#/components/schemas/UpdateEmail",
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/User_Output",
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "409": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/users": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+            },
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "request": undefined,
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/UsersResponse_Output",
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "403": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/users/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+            },
+          },
+        ],
+        "request": undefined,
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/User_Output",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "403": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "404": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+    "/users/{id}/roles": {
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+            },
+          },
+        ],
+        "request": "#/components/schemas/UpdateRoles",
+        "responses": {
+          "200": {
+            "body": "#/components/schemas/User_Output",
+            "headers": undefined,
+          },
+          "400": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "401": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "403": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+          "404": {
+            "body": "#/components/schemas/ApiError",
+            "headers": undefined,
+          },
+        },
+      },
+    },
+  },
+  "schemas": {
+    "ApiError": {
+      "properties": {
+        "details": {
+          "items": "#/components/schemas/ApiErrorDetail",
+          "type": "array",
+        },
+        "errorCode": {
+          "type": "string",
+        },
+        "message": {
+          "type": "string",
+        },
+        "requestId": {
+          "type": "string",
+        },
+        "statusCode": {
+          "type": "integer",
+        },
+      },
+      "required": [
+        "statusCode",
+        "errorCode",
+        "message",
+        "requestId",
+      ],
+      "type": "object",
+    },
+    "ApiErrorDetail": {
+      "properties": {
+        "code": {
+          "type": "string",
+        },
+        "field": {
+          "type": "string",
+        },
+        "params": {
+          "type": "object",
+        },
+      },
+      "required": [
+        "field",
+        "code",
+      ],
+      "type": "object",
+    },
+    "ChangePassword": {
+      "properties": {
+        "currentPassword": {
+          "type": "string",
+        },
+        "newPassword": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "currentPassword",
+        "newPassword",
+      ],
+      "type": "object",
+    },
+    "DeleteAccount": {
+      "properties": {
+        "confirmation": {
+          "type": "string",
+        },
+        "password": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "password",
+        "confirmation",
+      ],
+      "type": "object",
+    },
+    "EmailVerification": {
+      "properties": {
+        "token": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "token",
+      ],
+      "type": "object",
+    },
+    "EmailVerificationSent_Output": {
+      "properties": {
+        "sent": {
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "sent",
+      ],
+      "type": "object",
+    },
+    "PasswordForgot": {
+      "properties": {
+        "email": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+      ],
+      "type": "object",
+    },
+    "PasswordReset": {
+      "properties": {
+        "password": {
+          "type": "string",
+        },
+        "token": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "token",
+        "password",
+      ],
+      "type": "object",
+    },
+    "RefreshToken": {
+      "properties": {
+        "refreshToken": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "refreshToken",
+      ],
+      "type": "object",
+    },
+    "RevokeToken": {
+      "properties": {
+        "refreshToken": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "refreshToken",
+      ],
+      "type": "object",
+    },
+    "Role_Output": {
+      "type": "string",
+    },
+    "SecurityEvent_Output": {
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "ip": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+        "type": {
+          "type": "string",
+        },
+        "userAgent": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "userId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+      },
+      "required": [
+        "id",
+        "userId",
+        "type",
+        "ip",
+        "userAgent",
+        "metadata",
+        "createdAt",
+      ],
+      "type": "object",
+    },
+    "SecurityEventsResponse_Output": {
+      "properties": {
+        "events": {
+          "items": "#/components/schemas/SecurityEvent_Output",
+          "type": "array",
+        },
+      },
+      "required": [
+        "events",
+      ],
+      "type": "object",
+    },
+    "Session_Output": {
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+        "current": {
+          "type": "boolean",
+        },
+        "expiresAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "lastActiveAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+        "metadata": {
+          "type": "object",
+        },
+        "mfa": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+        "createdAt",
+        "expiresAt",
+        "lastActiveAt",
+        "current",
+      ],
+      "type": "object",
+    },
+    "SessionsResponse_Output": {
+      "properties": {
+        "sessions": {
+          "items": "#/components/schemas/Session_Output",
+          "type": "array",
+        },
+      },
+      "required": [
+        "sessions",
+      ],
+      "type": "object",
+    },
+    "SignIn": {
+      "properties": {
+        "code": {
+          "type": "string",
+        },
+        "email": {
+          "type": "string",
+        },
+        "password": {
+          "type": "string",
+        },
+        "recoveryCode": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+        "password",
+      ],
+      "type": "object",
+    },
+    "SignUp": {
+      "properties": {
+        "email": {
+          "type": "string",
+        },
+        "password": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+        "password",
+      ],
+      "type": "object",
+    },
+    "TokenPair_Output": {
+      "properties": {
+        "accessToken": {
+          "type": "string",
+        },
+        "expiresIn": {
+          "type": "integer",
+        },
+        "refreshToken": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "accessToken",
+        "expiresIn",
+        "refreshToken",
+      ],
+      "type": "object",
+    },
+    "UpdateEmail": {
+      "properties": {
+        "currentPassword": {
+          "type": "string",
+        },
+        "email": {
+          "format": "email",
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+        "currentPassword",
+      ],
+      "type": "object",
+    },
+    "UpdateRoles": {
+      "properties": {
+        "roles": {
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "roles",
+      ],
+      "type": "object",
+    },
+    "UserResponse_Output": {
+      "properties": {
+        "mfaRequired": {
+          "type": "boolean",
+        },
+        "user": "#/components/schemas/User_Output",
+      },
+      "required": [
+        "user",
+      ],
+      "type": "object",
+    },
+    "User_Output": {
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+        "email": {
+          "format": "email",
+          "type": "string",
+        },
+        "emailVerified": {
+          "type": "boolean",
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "roles": {
+          "items": "#/components/schemas/Role_Output",
+          "type": "array",
+        },
+        "updatedAt": {
+          "format": "date-time",
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+        "email",
+        "emailVerified",
+        "roles",
+        "createdAt",
+        "updatedAt",
+      ],
+      "type": "object",
+    },
+    "UsersResponse_Output": {
+      "properties": {
+        "nextCursor": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "users": {
+          "items": "#/components/schemas/User_Output",
+          "type": "array",
+        },
+      },
+      "required": [
+        "users",
+        "nextCursor",
+      ],
+      "type": "object",
+    },
+  },
+}
+`;

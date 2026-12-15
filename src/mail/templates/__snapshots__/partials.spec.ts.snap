@@ -1,0 +1,111 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mail partials > renders the en header and footer into the text layout 1`] = `
+"nestjs-boilerplate - Account notices
+
+
+
+--
+
+You are receiving this transactional message because of activity on your
+nestjs-boilerplate account. It is not marketing, and account notices cannot be
+unsubscribed from. If you did not expect it, contact support.
+"
+`;
+
+exports[`mail partials > renders the en security note in HTML and text 1`] = `
+{
+  "html": "<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Security note:</strong> we never ask for your password by email. A
+  message that does is not from us.
+</div>
+",
+  "text": "Security note: we never ask for your password by email. A message that does is
+not from us.
+",
+}
+`;
+
+exports[`mail partials > renders the pl header and footer into the text layout 1`] = `
+"nestjs-boilerplate - Powiadomienia o koncie
+
+
+
+--
+
+Otrzymujesz tę wiadomość transakcyjną z powodu aktywności na swoim koncie
+nestjs-boilerplate. Nie jest to wiadomość marketingowa i nie można zrezygnować
+z powiadomień o koncie. Jeśli jej nie oczekiwałeś, skontaktuj się z pomocą
+techniczną.
+"
+`;
+
+exports[`mail partials > renders the pl security note in HTML and text 1`] = `
+{
+  "html": "<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Uwaga o bezpieczeństwie:</strong> nigdy nie prosimy o hasło w
+  wiadomości e-mail. Wiadomość, która to robi, nie pochodzi od nas.
+</div>
+",
+  "text": "Uwaga o bezpieczeństwie: nigdy nie prosimy o hasło w wiadomości e-mail.
+Wiadomość, która to robi, nie pochodzi od nas.
+",
+}
+`;
+
+exports[`mail partials > renders the vi header and footer into the text layout 1`] = `
+"nestjs-boilerplate - Thông báo tài khoản
+
+
+
+--
+
+Bạn nhận được thư giao dịch này vì có hoạt động trên tài khoản
+nestjs-boilerplate của bạn. Đây không phải thư tiếp thị và không thể hủy nhận
+các thông báo về tài khoản. Nếu bạn không mong đợi thư này, hãy liên hệ bộ phận
+hỗ trợ.
+"
+`;
+
+exports[`mail partials > renders the vi security note in HTML and text 1`] = `
+{
+  "html": "<div
+  class="email__security-note"
+  style="
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+  "
+>
+  <strong>Lưu ý bảo mật:</strong> chúng tôi không bao giờ hỏi mật khẩu qua email.
+  Thư nào làm vậy không phải do chúng tôi gửi.
+</div>
+",
+  "text": "Lưu ý bảo mật: chúng tôi không bao giờ hỏi mật khẩu qua email. Thư nào làm vậy
+không phải do chúng tôi gửi.
+",
+}
+`;
