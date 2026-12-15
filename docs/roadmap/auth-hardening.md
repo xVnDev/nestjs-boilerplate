@@ -322,8 +322,12 @@
 - [x] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper. — ✅ 2026-12-15, `feat/phase-6-test-helpers`
   - Files: `test/helpers/*.ts`
   - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
-- [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
-- [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
+- [x] **6.4** Factories: user (customer/staff/admin), api key, security event. — ✅ 2026-12-15, `feat/phase-6-test-factories`
+  - Files: `test/helpers/factories.ts`, `test/helpers/index.ts`
+  - Done: factory dùng DB thật cho user/customer/staff/admin và hàng api_keys/security_events, re-export qua `test/helpers/index.ts`, để các suite authorization/audit seed trạng thái không đi qua luồng không liên quan.
+- [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. — ✅ 2026-12-15, `feat/phase-6-auth-sessions-e2e`
+  - Files: `test/auth-sessions.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): list/revoke 1 session (session khác vẫn sống), sign-out-everywhere thu hồi cả hai, session hết idle TTL bị 401, session hết absolute TTL (dù vừa active) bị 401, revoke id/session người khác trả 404, sign-out guest idempotent.
 - [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
   - Files: `test/auth-tokens.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
