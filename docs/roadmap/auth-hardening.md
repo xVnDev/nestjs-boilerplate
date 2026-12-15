@@ -340,7 +340,9 @@
 - [x] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó). — ✅ 2026-12-15, `feat/phase-6-auth-passkey-e2e`
   - Files: `test/auth-passkey.e2e-spec.ts`, `test/helpers/webauthn.ts`
   - Done: e2e DB-backed với authenticator ES256 giả lập (CBOR attestation `none`, UV/UP, sign counter): registration options → register → list → authentication options → assertion → session `/me` → remove; assertion ở browser khác bị 401 nhưng challenge vẫn dùng được ở browser gốc.
-- [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
+- [x] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn. — ✅ 2026-12-15, `feat/phase-6-api-keys-e2e`
+  - Files: `test/api-keys.e2e-spec.ts`
+  - Done: e2e DB-backed: create trả secret duy nhất (DB chỉ giữ SHA-256, list không có `key`), scopes lưu/trả đúng và scope lạ bị 400, last_used_at ghi tối đa 1 lần/phút, revoke soft và chỉ chủ sở hữu (key cũ 401, revoke lại 404), key hết hạn bị 401.
 - [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
 - [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
 - [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
