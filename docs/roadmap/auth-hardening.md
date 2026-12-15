@@ -378,7 +378,7 @@
 - [x] **7.5** `docs/security/incident-response.md`: phân loại, kênh báo, SLA, runbook revoke/rotate. — ✅ 2026-12-15, `feat/phase-7-incident-response`
 - [x] **7.6** `docs/security/access-review.md`: quy trình review role admin/staff định kỳ, evidence từ audit log. — ✅ 2026-12-15, `feat/phase-7-access-review`
 - [x] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu. — ✅ 2026-12-15, `feat/phase-7-ci-sbom` (license gate đã có trong dependency-review)
-- [ ] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ.
+- [x] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ. — ✅ 2026-12-15, `feat/phase-7-security-md`
 - [ ] **7.9** Threat model STRIDE cho auth (sign-in, reset, MFA, API key, OIDC, passkey) + biện pháp tương ứng.
 - [ ] **7.10** Ghi chú PDPD (Nghị định 13/2023/NĐ-CP): dữ liệu cá nhân nào lưu, mục đích, thời hạn, cơ chế đồng ý/xoá.
 - [ ] **7.11** `docs/compliance/evidence-index.md`: liên kết file/CI/job cho từng control; rà lại toàn bộ lần cuối.
