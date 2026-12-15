@@ -321,7 +321,9 @@
   - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
 - [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
 - [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
-- [ ] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn.
+- [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
+  - Files: `test/auth-tokens.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
 - [ ] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key.
 - [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
 - [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
