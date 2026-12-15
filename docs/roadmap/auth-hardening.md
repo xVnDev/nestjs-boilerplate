@@ -332,7 +332,9 @@
 - [x] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key. — ✅ 2026-12-15, `feat/phase-6-auth-mfa-e2e`
   - Files: `test/auth-mfa.e2e-spec.ts`, `test/helpers/totp.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; set TOTP_ENCRYPTION_KEYS/AUTH_MFA_MAX_ATTEMPTS trong test): enroll+confirm TOTP, sign-in trả mfaRequired rồi verify TOTP mở session; recovery code dùng 1 lần rồi reuse bị 401; sai TOTP quá max attempts bị lockout; route MFA-required (/auth/mfa/replace) từ chối API key (401/403).
-- [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
+- [x] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown. — ✅ 2026-12-15, `feat/phase-6-auth-magic-link-e2e`
+  - Files: `test/auth-magic-link.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; bật code + browser binding, giới hạn 2 guesses/1 code pending): consume link trong browser yêu cầu kèm redirectTo, reuse bị 401; link/code ở browser khác bị 401 `not_this_browser` nhưng vẫn dùng được ở browser gốc; code đăng nhập rồi tiêu cả link; link/code hết hạn bị 401; quá ngưỡng pending chỉ gửi link, sai code quá ngưỡng thì khóa.
 - [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
 - [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
 - [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
