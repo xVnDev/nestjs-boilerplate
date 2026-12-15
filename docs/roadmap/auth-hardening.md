@@ -324,7 +324,9 @@
 - [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
   - Files: `test/auth-tokens.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
-- [ ] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key.
+- [x] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key. — ✅ 2026-12-15, `feat/phase-6-auth-mfa-e2e`
+  - Files: `test/auth-mfa.e2e-spec.ts`, `test/helpers/totp.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; set TOTP_ENCRYPTION_KEYS/AUTH_MFA_MAX_ATTEMPTS trong test): enroll+confirm TOTP, sign-in trả mfaRequired rồi verify TOTP mở session; recovery code dùng 1 lần rồi reuse bị 401; sai TOTP quá max attempts bị lockout; route MFA-required (/auth/mfa/replace) từ chối API key (401/403).
 - [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
 - [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
 - [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
