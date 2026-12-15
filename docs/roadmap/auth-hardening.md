@@ -313,14 +313,19 @@
 
 ## Phase 6 — E2E + CI (3–5 ngày, chạy song song từ sau Phase 1)
 
-- [ ] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`.
+- [x] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`. — ✅ 2026-12-15, `feat/phase-6-ci-services`
   - Files: `.github/workflows/ci.yml`
-- [ ] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên.
+  - Done: job `verify` có service `postgres:18` và `redis:7` (healthcheck), env `DATABASE_ENABLED`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (≥32 ký tự) nên các e2e suite có điều kiện bật lên trên CI.
+- [x] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên. — ✅ 2026-12-15, `feat/phase-6-ci-migrations`
+  - Files: `.github/workflows/ci.yml`
+  - Done: job `verify` chạy `npm run migration:run` trước `npm run test:e2e` để schema thực được áp dụng trên Postgres service; bước cache npm (`actions/setup-node` cache) giữ nguyên.
 - [x] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper. — ✅ 2026-12-15, `feat/phase-6-test-helpers`
   - Files: `test/helpers/*.ts`
   - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
 - [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
-- [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
+- [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. � ? 2026-12-15, `feat/phase-6-auth-sessions-e2e`
+  - Files: `test/auth-sessions.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thi?u DB/JWT_SECRET): list/revoke 1 session (session kh�c c�n s?ng), sign-out-everywhere revoke c? hai, session h?t idle TTL b? 401, session h?t absolute TTL (d� v?a active) b? 401, revoke id/session ngu?i kh�c tr? 404, sign-out guest idempotent.
 - [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
   - Files: `test/auth-tokens.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
