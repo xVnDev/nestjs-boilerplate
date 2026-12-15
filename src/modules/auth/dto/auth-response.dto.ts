@@ -4,13 +4,15 @@ import { openApiExamples } from '../../../common/openapi/examples.js';
 import { userSchema } from '../../users/dto/user.dto.js';
 
 /** What every route that answers with an account returns. */
-const userResponseSchema = z.object({
-  user: userSchema,
-  mfaRequired: z.boolean().optional().meta({
-    description:
-      'True when the account has MFA enabled and the session is waiting for a second factor.',
-  }),
-});
+const userResponseSchema = z
+  .object({
+    user: userSchema,
+    mfaRequired: z.boolean().optional().meta({
+      description:
+        'True when the account has MFA enabled and the session is waiting for a second factor.',
+    }),
+  })
+  .meta({ id: 'UserResponse' });
 
 /** The signed-in account. */
 export class UserResponseDto extends createZodDto(userResponseSchema) {}
@@ -60,11 +62,13 @@ const sessionSchema = z
     description: 'One place an account is signed in.',
   });
 
-const sessionsResponseSchema = z.object({
-  sessions: z.array(sessionSchema).meta({
-    description: 'The signed-in account sessions, oldest first.',
-  }),
-});
+const sessionsResponseSchema = z
+  .object({
+    sessions: z.array(sessionSchema).meta({
+      description: 'The signed-in account sessions, oldest first.',
+    }),
+  })
+  .meta({ id: 'SessionsResponse' });
 
 /** The "your sessions" list. */
 export class SessionsResponseDto extends createZodDto(sessionsResponseSchema) {}
@@ -95,13 +99,15 @@ const tokenPairSchema = z
 /** The token pair an access-token client signs in with. */
 export class TokenPairDto extends createZodDto(tokenPairSchema) {}
 
-const emailVerificationSentSchema = z.object({
-  sent: z.boolean().meta({
-    description:
-      'Whether the mail went out. `false` while the one-a-minute cooldown runs, or when the transport failed.',
-    example: openApiExamples.sent,
-  }),
-});
+const emailVerificationSentSchema = z
+  .object({
+    sent: z.boolean().meta({
+      description:
+        'Whether the mail went out. `false` while the one-a-minute cooldown runs, or when the transport failed.',
+      example: openApiExamples.sent,
+    }),
+  })
+  .meta({ id: 'EmailVerificationSent' });
 
 /** The answer to a request for a new verification link. */
 export class EmailVerificationSentDto extends createZodDto(

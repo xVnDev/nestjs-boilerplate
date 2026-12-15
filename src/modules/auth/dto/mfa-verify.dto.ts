@@ -18,8 +18,10 @@ const mfaVerifySchema = z
       .max(64, validationMessages.tooLong)
       .optional(),
   })
+  .strict()
   .refine((v) => Boolean(v.code) !== Boolean(v.recoveryCode), {
     message: i18nIssueMessage('validation.mfa.codeOrRecovery'),
-  });
+  })
+  .meta({ id: 'MfaVerify' });
 
 export class MfaVerifyDto extends createZodDto(mfaVerifySchema) {}

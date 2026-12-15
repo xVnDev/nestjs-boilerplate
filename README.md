@@ -102,6 +102,8 @@ The Scalar API reference and its JSON definition are served under the configured
 
 The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
 
+Request bodies are strict: a field a route does not name answers `400` with `validation.unrecognized_keys`, so a typo cannot silently become a no-op. Query strings a route validates are strict the same way: `GET /users` reads only `limit` (1–100, default 20) and `cursor`, the `nextCursor` of the page before.
+
 ### Error responses
 
 Every refused request answers with the same envelope, documented as `ApiError` in both references:
@@ -193,6 +195,7 @@ Verification and reset mail link to `APP_URL` plus the configured page path, and
 | POST   | `/auth/sign-out-everywhere`             | authenticated               |
 | GET    | `/auth/sessions`                        | authenticated               |
 | DELETE | `/auth/sessions/:id`                    | authenticated               |
+| GET    | `/auth/security-events`                 | authenticated               |
 | POST   | `/auth/token`                           | public                      |
 | POST   | `/auth/token/refresh`                   | public                      |
 | POST   | `/auth/token/revoke`                    | public                      |
@@ -224,6 +227,7 @@ Verification and reset mail link to `APP_URL` plus the configured page path, and
 | DELETE | `/auth/api-keys/:id`                    | session cookie              |
 | GET    | `/me`                                   | authenticated               |
 | PATCH  | `/me/email`                             | authenticated               |
+| DELETE | `/me`                                   | authenticated, MFA verified |
 | GET    | `/users`                                | staff, admin                |
 | GET    | `/users/:id`                            | owner, staff, admin         |
 | PATCH  | `/users/:id/roles`                      | admin                       |
@@ -263,7 +267,11 @@ Create a Web application OAuth client in the Google Cloud console and register `
 
 ### API keys
 
-API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. The key is shown once at creation, stored as a hash, expires after one year, and can be revoked immediately.
+API keys are created, listed, and revoked from the web app only: the routes accept a session cookie, so a leaked key cannot mint or revoke keys. A key carries an optional name and its scopes (`read`, `write`), is shown once at creation, stored as a hash, and expires after ninety days. Revoking is soft: the key stops authenticating from the next request on, while its row and revoke time stay in the list. Every use writes `lastUsedAt` at most once a minute.
+
+### Account deletion and activity
+
+`DELETE /me` needs the password and the word `DELETE` in the body, plus MFA verification when the account has it. It ends every session and refresh token, disables MFA and removes its recovery codes and passkeys, revokes every API key, then soft-deletes the row: the address becomes `deleted-<id>@invalid`, the hash, roles and locale are cleared, and linked external identities are removed, so signing in with one again starts a new account. The audit trail keeps the id. `GET /auth/security-events` answers the newest 50 events of the signed-in account, newest first, with any credential or token in the details replaced by `[redacted]`.
 
 ### Sessions and tokens
 
@@ -522,6 +530,8 @@ Live dashboards:
 - **Dependency updates:** [Dependabot](https://github.com/xVnDev/nestjs-boilerplate/security/dependabot)
 
 The latest local run has **583 unit tests** and **24 e2e tests** passing with no failures; the **37 storage-contract e2e tests** are skipped unless PostgreSQL is configured. Coverage is **100% lines and functions** and **90.9% branches**, against thresholds of 100% statements, 100% lines, 100% functions, and 80% branches in `vitest.config.ts`. The latest SonarQube Cloud analysis reports a passing quality gate with **0 bugs, 0 vulnerabilities, and 0 code smells**.
+
+`test/migrations.e2e-spec.ts` also needs PostgreSQL. It applies every migration to an empty schema and to rows written before the Phase 5 fields, checks the backfill and the new index, then reverts each one; it is skipped, like the storage contract, when `DATABASE_ENABLED` is off.
 
 Run the same checks before opening a pull request:
 

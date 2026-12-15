@@ -1,16 +1,18 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   NotFoundException,
   Param,
   Patch,
+  Query,
   Req,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { ApiOkResponse, ApiParam } from '@nestjs/swagger';
+import { ApiOkResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import {
   ApiBadRequestError,
   ApiForbiddenError,
@@ -23,9 +25,16 @@ import {
 } from '../../../common/openapi/examples.js';
 import type { Request } from 'express';
 import type { User } from '../users.types.js';
+import { ErrorCode } from '../../../common/constants/error-codes.js';
+import {
+  ListUsersQueryDto,
+  defaultUserPageSize,
+  maxUserPageSize,
+} from '../dto/list-users-query.dto.js';
 import { UpdateRolesDto } from '../dto/update-roles.dto.js';
 import { UserDto, UsersResponseDto } from '../dto/user.dto.js';
 import { routeParam } from '../../../common/utils/route-param.util.js';
+import { decodeUsersCursor, encodeUsersCursor } from '../users-cursor.util.js';
 import {
   SecurityEventType,
   clientDetails,
@@ -54,10 +63,27 @@ export class UsersController {
 
   @Get()
   @Can(UserPolicy, 'viewAll')
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: `How many accounts one page carries, from 1 to ${maxUserPageSize}. Defaults to ${defaultUserPageSize}.`,
+    example: defaultUserPageSize,
+  })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    description:
+      'The `nextCursor` of the page before. Omit it for the first page.',
+    example: openApiExamples.usersCursor,
+  })
   @ApiOkResponse({
     type: UsersResponseDto.Output,
-    description: 'Every account, oldest first.',
+    description: 'One page of accounts, oldest first.',
     example: openApiResponseExamples.usersResponse,
+  })
+  @ApiBadRequestError({
+    description:
+      'The page size is outside 1–100, or the cursor is not one this route issued.',
   })
   @ApiUnauthorizedError({
     description: 'The request carried no valid session cookie or access token.',
@@ -65,8 +91,24 @@ export class UsersController {
   @ApiForbiddenError({
     description: 'The signed-in account may not list accounts.',
   })
-  async findAll(): Promise<{ users: User[] }> {
-    return { users: await this.users.list() };
+  async findAll(
+    @Query() query: ListUsersQueryDto,
+  ): Promise<{ users: User[]; nextCursor: string | null }> {
+    const cursor = query.cursor ? decodeUsersCursor(query.cursor) : undefined;
+
+    if (query.cursor !== undefined && !cursor) {
+      throw new BadRequestException({
+        errorCode: ErrorCode.validationFailed,
+        details: [{ field: 'cursor', code: 'validation.invalid_value' }],
+      });
+    }
+
+    const page = await this.users.list({ limit: query.limit, cursor });
+
+    return {
+      users: page.users,
+      nextCursor: page.nextCursor ? encodeUsersCursor(page.nextCursor) : null,
+    };
   }
 
   @Get(':id')

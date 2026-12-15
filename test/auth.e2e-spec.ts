@@ -232,6 +232,11 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
       );
       expect(current).toBeDefined();
       expect(other).toBeDefined();
+      // The session knows the client it was created from, for the "your
+      // sessions" page: the address at least, and the user agent when sent.
+      expect(current.metadata).toEqual(
+        expect.objectContaining({ ip: expect.any(String) }),
+      );
 
       await request(http()).get('/me').set('Cookie', second).expect(200);
 
@@ -431,9 +436,17 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
       expect(created.body).toMatchObject({
         id: expect.any(String),
         key: expect.stringMatching(/^cat_/),
+        name: null,
+        scopes: ['read', 'write'],
         createdAt: expect.any(String),
         expiresAt: expect.any(String),
+        lastUsedAt: null,
+        revokedAt: null,
       });
+      expect(
+        new Date(created.body.expiresAt).getTime() -
+          new Date(created.body.createdAt).getTime(),
+      ).toBe(90 * 24 * 60 * 60 * 1000);
 
       // The key works as a bearer token, but managing keys needs a session.
       await request(http())
@@ -464,11 +477,22 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
         .set('Cookie', cookie)
         .expect(204);
 
+      // Revoking is soft: the row stays in the list, carrying its revoke time,
+      // and the key stops authenticating from the next request on.
       const afterRevoke = await request(http())
         .get('/auth/api-keys')
         .set('Cookie', cookie)
         .expect(200);
-      expect(afterRevoke.body).toEqual([]);
+      expect(afterRevoke.body).toEqual([
+        expect.objectContaining({
+          id: created.body.id,
+          revokedAt: expect.any(String),
+        }),
+      ]);
+      await request(http())
+        .get('/me')
+        .set('Authorization', `Bearer ${created.body.key}`)
+        .expect(401);
 
       await request(http()).get('/auth/api-keys').expect(401);
     });

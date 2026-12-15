@@ -46,11 +46,17 @@ export const userSchema = z
 /** An account, as the routes about one account answer. */
 export class UserDto extends createZodDto(userSchema) {}
 
-const usersResponseSchema = z.object({
-  users: z.array(userSchema).meta({
-    description: 'Every account, oldest first.',
-  }),
-});
+const usersResponseSchema = z
+  .object({
+    users: z.array(userSchema).meta({
+      description: 'One page of accounts, oldest first.',
+    }),
+    nextCursor: z.string().nullable().meta({
+      description:
+        'Where the next page starts, or `null` on the last page. Send it back as `?cursor=`.',
+    }),
+  })
+  .meta({ id: 'UsersResponse' });
 
 /** The staff listing of accounts. */
 export class UsersResponseDto extends createZodDto(usersResponseSchema) {}

@@ -50,4 +50,20 @@ describe('UserEntity', () => {
     expect(column?.options.type).toBe('timestamptz');
     expect(column?.options.nullable).toBe(true);
   });
+
+  it('records the last sign-in and the disable time', () => {
+    for (const [property, name] of [
+      ['lastLoginAt', 'last_login_at'],
+      ['disabledAt', 'disabled_at'],
+      ['emailVerifiedAt', 'email_verified_at'],
+    ] as const) {
+      const column = metadata.columns.find(
+        (c) => c.target === UserEntity && c.propertyName === property,
+      );
+
+      expect(column?.options.name).toBe(name);
+      expect(column?.options.type).toBe('timestamptz');
+      expect(column?.options.nullable).toBe(true);
+    }
+  });
 });

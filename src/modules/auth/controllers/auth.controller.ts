@@ -64,8 +64,10 @@ import { PasswordForgotDto } from '../dto/password-forgot.dto.js';
 import { PasswordResetDto } from '../dto/password-reset.dto.js';
 import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { RevokeTokenDto } from '../dto/revoke-token.dto.js';
+import { SecurityEventsResponseDto } from '../dto/security-event.dto.js';
 import { SignInDto } from '../dto/sign-in.dto.js';
 import { SignUpDto } from '../dto/sign-up.dto.js';
+import type { SecurityEventEntity } from '../entities/security-event.entity.js';
 import {
   SecurityEventType,
   clientDetails,
@@ -74,6 +76,7 @@ import {
 import { AccountMailService } from '../services/account-mail.service.js';
 import { CredentialsService } from '../services/credentials.service.js';
 import { LoginAttemptsService } from '../services/login-attempts.service.js';
+import { SecurityEventsService } from '../services/security-events.service.js';
 import { SecurityNotificationsService } from '../services/security-notifications.service.js';
 
 /** What every route that answers with an account returns. */
@@ -134,6 +137,7 @@ export class AuthController {
     private readonly accountMail: AccountMailService,
     private readonly loginAttempts: LoginAttemptsService,
     private readonly notifications: SecurityNotificationsService,
+    private readonly securityEvents: SecurityEventsService,
     private readonly events: EventEmitter2,
     private readonly i18n: I18nContext,
   ) {}
@@ -309,6 +313,28 @@ export class AuthController {
         current: record.id === currentId,
       })),
     };
+  }
+
+  /**
+   * The newest security events of the signed-in account, newest first: the
+   * "your activity" page. The audit trail itself has no write route; the
+   * flows record what they did.
+   */
+  @Can.Anyone()
+  @Get('security-events')
+  @ApiOkResponse({
+    type: SecurityEventsResponseDto.Output,
+    description:
+      'The newest security events of the signed-in account, newest first.',
+    example: openApiResponseExamples.securityEventsResponse,
+  })
+  @ApiUnauthorizedError({
+    description: 'The request carried no valid session cookie or access token.',
+  })
+  async listSecurityEvents(
+    @CurrentUser() user: User,
+  ): Promise<{ events: SecurityEventEntity[] }> {
+    return { events: await this.securityEvents.listForUser(user.id) };
   }
 
   /**

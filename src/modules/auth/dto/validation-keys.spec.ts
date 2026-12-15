@@ -5,6 +5,7 @@ import { I18nContext, I18nModule } from '@nestjs/i18n';
 import { LocalizedZodValidationPipe } from '../../../common/pipes/localized-zod-validation.pipe.js';
 import { i18nOptions } from '../../../config/i18n.config.js';
 import { ChangePasswordDto } from './change-password.dto.js';
+import { DeleteAccountDto } from './delete-account.dto.js';
 import { EmailVerificationDto } from './email-verification.dto.js';
 import {
   HandoffExchangeDto,
@@ -213,6 +214,93 @@ const refusals: readonly Refusal[] = [
     details: [
       { field: 'secondFactor.code', code: 'validation.too_small.string' },
     ],
+  },
+  {
+    name: 'an account deletion without a password',
+    dto: DeleteAccountDto,
+    body: { confirmation: 'DELETE' },
+    details: [{ field: 'password', code: 'validation.invalid_type' }],
+  },
+  {
+    name: 'an account deletion with a blank password',
+    dto: DeleteAccountDto,
+    body: { password: '', confirmation: 'DELETE' },
+    details: [{ field: 'password', code: 'validation.too_small.string' }],
+  },
+  {
+    name: 'an account deletion without the confirmation word',
+    dto: DeleteAccountDto,
+    body: { password },
+    details: [{ field: 'confirmation', code: 'validation.invalid_type' }],
+  },
+  {
+    name: 'an account deletion with the wrong confirmation word',
+    dto: DeleteAccountDto,
+    body: { password, confirmation: 'delete' },
+    details: [{ field: 'confirmation', code: 'validation.invalid_value' }],
+  },
+  {
+    name: 'an account deletion with an extra field',
+    dto: DeleteAccountDto,
+    body: { password, confirmation: 'DELETE', reason: 'moving on' },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
+  {
+    name: 'a long passkey attestation',
+    dto: PasskeyRegistrationDto,
+    body: {
+      id: 'id',
+      rawId: 'raw',
+      type: 'public-key',
+      response: {
+        clientDataJSON: 'json',
+        attestationObject: 'a'.repeat(65_537),
+      },
+    },
+    details: [
+      {
+        field: 'response.attestationObject',
+        code: 'validation.too_big.string',
+      },
+    ],
+  },
+  {
+    name: 'an unknown sign-up field',
+    dto: SignUpDto,
+    body: { email, password, admin: true },
+    details: [{ field: '$', code: 'validation.unrecognized_keys' }],
+  },
+  {
+    name: 'a long magic-link redirect target',
+    dto: MagicLinkRequestDto,
+    body: { email, redirectTo: 'a'.repeat(2049) },
+    details: [{ field: 'redirectTo', code: 'validation.too_big.string' }],
+  },
+  {
+    name: 'a long magic-link handoff challenge',
+    dto: MagicLinkRequestDto,
+    body: {
+      email,
+      handoff: {
+        redirectUri: 'https://app.example.com/callback',
+        codeChallenge: 'a'.repeat(129),
+      },
+    },
+    details: [
+      { field: 'handoff.codeChallenge', code: 'validation.too_big.string' },
+    ],
+  },
+  {
+    name: 'a long handoff exchange verifier',
+    dto: HandoffExchangeDto,
+    body: { code: 'code', codeVerifier: 'a'.repeat(129) },
+    details: [{ field: 'codeVerifier', code: 'validation.too_big.string' }],
+  },
+  {
+    name: 'a long magic-link consume token',
+    dto: MagicLinkConsumeDto,
+    body: { token: 'a'.repeat(513) },
+    details: [{ field: 'token', code: 'validation.too_big.string' }],
   },
 ];
 
