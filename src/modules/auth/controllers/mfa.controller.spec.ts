@@ -184,6 +184,20 @@ describe('MfaController', () => {
     );
   });
 
+  it('rejects a completed session whose user no longer exists', async () => {
+    const { controller, signInService, users, events } = make();
+    users.findById.mockResolvedValue(null);
+    signInService.completeMfa.mockResolvedValue({
+      session: { id: 's1', userId: 'missing' },
+    });
+
+    await expect(
+      controller.verify(null, { code: '123456' } as any, request),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(users.findById).toHaveBeenCalledWith('missing');
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
   it('verifies a signed-in pending session with a recovery code', async () => {
     const { controller, signInService, events } = make();
     signInService.completeMfa.mockResolvedValue({ session: { id: 's1' } });
