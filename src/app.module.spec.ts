@@ -1,5 +1,26 @@
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+
+// The real root module globs every migration file into the coverage report
+// when `DATABASE_ENABLED` is true. Those zero-hit imports merge badly with the
+// migration unit specs under V8, so boot the same wiring with no migrations.
+vi.mock('./config/typeorm.config.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('./config/typeorm.config.js')>();
+  const asProvider = actual.typeormConfig.asProvider();
+  const withoutMigrations = async () => ({
+    ...(await actual.typeormConfig()),
+    migrations: [],
+  });
+
+  return {
+    ...actual,
+    typeormConfig: Object.assign(withoutMigrations, actual.typeormConfig, {
+      asProvider: () => ({ ...asProvider, useFactory: withoutMigrations }),
+    }),
+  };
+});
+
 import { AppController } from './app.controller.js';
 import { AppModule } from './app.module.js';
 import { nodeEnvs } from './config/index.js';

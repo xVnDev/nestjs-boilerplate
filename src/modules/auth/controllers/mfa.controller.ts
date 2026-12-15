@@ -2,6 +2,8 @@ import {
   BadRequestException,
   Body,
   Controller,
+  HttpCode,
+  HttpStatus,
   Post,
   Req,
   UnauthorizedException,
@@ -18,10 +20,12 @@ import {
   Authenticate,
   CurrentUser,
   MfaService,
+  Public,
   SessionService,
   SignInService,
   TokenService,
 } from '@nestjs/authentication';
+import { UsersRepository } from '../../users/users.repository.js';
 import type { User } from '../../users/users.types.js';
 import { MfaCodeDto } from '../dto/mfa-code.dto.js';
 import { MfaVerifyDto } from '../dto/mfa-verify.dto.js';
@@ -40,6 +44,7 @@ export class MfaController {
     private readonly sessions: SessionService,
     private readonly tokens: TokenService,
     private readonly events: EventEmitter2,
+    private readonly users: UsersRepository,
   ) {}
 
   /** Starts TOTP enrollment and returns the secret/otpauth URI. */
@@ -84,6 +89,7 @@ export class MfaController {
   /** Confirms the pending authenticator with its first code. */
   @Can.Anyone()
   @Post('confirm')
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({
     description: 'Authenticator confirmed and recovery codes returned.',
   })
@@ -132,6 +138,7 @@ export class MfaController {
   @Authenticate({ mfa: true })
   @Can.Anyone()
   @Post('disable')
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'MFA disabled.' })
   @ApiUnauthorizedError({ description: 'MFA verification is required.' })
   async disable(@CurrentUser() user: User, @Req() request: Request) {
@@ -152,9 +159,15 @@ export class MfaController {
     return { disabled: true };
   }
 
-  /** Verifies the second factor for a pending session. */
+  /**
+   * Verifies the second factor for a pending session. A pending session is
+   * anonymous to the guard, so this route is public and reads the cookie
+   * through `completeMfa()` itself.
+   */
+  @Public()
   @Can.Anyone()
   @Post('verify')
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({
     description: 'Second factor verified; session is now fully signed in.',
   })
@@ -162,7 +175,7 @@ export class MfaController {
     description: 'The code is invalid or no pending session exists.',
   })
   async verify(
-    @CurrentUser() user: User,
+    @CurrentUser() current: User | null,
     @Body() body: MfaVerifyDto,
     @Req() request: Request,
   ) {
@@ -173,12 +186,19 @@ export class MfaController {
     if (!issued) {
       emitSecurityEvent(this.events, {
         type: SecurityEventType.mfaVerificationFailed,
-        userId: user.id,
+        userId: current?.id,
         ...clientDetails(request),
         metadata: { reason: 'invalid_code' },
       });
 
       throw new UnauthorizedException('Invalid or expired code');
+    }
+
+    // The pending session is not authenticated by the guard, so load the user
+    // from the session the second factor just completed.
+    const user = current ?? (await this.users.findById(issued.session.userId));
+    if (!user) {
+      throw new UnauthorizedException();
     }
 
     emitSecurityEvent(this.events, {

@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { AuthenticationError } from '@nestjs/authentication';
+import { AuthenticationError, Public } from '@nestjs/authentication';
 import type { CanActivate, INestApplication } from '@nestjs/common';
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
@@ -35,17 +35,20 @@ class MissingCredentialsGuard implements CanActivate {
 /** Routes that exist only for these tests, so the global layers run. */
 @Controller('i18n-probe')
 class ProbeController {
+  @Public()
   @Post()
   create(@Body() body: ProbeDto): ProbeDto {
     return body;
   }
 
+  @Public()
   @Get('guarded')
   @UseGuards(MissingCredentialsGuard)
   guarded(): { ok: boolean } {
     return { ok: true };
   }
 
+  @Public()
   @Get('limited')
   @Throttle({ default: { limit: 1, ttl: minutes(1) } })
   limited(): { ok: boolean } {
@@ -139,6 +142,58 @@ describe('Localized errors (e2e)', () => {
         statusCode: 429,
         errorCode: 'rate_limited',
         message: i18n.translate('errors.http.429', { locale }),
+      });
+    });
+  });
+
+  /** A locale the app does not support resolves to the default `en` catalog. */
+  describe('unsupported locale', () => {
+    it('answers a refused body in English', async () => {
+      const response = await request(app.getHttpServer())
+        .post('/i18n-probe')
+        .set('x-lang', 'de')
+        .send({ email: 'not-an-email', name: 'a' })
+        .expect(400);
+
+      expect(response.body).toMatchObject({
+        statusCode: 400,
+        errorCode: 'validation_failed',
+        message: i18n.translate('validation.failed', { locale: 'en' }),
+      });
+    });
+
+    it('answers a missing credential in English', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/i18n-probe/guarded')
+        .set('x-lang', 'de')
+        .expect(401);
+
+      expect(response.body).toMatchObject({
+        statusCode: 401,
+        errorCode: 'missing_credentials',
+        message: i18n.translate('auth.errors.missing_credentials', {
+          locale: 'en',
+        }),
+      });
+    });
+
+    it('answers a rate-limited request in English', async () => {
+      const server = app.getHttpServer();
+
+      await request(server)
+        .get('/i18n-probe/limited')
+        .set('x-lang', 'de')
+        .expect(200);
+
+      const response = await request(server)
+        .get('/i18n-probe/limited')
+        .set('x-lang', 'de')
+        .expect(429);
+
+      expect(response.body).toMatchObject({
+        statusCode: 429,
+        errorCode: 'rate_limited',
+        message: i18n.translate('errors.http.429', { locale: 'en' }),
       });
     });
   });

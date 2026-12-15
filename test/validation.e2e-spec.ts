@@ -1,4 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Public } from '@nestjs/authentication';
 import type { INestApplication } from '@nestjs/common';
 import { Body, Controller, Post } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -22,6 +23,7 @@ class ProbeDto extends createZodDto(
 /** A route that exists only for this test, so the app's global pipe runs. */
 @Controller('probe')
 class ProbeController {
+  @Public()
   @Post()
   create(@Body() body: ProbeDto): ProbeDto {
     return body;

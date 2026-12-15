@@ -313,25 +313,57 @@
 
 ## Phase 6 — E2E + CI (3–5 ngày, chạy song song từ sau Phase 1)
 
-- [ ] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`.
+- [x] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`. — ✅ 2026-12-15, `feat/phase-6-ci-services`
   - Files: `.github/workflows/ci.yml`
-- [ ] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên.
-- [ ] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper.
+  - Done: job `verify` có service `postgres:18` và `redis:7` (healthcheck), env `DATABASE_ENABLED`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (≥32 ký tự) nên các e2e suite có điều kiện bật lên trên CI.
+- [x] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên. — ✅ 2026-12-15, `feat/phase-6-ci-migrations`
+  - Files: `.github/workflows/ci.yml`
+  - Done: job `verify` chạy `npm run migration:run` trước `npm run test:e2e` để schema thực được áp dụng trên Postgres service; bước cache npm (`actions/setup-node` cache) giữ nguyên.
+- [x] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper. — ✅ 2026-12-15, `feat/phase-6-test-helpers`
   - Files: `test/helpers/*.ts`
-- [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
-- [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
-- [ ] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn.
-- [ ] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key.
-- [ ] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown.
-- [ ] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó).
-- [ ] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn.
-- [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
-- [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
-- [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
-- [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
-- [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
-- [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
-- [ ] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới.
+  - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
+- [x] **6.4** Factories: user (customer/staff/admin), api key, security event. — ✅ 2026-12-15, `feat/phase-6-test-factories`
+  - Files: `test/helpers/factories.ts`, `test/helpers/index.ts`
+  - Done: factory dùng DB thật cho user/customer/staff/admin và hàng api_keys/security_events, re-export qua `test/helpers/index.ts`, để các suite authorization/audit seed trạng thái không đi qua luồng không liên quan.
+- [x] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere. — ✅ 2026-12-15, `feat/phase-6-auth-sessions-e2e`
+  - Files: `test/auth-sessions.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): list/revoke 1 session (session khác vẫn sống), sign-out-everywhere thu hồi cả hai, session hết idle TTL bị 401, session hết absolute TTL (dù vừa active) bị 401, revoke id/session người khác trả 404, sign-out guest idempotent.
+- [x] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn. — ✅ 2026-12-15, `feat/phase-6-auth-tokens-e2e`
+  - Files: `test/auth-tokens.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET): refresh rotation cấp pair mới, reuse refresh token cũ thu hồi family (token mới cũng chết), revoke family tường minh, refresh token hết hạn bị 401, access token sai bị 401, issue token chỉ với credential đúng.
+- [x] **6.7** `test/auth-mfa.e2e-spec.ts`: enroll, verify, recovery code, lockout, route yêu cầu MFA từ chối API key. — ✅ 2026-12-15, `feat/phase-6-auth-mfa-e2e`
+  - Files: `test/auth-mfa.e2e-spec.ts`, `test/helpers/totp.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; set TOTP_ENCRYPTION_KEYS/AUTH_MFA_MAX_ATTEMPTS trong test): enroll+confirm TOTP, sign-in trả mfaRequired rồi verify TOTP mở session; recovery code dùng 1 lần rồi reuse bị 401; sai TOTP quá max attempts bị lockout; route MFA-required (/auth/mfa/replace) từ chối API key (401/403).
+- [x] **6.8** `test/auth-magic-link.e2e-spec.ts`: link đúng/sai browser, code, hết hạn, cooldown. — ✅ 2026-12-15, `feat/phase-6-auth-magic-link-e2e`
+  - Files: `test/auth-magic-link.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT_SECRET; bật code + browser binding, giới hạn 2 guesses/1 code pending): consume link trong browser yêu cầu kèm redirectTo, reuse bị 401; link/code ở browser khác bị 401 `not_this_browser` nhưng vẫn dùng được ở browser gốc; code đăng nhập rồi tiêu cả link; link/code hết hạn bị 401; quá ngưỡng pending chỉ gửi link, sai code quá ngưỡng thì khóa.
+- [x] **6.9** `test/auth-passkey.e2e-spec.ts`: đăng ký/đăng nhập với authenticator giả lập (skip nếu khó). — ✅ 2026-12-15, `feat/phase-6-auth-passkey-e2e`
+  - Files: `test/auth-passkey.e2e-spec.ts`, `test/helpers/webauthn.ts`
+  - Done: e2e DB-backed với authenticator ES256 giả lập (CBOR attestation `none`, UV/UP, sign counter): registration options → register → list → authentication options → assertion → session `/me` → remove; assertion ở browser khác bị 401 nhưng challenge vẫn dùng được ở browser gốc.
+- [x] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn. — ✅ 2026-12-15, `feat/phase-6-api-keys-e2e`
+  - Files: `test/api-keys.e2e-spec.ts`
+  - Done: e2e DB-backed: create trả secret duy nhất (DB chỉ giữ SHA-256, list không có `key`), scopes lưu/trả đúng và scope lạ bị 400, last_used_at ghi tối đa 1 lần/phút, revoke soft và chỉ chủ sở hữu (key cũ 401, revoke lại 404), key hết hạn bị 401.
+- [x] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên. — ✅ 2026-12-15, `feat/phase-6-authorization-e2e`
+  - Files: `test/authorization.e2e-spec.ts`
+  - Done: e2e DB-backed: không có session 401, customer/staff/admin đúng ma trận `/users` và `/users/:id` (403 khi bị từ chối), staff không đổi role được; đổi role trong DB có hiệu lực ngay trên session cũ (admin → customer → staff); session của account đã xoá bị 401.
+- [x] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối. — ✅ 2026-12-15, `feat/phase-6-security-e2e`
+  - Files: `test/security.e2e-spec.ts`
+  - Done: e2e cho lớp bảo vệ: header Helmet/CSP, CSRF chặn request cross-site, body >100kb bị 413, field lạ → 400 `validation.unrecognized_keys`; phần DB-backed (skip khi thiếu DB/JWT) kiểm tra forgot trả 202 như nhau cho email có/không có account, mock HIBP từ chối password breached trước khi tạo user, và lockout đăng nhập trả 429 kèm `Retry-After` (kể cả password đúng trong lúc khoá).
+- [x] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`. — ✅ 2026-12-15, `feat/phase-6-i18n-e2e`
+  - Files: `test/i18n.e2e-spec.ts`
+  - Done: mở rộng suite hiện có với nhóm fallback: locale không được hỗ trợ (`de`) trả message tiếng Anh cho validation 400, missing credentials 401 và rate limit 429; giữ nguyên các case `vi`/`pl` cũ.
+- [x] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel. — ✅ 2026-12-15, `feat/phase-6-mail-e2e`
+  - Files: `test/mail.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT): mail xác nhận theo locale của account (`vi`, `pl`) cả subject/body HTML lẫn text, thời điểm hết hạn xuất hiện ở cả hai phần, có phần plaintext và không có inline attachment hay `<img>` tracking pixel.
+- [x] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret. — ✅ 2026-12-15, `feat/phase-6-audit-e2e`
+  - Files: `test/audit.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT): sign-in thất bại/thành công ghi theo thứ tự, sign-out + tạo/thu hồi API key ghi đúng type, đổi password ghi event nhưng không lưu password; metadata có password/token/api_key bị thay bằng `[redacted]` trước khi lưu.
+- [x] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes. — ✅ 2026-12-15, `feat/phase-6-openapi-e2e`
+  - Files: `test/openapi.e2e-spec.ts`, `test/__snapshots__/openapi.e2e-spec.ts.snap`, `test/helpers/app.factory.ts`
+  - Done: e2e qua HTTP thực: hai document Scalar/JSON được serve, `openapi: 3.1.0`, scheme cookie + bearer và snapshot phần không đổi (info, security, `ApiError`/`ApiErrorDetail`); app factory có tuỳ chọn `setupOpenApi` để dựng app như `main.ts`. Phần DB-gated (khi có Postgres/JWT) kiểm tra route auth/users được tài liệu hoá và mọi response lỗi đều `$ref` tới `ApiError`.
+- [x] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới. — ✅ 2026-12-15, `feat/phase-6-readme`
+  - Files: `README.md`
+  - Done: số test/coverage theo lần chạy mới (1113 unit, 42 e2e chạy + 96 skip, 100% stmts/lines/functions và 91.66% branches); thêm mục “E2E tests” với env tối thiểu (`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `TOTP_ENCRYPTION_KEYS`), bảng các suite và cách CI bật service; bổ sung biến password/breach, brute force, retention audit; sửa default `I18N_SUPPORTED_LOCALES` thành `en,vi,pl`.
 
 **Gate Phase 6**: `npm run test:e2e` chạy thật trên CI, không skip; thời gian job ≤ 10 phút.
 
