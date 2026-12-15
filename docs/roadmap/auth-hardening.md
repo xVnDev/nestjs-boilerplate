@@ -313,8 +313,9 @@
 
 ## Phase 6 — E2E + CI (3–5 ngày, chạy song song từ sau Phase 1)
 
-- [ ] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`.
+- [x] **6.1** CI: thêm service `postgres:18` + `redis:7` cho job `verify`, env `DATABASE_*`, `REDIS_URL`, `JWT_SECRET`. — ✅ 2026-12-15, `feat/phase-6-ci-services`
   - Files: `.github/workflows/ci.yml`
+  - Done: job `verify` có service `postgres:18` và `redis:7` (healthcheck), env `DATABASE_ENABLED`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (≥32 ký tự) nên các e2e suite có điều kiện bật lên trên CI.
 - [x] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên. — ✅ 2026-12-15, `feat/phase-6-ci-migrations`
   - Files: `.github/workflows/ci.yml`
   - Done: job `verify` chạy `npm run migration:run` trước `npm run test:e2e` để schema thực được áp dụng trên Postgres service; bước cache npm (`actions/setup-node` cache) giữ nguyên.
