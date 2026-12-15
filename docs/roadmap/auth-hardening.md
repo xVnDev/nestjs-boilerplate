@@ -343,7 +343,9 @@
 - [x] **6.10** `test/api-keys.e2e-spec.ts`: tạo (secret chỉ hiện 1 lần), list, revoke, scopes, last used, hết hạn. — ✅ 2026-12-15, `feat/phase-6-api-keys-e2e`
   - Files: `test/api-keys.e2e-spec.ts`
   - Done: e2e DB-backed: create trả secret duy nhất (DB chỉ giữ SHA-256, list không có `key`), scopes lưu/trả đúng và scope lạ bị 400, last_used_at ghi tối đa 1 lần/phút, revoke soft và chỉ chủ sở hữu (key cũ 401, revoke lại 404), key hết hạn bị 401.
-- [ ] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên.
+- [x] **6.11** `test/authorization.e2e-spec.ts`: matrix customer/staff/admin, 401 vs 403, user đã xoá, role hạ giữa phiên. — ✅ 2026-12-15, `feat/phase-6-authorization-e2e`
+  - Files: `test/authorization.e2e-spec.ts`
+  - Done: e2e DB-backed: không có session 401, customer/staff/admin đúng ma trận `/users` và `/users/:id` (403 khi bị từ chối), staff không đổi role được; đổi role trong DB có hiệu lực ngay trên session cũ (admin → customer → staff); session của account đã xoá bị 401.
 - [ ] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối.
 - [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
 - [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
