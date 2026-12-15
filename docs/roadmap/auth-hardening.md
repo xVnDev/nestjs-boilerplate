@@ -318,8 +318,9 @@
 - [x] **6.2** CI: chạy `npm run migration:run` trước `npm run test:e2e`; cache npm giữ nguyên. — ✅ 2026-12-15, `feat/phase-6-ci-migrations`
   - Files: `.github/workflows/ci.yml`
   - Done: job `verify` chạy `npm run migration:run` trước `npm run test:e2e` để schema thực được áp dụng trên Postgres service; bước cache npm (`actions/setup-node` cache) giữ nguyên.
-- [ ] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper.
+- [x] **6.3** Test helpers: app factory, mailbox, DB truncate, header i18n, cookie helper. — ✅ 2026-12-15, `feat/phase-6-test-helpers`
   - Files: `test/helpers/*.ts`
+  - Done: `app.factory.ts` boot app thật (in-memory mail, PasswordHasher logN 10, cache riêng) + `runMigrations` + `resetTestState` (`TRUNCATE users CASCADE` + clear mailbox/cache) + `isDbE2eEnabled`; `http.ts` có `testEmail`, `cookieOf`, `withCookie/withBearer`, `waitForMail`; `auth.ts` có factory `signUp/signIn/issueTokens/grantRoles` và helper lấy token verify/reset; `index.ts` re-export; giữ `mail-i18n.ts`.
 - [ ] **6.4** Factories: user (customer/staff/admin), api key, security event.
 - [ ] **6.5** `test/auth-sessions.e2e-spec.ts`: idle TTL, absolute TTL, revoke 1 session, sign-out-everywhere.
 - [ ] **6.6** `test/auth-tokens.e2e-spec.ts`: rotation, reuse detection, revoke, token hết hạn.
