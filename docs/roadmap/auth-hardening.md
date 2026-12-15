@@ -349,7 +349,9 @@
 - [x] **6.12** `test/security.e2e-spec.ts`: headers, CSRF, enumeration parity, breach reject (mock HIBP), lockout + `Retry-After`, body quá lớn, field lạ bị từ chối. — ✅ 2026-12-15, `feat/phase-6-security-e2e`
   - Files: `test/security.e2e-spec.ts`
   - Done: e2e cho lớp bảo vệ: header Helmet/CSP, CSRF chặn request cross-site, body >100kb bị 413, field lạ → 400 `validation.unrecognized_keys`; phần DB-backed (skip khi thiếu DB/JWT) kiểm tra forgot trả 202 như nhau cho email có/không có account, mock HIBP từ chối password breached trước khi tạo user, và lockout đăng nhập trả 429 kèm `Retry-After` (kể cả password đúng trong lúc khoá).
-- [ ] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`.
+- [x] **6.13** `test/i18n.e2e-spec.ts`: validation/401/429 với `vi`, `pl`, fallback `en`. — ✅ 2026-12-15, `feat/phase-6-i18n-e2e`
+  - Files: `test/i18n.e2e-spec.ts`
+  - Done: mở rộng suite hiện có với nhóm fallback: locale không được hỗ trợ (`de`) trả message tiếng Anh cho validation 400, missing credentials 401 và rate limit 429; giữ nguyên các case `vi`/`pl` cũ.
 - [ ] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel.
 - [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
 - [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
