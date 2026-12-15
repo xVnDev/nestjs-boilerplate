@@ -358,7 +358,9 @@
 - [x] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret. — ✅ 2026-12-15, `feat/phase-6-audit-e2e`
   - Files: `test/audit.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT): sign-in thất bại/thành công ghi theo thứ tự, sign-out + tạo/thu hồi API key ghi đúng type, đổi password ghi event nhưng không lưu password; metadata có password/token/api_key bị thay bằng `[redacted]` trước khi lưu.
-- [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
+- [x] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes. — ✅ 2026-12-15, `feat/phase-6-openapi-e2e`
+  - Files: `test/openapi.e2e-spec.ts`, `test/__snapshots__/openapi.e2e-spec.ts.snap`, `test/helpers/app.factory.ts`
+  - Done: e2e qua HTTP thực: hai document Scalar/JSON được serve, `openapi: 3.1.0`, scheme cookie + bearer và snapshot phần không đổi (info, security, `ApiError`/`ApiErrorDetail`); app factory có tuỳ chọn `setupOpenApi` để dựng app như `main.ts`. Phần DB-gated (khi có Postgres/JWT) kiểm tra route auth/users được tài liệu hoá và mọi response lỗi đều `$ref` tới `ApiError`.
 - [ ] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới.
 
 **Gate Phase 6**: `npm run test:e2e` chạy thật trên CI, không skip; thời gian job ≤ 10 phút.
