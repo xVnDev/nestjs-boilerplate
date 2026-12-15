@@ -27,14 +27,16 @@ const make = () => {
   const sessions = { revokeAll: vi.fn(), list: vi.fn() };
   const tokens = { revokeAll: vi.fn() };
   const events = { emit: vi.fn() };
+  const users = { findById: vi.fn() };
   const controller = new MfaController(
     mfa as any,
     signInService as any,
     sessions as any,
     tokens as any,
     events as unknown as EventEmitter2,
+    users as any,
   );
-  return { controller, mfa, signInService, sessions, tokens, events };
+  return { controller, mfa, signInService, sessions, tokens, events, users };
 };
 
 describe('MfaController', () => {
@@ -158,6 +160,26 @@ describe('MfaController', () => {
         type: SecurityEventType.mfaVerified,
         userId: 'u1',
         metadata: { method: 'totp' },
+      }),
+    );
+  });
+
+  it('loads the user when a pending session verifies on a public route', async () => {
+    const { controller, signInService, users, events } = make();
+    users.findById.mockResolvedValue(user);
+    signInService.completeMfa.mockResolvedValue({
+      session: { id: 's1', userId: 'u1' },
+    });
+
+    await expect(
+      controller.verify(null, { code: '123456' } as any, request),
+    ).resolves.toEqual({ user });
+    expect(users.findById).toHaveBeenCalledWith('u1');
+    expect(events.emit).toHaveBeenCalledWith(
+      SECURITY_EVENT,
+      expect.objectContaining({
+        type: SecurityEventType.mfaVerified,
+        userId: 'u1',
       }),
     );
   });

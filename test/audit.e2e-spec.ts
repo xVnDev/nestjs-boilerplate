@@ -41,17 +41,23 @@ describe.skipIf(!enabled)('Security audit trail (e2e)', () => {
     await resetTestState(ctx);
   });
 
-  /** The listener writes asynchronously, so poll until the rows appear. */
+  /**
+   * The listener writes asynchronously, so poll until the rows appear. Pass a
+   * user id for events attributed to an account; leave it out for public
+   * routes, whose events carry no user id.
+   */
   async function waitForEvents(
-    userId: string,
+    userId: string | undefined,
     count: number,
   ): Promise<AuditRow[]> {
     const deadline = Date.now() + 5_000;
 
     while (Date.now() < deadline) {
       const rows = await ctx.dataSource.query<AuditRow[]>(
-        'SELECT id, user_id, type, ip, metadata FROM security_events WHERE user_id = $1 ORDER BY created_at ASC, id ASC',
-        [userId],
+        userId
+          ? 'SELECT id, user_id, type, ip, metadata FROM security_events WHERE user_id = $1 ORDER BY created_at ASC, id ASC'
+          : 'SELECT id, user_id, type, ip, metadata FROM security_events ORDER BY created_at ASC, id ASC',
+        userId ? [userId] : [],
       );
 
       if (rows.length >= count) {
@@ -73,15 +79,20 @@ describe.skipIf(!enabled)('Security audit trail (e2e)', () => {
       .expect(401);
     await signIn(ctx, customer.email);
 
-    const rows = await waitForEvents(customer.user.id, 2);
+    const rows = await waitForEvents(undefined, 2);
     expect(rows.map((row) => row.type)).toEqual([
       SecurityEventType.signInFailed,
       SecurityEventType.signInSucceeded,
     ]);
+    // A failed sign-in has no authenticated user; the address is in metadata.
     expect(rows[0]).toMatchObject({
-      user_id: customer.user.id,
-      metadata: expect.objectContaining({ reason: 'invalid_credentials' }),
+      user_id: null,
+      metadata: expect.objectContaining({
+        email: customer.email,
+        reason: 'invalid_credentials',
+      }),
     });
+    expect(rows[1]).toMatchObject({ user_id: customer.user.id });
   });
 
   it('records sign-out, API-key creation and revocation', async () => {
@@ -103,12 +114,16 @@ describe.skipIf(!enabled)('Security audit trail (e2e)', () => {
       .set('Cookie', customer.cookie)
       .expect(204);
 
-    const rows = await waitForEvents(customer.user.id, 3);
+    const rows = await waitForEvents(undefined, 3);
     expect(rows.map((row) => row.type)).toEqual([
       SecurityEventType.apiKeyCreated,
       SecurityEventType.apiKeyRevoked,
       SecurityEventType.signOut,
     ]);
+    expect(rows[0]).toMatchObject({ user_id: customer.user.id });
+    expect(rows[1]).toMatchObject({ user_id: customer.user.id });
+    // Sign-out is deliberately public, so its event has no account either.
+    expect(rows[2]).toMatchObject({ user_id: null });
     expect(JSON.stringify(rows)).not.toContain(key);
   });
 

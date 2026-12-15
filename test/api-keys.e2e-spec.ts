@@ -11,8 +11,9 @@ import { createApiKeyRow, createCustomer } from './helpers/factories.js';
 import { http } from './helpers/http.js';
 
 const enabled = isDbE2eEnabled();
+// The authentication package stores key hashes as base64url SHA-256.
 const hashOf = (key: string): string =>
-  createHash('sha256').update(key).digest('hex');
+  createHash('sha256').update(key).digest('base64url');
 
 describe.skipIf(!enabled)('API keys (e2e)', () => {
   let ctx: TestAppContext;

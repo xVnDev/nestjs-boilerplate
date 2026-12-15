@@ -356,13 +356,19 @@ describe.skipIf(!enabled)('Authentication and authorization (e2e)', () => {
     it('answers 429 once the account has spent its sign-in attempts', async () => {
       const address = email('throttle');
 
-      for (let attempt = 0; attempt < 5; attempt += 1) {
+      // The fifth failure locks the account; the four before it still 401.
+      for (let attempt = 0; attempt < 4; attempt += 1) {
         await request(http())
           .post('/auth/token')
           .send({ email: address, password: 'the wrong password' })
           .expect(401);
       }
+      await request(http())
+        .post('/auth/token')
+        .send({ email: address, password: 'the wrong password' })
+        .expect(429);
 
+      // Even the right password is refused while the account is locked out.
       const response = await request(http())
         .post('/auth/token')
         .send({ email: address, password: PASSWORD })

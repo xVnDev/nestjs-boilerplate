@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { AuthenticationError } from '@nestjs/authentication';
+import { AuthenticationError, Public } from '@nestjs/authentication';
 import type { CanActivate, INestApplication } from '@nestjs/common';
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
@@ -35,17 +35,20 @@ class MissingCredentialsGuard implements CanActivate {
 /** Routes that exist only for these tests, so the global layers run. */
 @Controller('i18n-probe')
 class ProbeController {
+  @Public()
   @Post()
   create(@Body() body: ProbeDto): ProbeDto {
     return body;
   }
 
+  @Public()
   @Get('guarded')
   @UseGuards(MissingCredentialsGuard)
   guarded(): { ok: boolean } {
     return { ok: true };
   }
 
+  @Public()
   @Get('limited')
   @Throttle({ default: { limit: 1, ttl: minutes(1) } })
   limited(): { ok: boolean } {

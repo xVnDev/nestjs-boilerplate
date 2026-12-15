@@ -885,20 +885,20 @@ export class TypeOrmAuthenticationStore
     // deterministic for the contract's window.
     await this.dataSource.query(
       `INSERT INTO mfa_failures (user_id, failed_at)
-       VALUES ($1, $2)`,
+       VALUES ($1, to_timestamp($2::bigint / 1000.0))`,
       [userId, String(now)],
     );
 
     const rows = await this.dataSource.query<CountRow[]>(
       `SELECT COUNT(*)::text AS count
          FROM mfa_failures
-        WHERE user_id = $1 AND failed_at > $2`,
+        WHERE user_id = $1 AND failed_at > to_timestamp($2::bigint / 1000.0)`,
       [userId, String(now - windowMs)],
     );
 
     // Opportunistic cleanup of stale rows for this user.
     await this.dataSource.query(
-      `DELETE FROM mfa_failures WHERE user_id = $1 AND failed_at <= $2`,
+      `DELETE FROM mfa_failures WHERE user_id = $1 AND failed_at <= to_timestamp($2::bigint / 1000.0)`,
       [userId, String(now - windowMs)],
     );
 
@@ -913,7 +913,7 @@ export class TypeOrmAuthenticationStore
     const rows = await this.dataSource.query<CountRow[]>(
       `SELECT COUNT(*)::text AS count
          FROM mfa_failures
-        WHERE user_id = $1 AND failed_at > $2`,
+        WHERE user_id = $1 AND failed_at > to_timestamp($2::bigint / 1000.0)`,
       [userId, String(now - windowMs)],
     );
 

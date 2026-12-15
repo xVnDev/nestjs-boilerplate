@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { PasswordHasher } from '@nestjs/authentication';
+import { PasswordHasher, Public } from '@nestjs/authentication';
 import type { INestApplication } from '@nestjs/common';
 import { Body, Controller, Post } from '@nestjs/common';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
@@ -38,6 +38,7 @@ class ProbeDto extends createZodDto(
 
 @Controller('security-probe')
 class ProbeController {
+  @Public()
   @Post()
   create(@Body() body: ProbeDto): ProbeDto {
     return body;
@@ -213,7 +214,7 @@ describe('Security layers (e2e)', () => {
 
       expect(response.body).toMatchObject({
         errorCode: 'password_breached',
-        errors: [{ field: 'password', code: 'auth.password.breached' }],
+        details: [{ field: 'password', code: 'auth.password.breached' }],
       });
       expect(
         await ctx.dataSource?.query('SELECT id FROM users WHERE email = $1', [

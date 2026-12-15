@@ -547,6 +547,7 @@ export class AuthController {
    * sessions. The session this request used stays live, so the browser that
    * changed the password does not have to sign in again.
    */
+  @Can.Anyone()
   @Post('password/change')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 10, ttl: minutes(15) } })

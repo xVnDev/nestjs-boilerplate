@@ -37,9 +37,12 @@ describe.skipIf(!enabled)('Auth MFA (e2e)', () => {
     await resetTestState(ctx);
   });
 
-  async function enrollAndConfirm(
-    cookie: string,
-  ): Promise<{ secret: string; recoveryCodes: string[] }> {
+  async function enrollAndConfirm(cookie: string): Promise<{
+    secret: string;
+    recoveryCodes: string[];
+    // Confirming rotates the session, so callers need the new cookie.
+    cookie: string;
+  }> {
     const enrolled = await request(http(ctx.app))
       .post('/auth/mfa/enroll')
       .set('Cookie', cookie)
@@ -50,7 +53,11 @@ describe.skipIf(!enabled)('Auth MFA (e2e)', () => {
       .set('Cookie', cookie)
       .send({ code: totp(secret) })
       .expect(200);
-    return { secret, recoveryCodes: confirmed.body.recoveryCodes as string[] };
+    return {
+      secret,
+      recoveryCodes: confirmed.body.recoveryCodes as string[],
+      cookie: cookieOf(confirmed),
+    };
   }
 
   it('enrolls, confirms, requires MFA on sign-in, and verifies with TOTP', async () => {
@@ -66,20 +73,24 @@ describe.skipIf(!enabled)('Auth MFA (e2e)', () => {
       .send({ email: address, password: DEFAULT_PASSWORD })
       .expect(200);
     expect(signIn.body.mfaRequired).toBe(true);
-    expect(signIn.body.user).toBeUndefined();
+    // The password was right, so the account is returned even though the
+    // session is still pending the second factor.
+    expect(signIn.body.user.email).toBe(address);
 
     const pendingCookie = cookieOf(signIn);
+    // Each TOTP step works once, so use the next step already accepted by the
+    // verifier's ±30s window instead of the code spent during confirmation.
     const verify = await request(http(ctx.app))
       .post('/auth/mfa/verify')
       .set('Cookie', pendingCookie)
-      .send({ code: totp(secret) })
+      .send({ code: totp(secret, Date.now() + 30_000) })
       .expect(200);
     expect(verify.body.user.email).toBe(address);
 
-    // The verified session is usable.
+    // Verification rotates the session, so the new cookie is the usable one.
     await request(http(ctx.app))
       .get('/me')
-      .set('Cookie', pendingCookie)
+      .set('Cookie', cookieOf(verify))
       .expect(200);
   });
 
@@ -152,13 +163,13 @@ describe.skipIf(!enabled)('Auth MFA (e2e)', () => {
       .expect(201);
     const apiKey = created.body.key as string;
 
-    // Enroll + confirm MFA.
-    const { secret } = await enrollAndConfirm(cookie);
+    // Enroll + confirm MFA. The confirmation rotates the browser session.
+    const { secret, cookie: verifiedCookie } = await enrollAndConfirm(cookie);
 
     // Sanity: session owner can call the MFA-required route.
     await request(http(ctx.app))
       .post('/auth/mfa/replace')
-      .set('Cookie', cookie)
+      .set('Cookie', verifiedCookie)
       .send()
       .expect(201);
 
