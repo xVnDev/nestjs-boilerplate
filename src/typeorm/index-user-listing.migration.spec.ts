@@ -29,4 +29,18 @@ describe('IndexUserListing1796880811000', () => {
 
     expect(query).toHaveBeenCalledWith(`DROP INDEX "users_created_at_id_idx"`);
   });
+
+  it('creates and drops the same index in one up/down cycle', async () => {
+    const query = vi.fn().mockResolvedValue(undefined);
+    const migration = new IndexUserListing1796880811000();
+    const runner = { query } as unknown as QueryRunner;
+
+    await migration.up(runner);
+    await migration.down(runner);
+
+    expect(query.mock.calls.map(([sql]) => sql)).toEqual([
+      `CREATE INDEX "users_created_at_id_idx" ON "users" ("created_at", "id")`,
+      `DROP INDEX "users_created_at_id_idx"`,
+    ]);
+  });
 });

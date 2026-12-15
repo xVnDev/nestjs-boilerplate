@@ -148,6 +148,55 @@ Every route documents this body on the error statuses it can answer. The text be
 | `npm run migration:show`   | List applied and pending migrations           |
 | `npm run deploy`           | Deploy with NestJS Mau                        |
 
+### E2E tests
+
+`npm run test:e2e` runs every `test/*.e2e-spec.ts` with Vitest. The suites that
+need PostgreSQL or a JWT signing key are gated by
+`describe.skipIf(!isDbE2eEnabled())`; they are skipped when the app has no
+database. The rest - app, CORS, CSRF, rate limiting, request id, validation,
+localized errors and the served OpenAPI documents - run anywhere.
+
+To run the database-backed suites locally, start PostgreSQL and Redis, then set
+at least these values in `.env` (or export them):
+
+```dotenv
+DATABASE_ENABLED=true
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/nestjs_boilerplate
+REDIS_URL=redis://127.0.0.1:6379
+JWT_SECRET=<at least 32 bytes>
+TOTP_ENCRYPTION_KEYS=<32+ character key>   # optional: MFA suites set a test key if absent
+```
+
+Then apply the migrations and run the suite:
+
+```bash
+npm run migration:run
+npm run test:e2e
+```
+
+`test/helpers/app.factory.ts` boots the real `AppModule` with an in-memory mail
+transport, a cheaper password hasher and an isolated cache, then applies the
+migrations. `resetTestState()` truncates user-owned rows and clears the mailbox
+and cache between tests, so the suites can share one database.
+
+| Suite                                | What it covers                                                     |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `auth-sessions`                      | Idle and absolute TTL, single revoke, sign out everywhere          |
+| `auth-tokens`                        | Rotation, reuse detection, revoke, expired tokens                  |
+| `auth-mfa` / `auth-passkey`          | TOTP, recovery codes, MFA lockout; WebAuthn with a virtual key     |
+| `auth-magic-link`                    | Link and code expiry, browser binding, cooldown and guess limits   |
+| `auth` / `api-keys`                  | Core auth flows; key scopes, last use, revoke and expiry           |
+| `authorization`                      | Customer/staff/admin matrix, 401 vs 403, deleted user, role change |
+| `security`                           | Headers, CSRF, body size, unknown fields, breach, lockout          |
+| `i18n` / `mail`                      | Localized errors; localized verification mail and its parts        |
+| `audit`                              | `security_events` rows and secret redaction                        |
+| `openapi`                            | Served references, error envelope, security schemes, schema        |
+| `migrations` / `auth-store-contract` | Migration up/down and the storage contract                         |
+
+CI starts `postgres:18` and `redis:7` service containers, supplies the same
+environment with a fixed test-only `JWT_SECRET`, runs `npm run migration:run`
+before `npm run test:e2e`, and therefore executes every suite without skips.
+
 ## Project structure
 
 ```text
@@ -161,7 +210,10 @@ src/
     authorization/
     users/      accounts, roles, policies, repository
   typeorm/      data source and migrations
-test/           e2e suites for app, auth, CORS, CSRF, and rate limiting
+test/           e2e suites for app, auth (sessions, tokens, MFA, magic links,
+                passkeys, API keys), authorization, security, i18n, mail,
+                audit, OpenAPI, migrations, CORS, CSRF and rate limiting;
+                helpers/ boots the app and seeds users, keys and events
 ```
 
 Placeholders under `src/common` and `src/modules` show where new decorators, guards, pipes, filters, and domain modules belong.
@@ -298,6 +350,35 @@ The auth routes carry their own rate limits next to the app-wide throttler: sign
 
 `app.useSecurityHeaders()` in `src/main.ts` applies the Helmet defaults Nest ships with a stricter framing policy and a CSP relaxed only for the Scalar reference. CORS, CSRF, and rate limiting are configured separately, and all secrets in configuration are validated at boot.
 
+### Password policy and breach check
+
+New passwords are checked against the Have I Been Pwned range API before they
+are hashed. Only the first five characters of the SHA-1 digest leave the app,
+and the result is cached by prefix, so a lookup never reveals a password.
+
+- `AUTH_PASSWORD_MIN_LENGTH` (default `12`) and `AUTH_PASSWORD_MAX_LENGTH` (default `128`): accepted length range; the minimum cannot be set below 8.
+- `AUTH_PASSWORD_BREACH_CHECK` (default `true`): turns the lookup on.
+- `AUTH_PASSWORD_BREACH_FAIL_OPEN` (default `true`): a failed or slow lookup lets the password through. Set `false` to reject it with `503` instead.
+- `AUTH_PASSWORD_BREACH_CACHE_TTL_MS` (default `86400000`) and `AUTH_PASSWORD_BREACH_TIMEOUT_MS` (default `2000`): cache lifetime and request timeout.
+- A breached password answers `400` with `errorCode: password_breached`; the account is not created or changed.
+
+### Brute-force protection
+
+Sign-in, token issuance, sign-up and password-reset requests count failures in
+a sliding window keyed by account and client IP. A failure below the limit
+answers `401` with a `Retry-After` header; reaching the limit answers `429`
+with `errorCode: too_many_login_attempts`, even when the password is correct.
+A successful sign-in clears the counter, and Redis errors fail open.
+
+- `AUTH_LOGIN_MAX_ATTEMPTS` (default `5`) and `AUTH_LOGIN_WINDOW` (default `15m`): failures tolerated per account and address.
+- `AUTH_LOGIN_LOCKOUT_TTL` (default `15m`): how long a blocked key stays blocked.
+- `AUTH_LOGIN_BACKOFF_BASE_MS` (default `500`): first wait after a failure, doubled on each further one.
+- `AUTH_LOGIN_STUFFING_MAX_ACCOUNTS` (default `10`) and `AUTH_LOGIN_STUFFING_WINDOW` (default `1h`): distinct accounts from one IP before that address is blocked.
+
+The `security_events` table records these events with credentials replaced by
+`[redacted]`. `AUTH_SECURITY_EVENTS_RETENTION_DAYS` (default `90`) sets how long
+rows are kept; a nightly job deletes older ones.
+
 ### CORS
 
 Cross-origin requests are answered by `app.enableCors()` in `src/main.ts`, with the options from `src/config/cors.config.ts`, loaded in `src/app.module.ts`:
@@ -430,7 +511,7 @@ Outbound HTTP goes through `@nestjs/http-client`, built on the Node.js `fetch` A
 Translations are JSON files under `src/i18n/<locale>/`, named after their namespace: `src/i18n/en/common.json` holds the `common.*` keys. `nest-cli.json` copies them into `dist/i18n` on build, and they reload when edited outside production.
 
 - `I18N_DEFAULT_LOCALE` (default `en`): used when no resolver matches, and outside a request such as a cron job or a queue consumer.
-- `I18N_SUPPORTED_LOCALES` (default `en,pl`): comma-separated locale tags the app answers in. Regions resolve to their base language, so `pl-PL` becomes `pl`.
+- `I18N_SUPPORTED_LOCALES` (default `en,vi,pl`): comma-separated locale tags the app answers in. Regions resolve to their base language, so `pl-PL` becomes `pl`; an unsupported locale falls back to `I18N_DEFAULT_LOCALE`.
 - The locale is resolved per request, in order, from the `?lang` query parameter, the `x-lang` header and `Accept-Language`.
 - `missingKey` is `throw` outside production, so a missing translation fails the request and the tests, and `fallback` in production, where a missing key is served from the default locale with a warning.
 
@@ -529,9 +610,9 @@ Live dashboards:
 - **Quality gate and coverage:** [SonarQube Cloud](https://sonarcloud.io/dashboard?id=xVnDev_nestjs-boilerplate)
 - **Dependency updates:** [Dependabot](https://github.com/xVnDev/nestjs-boilerplate/security/dependabot)
 
-The latest local run has **583 unit tests** and **24 e2e tests** passing with no failures; the **37 storage-contract e2e tests** are skipped unless PostgreSQL is configured. Coverage is **100% lines and functions** and **90.9% branches**, against thresholds of 100% statements, 100% lines, 100% functions, and 80% branches in `vitest.config.ts`. The latest SonarQube Cloud analysis reports a passing quality gate with **0 bugs, 0 vulnerabilities, and 0 code smells**.
+The latest local run has **1113 unit tests** passing and **42 e2e tests** passing with **96 e2e tests skipped** because they need PostgreSQL, Redis and a JWT secret; CI enables those services and runs all of them. Coverage is **100% statements, lines and functions** and **91.66% branches**, against thresholds of 100% statements, 100% lines, 100% functions and 80% branches in `vitest.config.ts`. The latest SonarQube Cloud analysis reports a passing quality gate with **0 bugs, 0 vulnerabilities, and 0 code smells**.
 
-`test/migrations.e2e-spec.ts` also needs PostgreSQL. It applies every migration to an empty schema and to rows written before the Phase 5 fields, checks the backfill and the new index, then reverts each one; it is skipped, like the storage contract, when `DATABASE_ENABLED` is off.
+`test/migrations.e2e-spec.ts` applies every migration to an empty schema and to rows written before the Phase 5 fields, checks the backfill and the new index, then reverts each one. It and `test/auth-store-contract.e2e-spec.ts` need PostgreSQL and are skipped when `DATABASE_ENABLED` is off, as are the other database-backed suites listed above.
 
 Run the same checks before opening a pull request:
 

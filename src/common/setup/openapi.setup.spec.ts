@@ -6,6 +6,7 @@ import {
   SignInService,
   TokenService,
 } from '@nestjs/authentication';
+import { ConfigService } from '@nestjs/config';
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -14,7 +15,6 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
 import { z } from 'zod';
-import { AppModule } from '../../app.module.js';
 import { openApiResponseExamples } from '../../common/openapi/examples.js';
 import { adminOpenApiDocument } from '../../config/index.js';
 import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
@@ -102,6 +102,7 @@ class ZodAppModule {}
     { provide: UsersRepository, useValue: {} },
     { provide: EventEmitter2, useValue: {} },
     { provide: I18nContext, useValue: {} },
+    { provide: ConfigService, useValue: { getOrThrow: () => 'api' } },
   ],
 })
 class DocumentedControllersModule {}
@@ -222,7 +223,7 @@ describe('setupOpenApi', () => {
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [DocumentedControllersModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();

@@ -106,6 +106,25 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund --ignore-scripts
 
+      # Compliance evidence: a CycloneDX SBOM of the locked dependency graph.
+      # The license gate already runs in Dependency review above, so this only
+      # publishes the inventory used for supply-chain review/audits. The file
+      # is generated, so .prettierignore excludes it from the format check.
+      - name: Generate CycloneDX SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm sbom --sbom-format cyclonedx --sbom-type application > sbom.cdx.json
+          node -e "const s = require('./sbom.cdx.json'); if (s.bomFormat !== 'CycloneDX') { throw new Error('Invalid CycloneDX SBOM'); }"
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
       # Advisory only: the lockfile already has known issues, so this must not
       # block a PR. Dependency review above is the blocking check.
       - name: Audit dependencies
@@ -180,6 +199,36 @@ jobs:
       # Publishes the JUnit report as a check run, whose annotations mark the
       # failing lines directly in the pull request.
       checks: write
+    env:
+      DATABASE_ENABLED: 'true'
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nestjs_boilerplate
+      REDIS_URL: redis://127.0.0.1:6379
+      # 32+ characters: the e2e suites enable themselves only when a real
+      # secret is present, and the access tokens are signed with it.
+      JWT_SECRET: ci-e2e-secret-not-for-production-use-32
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nestjs_boilerplate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d nestjs_boilerplate"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     strategy:
       fail-fast: false
       matrix:
@@ -214,6 +263,9 @@ jobs:
       - name: Unit tests with coverage
         if: ${{ matrix.coverage }}
         run: npm run test:cov
+
+      - name: Run migrations
+        run: npm run migration:run
 
       - name: E2E tests
         run: npm run test:e2e
