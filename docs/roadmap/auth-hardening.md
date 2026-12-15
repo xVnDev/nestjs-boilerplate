@@ -380,7 +380,7 @@
 - [x] **7.7** CI job SBOM (`npm sbom --sbom-format cyclonedx`) + artifact; thêm license check nếu thiếu. — ✅ 2026-12-15, `feat/phase-7-ci-sbom` (license gate đã có trong dependency-review)
 - [x] **7.8** Cập nhật `SECURITY.md`: kênh disclosure, SLA, phạm vi, phiên bản hỗ trợ. — ✅ 2026-12-15, `feat/phase-7-security-md`
 - [x] **7.9** Threat model STRIDE cho auth (sign-in, reset, MFA, API key, OIDC, passkey) + biện pháp tương ứng. — ✅ 2026-12-15, `feat/phase-7-stride-threat-model`
-- [ ] **7.10** Ghi chú PDPD (Nghị định 13/2023/NĐ-CP): dữ liệu cá nhân nào lưu, mục đích, thời hạn, cơ chế đồng ý/xoá.
+- [x] **7.10** Ghi chú PDPD (Nghị định 13/2023/NĐ-CP): dữ liệu cá nhân nào lưu, mục đích, thời hạn, cơ chế đồng ý/xoá. — ✅ 2026-12-15, `feat/phase-7-pdpd-note`
 - [ ] **7.11** `docs/compliance/evidence-index.md`: liên kết file/CI/job cho từng control; rà lại toàn bộ lần cuối.
 
 **Gate Phase 7**: mỗi control có evidence trỏ tới file/CI thật, không chỉ mô tả.
