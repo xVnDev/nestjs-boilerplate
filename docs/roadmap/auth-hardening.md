@@ -355,7 +355,9 @@
 - [x] **6.14** `test/mail.e2e-spec.ts`: locale, expiry, plaintext, không tracking pixel. — ✅ 2026-12-15, `feat/phase-6-mail-e2e`
   - Files: `test/mail.e2e-spec.ts`
   - Done: e2e DB-backed (skip khi thiếu DB/JWT): mail xác nhận theo locale của account (`vi`, `pl`) cả subject/body HTML lẫn text, thời điểm hết hạn xuất hiện ở cả hai phần, có phần plaintext và không có inline attachment hay `<img>` tracking pixel.
-- [ ] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret.
+- [x] **6.15** `test/audit.e2e-spec.ts`: mỗi luồng ghi đúng `security_events`, không chứa secret. — ✅ 2026-12-15, `feat/phase-6-audit-e2e`
+  - Files: `test/audit.e2e-spec.ts`
+  - Done: e2e DB-backed (skip khi thiếu DB/JWT): sign-in thất bại/thành công ghi theo thứ tự, sign-out + tạo/thu hồi API key ghi đúng type, đổi password ghi event nhưng không lưu password; metadata có password/token/api_key bị thay bằng `[redacted]` trước khi lưu.
 - [ ] **6.16** `test/openapi.e2e-spec.ts`: snapshot schema + `ApiErrorDto` + security schemes.
 - [ ] **6.17** Cập nhật README: số test, cách chạy e2e có DB, biến môi trường mới.
 
