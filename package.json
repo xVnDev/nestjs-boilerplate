@@ -68,7 +68,7 @@
     "@scalar/nestjs-api-reference": "^1.2.48",
     "bullmq": "^6.7.14",
     "cache-manager": "^7.2.9",
-    "ioredis": "^6.1.1",
+    "ioredis": "^6.2.0",
     "keyv": "^5.6.0",
     "nestjs-zod": "^5.6.0",
     "pg": "^8.23.1",
