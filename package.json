@@ -58,7 +58,7 @@
     "@nestjs/http-client": "^1.0.0",
     "@nestjs/i18n": "^1.0.0",
     "@nestjs/mail": "^1.0.0",
-    "@nestjs/observe": "^0.3.0",
+    "@nestjs/observe": "^0.3.31",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/schedule": "^12.0.4",
     "@nestjs/storage": "^1.0.0",
