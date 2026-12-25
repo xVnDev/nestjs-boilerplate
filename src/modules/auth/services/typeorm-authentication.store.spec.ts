@@ -6,8 +6,12 @@ const createStore = (maxPendingEmailTokens?: number) => {
   // A SELECT answers its rows; a DELETE or UPDATE with RETURNING answers
   // `[rows, rowCount]`, so the tests of those say so.
   const query = vi.fn().mockResolvedValue([]);
+  const transaction = vi.fn(
+    async (run: (manager: { query: typeof query }) => unknown) =>
+      run({ query }),
+  );
   const registerSource = vi.fn();
-  const dataSource = { query } as unknown as DataSource;
+  const dataSource = { query, transaction } as unknown as DataSource;
   const storage = { registerSource } as unknown as AuthenticationStorage;
   const store = new TypeOrmAuthenticationStore(
     dataSource,
@@ -712,8 +716,10 @@ describe('TypeOrmAuthenticationStore', () => {
 
       await expect(store.saveMagicLinkCode(record, 3)).resolves.toBe(true);
 
-      expect(query).toHaveBeenCalledTimes(4);
-      expect(query.mock.calls[0][1]).toEqual([
+      expect(query).toHaveBeenCalledTimes(5);
+      expect(query.mock.calls[0][0]).toContain('pg_advisory_xact_lock');
+      expect(query.mock.calls[0][1]).toEqual(['ada@example.com']);
+      expect(query.mock.calls[1][1]).toEqual([
         'code',
         'key',
         'hash',
@@ -723,8 +729,8 @@ describe('TypeOrmAuthenticationStore', () => {
         createdAt,
         expiresAt,
       ]);
-      expect(query.mock.calls[2][1]).toEqual([5]);
-      expect(query.mock.calls[3][1]).toEqual(['ada@example.com']);
+      expect(query.mock.calls[3][1]).toEqual([5]);
+      expect(query.mock.calls[4][1]).toEqual(['ada@example.com']);
     });
 
     it('deletes a code past the address cap and reports it', async () => {
@@ -733,8 +739,8 @@ describe('TypeOrmAuthenticationStore', () => {
 
       await expect(store.saveMagicLinkCode(record, 2)).resolves.toBe(false);
 
-      expect(query).toHaveBeenCalledTimes(5);
-      expect(query.mock.calls[4][1]).toEqual(['code']);
+      expect(query).toHaveBeenCalledTimes(6);
+      expect(query.mock.calls[5][1]).toEqual(['code']);
     });
 
     it('counts a guess on every code of the key', async () => {
