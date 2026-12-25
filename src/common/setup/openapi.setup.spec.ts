@@ -16,7 +16,7 @@ import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
 import { z } from 'zod';
 import { openApiResponseExamples } from '../../common/openapi/examples.js';
-import { adminOpenApiDocument } from '../../config/index.js';
+import { openApiDocument, type OpenApiUi } from '../../config/index.js';
 import { AuthController } from '../../modules/auth/controllers/auth.controller.js';
 import { AccountMailService } from '../../modules/auth/services/account-mail.service.js';
 import { ApiKeysRepository } from '../../modules/auth/services/api-keys.repository.js';
@@ -27,11 +27,7 @@ import { SecurityNotificationsService } from '../../modules/auth/services/securi
 import { MeController } from '../../modules/users/controllers/me.controller.js';
 import { UsersController } from '../../modules/users/controllers/users.controller.js';
 import { UsersRepository } from '../../modules/users/users.repository.js';
-import {
-  createOpenApiDocument,
-  joinUrl,
-  setupOpenApi,
-} from './openapi.setup.js';
+import { createOpenApiDocument, setupOpenApi } from './openapi.setup.js';
 
 @Controller('admin/example')
 class AdminExampleController {
@@ -107,20 +103,6 @@ class ZodAppModule {}
 })
 class DocumentedControllersModule {}
 
-describe('joinUrl', () => {
-  it('joins segments with single slashes', () => {
-    expect(joinUrl('api', 'docs/admin')).toBe('api/docs/admin');
-  });
-
-  it('trims leading and trailing slashes', () => {
-    expect(joinUrl('/api/', '/docs/admin/')).toBe('api/docs/admin');
-  });
-
-  it('skips empty segments', () => {
-    expect(joinUrl('api', '', 'docs')).toBe('api/docs');
-  });
-});
-
 describe('createOpenApiDocument', () => {
   let app: INestApplication;
 
@@ -138,21 +120,21 @@ describe('createOpenApiDocument', () => {
 
   it('only documents the modules of the given document', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [AdminExampleModule],
     });
 
-    expect(document.info.title).toBe('Admin API');
+    expect(document.info.title).toBe('API');
     expect(Object.keys(document.paths)).toEqual(['/admin/example']);
   });
 
-  it('builds an independent document per audience', () => {
+  it('builds independent documents from different module sets', () => {
     const adminDocument = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [AdminExampleModule],
     });
     const userDocument = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [UserExampleModule],
     });
 
@@ -163,7 +145,7 @@ describe('createOpenApiDocument', () => {
 
   it('documents the shared error envelope with an example', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [AdminExampleModule],
     });
 
@@ -175,7 +157,7 @@ describe('createOpenApiDocument', () => {
 
   it('offers the session cookie and the bearer token', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [AdminExampleModule],
     });
 
@@ -208,7 +190,7 @@ describe('nestjs-zod openapi support', () => {
 
   it('documents the zod DTO and its request body', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [ZodExampleModule],
     });
 
@@ -227,7 +209,7 @@ describe('setupOpenApi', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    setupOpenApi(app);
+    await setupOpenApi(app);
     await app.init();
   });
 
@@ -235,25 +217,87 @@ describe('setupOpenApi', () => {
     await app.close();
   });
 
-  it.each(['admin', 'user'])('serves the %s reference', async (audience) => {
+  it('serves the reference', async () => {
     const response = await request(app.getHttpServer())
-      .get(`/api/docs/${audience}`)
+      .get('/api/docs')
       .expect(200);
 
     expect(response.headers['content-type']).toContain('text/html');
     expect(response.text).toContain('Scalar');
-    expect(response.text).toContain(`/api/docs/${audience}-json`);
+    expect(response.text).toContain('/api/docs-json');
   });
 
-  it.each([
-    ['admin', 'Admin API'],
-    ['user', 'User API'],
-  ])('serves the %s JSON document', async (audience, title) => {
+  it('serves the JSON document', async () => {
     const response = await request(app.getHttpServer())
-      .get(`/api/docs/${audience}-json`)
+      .get('/api/docs-json')
       .expect(200);
 
-    expect(response.body.info.title).toBe(title);
+    expect(response.body.info.title).toBe('API');
+  });
+
+  it.each(['/api/docs/anything', '/api/docs/'])(
+    'does not serve the reference outside the configured path: %s',
+    async (path) => {
+      await request(app.getHttpServer()).get(path).expect(404);
+    },
+  );
+});
+
+describe('setupOpenApi UI selection', () => {
+  async function createApp(ui: OpenApiUi): Promise<INestApplication> {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [DocumentedControllersModule],
+    }).compile();
+    const app = moduleFixture.createNestApplication();
+    await setupOpenApi(app, { ...openApiDocument, ui });
+    await app.init();
+    return app;
+  }
+
+  it('mounts Swagger UI when ui is swagger', async () => {
+    const app = await createApp('swagger');
+    try {
+      const response = await request(app.getHttpServer())
+        .get('/api/docs')
+        .expect(200);
+
+      expect(response.headers['content-type']).toContain('text/html');
+      expect(response.text).not.toContain('Scalar');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('fails clearly when ui is scalar and the package is not installed', async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [DocumentedControllersModule],
+    }).compile();
+    const app = moduleFixture.createNestApplication();
+    vi.doMock('@scalar/nestjs-api-reference', () => {
+      throw new Error("Cannot find package '@scalar/nestjs-api-reference'");
+    });
+    try {
+      await expect(setupOpenApi(app, openApiDocument)).rejects.toThrow(
+        'Scalar UI is selected but "@scalar/nestjs-api-reference" is not installed',
+      );
+    } finally {
+      vi.doUnmock('@scalar/nestjs-api-reference');
+      await app.close();
+    }
+  });
+
+  it('serves only the JSON document when ui is false', async () => {
+    const app = await createApp(false);
+    try {
+      await request(app.getHttpServer()).get('/api/docs').expect(404);
+      const response = await request(app.getHttpServer())
+        .get('/api/docs-json')
+        .expect(200);
+
+      expect(response.body.info.title).toBe('API');
+    } finally {
+      await app.close();
+    }
   });
 });
 
@@ -346,7 +390,7 @@ describe('documented controllers', () => {
 
   it('documents request and response fields with descriptions and examples', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [DocumentedControllersModule],
     });
 
@@ -381,7 +425,7 @@ describe('documented controllers', () => {
 
   it('gives every documented error response the shared envelope', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [DocumentedControllersModule],
     });
 
@@ -415,7 +459,7 @@ describe('documented controllers', () => {
 
   it('keeps the documented shapes stable', () => {
     const document = createOpenApiDocument(app, {
-      ...adminOpenApiDocument,
+      ...openApiDocument,
       include: [DocumentedControllersModule],
     });
 

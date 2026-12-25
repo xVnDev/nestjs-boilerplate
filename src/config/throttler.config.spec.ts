@@ -59,13 +59,13 @@ describe('throttlerConfig', () => {
       expect(skipIf(contextOf({}, '1.2.3.4'))).toBe(false);
       expect(
         skipIf({
-          switchToHttp: () => ({ getRequest: () => ({ path: '/docs/user' }) }),
+          switchToHttp: () => ({ getRequest: () => ({ path: '/docs' }) }),
         } as unknown as ExecutionContext),
       ).toBe(true);
       expect(
         skipIf({
           switchToHttp: () => ({
-            getRequest: () => ({ path: '/api/docs/user-json' }),
+            getRequest: () => ({ path: '/api/docs-json' }),
           }),
         } as unknown as ExecutionContext),
       ).toBe(true);

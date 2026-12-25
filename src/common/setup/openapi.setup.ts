@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { apiReference } from '@scalar/nestjs-api-reference';
+import type { NextFunction, Request, Response } from 'express';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
@@ -13,30 +13,9 @@ import type {
 } from '../../config/index.js';
 import {
   authConfig,
-  openApiDocuments,
+  openApiDocument,
   sessionCookieName,
 } from '../../config/index.js';
-
-/** Removes the leading and trailing slashes of a URL segment. */
-function trimSlashes(segment: string): string {
-  let start = 0;
-  let end = segment.length;
-
-  while (start < end && segment[start] === '/') {
-    start += 1;
-  }
-
-  while (end > start && segment[end - 1] === '/') {
-    end -= 1;
-  }
-
-  return segment.slice(start, end);
-}
-
-/** Joins URL segments with single slashes and without a leading slash. */
-export function joinUrl(...segments: string[]): string {
-  return segments.map(trimSlashes).filter(Boolean).join('/');
-}
 
 export function createOpenApiDocument(
   app: INestApplication,
@@ -82,28 +61,65 @@ export function createOpenApiDocument(
   );
 }
 
+type ScalarApiReference = (
+  configuration: Record<string, unknown>,
+) => (...args: unknown[]) => void;
+
 /**
- * Serves one Scalar reference and one JSON definition per configured audience
- * under `<API_PREFIX>/<document.path>` and `<API_PREFIX>/<document.path>-json`.
+ * Serves one reference (when a UI is configured) and one JSON definition under
+ * `<API_PREFIX>/<options.path>` and `<API_PREFIX>/<options.path>-json`.
  */
-export function setupOpenApi(app: INestApplication): void {
+export async function setupOpenApi(
+  app: INestApplication,
+  options: OpenApiDocumentConfig = openApiDocument,
+): Promise<void> {
   const apiPrefix = app
     .get(ConfigService)
     .getOrThrow<AppConfig['apiPrefix']>('app.apiPrefix');
+  const prefix = apiPrefix.endsWith('/') ? apiPrefix : `${apiPrefix}/`;
+  const path = `${prefix}${options.path}`;
+  const jsonDocumentUrl = `${path}-json`;
+  const documentFactory = () => createOpenApiDocument(app, options);
+  const { ui } = options;
 
-  for (const document of openApiDocuments) {
-    const path = joinUrl(apiPrefix, document.path);
-    const jsonDocumentUrl = `${path}-json`;
-    const documentFactory = () => createOpenApiDocument(app, document);
+  // Serve the document without the default Swagger UI unless `ui` selects it,
+  // then optionally mount Scalar on the reference path with the JSON
+  // definition as its source.
+  SwaggerModule.setup(path, app, documentFactory, {
+    ui: ui === 'swagger',
+    raw: ['json'],
+    jsonDocumentUrl,
+  });
 
-    // Serve the document without the default Swagger UI, then mount Scalar on
-    // the reference path with the JSON definition as its source.
-    SwaggerModule.setup(path, app, documentFactory, {
-      ui: false,
-      raw: ['json'],
-      jsonDocumentUrl,
+  if (ui === 'scalar') {
+    const scalar = await (
+      import('@scalar/nestjs-api-reference') as Promise<{
+        apiReference: ScalarApiReference;
+      }>
+    ).catch((cause) => {
+      throw new Error(
+        'Scalar UI is selected but "@scalar/nestjs-api-reference" is not installed. Install it or set `openApiDocument.ui` to "swagger" or false.',
+        { cause },
+      );
     });
+    const reference = scalar.apiReference({ url: `/${jsonDocumentUrl}` });
+    const referencePath = `/${path}`;
 
-    app.use(`/${path}`, apiReference({ url: `/${jsonDocumentUrl}` }));
+    // `app.use(mountPath, ...)` matches every descendant path too, so Scalar
+    // would answer under `/docs/anything`. Only the exact reference path is
+    // allowed; any subpath falls through to Nest's 404 handler.
+    app.use(
+      referencePath,
+      (req: Request, res: Response, next: NextFunction) => {
+        const [pathname] = req.originalUrl.split('?');
+
+        if (pathname === referencePath) {
+          reference(req, res, next);
+          return;
+        }
+
+        next();
+      },
+    );
   }
 }
