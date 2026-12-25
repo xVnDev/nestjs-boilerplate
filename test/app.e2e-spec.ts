@@ -16,7 +16,7 @@ describe('AppController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     app.useSecurityHeaders(securityHeadersConfig);
-    setupOpenApi(app);
+    await setupOpenApi(app);
     await app.init();
   });
 
@@ -67,15 +67,12 @@ describe('AppController (e2e)', () => {
     });
   });
 
-  it.each([
-    ['admin', 'Admin API'],
-    ['user', 'User API'],
-  ])('serves the %s OpenAPI document', async (audience, title) => {
+  it('serves the OpenAPI document', async () => {
     const response = await request(app.getHttpServer())
-      .get(`/api/docs/${audience}-json`)
+      .get('/api/docs-json')
       .expect(200);
 
-    expect(response.body.info.title).toBe(title);
+    expect(response.body.info.title).toBe('API');
   });
 
   afterEach(async () => {
