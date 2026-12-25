@@ -718,7 +718,7 @@ describe('TypeOrmAuthenticationStore', () => {
 
       expect(query).toHaveBeenCalledTimes(5);
       expect(query.mock.calls[0][0]).toContain('pg_advisory_xact_lock');
-      expect(query.mock.calls[0][1]).toEqual(['ada@example.com']);
+      expect(query.mock.calls[0][1]).toEqual(['magic_link_codes']);
       expect(query.mock.calls[1][1]).toEqual([
         'code',
         'key',

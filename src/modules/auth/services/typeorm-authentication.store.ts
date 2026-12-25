@@ -544,11 +544,12 @@ export class TypeOrmAuthenticationStore
     maxPerEmail: number,
   ): Promise<boolean> {
     return this.dataSource.transaction(async (manager) => {
-      // Serializes saves for the same address: without the lock, each save
-      // counts before another's insert commits and several slip under the cap.
+      // Serializes code saves: without the lock, parallel saves count before
+      // the others commit, and their global trims can deadlock on each other's
+      // rows.
       await manager.query(
         `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
-        [record.email],
+        ['magic_link_codes'],
       );
 
       await manager.query(
@@ -965,7 +966,7 @@ export class TypeOrmAuthenticationStore
       `DELETE FROM ${table}
         WHERE ${keyColumn} IN (
           SELECT ${keyColumn} FROM ${table}
-           ORDER BY expires_at DESC, created_at DESC, ${keyColumn} DESC
+           ORDER BY expires_at DESC, created_at DESC, ctid DESC, ${keyColumn} DESC
            OFFSET $1
         )`,
       [this.maxPendingTokens],
