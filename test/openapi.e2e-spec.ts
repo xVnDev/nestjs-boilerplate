@@ -41,11 +41,6 @@ interface OpenApiDoc {
   };
 }
 
-const audiences = [
-  ['admin', 'Admin API'],
-  ['user', 'User API'],
-] as const;
-
 /** Text and examples are prose that changes without changing the contract. */
 const volatile = new Set(['description', 'example', 'examples']);
 
@@ -111,86 +106,67 @@ function errorResponses(doc: OpenApiDoc): ResponseDoc[] {
   return responses;
 }
 
-async function fetchDocuments(
-  app: INestApplication,
-): Promise<Record<string, OpenApiDoc>> {
-  const documents: Record<string, OpenApiDoc> = {};
+async function fetchDocument(app: INestApplication): Promise<OpenApiDoc> {
+  const response = await request(app.getHttpServer())
+    .get('/api/docs-json')
+    .expect(200)
+    .expect('Content-Type', /json/);
 
-  for (const [audience] of audiences) {
-    const response = await request(app.getHttpServer())
-      .get(`/api/docs/${audience}-json`)
-      .expect(200)
-      .expect('Content-Type', /json/);
-
-    documents[audience] = response.body as OpenApiDoc;
-  }
-
-  return documents;
+  return response.body as OpenApiDoc;
 }
 
-describe('OpenAPI documents (e2e)', () => {
+describe('OpenAPI document (e2e)', () => {
   let app: INestApplication;
-  const documents: Record<string, OpenApiDoc> = {};
+  let doc: OpenApiDoc;
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    // Same wiring as `main.ts`: the references are mounted before routes are
+    // Same wiring as `main.ts`: the reference is mounted before routes are
     // registered. The auth stack is skipped without a database, so this part
     // of the suite only checks the document parts that always exist.
     app = moduleFixture.createNestApplication();
-    setupOpenApi(app);
+    await setupOpenApi(app);
     await app.init();
 
-    Object.assign(documents, await fetchDocuments(app));
+    doc = await fetchDocument(app);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it.each(audiences)(
-    'serves the %s JSON document over HTTP',
-    (audience, title) => {
-      const doc = documents[audience];
+  it('serves the JSON document over HTTP', () => {
+    expect(doc.openapi).toBe('3.1.0');
+    expect(doc.info).toMatchObject({ title: 'API', version: '1.0.0' });
+  });
 
-      expect(doc.openapi).toBe('3.1.0');
-      expect(doc.info).toMatchObject({ title, version: '1.0.0' });
-    },
-  );
-
-  it.each(audiences)('serves the %s Scalar reference', async (audience) => {
+  it('serves the Scalar reference', async () => {
     const response = await request(app.getHttpServer())
-      .get(`/api/docs/${audience}`)
+      .get('/api/docs')
       .expect(200)
       .expect('Content-Type', /html/);
 
     expect(response.text).toContain('Scalar');
-    expect(response.text).toContain(`/api/docs/${audience}-json`);
+    expect(response.text).toContain('/api/docs-json');
   });
 
-  it.each(audiences)(
-    'offers the cookie and bearer schemes for %s',
-    (audience) => {
-      expect(documents[audience].components?.securitySchemes).toMatchObject({
-        cookie: {
-          type: 'apiKey',
-          in: 'cookie',
-          name: expect.stringMatching(/^(__Host-)?sid$/),
-        },
-        bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-      });
-      expect(documents[audience].security).toEqual([
-        { cookie: [] },
-        { bearer: [] },
-      ]);
-    },
-  );
+  it('offers the cookie and bearer schemes', () => {
+    expect(doc.components?.securitySchemes).toMatchObject({
+      cookie: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: expect.stringMatching(/^(__Host-)?sid$/),
+      },
+      bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+    });
+    expect(doc.security).toEqual([{ cookie: [] }, { bearer: [] }]);
+  });
 
-  it.each(audiences)('documents the ApiError envelope for %s', (audience) => {
-    const apiError = documents[audience].components?.schemas?.ApiError;
+  it('documents the ApiError envelope', () => {
+    const apiError = doc.components?.schemas?.ApiError;
 
     expect(apiError).toMatchObject({ type: 'object' });
     expect(apiError?.required).toHaveLength(4);
@@ -212,67 +188,41 @@ describe('OpenAPI documents (e2e)', () => {
       ]),
     );
     expect(apiError?.example).toEqual(openApiResponseExamples.validationError);
-    expect(
-      documents[audience].components?.schemas?.ApiErrorDetail,
-    ).toBeDefined();
+    expect(doc.components?.schemas?.ApiErrorDetail).toBeDefined();
   });
 
   it('keeps the served schema and security contract stable', () => {
-    const admin = core(documents.admin);
-
-    expect(admin).toMatchSnapshot();
-    expect(core(documents.user)).toEqual({
-      ...admin,
-      info: { title: 'User API', version: '1.0.0' },
-    });
+    expect(core(doc)).toMatchSnapshot();
   });
 });
 
 describe.skipIf(!isDbE2eEnabled())('OpenAPI routes (e2e)', () => {
   let ctx: TestAppContext;
-  const documents: Record<string, OpenApiDoc> = {};
+  let doc: OpenApiDoc;
 
   beforeAll(async () => {
     ctx = await createTestApp({ setupOpenApi: true });
-    Object.assign(documents, await fetchDocuments(ctx.app));
+    doc = await fetchDocument(ctx.app);
   });
 
   afterAll(async () => {
     await closeTestApp(ctx);
   });
 
-  it.each(audiences)('documents the auth routes for %s', (audience) => {
-    const doc = documents[audience];
-
+  it('documents the auth routes', () => {
     expect(Object.keys(doc.paths).length).toBeGreaterThan(0);
     expect(doc.paths).toHaveProperty('/auth/sign-in');
     expect(doc.paths).toHaveProperty('/users');
   });
 
-  it.each(audiences)(
-    'sends every documented %s error response through ApiError',
-    (audience) => {
-      const responses = errorResponses(documents[audience]);
+  it('sends every documented error response through ApiError', () => {
+    const responses = errorResponses(doc);
 
-      expect(responses.length).toBeGreaterThan(0);
-      for (const response of responses) {
-        expect(response.content?.['application/json']?.schema).toEqual({
-          $ref: '#/components/schemas/ApiError',
-        });
-      }
-    },
-  );
-
-  it('gives both audiences the same routes with different titles', () => {
-    const paths = (doc: OpenApiDoc): Record<string, unknown> =>
-      Object.fromEntries(
-        Object.entries(doc.paths)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([path, operations]) => [path, Object.keys(operations).sort()]),
-      );
-
-    expect(paths(documents.user)).toEqual(paths(documents.admin));
-    expect(documents.user.info.title).toBe('User API');
-    expect(documents.admin.info.title).toBe('Admin API');
+    expect(responses.length).toBeGreaterThan(0);
+    for (const response of responses) {
+      expect(response.content?.['application/json']?.schema).toEqual({
+        $ref: '#/components/schemas/ApiError',
+      });
+    }
   });
 });

@@ -49,7 +49,7 @@ export async function createTestApp(
   // `main.ts` mounts the references on boot; suites that inspect them ask for
   // the same wiring here instead of building a second app.
   if (options.setupOpenApi) {
-    setupOpenApi(app);
+    await setupOpenApi(app);
   }
   await app.init();
 

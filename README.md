@@ -27,7 +27,7 @@ This is a working backend, not a hello-world: every feature below is wired into 
 - **PostgreSQL** through TypeORM, migrations, read replicas, and an optional data source.
 - **Redis** for the shared cache, read replicas, single-flight reads, and BullMQ queues.
 - **Operational tooling**: structured logging, security headers, CORS, CSRF, rate limiting, i18n, mail, file storage, scheduled tasks, HTTP clients, and NestJS Observe.
-- **OpenAPI 3.1** with separate admin and user references served by Scalar.
+- **OpenAPI 3.1** reference served by Scalar.
 - **Quality gates**: Vitest unit and e2e tests, coverage thresholds, Prettier, oxlint, CodeQL, dependency review, SonarQube Cloud, commitlint, and Dependabot.
 
 ## Requirements
@@ -95,18 +95,19 @@ npm run start:dev
 
 The Scalar API reference and its JSON definition are served under the configured `API_PREFIX` (default `api`). Application routes are mounted at the root.
 
-| Document | Reference                              | JSON                                        |
-| -------- | -------------------------------------- | ------------------------------------------- |
-| User     | `http://localhost:3000/api/docs/user`  | `http://localhost:3000/api/docs/user-json`  |
-| Admin    | `http://localhost:3000/api/docs/admin` | `http://localhost:3000/api/docs/admin-json` |
+| Document | Reference                        | JSON                                  |
+| -------- | -------------------------------- | ------------------------------------- |
+| API      | `http://localhost:3000/api/docs` | `http://localhost:3000/api/docs-json` |
 
-The documents offer both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
+The document offers both credential types: the `HttpOnly` session cookie set by `POST /auth/sign-in`, and `Authorization: Bearer <access token>` from `POST /auth/token`.
+
+The reference UI is configurable through `openApiDocument.ui` in `src/config/openapi.config.ts`: `'scalar'` (default), `'swagger'`, or `false` to serve the JSON document only.
 
 Request bodies are strict: a field a route does not name answers `400` with `validation.unrecognized_keys`, so a typo cannot silently become a no-op. Query strings a route validates are strict the same way: `GET /users` reads only `limit` (1–100, default 20) and `cursor`, the `nextCursor` of the page before.
 
 ### Error responses
 
-Every refused request answers with the same envelope, documented as `ApiError` in both references:
+Every refused request answers with the same envelope, documented as `ApiError` in the reference:
 
 ```json
 {

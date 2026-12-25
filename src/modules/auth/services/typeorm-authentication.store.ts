@@ -24,7 +24,7 @@ import {
   type TotpRecord,
 } from '@nestjs/authentication';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 
 /** How many pending records each table keeps in total. */
 const MAX_PENDING_TOKENS = 10_000;
@@ -543,41 +543,54 @@ export class TypeOrmAuthenticationStore
     record: MagicLinkCodeRecord,
     maxPerEmail: number,
   ): Promise<boolean> {
-    await this.dataSource.query(
-      `INSERT INTO magic_link_codes
-         (id, key, hash, link_id, email, attempts, created_at, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [
-        record.id,
-        record.key,
-        record.hash,
-        record.linkId,
-        record.email,
-        record.attempts,
+    return this.dataSource.transaction(async (manager) => {
+      // Serializes code saves: without the lock, parallel saves count before
+      // the others commit, and their global trims can deadlock on each other's
+      // rows.
+      await manager.query(
+        `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+        ['magic_link_codes'],
+      );
+
+      await manager.query(
+        `INSERT INTO magic_link_codes
+           (id, key, hash, link_id, email, attempts, created_at, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          record.id,
+          record.key,
+          record.hash,
+          record.linkId,
+          record.email,
+          record.attempts,
+          record.createdAt,
+          record.expiresAt,
+        ],
+      );
+      await this.trimPending(
+        'magic_link_codes',
         record.createdAt,
-        record.expiresAt,
-      ],
-    );
-    await this.trimPending('magic_link_codes', record.createdAt);
+        'id',
+        manager,
+      );
 
-    // Counted after the insert: every parallel save sees the others' rows as
-    // soon as they commit, so they cannot all slip under the cap.
-    const rows = await this.dataSource.query<CountRow[]>(
-      `SELECT COUNT(*)::text AS count
-         FROM magic_link_codes
-        WHERE email = $1`,
-      [record.email],
-    );
+      const rows = await manager.query<CountRow[]>(
+        `SELECT COUNT(*)::text AS count
+           FROM magic_link_codes
+          WHERE email = $1`,
+        [record.email],
+      );
 
-    if (Number(rows[0]?.count ?? 0) <= maxPerEmail) {
-      return true;
-    }
+      if (Number(rows[0]?.count ?? 0) <= maxPerEmail) {
+        return true;
+      }
 
-    await this.dataSource.query(`DELETE FROM magic_link_codes WHERE id = $1`, [
-      record.id,
-    ]);
+      await manager.query(`DELETE FROM magic_link_codes WHERE id = $1`, [
+        record.id,
+      ]);
 
-    return false;
+      return false;
+    });
   }
 
   async attemptMagicLinkCodes(key: string): Promise<MagicLinkCodeRecord[]> {
@@ -941,15 +954,19 @@ export class TypeOrmAuthenticationStore
       | 'passkey_challenges',
     now: Date,
     keyColumn: 'id' | 'state' = 'id',
+    manager?: EntityManager,
   ): Promise<void> {
-    await this.dataSource.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [
-      now,
-    ]);
-    await this.dataSource.query(
+    const query = (sql: string, parameters: unknown[]) =>
+      manager
+        ? manager.query(sql, parameters)
+        : this.dataSource.query(sql, parameters);
+
+    await query(`DELETE FROM ${table} WHERE expires_at <= $1`, [now]);
+    await query(
       `DELETE FROM ${table}
         WHERE ${keyColumn} IN (
           SELECT ${keyColumn} FROM ${table}
-           ORDER BY expires_at DESC, created_at DESC, ${keyColumn} DESC
+           ORDER BY expires_at DESC, created_at DESC, ctid DESC, ${keyColumn} DESC
            OFFSET $1
         )`,
       [this.maxPendingTokens],
