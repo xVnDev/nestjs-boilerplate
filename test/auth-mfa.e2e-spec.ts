@@ -10,17 +10,20 @@ import { DEFAULT_PASSWORD, signUp } from './helpers/auth.js';
 import { cookieOf, http, testEmail } from './helpers/http.js';
 import { totp } from './helpers/totp.js';
 
-const TOTP_TEST_KEY = 'test-totp-encryption-key-at-least-32-chars!!';
-const enabled = isDbE2eEnabled();
-if (enabled) {
+// Set before AppModule loads: the config validation fills unset variables with
+// their defaults in `process.env` during import, which would hide an empty
+// `AUTH_MFA_MAX_ATTEMPTS` from the checks below.
+vi.hoisted(() => {
   if (!(process.env.TOTP_ENCRYPTION_KEYS ?? '').trim()) {
-    process.env.TOTP_ENCRYPTION_KEYS = TOTP_TEST_KEY;
+    process.env.TOTP_ENCRYPTION_KEYS =
+      'test-totp-encryption-key-at-least-32-chars!!';
   }
   // Keep lockout test fast/deterministic.
   if (!(process.env.AUTH_MFA_MAX_ATTEMPTS ?? '').trim()) {
     process.env.AUTH_MFA_MAX_ATTEMPTS = '3';
   }
-}
+});
+const enabled = isDbE2eEnabled();
 
 describe.skipIf(!enabled)('Auth MFA (e2e)', () => {
   let ctx: TestAppContext;
