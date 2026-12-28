@@ -278,7 +278,7 @@ jobs:
       # failing with a permissions error.
       - name: Publish test results on the PR
         if: ${{ !cancelled() && matrix.coverage && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         with:
           name: Tests (Node ${{ matrix.node-version }})
           path: test-results/junit-*.xml
